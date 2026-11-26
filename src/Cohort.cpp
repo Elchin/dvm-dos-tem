@@ -460,6 +460,7 @@ void Cohort::initialize_state_parameters() {
   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
+  soilbgc.n_don_leach = md->n_don_leach; soilbgc.n_don_sol = md->n_don_sol; // NLOSS (0 = off)
   soilbgc.fire_n_redep_fix = md->fire_n_redep_fix;     // fire-balance fix (0 = legacy)
   soilbgc.dwd_n_leak_fix = md->dwd_n_leak_fix;         // N leak fix (0 = legacy)
   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)

@@ -76,6 +76,7 @@ NETNMIN,Net soil nitrogen mineralization,g/m2/time,,,invalid,invalid,invalid,,do
 NIMMOB,Soil nitrogen immobilization,g/m2/time,,,invalid,invalid,invalid,,double,
 NINPUT,Soil nitrogen inputs,g/m2/time,,,invalid,invalid,invalid,invalid,double,
 NLOST,Soil nitrogen losses,g/m2/time,,,invalid,invalid,invalid,invalid,double,
+DONLOST,Dissolved organic N leaching (model_settings.n_don_leach 1; 0 otherwise; included in NLOST),g/m2/time,,,invalid,invalid,invalid,invalid,double,
 BNF,Biological N fixation (total; 0 unless model_settings.bnf_scheme > 0),g/m2/time,,,invalid,invalid,invalid,invalid,double,
 BNF_VEG,Biological N fixation given to plant labile N (part of BNF; 0 unless model_settings.bnf_to_plant = 1),g/m2/time,,,invalid,invalid,invalid,invalid,double,
 NPP,Net primary productivity,g/m2/time,,,invalid,,,invalid,double,

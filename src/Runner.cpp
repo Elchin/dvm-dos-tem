@@ -4790,6 +4790,7 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
         // year, e.g. ~6400 gN/m2/yr at HPC nfeed with flat N stocks). Report the
         // inorganic (AVLN) leaching loss only, as described in output_spec.csv.
         nlost = cohort.bdall->m_soi2l.avlnlost;
+        if (md.n_don_leach == 1) { nlost += cohort.bdall->m_soi2l.orgnlost; }   // NLOSS: + realised DON
         outhold.nlost_for_output.push_back(nlost);
 
         if(output_this_timestep){
@@ -4805,6 +4806,7 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
         // year, e.g. ~6400 gN/m2/yr at HPC nfeed with flat N stocks). Report the
         // inorganic (AVLN) leaching loss only, as described in output_spec.csv.
         nlost = cohort.bdall->y_soi2l.avlnlost;
+        if (md.n_don_leach == 1) { nlost += cohort.bdall->y_soi2l.orgnlost; }   // NLOSS: + realised DON
         outhold.nlost_for_output.push_back(nlost);
 
         if(output_this_timestep){
@@ -4813,6 +4815,39 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
         }
       }
     }//end critical(outputNLOST)
+  }//end NLOST
+  map_itr = netcdf_outputs.end();
+
+  //DONLOST (NLOSS, model_settings.n_don_leach 1; 0 otherwise)
+  map_itr = netcdf_outputs.find("DONLOST");
+  if(map_itr != netcdf_outputs.end()){
+    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: DONLOST";
+    curr_spec = map_itr->second;
+
+    #pragma omp critical(outputDONLOST)
+    {
+      double nlost;
+      //monthly
+      if(curr_spec.monthly){
+        nlost = (md.n_don_leach == 1) ? cohort.bdall->m_soi2l.orgnlost : 0.0;   // NLOSS: DON leaching (0 when off)
+        outhold.donlost_for_output.push_back(nlost);
+
+        if(output_this_timestep){
+          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.donlost_for_output[0], 1, month_start_idx, months_to_output);
+          outhold.donlost_for_output.clear();
+        }
+      }
+      //yearly
+      else if(curr_spec.yearly){
+        nlost = (md.n_don_leach == 1) ? cohort.bdall->y_soi2l.orgnlost : 0.0;   // NLOSS: DON leaching (0 when off)
+        outhold.donlost_for_output.push_back(nlost);
+
+        if(output_this_timestep){
+          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.donlost_for_output[0], 1, year_start_idx, years_to_output);
+          outhold.donlost_for_output.clear();
+        }
+      }
+    }//end critical(outputDONLOST)
   }//end NLOST
   map_itr = netcdf_outputs.end();
 

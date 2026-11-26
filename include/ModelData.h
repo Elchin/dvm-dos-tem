@@ -422,6 +422,18 @@ public:
   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
   //   no published source (code defect, see Soil_Bgc.h).
   int n_leach_curn_fix;
+  // NLOSS: model_settings.n_don_leach (0 = off, default, bit-identical; 1 = dissolved organic N (DON) leaching from
+  // soil organic N, Soil_Bgc::donLayers) and n_don_sol (>= 0, finite; default 0; soluble fraction of SOM N in the
+  // drainage-zone water per unit water, same concentration x flux form as the AVLN leaching:
+  // DON = n_don_sol*(sum_dz orgn*fdz)/(sum_dz liq*fdz)*qdrain + n_don_sol*orgn[0]/liq[0]*qover, g N/m2/month).
+  // The loss is booked in soi2l.orgnlost (1: replaces the baseline C:N-mismatch diagnostic, which never touched the
+  // pools), removed from the ORGN pools, added to output NLOST and reported as DONLOST. Needs nfeed (no-op otherwise).
+  // Refs: DON as the main N loss from unpolluted ecosystems with no N-gas/deposition sink: Perakis & Hedin 2002,
+//   doi:10.1038/415416a; Hedin et al. 1995, doi:10.2307/1941208; Neff et al. 2003,
+//   doi:10.1890/1540-9295(2003)001[0205:BITCDO]2.0.CO;2. The concentration x flux form copies the dvmdostem
+//   AVLN leaching term; n_don_sol (soluble fraction of SOM N per mm of water) has NO published source (calibration).
+  int n_don_leach;
+  double n_don_sol;
   // v5q-humic-stefan (all three default off; see tests/README.md, docs/daily-mode-REFERENCES.md):
   //  humic_max_thick (m): 0 = off (legacy, bit-identical); otherwise a finite number in
   //    [0.02, 5.0] m = max thickness of a deep (humic) sublayer, see Organic.h. Anything else FATAL.

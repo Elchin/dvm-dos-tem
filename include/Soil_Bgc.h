@@ -364,6 +364,16 @@ public:
   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
   //   no published source (code defect, see Soil_Bgc.h).
   int n_leach_curn_fix = 0;
+  // NLOSS: model_settings.n_don_leach / n_don_sol (0 / 0 = off, default). See ModelData.h.
+  int n_don_leach = 0;
+  double n_don_sol = 0.0;
+  // pure helper (unit-tested): DON leaching per layer don[0..n-1] (g N/m2/month) and its sum:
+  // drain = sol*S_o/S_l*qdrain over the drainage zone (S_o = sum max(0,orgn)*fdz, S_l = sum max(0,liq)*fdz,
+  // fdz as drainZoneAvln; 0 when S_l <= 0), split by max(0,orgn)*fdz; over = sol*max(0,orgn[0])/liq[0]*qover
+  // into layer 0 (0 when liq[0] <= 0). Rates vanish with the ORGN state (positivity).
+  static double donLayers(const int n, const double z[], const double dz[], const double liq[],
+                          const double orgn[], const double draindepth, const double qdrain,
+                          const double qover, const double sol, double don[]);
   // fire_n_redep_fix (model_settings, 0 = legacy): see ModelData.h.
   int fire_n_redep_fix = 0;
   // dwd_n_leak_fix (model_settings, 0 = legacy): see ModelData.h.

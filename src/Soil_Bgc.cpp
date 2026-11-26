@@ -130,6 +130,30 @@ double Soil_Bgc::drainZoneAvln(const int n, const double z[], const double dz[],
   return s;
 }
 
+// NLOSS (n_don_leach 1): DON leaching per layer, see Soil_Bgc.h / ModelData.h.
+double Soil_Bgc::donLayers(const int n, const double z[], const double dz[], const double liq[],
+                           const double orgn[], const double draindepth, const double qdrain,
+                           const double qover, const double sol, double don[]) {
+  const int nn = (n < MAX_SOI_LAY) ? n : MAX_SOI_LAY;
+  double wo[MAX_SOI_LAY] = {0.0}, so = 0.0, sl = 0.0;
+  for (int i = 0; i < nn; i++) {
+    don[i] = 0.0;
+    double fdz = 0.0;
+    if ((z[i] + dz[i]) <= draindepth) { fdz = 1.0; }
+    else if (z[i] < draindepth) { fdz = (draindepth - z[i]) / dz[i]; }
+    wo[i] = fmax(0., orgn[i]) * fdz; so += wo[i]; sl += fmax(0., liq[i]) * fdz;
+  }
+  if (nn <= 0 || !(sol > 0.0)) { return 0.0; }
+  if (sl > 0.0 && so > 0.0 && qdrain > 0.0) {
+    const double drain = sol * so / sl * qdrain;
+    for (int i = 0; i < nn; i++) { don[i] = drain * (wo[i] / so); }
+  }
+  if (liq[0] > 0.0 && qover > 0.0) { don[0] += sol * fmax(0., orgn[0]) / liq[0] * qover; }
+  double t = 0.0;
+  for (int i = 0; i < nn; i++) { t += don[i]; }
+  return t;
+}
+
 double Soil_Bgc::limitedExtraction(const double r, const double A, const double tau) {
   if (!(r > 0.0)) {
     return r;
@@ -2460,6 +2484,12 @@ void Soil_Bgc::deltan() {
         del_soi2l.orgnlost  += bd->m_soid.orgnsum - orgneven;
       }
     } // End baseline
+    if (n_don_leach == 1) {   // NLOSS: realised DON leaching replaces the (never applied) baseline mismatch
+      double don[MAX_SOI_LAY];
+      del_soi2l.orgnlost = donLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq,
+                                     tmp_sois.orgn, ed->m_sois.draindepth, ed->m_soi2l.qdrain,
+                                     ed->m_soi2l.qover, n_don_sol, don);
+    }
   } // end if (nfeed)
 };
 
@@ -2735,6 +2765,11 @@ void Soil_Bgc::deltastate() {
   /////////////// Nitrogen pools in soil ///////////////////////////////////
   if (this->nfeed == 1) {
     double leach_nd[MAX_SOI_LAY] = {0.0};   // v5q-ndrain (n_leach_fix 1 only)
+    double don_nd[MAX_SOI_LAY] = {0.0};     // NLOSS (n_don_leach 1 only)
+    if (n_don_leach == 1) {
+      donLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.orgn,
+                ed->m_sois.draindepth, ed->m_soi2l.qdrain, ed->m_soi2l.qover, n_don_sol, don_nd);
+    }
     if (n_leach_fix == 1) {
       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
@@ -2748,6 +2783,7 @@ void Soil_Bgc::deltastate() {
                    //  or budget estimation) into the first soil layer
         del_sois.orgn[il] += bd->m_a2soi.orgninput;
       }
+      if (n_don_leach == 1) { del_sois.orgn[il] -= don_nd[il]; }   // NLOSS: DON leaching
 
 //      double dondrain = 0.0; // dissolved organic N drainage??
 //

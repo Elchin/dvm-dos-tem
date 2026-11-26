@@ -545,6 +545,21 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
   }
+  // NLOSS: n_don_leach (0 = off, default; 1 = DON leaching) and n_don_sol (>= 0). Refs: see ModelData.h.
+  {
+    Json::Value dl = controldata["model_settings"].get("n_don_leach", 0);
+    if (!bnf::valid_int(dl, 0, 1)) {
+      std::cerr << "FATAL: model_settings.n_don_leach must be 0 (off) or 1 (dissolved organic N leaching from soil organic N)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    n_don_leach = dl.asInt();
+    Json::Value ds = controldata["model_settings"].get("n_don_sol", 0.0);
+    if (!ds.isNumeric() || !std::isfinite(ds.asDouble()) || ds.asDouble() < 0.0) {
+      std::cerr << "FATAL: model_settings.n_don_sol must be a finite number >= 0" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    n_don_sol = ds.asDouble();
+  }
   // v5q-humic-stefan: humic_max_thick (0 = off, default; else [0.02, 5.0] m) and
   // stefan_front_resist_fix (0 = legacy, default; 1 = fix). Refs: see ModelData.h / Organic.h / Stefan.h.
   {
@@ -901,6 +916,7 @@ ModelData::ModelData():force_cmt(-1) {
   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
+  n_don_leach = 0; n_don_sol = 0.0; // NLOSS (off)
   humic_max_thick = 0.0; stefan_front_resist_fix = 0; // v5q-humic-stefan (off)
   nv_snow_bury_depth = 0.0;
   energy_diag = 0; // phase 2b energy-closure diagnostic (off)
