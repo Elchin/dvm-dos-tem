@@ -2666,3 +2666,102 @@ ledgerFC.py (PHASE FCONN, S0 13.6339, cap 0.60), chainFC.sh, prodFC.sh, plots_fc
 ### 28.4 Next (each needs Elchin's approval)
 - F-P1..F-P4 per the design (b scan, refit of f_conn / b, warming, Toolik) after the Toolik carbon recalibration
   (design draft: /workspace/hg/toolik_c/TOOLIK_C_design.md). The FCONN cap has 0.3859 core-h left.
+
+## 29. TOOLIK_C: Toolik carbon recalibration screen on copies (TC-P1..TC-P3), 2026-11-26
+
+Approved by Elchin (widget, 2:36 PM ET): recommended choices C1-C8 of `docs_src/toolik_c/TOOLIK_C_design.md`, on
+copies, cap 1.5 core-h, local only; no MeHg refit and no CMT06 adoption. All runs on calib-elchin with bins/binT3
+(md5 c5ac8d70), <= 4 processes. Parameters only in new copies `~/tem-dev/hg_t2/params_tc/<set>/` (record with md5s:
+`docs_src/toolik_c/params_record.json`); `bnf_asym` as a model_settings overlay in new site configs. Repo
+`parameters/`, `~/cal-cmt06`, the k2 sites and the kit were not modified (kit gate scripts used from a read-only copy,
+`src/toolik_c/kitcopy`, MD5_at_copy.txt). Fresh spin-ups (pr 100 + eq 1000, Hg off) or NEW copies of the k2 restart-sp
+only. Nothing deleted (incomplete first tries moved to `_aside` dirs).
+
+### 29.1 Method
+- Path per set: A pr 100 + eq 1000 (Hg off) -> sp 15 + tr 75 with the T3K Hg ms (proxy driver; P2 also fen driver
+  from the same A). Climate axis 1901-1975; C metrics are 1946-1975 means, cell (0,0).
+- Gates (`src/toolik_c/tcgates.py`, kit v4.6 analogs): veg_alive, water closure, C/N closure, enthalpy, n_drift
+  (restart-eq vs restart-sp, %/century), Richards days, safety-net events <= 1.05 x ctl, thermal J_T_est <= 1.30.
+- J_T analog: the kit pairs 1999-2011 sensors with model years; the 75-yr tr ends in 1975, so model years are shifted
+  -36 (snow -41) and J_T_est = J_T_shift(set) - J_T_shift(ctl) + 1.229. This is a relative estimate, not the kit J_T.
+- C closure: in Hg-on runs the lateral DOC C loss is not in RECO; DOCLOST is added back. The max annual residual is
+  still ~1 g C in every set incl. ctl (fen driver ~6, CH4/wetland C not in RECO), mean ~0: a baseline accounting item,
+  so `cn` is reported but not used to reject a lever.
+
+### 29.2 GPP 78 vs 88.6 (open point of the design) - resolved
+| run | GPP 1901-10 | GPP 1946-75 | GPP 1990-2014 |
+|---|---|---|---|
+| R0_X3_fl03 (cal-of-record, dvmdostem_v4_43c28e8f) | 69.0 | 75.4 | 88.6 |
+| T3K proxy (k2 restart, binT3, Hg on) | 71.7 | 78.0 | n/a (axis ends 1975) |
+| TC_ctl proxy (fresh pr100+eq1000, binT3, Hg on) | 75.9 | 77.5 | n/a |
+The 88.6 is the 1990-2014 window of a 1901-2015 tr; the Hg Toolik tr runs on the 1901-1975 climate only. Same window:
+75.4 vs 77.5-78.0, i.e. +3 %. Fresh spin-up and k2 restart give the same GPP (77.5 vs 78.0), so the residual +3 % is the
+binary / Hg-on sp 15 path, not the start state. The fresh path has higher RHSOM (61.7 vs 53.7) and NEE (23.8 vs 16.0).
+
+### 29.3 P1 one-lever screen and P2 combinations (proxy driver, 1946-75; targets NPP 144.9, GPP 165.1, VEGC 276, SHLWC 3358, DEEPC 8401, MINEC 44252)
+| set | change | GPP | NPP | RHSOM | NEE | VEGC | SHLWC / DEEPC / MINEC | DOCEXP | N drift %/c | J_T_est | failed gates |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ctl | X3 fl0.03 | 77.5 | 37.9 | 61.7 | 23.8 | 47.7 | 3445 / 7467 / 110108 | 0.66 | 0.31 | 1.229 | - |
+| bnf2 | bnf_asym 0.30 | 85.8 | 42.0 | 64.7 | 22.7 | 56.9 | 3447 / 7587 / 110702 | 0.68 | 0.62 | 1.121 | n_drift |
+| bnf4 | bnf_asym 0.60 | 101.5 | 50.4 | 70.2 | 19.8 | 66.9 | 3378 / 7330 / 105969 | 0.82 | 0.93 | 1.156 | n_drift |
+| micb05 | micbnup x0.5 | 78.4 | 38.4 | 118.1 | 79.8 | 49.3 | 3922 / 7563 / 135163 | 1.01 | -23.9 | 1.134 | n_drift, safety (8406 vs 3326), C closure 15 |
+| fnl01 | fnloss 0.01 | 82.3 | 41.1 | 62.5 | 21.4 | 52.4 | 3456 / 7598 / 110691 | 0.65 | 0.44 | 1.221 | - |
+| sompr03 | kdcsompr x0.3 | 71.9 | 34.8 | 51.8 | 17.0 | 44.1 | 3436 / 7642 / 146197 | 0.55 | 0.33 | 1.113 | - |
+| b2f1 | bnf 0.30 + fnloss 0.01 | 97.2 | 47.4 | 68.7 | 21.3 | 64.9 | 3397 / 7131 / 106809 | 0.79 | 0.79 | 1.224 | n_drift |
+| b4f1 | bnf 0.60 + fnloss 0.01 | 129.1 | 63.7 | 82.0 | 18.2 | 94.6 | 3402 / 7133 / 105751 | 0.99 | 1.23 | 1.121 | n_drift |
+- No set reaches the C2 NPP band (109-181); the best (b4f1) is 0.44 of the target. MINEC stays 2.4-2.5x target (3.3x
+  with kdcsompr x0.3); SHLWC/DEEPC are within ~15 % in all sets. NEE sign (source) kept everywhere. veg_alive, water,
+  enthalpy (1e-8 W/m2, 0 fallbacks), Richards (0 days) pass everywhere.
+- micbnup x0.5 is not a steady state after eq 1000 (AVLN 77 g N/m2 at the end of eq, N drift -24 %/c, RH doubled):
+  rejected. kdcsompr x0.3 lowers NPP: rejected (as expected for L4).
+- N drift equals the N imbalance: (NINPUT - NLOST) / N_eq = (0.30 - 0.10) / 2384 = 0.83 %/c for b2f1 (gate 0.79), (0.60 - 0.28)
+  / 2476 = 1.29 %/c for b4f1 (gate 1.23). Any BNF raise that lifts NPP materially fails the kit drift gate, because N losses do not
+  rise with input (NLOST 0.07-0.28 g N/m2/yr). This is the C8 model question (leaching cap / safety net), not a tuning gap.
+- Fen driver (wetland on): J_T_est 1.314 (b4f1) and 1.389 (b2f1) vs fen ctl 1.229. The kit J_T is defined for the proxy
+  (kit) config, where both pass; the fen numbers are reported only.
+
+### 29.4 Bistability / start-state check (C4; k2 = new copy of the k2 restart-sp + sp 15 + tr 75)
+| set | NPP fresh | NPP from k2 copy | GPP fresh / k2 | VEGC fresh / k2 |
+|---|---|---|---|---|
+| ctl | 37.9 | 37.7 (T3K) | 77.5 / 78.0 | 47.7 / 46.6 |
+| b2f1 | 47.4 | 44.3 | 97.2 / 87.8 | 64.9 / 57.4 |
+| b4f1 | 63.7 | 38.2 | 129.1 / 77.9 | 94.6 / 47.0 |
+b2f1 is close to path-independent (-7 % NPP after 90 yr from the k2 state, still rising: GPP last 10 yr 89.3). b4f1 is
+strongly start-state dependent: from the k2 state, AVLN rises (0.24) but NPP does not move in 90 yr and the extra N is
+leached (NLOST 0.31). Pick for the Hg re-score: **b2f1** (labelled Hg sensitivity: it fails the kit n_drift gate, so
+it is not a calibration candidate); b4f1 re-scored as the upper bound.
+
+### 29.5 P3 Hg re-score (T3K ms, no k_meth refit; alias names TCK_<set>: TVC / HPC = T3K runs, unchanged)
+Validation: TCK_ref (aliases of the T3K runs through the same pipeline) reproduces T3K: 9/9, MeHg 7/7, Ro 1.058, Hg:DOC
+0.862, net Hg(0) 5.003.
+| item (band) | T3K | ctl fresh | b2f1 | b2f1 k2 | b4f1 | b4f1 k2 |
+|---|---|---|---|---|---|---|
+| scored bands | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Toolik Rm / export / uptake (scored) | 1.480 / 0.713 / 4.06 | 1.481 / 0.752 / 4.12 | 1.448 / 0.740 / 4.18 | 1.459 / 0.690 / 4.14 | 1.429 / 0.770 / 4.26 | 1.443 / 0.862 / 3.92 |
+| MeHg primaries | 7/7 | 7/7 | 7/7 | 7/7 | **6/7** | **6/7** |
+| fen %MeHg (1.6-2.4) | 2.22 | 2.30 | 2.17 | 2.07 | **2.48** | 1.70 |
+| TLK fen MeHg export May-Oct ng/m2 (2-50) | 42.2 | 34.5 | 26.8 | 18.3 | 23.0 | **71.1** |
+| Ro, report-only (0.29-0.41) | 1.058 | 1.032 | 0.863 | 0.869 | 0.743 | 0.728 |
+| Hg:DOC ng/mg, r-o (0.2-0.45) | 0.862 | 0.832 | 0.687 | 0.707 | 0.571 | 0.648 |
+| net Hg(0), r-o (5.8-7.2) | 5.00 | 4.83 | 4.33 | 4.65 | 3.88 | 4.55 |
+| winter share, r-o | 0.480 | 0.498 | 0.556 | 0.517 | 0.620 | 0.527 |
+| DOC export g C/m2/yr (1-5) | 0.58 | 0.64 | 0.76 | 0.67 | 0.97 | 1.00 |
+| stream DOC mg/L (8-20) | 5.0 | 5.3 | 6.5 | 5.9 | 8.4 | 8.1 |
+- More decomposition moves Ro, Hg:DOC and DOC export toward their bands but none reach them (DOC concentration only in
+  b4f1). Net Hg(0) moves **away** from its band (soil evasion rises: 1.76 -> 2.51 -> 2.95): the design's §6 expectation
+  "toward or into the band" had the sign wrong (the band is above the model value).
+- b4f1 breaks MeHg 7/7 (fen %MeHg 2.48 fresh; fen export 71 from the k2 start). A refit (not done) would be a Toolik
+  k_meth_ch4 retune (6324 now) to bring fen %MeHg back to ~2.2 (roughly -10 % if %MeHg scales with k_meth, untested)
+  while keeping the fen export in 2-50 from both start states, plus a k_meth_proxy check; ~4 Toolik sp/tr runs.
+
+![fig55](figures_hg_t2/hg_t2_fig55_toolik_c_levers.png)
+![fig56](figures_hg_t2/hg_t2_fig56_toolik_c_hg.png)
+
+### 29.6 Cost and status
+- core-h: P1 0.5217, P2 0.2442, P3 0 (analysis only) = 0.7659 of 1.5. Ledger total 14.6139 (LEDGER.txt lines "PHASE
+  TOOLIK_C"). Alias symlinks are not counted by src/ledger.py (checked: 13.8480 before and after).
+- Scripts: `docs_src/toolik_c/src/` (mkparams_tc, mk_tcc (+ --fenonly), runTC, chainP1/P2, tcgates, tcscore,
+  scoreTC, figs_tc). Results json: `docs_src/toolik_c/data/`.
+- Conclusion: within the approved levers (L1 + L2, L4 one step) the CMT06 NPP target is not reachable without failing
+  the kit N-drift gate; the limit is N retention / loss structure (C8), not parameter values. No CMT06 adoption and no
+  MeHg refit were done; Toolik items stay report-only.
