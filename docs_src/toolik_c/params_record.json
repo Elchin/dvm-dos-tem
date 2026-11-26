@@ -94,5 +94,86 @@
    "cmt_envground.txt": "4fdc9427db25816c6d3750149de14925",
    "cmt_firepar.txt": "57ce5b7e0278dae51daba2a85d4b1384"
   }
+ },
+ "fnl10": {
+  "time": "2026-11-26 20:49:39 UTC",
+  "src": "/home/ejafarov/tem-dev/hg_t1/sites/toolik_proxy_k2/params",
+  "edits": [
+   {
+    "set": "fnl10",
+    "file": "cmt_bgcsoil.txt",
+    "key": "fnloss",
+    "old": [
+     "0.03"
+    ],
+    "new": [
+     "0.1"
+    ]
+   }
+  ],
+  "md5": {
+   "cmt_bgcsoil.txt": "ab5c3d1f0b96d9f793ee91e507562b15",
+   "cmt_bgcvegetation.txt": "8bd4eb97a74ddd49577e2d12c2e58d47",
+   "cmt_calparbgc.txt": "45be787714dd5f116d0ba4756c1d69b1",
+   "cmt_dimground.txt": "c527d8f0152dfb7c5a16658f97d267ed",
+   "cmt_dimvegetation.txt": "be9f1f2509e647bd072c9f4868e619c7",
+   "cmt_envcanopy.txt": "966f511d5803069f40dc2f299e2f6549",
+   "cmt_envground.txt": "4fdc9427db25816c6d3750149de14925",
+   "cmt_firepar.txt": "57ce5b7e0278dae51daba2a85d4b1384"
+  }
+ },
+ "fnl20": {
+  "time": "2026-11-26 20:49:39 UTC",
+  "src": "/home/ejafarov/tem-dev/hg_t1/sites/toolik_proxy_k2/params",
+  "edits": [
+   {
+    "set": "fnl20",
+    "file": "cmt_bgcsoil.txt",
+    "key": "fnloss",
+    "old": [
+     "0.03"
+    ],
+    "new": [
+     "0.2"
+    ]
+   }
+  ],
+  "md5": {
+   "cmt_bgcsoil.txt": "b409bbfe87f8b0b38f987d5fdf7e8f97",
+   "cmt_bgcvegetation.txt": "8bd4eb97a74ddd49577e2d12c2e58d47",
+   "cmt_calparbgc.txt": "45be787714dd5f116d0ba4756c1d69b1",
+   "cmt_dimground.txt": "c527d8f0152dfb7c5a16658f97d267ed",
+   "cmt_dimvegetation.txt": "be9f1f2509e647bd072c9f4868e619c7",
+   "cmt_envcanopy.txt": "966f511d5803069f40dc2f299e2f6549",
+   "cmt_envground.txt": "4fdc9427db25816c6d3750149de14925",
+   "cmt_firepar.txt": "57ce5b7e0278dae51daba2a85d4b1384"
+  }
+ },
+ "fnl30": {
+  "time": "2026-11-26 20:49:39 UTC",
+  "src": "/home/ejafarov/tem-dev/hg_t1/sites/toolik_proxy_k2/params",
+  "edits": [
+   {
+    "set": "fnl30",
+    "file": "cmt_bgcsoil.txt",
+    "key": "fnloss",
+    "old": [
+     "0.03"
+    ],
+    "new": [
+     "0.3"
+    ]
+   }
+  ],
+  "md5": {
+   "cmt_bgcsoil.txt": "5f946358fe218b11ae92109b106a3c1e",
+   "cmt_bgcvegetation.txt": "8bd4eb97a74ddd49577e2d12c2e58d47",
+   "cmt_calparbgc.txt": "45be787714dd5f116d0ba4756c1d69b1",
+   "cmt_dimground.txt": "c527d8f0152dfb7c5a16658f97d267ed",
+   "cmt_dimvegetation.txt": "be9f1f2509e647bd072c9f4868e619c7",
+   "cmt_envcanopy.txt": "966f511d5803069f40dc2f299e2f6549",
+   "cmt_envground.txt": "4fdc9427db25816c6d3750149de14925",
+   "cmt_firepar.txt": "57ce5b7e0278dae51daba2a85d4b1384"
+  }
  }
 }

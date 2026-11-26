@@ -2765,3 +2765,78 @@ Validation: TCK_ref (aliases of the T3K runs through the same pipeline) reproduc
 - Conclusion: within the approved levers (L1 + L2, L4 one step) the CMT06 NPP target is not reachable without failing
   the kit N-drift gate; the limit is N retention / loss structure (C8), not parameter values. No CMT06 adoption and no
   MeHg refit were done; Toolik items stay report-only.
+
+## 31. TOOLIK_N: CMT06 N diagnostics (N-unlimited, N-budget split, high leaching), 2026-11-26
+
+Approved by Elchin (widget, 3:46 PM ET): run the N-unlimited, N-budget-split and high-leaching diagnostics on copies, cap
+0.3 core-h, local only, no code change. The questions come from the Calibration-expert's read of the Toolik CMT06 N
+question: leaching = mean mineral N conc x fnloss x (drainage + runoff); organic N has no loss path; orgnlost is "not yet
+done". The setup is that of section 29 (X3 fl0.03 CMT06 copies in params_tc/, binT3, fresh restarts or NEW copies only).
+Section 30 (FCONN F-P1..P4) is on feat/hg-fconn; the f_conn decision is untouched here.
+
+### 31.1 Code facts used (read only, Soil_Bgc.cpp at abbeb3ea)
+- N input: `avlninput = bnf_soil_month` when bnf_scheme > 0 and nfeed 1. **There is no N deposition term**, so NINPUT = BNF
+  into AVLN. BNF_VEG is 0 (bnf_to_plant off).
+- N loss: `avlnlost` only, i.e. AVLN in the drainage zone / liquid x fnloss x qdrain, plus surface AVLN x fnloss x qover.
+  It is capped by the available AVLN. **No gaseous loss.**
+- `orgnlost = 0` ("Dynamic Organic N lost - not yet done"), except the baseline C:N adjustment of SOM.
+
+### 31.2 Diagnostic 1: N-unlimited (nf0 = X3 fl0.03 with stage_settings nfeed false in eq / sp / tr; same fresh path as TC_ctl)
+| tr 1946-75, proxy | X3 fl0.03 (ctl) | nfeed off (nf0) | CMT06 target |
+|---|---|---|---|
+| GPP | 77.5 | **338.9** | GPPAllIgnoringNitrogen 288.7 |
+| NPP | 37.9 | **170.0** | NPPAll 144.9 (band 109-181) |
+| VEGC | 47.7 | 516.5 | 276.0 |
+| LAI | 0.35 | 1.11 | |
+| RHSOM / NEE | 61.7 / 23.8 | 173.3 / 3.2 | |
+| SHLWC / DEEPC / MINEC | 3445 / 7467 / 110108 | 3311 / 7043 / 103111 | 3358 / 8401 / 44252 |
+| eq last 100 yr GPP / NPP | 79.2 / 39.2 | 329.3 / 161.2 | |
+- J_T_est 1.266 (passes the 1.30 veto). Safety net 0 events. Water and enthalpy pass.
+- Without N limitation, GPP is 117 % of the GPPAllIgnoringNitrogen target. That rules out season length, leaf area,
+  cmax and thermal limits as the cause of the low GPP; **N is the limiter**. The ctl run's own INGPP (GPP without N
+  limitation at its actual LAI) is 356, consistent with this.
+
+### 31.3 Diagnostic 2: N budget split (existing outputs, 0 core-h; `tcn_budget.py`)
+| set | window | BNF in (NINPUT) | leaching (NLOST) | NLOST / input | d ORGN | d veg N | d AVLN | residual | N drift %/c |
+|---|---|---|---|---|---|---|---|---|---|
+| ctl | eq last 100 | 0.150 | 0.082 | 0.54 | +0.068 | 0.000 | 0.000 | -0.001 | 0.30 |
+| ctl | tr 1946-75 | 0.150 | 0.072 | 0.48 | +0.080 | -0.002 | -0.001 | -0.001 | 0.34 |
+| b2f1 | eq last 100 | 0.300 | 0.117 | 0.39 | +0.183 | 0.000 | 0.000 | 0.000 | 0.77 |
+| b2f1 | tr 1946-75 | 0.300 | 0.104 | 0.35 | +0.196 | -0.001 | 0.000 | -0.002 | 0.81 |
+| b4f1 | eq last 100 | 0.600 | 0.355 | 0.59 | +0.248 | -0.002 | -0.001 | 0.000 | 1.00 |
+| b4f1 | tr 1946-75 | 0.600 | 0.280 | 0.47 | +0.315 | -0.003 | 0.000 | -0.009 | 1.24 |
+- Units are g N/m2/yr. Pools: VEGNTOT 0.6 / 0.8 / 1.3, AVLN 0.09-0.34, ORGN 2270-2500 g N/m2.
+- The residual is d(total N)/dt - (input - loss): it is <= 0.009, so no hidden flux (the baseline C:N term) is active.
+- **All the accumulating N goes into soil organic N.** Vegetation N and AVLN are flat.
+- **Inputs:** BNF only. **Losses:** AVLN leaching only.
+
+### 31.4 Diagnostic 3: higher leaching at bnf_asym 0.6
+(a) sp 200 continuations from NEW copies of the b4f1 eq state (the kit's drift path: restart-eq vs sp 200):
+| fnloss | NLOST first / last 20 yr | NLOST / input | N drift %/c (200 yr) | AVLN last 20 | NPP first / last 20 |
+|---|---|---|---|---|---|
+| 0.01 (b4f1) | 0.274 / 0.274 | 0.46 | 1.32 | 0.29 | 66.0 / 59.3 |
+| 0.1 | 0.440 / 0.424 | 0.71 | 0.72 | 0.14 | 60.5 / 54.5 |
+| 0.2 | 0.434 / 0.438 | 0.73 | 0.66 | 0.12 | 60.3 / 50.9 |
+| 0.3 | 0.443 / 0.444 | 0.74 | 0.65 | 0.11 | 60.1 / 50.4 |
+(b) fresh b4f30 (bnf 0.6 + fnloss 0.3, pr 100 + eq 1000 -> sp 15 + tr 75): N drift 0.62 %/c (**fails 0.5**), NLOST 0.43,
+NPP 45.4 (b4f1 63.7), GPP 92.0, J_T_est 1.217.
+- Losses do rise (0.27 -> 0.44 g N/m2/yr), but they **saturate at about 74 % of the input** from fnloss 0.1 on: leaching
+  only drains AVLN, which falls from 0.29 to 0.11.
+- The rest (about 0.16 g N/m2/yr) still goes into organic N, which has no loss path. The drift stays at 0.62-0.72 %/c,
+  above the 0.5 gate, at any fnloss.
+- Higher fnloss also takes away the NPP gain that the BNF raise gave (NPP 45-50 vs 59-64).
+- **The structural limit is confirmed:** with the code's loss pathways, no fnloss lets a BNF raise both lift NPP and pass
+  the N-drift gate.
+- NPP falls during sp 200 at every fnloss: the eq state is not steady in the sp climate.
+
+![fig59](figures_hg_t2/hg_t2_fig59_toolik_n.png)
+![fig60](figures_hg_t2/hg_t2_fig60_toolik_n_sp200.png)
+
+### 31.5 Cost, status
+- core-h 0.2028 of 0.30: nf0 and b4f30 full sets plus 4 x sp 200. Ledger total 15.0989 ("PHASE TOOLIK_N" lines).
+- No code or parameters/ change, nothing adopted, nothing deleted.
+- Scripts: docs_src/toolik_c/src (mk_tcn.py, runTN.sh, ledgerTN.py, chainN1.sh, tcn_budget.py, tcn_an.py, figs_tn.py).
+  Data: docs_src/toolik_c/dataN. New param copies: params_tc/fnl10, fnl20, fnl30 (record in params_record.json).
+- Implication (for the C8 owner): CMT06 cannot reach its productivity target until the N cycle has a sink that grows with
+  input. Candidates are an organic N loss (DON leaching, orgnlost), a gaseous loss, or leaching from more than the
+  drainage-zone AVLN. That is model code (Calibration-expert thread), not parameter tuning.
