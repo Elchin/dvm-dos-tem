@@ -2964,3 +2964,150 @@ sp 200 from NEW copies of `TC_b4f1_A/output/restart-eq.nc` (bnf_asym 0.6, BNF 0.
   - tr × 3;
   - prod DON sp × 3 (incl. the off-identity).
 - Figures: hg_t2_fig61 (drift and NPP, Hg and production), hg_t2_fig62 (cumulative change in soil organic N with depth).
+
+## 33. NCYCLE: faster internal N cycling at Toolik, N0 audit and N1 screen on copies (N2 not run), 2026-11-26
+
+Asked by Elchin (widget, 6:10 PM ET): run N0-N3 of `/workspace/hg/nloss/NCYCLE_design.md` with the recommended choices, on copies,
+cap 0.45 core-h, local only, BNF fixed at 0.15 (X3), no code option O1, no MeHg refit, restart-N vs yearly-N checked in every run;
+stop after N1 and report if the N2 plan would not fit. X3 fl0.03 stays the CMT06 calibration of record; nothing adopted or
+pushed; the f_conn decision is untouched. Binary binT3 (md5 c5ac8d70, the TOOLIK_C binary). Ledger PHASE NCYCLE (S0 15.3797).
+
+### 33.1 N0 audit (0 core-h; code reading + existing outputs; give-up diagnostics from the N1 ref arm)
+- **(a) The AVLN-budget gap is the soil safety net.**
+  - When the soil integrator gives up in a month (`Integrator::applySoilSafetyNet`), Fix L1 (`n_safetynet_conserve` 2)
+    debits the rest of the month's root/moss N extraction from **ORGN** (`conserveSafetyNetN`). That N reaches the plants
+    without passing through AVLN or NETNMIN.
+  - Total N stays closed (residual <= 1.2e-4 g N/m2/yr), but the AVLN budget built from the outputs does not.
+  - Yearly gap vs sum(1 - t0) of that year's safety-net months:
+    - TC_b4f1: r = -0.99, the 26 event-free years close to -0.0000;
+    - NL_H01_C: r = -0.97, event-free years -0.0000;
+    - TC_ctl: every year has events, gap -0.224 g N/m2/yr.
+  - NL_D025_C has a gap of -0.095 in its event-free years. That part is DON: with `n_don_leach` 1, NLOST includes
+    `orgnlost` (Runner.cpp NLOST block), and DON leaves ORGN, not AVLN. Explained.
+  - Size: in TC_ctl the safety net supplies about 0.22 of the 0.335 g N/m2/yr of total plant N uptake (about two thirds),
+    in effect an unbooked organic-N uptake.
+- **Why the integrator gives up** (`soil_giveup_diag` 1 in the N1 ref arm, sp 200: 570 give-ups):
+  - 100 % are a negative AVLN, mostly in rooted fibric/humic layers (layers 2-6) in May-August.
+  - In 83 % of them the month's total extraction exceeded the month-start column AVLN (median 1.55x).
+  - Mechanism (code): the extraction is fixed for the month (a zero-order sink, Soil_Bgc.h G1 note).
+    - The vascular cap (0.95 x AVLN of rooted layers, `Vegetation_Bgc::deltanfeed`) and the moss cap (0.95 x AVLN of
+      moss + fibric layers, Fix N3) **overlap on the fibric layers**.
+    - When the total exceeds the column AVLN, `Soil_Bgc::prepareIntegration` keeps the per-layer extraction unchanged
+      (no total cap).
+    - In-month immobilisation drains AVLN further.
+  - **Consequence:** Toolik skips the rest of the month's soil decomposition and N transformations for 2.1-2.4
+    month-fractions per year (TC_ctl eq 2.44, tr 2.11; T3K proxy reference 2.27; N1 ref 2.25). That is about half of
+    the thawed season.
+  - Other runs: b4f1 0.44, HPC (T3K sc) 0.65, production sp NL_P01_S 1.10 per yr (same code, section 32).
+  - Fig 63.
+- **(b) The baseline C:N forcing is dead code in both trees.**
+  - `deltan()` computes `del_a2soi.orgninput` / `del_soi2l.orgnlost` from SOC/nmincnsoil, but ORGN receives only
+    `bd->m_a2soi.orgninput` (fire re-deposition, `Soil_Bgc::deltastate`).
+  - `orgnlost` goes only to a flux accumulator, and the NLOST output excludes it.
+  - Production 29f26b5d is the same (Soil_Bgc.cpp 1012-1021 and 1317).
+  - So nmincnsoil has no hidden N-source risk.
+- **(c) DON 0.040 layer-count anomaly.**
+  - NL_D040_S merged organic layers (21 -> 19: fibric 3 -> 2, humic 2 -> 1).
+  - Its restart `orgn` profile is shifted against DZsoil, and about the bottom two layers' N is missing (about 467 g N/m2
+    in the NL_D025_S restart, vs the 456 g gap).
+  - The yearly totals stay continuous.
+  - The same signature appears in N1 whenever the organic-layer count is lower at the restart write:
+    - NC_sompr3_S: 21 -> 20, restart - yearly = -10.96 g N/m2;
+    - NC_g2_S: -9.50 (C -0.25).
+  - All arms that end with 21 layers give 0.000.
+  - Reading: the legacy layer N remap (`layer_n_remap_fix` 0) does not move N with C on a layer combine. The existing
+    default-off fix is `layer_n_remap_fix` 1 (+ `layer_bookkeep_fix`). Not run-tested here.
+  - Whether the restart or the yearly sum is the wrong one is not resolved.
+- **(d) Root vs mineral-N map** (TC_ctl eq restart; the N1 restart-sp maps are similar: moss-layer AVLN 0.090-0.107):
+
+| layer group | n | dz (m) | AVLN | ORGN | C:N | fine roots |
+|---|---|---|---|---|---|---|
+| moss (type 0) | 1 | 0.01 | 0.107 (91 %) | 0 | - | none for vascular PFTs (`getSoilFineRootFrac_Monthly`); moss uptake only |
+| fibric (1) | 3 | 0.108 | 0.002 | 24 | 144 | vascular + moss (overlap) |
+| humic (2) | 2 | 0.146 | 0.009 | 116 | 64 | vascular |
+| mineral (3) | 15 | 5.2 | 0.0001 | 2136 | 52 | vascular in the top root layers |
+
+  The rooted layers hold about 0.01 g N/m2 of mineral N against a vascular uptake of about 0.13 g N/m2/yr. The moss layer
+  holds the rest, where BNF lands (`tk_ninput_layer` 0).
+
+### 33.2 N1 continuation screen (8 arms, 0.2956 core-h)
+Method:
+- `src/ncycle/mk_nc.py`: sp 200 (Hg on, TC_ctl_Bp config, yearly sp outputs) from a NEW copy of TC_ctl_A restart-eq.
+- Then tr 75 (TC_ctl_Cp config) from a NEW copy of that restart-sp.
+- Toolik proxy, BNF 0.15. Parameter copies are in params_tc/nc_* (`mkparams_tc.py`, record in params_record.json).
+- ref = X3 + `soil_giveup_diag` 1 (diagnostics only).
+- Units: tr 1946-1975 means. Drift %/100 yr = restart-sp200 vs ctl restart-eq (last-100-yr slope in brackets).
+- chk = restart - last yearly total N (S / C), g N/m2.
+
+| arm | NPP | GPP | N drift | MINEC | SHLWC / DEEPC | SOM C:N | NETNMIN | vasc. uptake | RH | skipped months/yr | J_T_est | chk S / C | gates failed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ref (X3) | 39.1 | 78.7 | 0.35 (0.34) | 106363 | 3460 / 7458 | 51.1 | 0.028 | 0.126 | 54.0 | 2.25 | 1.229 | 0 / 0 | cn |
+| kdcsompr x2 | 40.7 | 82.4 | 0.35 (0.35) | 101635 | 3466 / 7129 | 48.9 | 0.038 | 0.145 | 69.3 | 2.19 | 1.294 | 0 / 0 | cn |
+| kdcsompr x3 | 37.0 | 74.3 | 0.11 (0.35) | 98500 | 3438 / 6379 | 47.4 | 0.024 | 0.116 | 68.7 | 2.30 | 1.315 | -10.96 / 0 | cn, thermal, restart-N |
+| kdcsoma x2 | 38.4 | 77.6 | 0.34 (0.34) | 106286 | 3451 / 7449 | 51.0 | 0.032 | 0.126 | 55.6 | 2.19 | 1.303 | 0 / 0 | cn, thermal |
+| micbnup x0.7 | 40.8 | 83.7 | 0.35 (0.35) | 106458 | 3477 / 7473 | 51.1 | 0.037 | 0.144 | 57.3 | 2.16 | 1.282 | 0 / 0 | cn |
+| nmincnsoil 40 | 40.7 | 81.5 | 0.35 (0.35) | 106397 | 3467 / 7469 | 51.1 | 0.036 | 0.143 | 56.8 | 2.17 | 1.199 | 0 / 0 | cn |
+| knuptake x0.5 (vasc.) | 38.2 | 77.7 | 0.35 (0.36) | 106355 | 3459 / 7458 | 51.1 | 0.032 | 0.123 | 54.9 | 2.26 | 1.434 | 0 / 0 | cn, thermal |
+| G2 `soil_giveup_retry` 1 | 43.4 | 88.2 | 0.44 (0.65) | 111531 | 3890 / 7451 | 54.1 | 0.010 | 0.154 | **7.7** | 4.64 | 1.250 | -9.50 / -0.25 | cn, drift, safety, restart-N |
+
+- **No parameter lever moves NPP more than +4.4 %** (best: micbnup x0.7 40.8, kdcsompr x2 40.7, nmincnsoil 40 40.7, vs
+  39.1). The target is 144.9 (band 109-181).
+  - Net mineralisation rises by up to 35 % (0.028 -> 0.038), but in absolute terms that is +0.01 g N/m2/yr.
+  - The safety-net share of the season is unchanged (2.16-2.30 months/yr).
+- kdcsompr x3 lowers NPP (37.0) and thins the organic horizon, which triggers the layer-N anomaly of 33.1(c). x2 / x3
+  lower MINEC by 4 / 7 % (still 2.2-2.3x the target).
+- N drift is unchanged (0.34-0.36 %/100 yr; gate 0.5). The `cn` gate fails in every arm, as it did in TC_ctl (C residual
+  max 0.84-1.24 vs 0.5; TOOLIK_C 0.97). This is pre-existing, not an NCYCLE effect.
+- J_T_est ranges from 1.20 to 1.43 between nearly identical arms, so the thermal veto (1.30) is within noise for these
+  small changes.
+- **G2 alone is harmful at Toolik.**
+  - 2326 retries in 200 yr, 2303 of which gave up again.
+  - The moss-layer ORGN ends at -0 with 28.8 g N/m2 AVLN, and soil RH falls from 74 (sp year 1) to 1.0 by year 11 and to 0 from year 21.
+  - This matches the documented negative-pool lock (Integrator.h, Fix NP: empty moss layer ORGN = 0). The likely reason is
+    that the limiter takes the shortfall from ORGN of a layer that has none. I did not verify this with a diag run.
+  - Do not use it without `soil_negpool_fix` 1 (not tested).
+- Figure 64.
+
+### 33.3 N2 / N3
+- **N2 not run.**
+  - The sp 200 arms took 88-114 s (Hg on; the design assumed about 45 s), so N1 used 0.2956 of 0.45.
+  - The N2 plan (2-3 fresh A + fen + k2-start checks, about 0.22-0.25) does not fit in the remaining 0.154.
+  - No arm is a candidate in any case (NPP +4 % at best). Stopped as instructed.
+- **N3, provisional and report-only** (0 core-h, `src/ncycle/scoreNC.sh`: the T3K pipeline on the N1 proxy C arms):
+  - TVC/HPC are the T3K runs (unchanged). There are no fen runs, so the 2 fen MeHg criteria are n/a.
+
+| arm | 9 bands | MeHg (5 available) | TLK Ro | TLK Rm | TLK export | TLK uptake | TLK netHg0 | TLK Hg:DOC | TLK %MeHg | TLK MeHg exp (ng, May-Oct) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ref | 9/9 | 5/5 | 1.022 | 1.535 | 0.704 | 4.121 | 5.104 | 0.820 | 0.106 | 3.24 |
+| kdcsompr x2 | 9/9 | 5/5 | 1.090 | 1.595 | 0.834 | 4.098 | 4.606 | 0.866 | 0.166 | 8.29 |
+| micbnup x0.7 | 9/9 | 5/5 | 1.018 | 1.538 | 0.733 | 4.084 | 4.923 | 0.816 | 0.119 | 4.04 |
+| nmincnsoil 40 | 9/9 | 5/5 | 0.956 | 1.536 | 0.700 | 4.115 | 5.132 | 0.771 | 0.123 | 6.52 |
+
+  - Faster SOM decay (kdcsompr x2) raises Toolik export and lowers netHg0.
+  - Toolik proxy %MeHg rises from 0.106 to 0.166 and MeHg export by 2.6x, a strong MeHg sensitivity.
+  - No refit was done.
+
+### 33.4 Conclusion and decisions for Elchin
+- **The Toolik N bottleneck is mainly structural/numerical, not a parameter gap.**
+  - The monthly zero-order plant + moss extraction is set from month-start AVLN with overlapping caps. It exceeds the
+    mineral N of the rooted layers, so the soil integrator gives up for about half of the thawed season. Decomposition
+    and N mineralisation for the rest of those months never happen.
+  - About two thirds of plant uptake is then booked from ORGN by the safety net.
+  - Within this structure, kdc / micbnup / nmincnsoil / knuptake move NPP by at most 4 %.
+- The same mechanism runs in the T3K Toolik reference (2.27 months/yr), at HPC (0.65/yr) and in production (sp 1.10/yr,
+  same code).
+- Decisions:
+  1. Open a design (0 core-h) for a structural fix of the extraction/give-up path, routed through the Calibration-expert
+     because it changes the CMT06 calibration. Candidates:
+     - (a) the existing G1 `n_extract_limiter` always on;
+     - (b) G2 + `soil_negpool_fix` 1;
+     - (c) a total-extraction cap / shared cap between vascular and moss uptake;
+     - (d) explicit organic-N uptake.
+  2. Do not adopt any N1 parameter arm. X3 stays.
+  3. Run any future faster-decomposition set with `layer_n_remap_fix` 1 (+ `layer_bookkeep_fix`), to avoid the
+     restart-N anomaly.
+  4. Keep G2 off unless it is paired with `soil_negpool_fix` 1.
+  5. Decide whether the remaining 0.154 core-h of NCYCLE should test (a) / (b) as a 2-arm continuation, or close the phase.
+- Core-h: NCYCLE used 0.2956 of 0.45 (ledger total 15.6753): 8 arms x (sp 200 + tr 75). N0 and N3 used 0.
+- Figures: hg_t2_fig63 (N0 safety-net audit), hg_t2_fig64 (N1 screen).
+- Scripts: docs_src/ncycle/src. Data: docs_src/ncycle/data.

@@ -1,0 +1,6 @@
+{"run": "TC_ctl_Cp", "stage": "tr", "n": 212, "years": 75, "events_per_yr": 2.83, "skipped_month_frac_per_yr": 2.106, "by_month": {"5": 31, "6": 75, "7": 72, "8": 34}}
+{"run": "TC_b4f1_Cp", "stage": "tr", "n": 54, "years": 75, "events_per_yr": 0.72, "skipped_month_frac_per_yr": 0.439, "by_month": {"5": 1, "6": 43, "7": 2, "8": 8}}
+{"run": "T3K_proxy_tr", "stage": "tr", "n": 221, "years": 75, "events_per_yr": 2.95, "skipped_month_frac_per_yr": 2.273, "by_month": {"5": 46, "6": 75, "7": 59, "8": 41}}
+{"run": "T3K_ch4_tr", "stage": "tr", "n": 217, "years": 75, "events_per_yr": 2.89, "skipped_month_frac_per_yr": 2.223, "by_month": {"5": 43, "6": 75, "7": 62, "8": 37}}
+{"run": "NC_ref_C", "stage": "tr", "n": 221, "years": 75, "events_per_yr": 2.95, "skipped_month_frac_per_yr": 2.251, "by_month": {"5": 46, "6": 75, "7": 64, "8": 36}}
+{"run": "main", "stage": "sc", "n": 52, "years": 75, "events_per_yr": 0.69, "skipped_month_frac_per_yr": 0.654, "by_month": {"6": 5, "7": 43, "8": 4}}

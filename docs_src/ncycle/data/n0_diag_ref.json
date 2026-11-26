@@ -1,0 +1,1 @@
+{"n": 570, "reason": {"negative_pool": 570}, "pool": {"AVLN": 570}, "layer": {"3": 189, "5": 140, "2": 106, "6": 59, "4": 49, "7": 15, "0": 9, "8": 1}, "month": {"6": 200, "7": 186, "8": 111, "5": 73}, "frac_total_extraction_gt_column_avln": 0.826, "frac_layer_extraction_gt_layer_avln": 0.754, "median_sum_rtnextract_over_sum_avln0": 1.552}
