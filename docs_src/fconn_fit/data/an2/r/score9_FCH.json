@@ -1,0 +1,110 @@
+{
+ "FCH": {
+  "scored": 9,
+  "n_scored": 9,
+  "e4_12": 9,
+  "bands": {
+   "TVC:Ro": [
+    0.4025,
+    true,
+    false
+   ],
+   "HPC:Ro": [
+    0.2998,
+    true,
+    false
+   ],
+   "TLK_proxy:Ro": [
+    1.0581,
+    false,
+    true
+   ],
+   "TVC:Rm": [
+    1.312,
+    true,
+    false
+   ],
+   "HPC:Rm": [
+    1.6071,
+    true,
+    false
+   ],
+   "TLK_proxy:Rm": [
+    1.4818,
+    true,
+    false
+   ],
+   "TVC:export": [
+    0.7519,
+    true,
+    false
+   ],
+   "HPC:export": [
+    0.8382,
+    true,
+    false
+   ],
+   "TLK_proxy:export": [
+    0.6571,
+    true,
+    false
+   ],
+   "TLK_proxy:uptake": [
+    4.0637,
+    true,
+    false
+   ],
+   "TLK_proxy:netHg0": [
+    5.0031,
+    false,
+    true
+   ],
+   "TLK_proxy:winter": [
+    0.4802,
+    false,
+    true
+   ],
+   "TVC:HgDOC": [
+    0.2488,
+    true,
+    false
+   ],
+   "TVC:MayJun": [
+    0.5065,
+    true,
+    false
+   ],
+   "HPC:HgDOC": [
+    0.2695,
+    true,
+    false
+   ],
+   "HPC:MayJun": [
+    0.5129,
+    true,
+    false
+   ],
+   "TLK_proxy:HgDOC": [
+    0.7537,
+    false,
+    true
+   ],
+   "TLK_proxy:MayJun": [
+    0.7287,
+    false,
+    true
+   ]
+  },
+  "toolik_budget": {
+   "stomatal": 3.9902632456934994,
+   "soilev": 1.7571851688782085,
+   "netHg0": 5.003121256037382,
+   "winter": 0.4802415402020236,
+   "uptake": 4.063661140465669,
+   "sink0": 4.19022649234453,
+   "snowred": 1.4201833131224373,
+   "foliar": 4.03385441306328,
+   "evasion": 3.177368482000646
+  }
+ }
+}

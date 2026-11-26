@@ -2666,3 +2666,91 @@ ledgerFC.py (PHASE FCONN, S0 13.6339, cap 0.60), chainFC.sh, prodFC.sh, plots_fc
 ### 28.4 Next (each needs Elchin's approval)
 - F-P1..F-P4 per the design (b scan, refit of f_conn / b, warming, Toolik) after the Toolik carbon recalibration
   (design draft: /workspace/hg/toolik_c/TOOLIK_C_design.md). The FCONN cap has 0.3859 core-h left.
+
+## 30. FCONN F-P1..F-P4: fitting the flow-path-depth f_conn (F2) on the T3K state, 2026-11-26
+
+Approved by Elchin (widget, 3:21 PM ET): keep CMT06 as is (Toolik Hg items report-only) and run F-P1..F-P4 of
+`docs_src/FCONN_design.md` within the remaining FCONN budget (0.3859 of 0.60 core-h), local only. binFC (md5 f27a63eb,
+= feat/hg-fconn abbeb3ea), T3K model settings, Toolik from NEW copies of the k2 restart-sp (mk_fc.py) or of the T3D stage-A
+restart-eq (F-P4). No k_meth refit, no parameter or input change, nothing deleted (a first chain file with broken quoting
+was moved to `src/fconn/_aside/`; it made no dirs and ran nothing). The Toolik C screen lives on branch feat/hg-toolik-c
+(its WORK_NOTES section 29 and figs 55-56 are not on this branch).
+
+### 30.1 Method
+- F2: f(t) = clamp(f_ref (phi / 0.704)^b, 0, 1), phi = z_org / max(z_org, z_thaw), mode 1 (`hg_t2_fconn_trait 1`). f_ref is
+  `hg_f_conn` (0.582 in D4V1, replaced in the ms string by `src/fconn/kms.sh`, asserted unique).
+- Fit target: the T3K exports (THg at TVC, HPC, Toolik proxy, fen; MeHg May-Oct at TVC, HPC, fen) in log space,
+  J = sum ln(x / x_T3K)^2 (design §5).
+- Offline model (`fcfit.py`): monthly pre-retention organic export and phi of the b = 1 run, mineral export fixed. It
+  reproduced MeHg exactly (MeHg export is exactly linear in f_eff) but over-predicted THg export by 2-6 %, because the
+  mineral export also falls with f_ref. The second step (`fcfit2.py`) is a two-run secant at b = 1 (FC1, FC1R); it
+  reproduced the FCLW verification run exactly (Toolik proxy 0.7659, fen 0.8394, fen MeHg 51.64).
+- Ledger: `src/fconn/ledgerFC2.py` = 0.2141 + (total - 14.6139); the original ledgerFC.py would also count TOOLIK_C.
+
+### 30.2 F-P1: b = 1 and the f_ref rescale (full variants; 9 scored bands + MeHg 7 primaries)
+| run | b | f_ref | f_eff TVC / HPC / TLK / fen | THg export TVC / HPC / TLK / fen | MeHg exp TVC / HPC / fen | May-Jun share TVC / HPC / TLK (r-o) | Rm TVC / HPC / TLK | scored | MeHg |
+|---|---|---|---|---|---|---|---|---|---|
+| T3K | 0 | 0.582 | 0.582 all | 0.875 / 0.983 / 0.713 / 0.775 | 23.3 / 38.1 / 42.2 | 0.428 / 0.425 / 0.653 | 1.304 / 1.591 / 1.480 | 9/9 | 7/7 |
+| FC1 | 1 | 0.582 | 0.526 / 0.580 / 0.620 / 0.635 | 0.899 / 1.005 / 0.836 / 0.917 | 26.4 / 45.3 / **56.4** | 0.580 / 0.591 / 0.791 | 1.300 / 1.573 / 1.477 | 9/9 | **6/7** |
+| **FC1R (pick)** | **1** | **0.493** | 0.445 / 0.491 / 0.525 / 0.538 | 0.761 / 0.851 / 0.709 / 0.776 | 22.4 / 38.4 / 47.8 | 0.580 / 0.591 / 0.791 | 1.311 / 1.600 / 1.481 | **9/9** | **7/7** |
+| FCH (b scan) | 0.5 | 0.502 | 0.469 / 0.490 / 0.509 / 0.516 | 0.752 / 0.838 / 0.657 / 0.718 | 21.2 / 35.4 / 41.9 | 0.507 / 0.513 / 0.729 | 1.312 / 1.607 / 1.482 | 9/9 | 7/7 |
+- Ro is unchanged in every run (TVC 0.4025, HPC 0.2998: margins 0.0075 to the top and 0.0098 to the bottom of 0.29-0.41;
+  Toolik 1.058 r-o), as expected: retention moves Hg into the mineral layers below zmax.
+- b = 1 at the old f_ref (FC1) breaks the fen MeHg export ceiling (56.4 > 50): F2 raises f to 0.83 in the months with
+  phi = 1 (thaw still inside the organic layer, Oct-Jun), and the mean f_eff at the fen rises to 0.635. The rescale to 0.493 restores 7/7 with fen 47.8.
+- The secant optimum is f_ref 0.507 (J 0.0515, fen MeHg 49.1, 1.8 % below the ceiling). The pick is the verified 0.493
+  (J 0.0569): within 0.014 of the optimum and with a larger fen margin. No single f_ref brings all sites back to T3K:
+  F2 moves export from TVC / HPC (-13 %) toward Toolik (0 %). That is the shape effect of phi (Toolik phi 0.75-0.77 vs
+  TVC 0.64).
+- Hg:DOC at the pick: TVC 0.236, HPC 0.270 (goal 0.2-0.45; T3K 0.309 / 0.320), Toolik 0.777 r-o.
+- b scan. Offline, b = 0.5 fits better (J 0.029 vs 0.047) and b = 2 worse (0.105; organic May-Jun share 0.62-0.81, above
+  the 0.60 goal). The b = 0.5 run (FCH, offline f_ref 0.502) holds 9/9 and 7/7 with the THg May-Jun share nearer the goal
+  centre (0.51). Its exports sit 8-14 % under T3K because its f_ref was not secant-corrected. b = 2 was not run (offline
+  already out of the freshet goal).
+
+### 30.3 F-P2: leave-one-site-out (secant model at b = 1; verification run FCLW at the worst case)
+| held out | f_ref fitted on the rest | held-out THg export (T3K) | held-out MeHg export (T3K) | rms ln error F2 | F0 (constant f) |
+|---|---|---|---|---|---|
+| TVC | 0.4945 | 0.764 (0.875) | 22.5 (23.3) | 0.100 | 0 |
+| HPC | 0.499 | 0.862 (0.983) | 38.9 (38.1) | 0.094 | 0 |
+| Toolik (proxy + fen) | 0.533 | 0.766 / 0.839 (0.713 / 0.775) | fen **51.6** (42.2) | 0.132 | 0 |
+- Verification FCLW (b 1, f_ref 0.533): 9/9 scored, **MeHg 6/7** (fen 51.64 > 50), as the secant predicted.
+- With the design's T3K-target LOSO, the constant f transfers exactly by construction (0.582 fits every subset), so
+  "F2 no worse than constant f" fails formally. The F2 error is the site redistribution (about 10-13 % in ln). All
+  held-out THg exports and Rm stay in band; the Toolik hold-out breaks the fen MeHg ceiling by 3 %.
+- LOSO cannot show that F2 is better (design §5.4). The transfer evidence is neutral to slightly negative.
+
+### 30.4 F-P3: W6 +8 C ramp vs control (75 yr; TVC / HPC from the base 2024 state, fen from the 1975 tr state; last 20 yr)
+| | TVC ctl -> w8 | HPC ctl -> w8 | fen ctl -> w8 |
+|---|---|---|---|
+| THg export T3K | 0.803 -> 2.465 (x3.07) | 0.983 -> 1.006 (x1.02) | 0.932 -> 1.141 (x1.22) |
+| THg export F2 pick | 0.719 -> 2.064 (x2.87) | 0.903 -> 0.745 (**x0.83**) | 0.929 -> 0.881 (**x0.95**) |
+| pick w8 vs T3K w8 | -16 % | -26 % | -23 % |
+| warming-specific (ratio of ratios) | -6.5 % | -19 % | -22.5 % |
+| MeHg export w8 T3K / pick | 21.7 / 14.5 | 24.8 / 25.8 | 0.026 / 0.027 |
+F2 turns the HPC and fen warming response from a small export increase into a decrease, and damps TVC's. This is the
+deeper flow path (phi falls) of design §6; the sign is the regime question there (Striegl 2005 / Koch 2013 vs Connon
+2014), which these runs cannot settle. Ro, %MeHg and evasion are unchanged by f (as in 30.2).
+
+### 30.5 F-P4 (optional): Toolik drainage cells (T3D setup; NEW copies of the stage-A restart-eq)
+| cell | THg export T3K / pick | fen MeHg export T3K / pick | %MeHg |
+|---|---|---|---|
+| c00 poorly drained | 0.756 / 0.751 | 37.3 / 42.2 | 2.31 / 2.31 |
+| c02 well drained | 0.778 / 0.776 | 36.0 / 40.6 | 2.45 / 2.45 |
+F2 adds the same +13 % fen MeHg export at both cells (as at the k2 cell, 42.2 -> 47.8). The c02 / c00 contrast is
+unchanged (0.96), so drainage class does not interact with F2 at Toolik.
+
+![fig57](figures_hg_t2/hg_t2_fig57_fconn_fit.png)
+![fig58](figures_hg_t2/hg_t2_fig58_fconn_w6.png)
+
+### 30.6 Cost, status, decisions
+- core-h: F-P1 0.1480 (FC1 0.0494, FC1R + FCH 0.0986), F-P2 0.0495, F-P3 0.0564, F-P4 0.0283. FCONN total 0.4963 of
+  0.60. Ledger total 14.8961.
+- Adoption bar (design §7.2: 9/9, MeHg 7/7, THg balance unchanged): **FC1R meets it, so it is an adopt candidate.**
+  The Hg balance error max is 0.6-3.3e-9 at the pick (T3K 0.4-3.5e-9; an_doc HG_BALERR_max).
+  Caveats: fen MeHg export 47.8 of 50; the LOSO Toolik hold-out breaks it; TVC / HPC THg export -13 %; the THg May-Jun
+  share at TVC / HPC rises to 0.58-0.59, near the 0.60 top.
+- Not adopted here: hg_fconn_b stays 0 by default (T3K bitwise). Adoption, b = 0.5 vs 1, and any secant step for
+  b = 0.5 are Elchin's decision.
+- Scripts: src/fconn (repo copy docs_src/fconn_fit/src): kms.sh, ledgerFC2.py, runFC2.sh, chainFP1a / FP1b / FP23 / FP4,
+  fcdiag.py, fcfit.py, fcfit2.py, fcscore.sh, mk_fp4.py, an_fp4.py, figs_fp.py; results in docs_src/fconn_fit/data.
