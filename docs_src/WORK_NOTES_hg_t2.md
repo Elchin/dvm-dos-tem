@@ -2602,3 +2602,67 @@ Last 20 yr of tr (2005-2024):
   saturation signal or a separate wetland CMT. It cannot come from `drainage_class` alone.
 
 ![fig52](figures_hg_t2/hg_t2_fig52_t3_drainage.png)
+
+## 28. FCONN F-P0: flow-path-depth f_conn switch (F2), default off; unit tests and identities (2026-11-26)
+Design: `docs_src/FCONN_design.md` (copied here from /workspace/hg/fconn). **Decision (Elchin, 2026-11-26 1:25 PM ET):**
+"Build the f_conn switch with the recommended choices (F-P0 identities only now, copied Toolik restarts OK, cap 0.60
+core-h, local only)". F-P1..F-P4 (b scan, refit, warming, Toolik) wait for the Toolik carbon recalibration. Branch
+feat/hg-fconn off feat/hg-t3 @ 4cc7585f (local, not pushed). Binary bins/binFC (md5 f27a63eb). Scripts in
+~/tem-dev/hg_t2/src/fconn/: build.sh, runFC.sh (copy of runT3.sh), mk_fc.py (= mk_t3.py + the three FCONN rows),
+ledgerFC.py (PHASE FCONN, S0 13.6339, cap 0.60), chainFC.sh, prodFC.sh, plots_fc.py. **F-P0 used 0.2141 of 0.60 core-h
+(ledger total 13.8480).**
+
+### 28.1 Code (default off, bit-identical when off)
+- `hg_t2_fconn_trait` (0/1; needs hg_t2 = 1 and hg_t2_xpath = 1). The monthly flow-path share is
+  f = clamp(hg_f_conn x x^hg_fconn_b, hg_fconn_min, hg_fconn_max) instead of the constant hg_f_conn. It is applied where
+  hg_f_conn is applied now: the organic-layer overland / lateral (and with T3 closure the MeHg) export after the DOC cap;
+  the retained part goes the existing way (deep route / deep spread, booked in HG_DOWN). DOC retention is unchanged
+  (hg_doc_fconn 1).
+- `hg_fconn_mode` 1 (default): x = phi / hg_fconn_phiref, phi = z_org / max(z_org, z_thaw); z_org = top of the first
+  mineral layer, z_thaw = the month's maximum thaw depth. phi = 1 while the thaw stays in the organic layers.
+  Mode 2 (sensitivity): phi = month mean of clamp((z_org - z_wt) / z_org, 0, 1) from the daily water table (the hg_dwt
+  record, now also filled when the switch is on). Mode 3 (sensitivity): x = sin(cell slope) / sin(hg_fconn_slope_ref).
+- `hg_fconn_b` [0, 4] default 0, `hg_fconn_phiref` (0, 1] default 0.704 (pooled T3K Hg-export-weighted phi, design sec. 2),
+  `hg_fconn_min` / `hg_fconn_max` [0, 1] default 0 / 1, `hg_fconn_slope_ref` default 1.7 deg. Any hg_fconn_* key without the
+  switch, the switch without hg_t2 / xpath, min > max, or out-of-range values are parse errors.
+- b = 0 gives f = hg_f_conn exactly (pow(x, 0) = 1, no other arithmetic changes), so switch on with b = 0 is T3K bitwise.
+- Outputs (switch on only; mk_fc.py adds them): HG_FCONN (export-weighted f; plain mean when nothing left the organic
+  layers), HG_FCPHI (mean phi, or the slope ratio in mode 3), HG_RETAIN (Hg retained on the flow path, part of HG_DOWN).
+- Files: include/HgTracer.h (params, parse, validation, Flux wt_on / d_wt / slope, Acc fc*, fconn_phi / fconn_eff,
+  diss_transport_), src/Cohort.cpp (water-table record and slope into the Flux), src/Runner.cpp (outputs),
+  config/output_spec.csv (3 rows, off by default).
+
+### 28.2 Unit tests (4 new; 589/589 test cases, the same 8 known non-Hg xfail assertions as before)
+1. Parse: defaults, dependencies (needs the switch / hg_t2 / xpath), ranges, min > max.
+2. phi and f: thaw inside the organic layers or frozen from the top gives phi = 1; z_org / z_thaw otherwise (0.15 / 0.25,
+   0.15 / 0.35); b = 0 returns f_conn bitwise for any phi; b = 1 linear in phi / phiref; clamp at max and min; mode 2 water
+   table (half the days at the surface, half at z_org gives 0.5; no water-table feed gives 1); mode 3 slope ratio.
+3. Identity: switch on with b = 0 == off, bitwise, for T2 dissolved + deep route (modes 1, 2, 3) and for T3 closure with
+   MeHg transport (same_state); diagnostics only when on (fcw = f_conn x fcn, fcretain > 0).
+4. b = 1: deeper thaw lowers f (export down, HG_DOWN up, retention booked); 600 random months across all three modes
+   with T3 closure and deep spread conserve mass (balance < 1e-8 relative), no negative pools.
+
+### 28.3 Identity runs (binFC vs the T3K runs of binT3; cmp_m5.py, every common variable, bitwise)
+| run | settings | TVC sp / main | HPC sp / main | Toolik proxy sp / tr | Toolik fen sp / tr |
+|---|---|---|---|---|---|
+| FCA0 | T3K, switch absent | 0 / 0 diffs | 0 / 0 | 0 / 0 | 0 / 0 |
+| FCA1 | T3K + hg_t2_fconn_trait 1 (mode 1, b = 0) | 0 / 0 (+3 new files) | 0 / 0 | 0 / 0 | 0 / 0 |
+| FCA2 | T3K + switch, mode 2, b = 0 explicit | 0 / 0 (+3 new files) | 0 / 0 | 0 / 0 | 0 / 0 |
+| FCP | Hg off, 8-case prod vs binR (out/R0P_B) | RESULT: PASS | | | |
+
+- Toolik runs use new copies of the k2 restart-sp (mk_fc.py copies restart_in into each new sp dir); no original
+  restart was written to or reused.
+- Consistency of the new diagnostics (FCA1, last 35 yr): HG_FCONN = 0.582 within 4e-16 every month; HG_RETAIN /
+  (HG_RETAIN + HG_ORGEXP) = 0.418 = 1 - f_conn at TVC, HPC, Toolik proxy and fen (retained 0.448 / 0.582 / 0.379 / 0.408
+  ug/m2/yr).
+- Diagnostic phi (fig 54): mode 1 JJAS mean 0.60 (TVC), 0.62 (HPC), 0.59 (Toolik proxy and fen); phi = 1 from October to
+  May. Mode 2 JJAS: 0.18 / 0.18 / 0.44 / 0.44. So mode 2 with the mode-1 phiref would cut f at TVC / HPC by about 4x in
+  summer; it needs its own phiref (F-P1 item). The dashed lines in fig 54 are the f that b = 1 would give
+  (arithmetic on the b = 0 diagnostics, not a run).
+
+![fig53](figures_hg_t2/hg_t2_fig53_fconn_identity.png)
+![fig54](figures_hg_t2/hg_t2_fig54_fconn_phi.png)
+
+### 28.4 Next (each needs Elchin's approval)
+- F-P1..F-P4 per the design (b scan, refit of f_conn / b, warming, Toolik) after the Toolik carbon recalibration
+  (design draft: /workspace/hg/toolik_c/TOOLIK_C_design.md). The FCONN cap has 0.3859 core-h left.

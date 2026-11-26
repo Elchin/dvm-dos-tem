@@ -795,6 +795,10 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
       }
     }
     ft.year = hg_cal_year(yrcnt, stage);   // T2 phase 6b (thaw_track)
+    if (md->hg.t2_fconn_trait == 1) {   // FCONN F2: daily water table (mode 2) and cell slope (mode 3)
+      ft.wt_on = 1; for (int id = 0; id < std::min(ft.nd, 31); id++) { ft.d_wt[id] = hg_dwt[id]; }
+      ft.slope = std::isfinite(cd.cell_slope) ? cd.cell_slope : 0.0;
+    }
     if (md->hg.t2_doc == 1 && md->hg.t2_diss == 1) {   // DOC step 1: diagnostic DOC of the month (C unchanged); concentrations for the Kd
       hgtr::doc_geom(hgdoc, hg_a, currmind);
       const bool dump = (md->hg.doc_dump == 1 && (stage == "tr-run" || stage == "sc-run"));
@@ -1454,7 +1458,7 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
     if (md->hg.tracer == 1 && md->hg.t2 == 1 && md->hg.t2_diss == 1 && id >= 0 && id < 31) {   // T2 phase 2: Hg-only copy
       for (int il = 0; il < std::min(cd.m_soil.numsl, MAX_SOI_LAY); il++) { hg_dliq[id][il] = edall->d_sois.liq[il]; hg_dice[id][il] = edall->d_sois.ice[il]; }
       for (int il = std::min(cd.m_soil.numsl, MAX_SOI_LAY); il < MAX_SOI_LAY; il++) { hg_dliq[id][il] = 0.0; hg_dice[id][il] = 0.0; }
-      if (md->hg.t2_mehg_frzd == 1 || md->hg.t2_mehg_satd == 1 || md->hg.t2_doc == 1) {   // phase M3/M4 (and DOC step 1): daily layer T (and water table) for the daily factors (Hg-only copy)
+      if (md->hg.t2_mehg_frzd == 1 || md->hg.t2_mehg_satd == 1 || md->hg.t2_doc == 1 || md->hg.t2_fconn_trait == 1) {   // phase M3/M4 (and DOC step 1, FCONN mode 2): daily layer T (and water table) for the daily factors (Hg-only copy)
         hg_dwt[id] = edall->d_sois.watertab;
         for (int il = 0; il < MAX_SOI_LAY; il++) { hg_dts[id][il] = (il < std::min(cd.m_soil.numsl, MAX_SOI_LAY) && std::isfinite(edall->d_sois.ts[il])) ? edall->d_sois.ts[il] : 0.0; }
         hg_dnd = id + 1;

@@ -2296,3 +2296,103 @@ TEST_CASE("T3 mehg_month: closure substrate THg - MeHg; class factor scales prod
   CHECK(s5.mehg_prodl[0] < s4.mehg_prodl[0]); CHECK(s5.mehg_prodl[5] > s4.mehg_prodl[5]);
   std::remove(T2DEP);
 }
+
+// ---- FCONN F2 (docs_src/FCONN_design.md; WORK_NOTES_hg_t2 section 28): flow-path share from the flow-path depth ----
+namespace {
+hgtr::Params fcparams() {   // T2 dissolved + xpath + deep route (as the preset), no sorption / mixing during the month
+  hgtr::Params p = t2dparams(); p.d_cryo = 0; p.d_bio = 0; p.tau_sorb = 1e5; p.t2_xpath = 1; p.f_conn = 0.582;
+  p.t2_deeproute = 1; p.f_deep = 1.0; p.z_deep = 0.3; return p;
+}
+hgtr::State fcrun(const hgtr::Params& q, const hgtr::Snap& a, const hgtr::Flux& t) {
+  hgtr::State s; hgtr::initialize(q, s, a); for (int l = 0; l < a.nsl; l++) { s.diss[l] = 0.5 * s.soil[l]; s.soil[l] *= 0.5; }
+  s.h_init = s.total(); hgtr::step(q, s, a, a, t); return s;
+}
+}
+
+TEST_CASE("FCONN parse: default off; hg_fconn_* need hg_t2_fconn_trait; the switch needs hg_t2 and hg_t2_xpath; ranges") {
+  hgtr::Params p0; CHECK(p0.t2_fconn_trait == 0); CHECK(p0.fconn_mode == 1); CHECK(p0.fconn_b == 0.0); CHECK(p0.fconn_phiref == 0.704);
+  CHECK(p0.fconn_min == 0.0); CHECK(p0.fconn_max == 1.0); CHECK(p0.fconn_slope_ref == 1.7);
+  (void)t2params();   // writes the T2DEP deposition file
+  Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_t2"] = 1; m["hg_dep_file"] = T2DEP; hgtr::Params r;
+  REQUIRE(hgtr::parse(m, r) == ""); CHECK(r.t2_fconn_trait == 0); CHECK(r.t2_xpath == 1);   // preset: xpath on
+  Json::Value a = m; a["hg_t2_fconn_trait"] = 1; REQUIRE(hgtr::parse(a, r) == ""); CHECK(r.t2_fconn_trait == 1); CHECK(r.fconn_b == 0.0);
+  Json::Value b = m; b["hg_fconn_b"] = 1.0; CHECK(hgtr::parse(b, r) != "");               // needs the switch
+  Json::Value b2 = m; b2["hg_fconn_mode"] = 2; CHECK(hgtr::parse(b2, r) != "");
+  Json::Value c = a; c["hg_t2_xpath"] = 0; CHECK(hgtr::parse(c, r) != "");                // needs xpath
+  Json::Value c2 = ms0(); c2["hg_tracer"] = 1; c2["hg_t2_fconn_trait"] = 1; CHECK(hgtr::parse(c2, r) != "");   // needs hg_t2
+  Json::Value d = a; d["hg_fconn_b"] = 1.0; d["hg_fconn_mode"] = 3; d["hg_fconn_slope_ref"] = 2.0; d["hg_fconn_min"] = 0.1; d["hg_fconn_max"] = 0.9;
+  REQUIRE(hgtr::parse(d, r) == ""); CHECK(r.fconn_b == 1.0); CHECK(r.fconn_mode == 3); CHECK(r.fconn_min == 0.1); CHECK(r.fconn_max == 0.9);
+  Json::Value e = a; e["hg_fconn_min"] = 0.8; e["hg_fconn_max"] = 0.5; CHECK(hgtr::parse(e, r) != "");
+  Json::Value e2 = a; e2["hg_fconn_b"] = 5.0; CHECK(hgtr::parse(e2, r) != "");
+  Json::Value e3 = a; e3["hg_fconn_mode"] = 4; CHECK(hgtr::parse(e3, r) != "");
+  Json::Value e4 = a; e4["hg_fconn_phiref"] = 0.0; CHECK(hgtr::parse(e4, r) != "");
+  std::remove(T2DEP);
+}
+
+TEST_CASE("FCONN phi and f: thaw path, water table, slope ratio; b = 0 gives exactly hg_f_conn; clamp") {
+  hgtr::Params p = fcparams(); p.t2_fconn_trait = 1;
+  hgtr::Snap a = column(5);   // organic 3 x 0.05 m (z_org 0.15), mineral 2 x 0.1 m; first mineral layer lm = 3
+  hgtr::Flux all = dflux(5, 10, 2.0, 6.0, 1.0, 20.0), org = dflux(5, 10, 2.0, 6.0, 1.0, 20.0, 3), one = dflux(5, 10, 2.0, 6.0, 1.0, 20.0, 4);
+  CHECK(hgtr::fconn_phi(p, a, org, 3) == 1.0);                                         // thaw within the organic layers
+  CHECK(hgtr::fconn_phi(p, a, one, 3) == doctest::Approx(0.15 / 0.25).epsilon(1e-14));
+  CHECK(hgtr::fconn_phi(p, a, all, 3) == doctest::Approx(0.15 / 0.35).epsilon(1e-14));
+  hgtr::Flux fr = dflux(5, 10, 2.0, 6.0, 1.0, 20.0, 0); CHECK(hgtr::fconn_phi(p, a, fr, 3) == 1.0);   // frozen from the top
+  for (double ph : {0.0, 0.3, 0.704, 1.0, 1.7}) { CHECK(hgtr::fconn_eff(p, ph) == p.f_conn); }           // b = 0: bitwise f_conn
+  p.fconn_b = 1.0; CHECK(hgtr::fconn_eff(p, 0.704) == doctest::Approx(0.582).epsilon(1e-14));
+  CHECK(hgtr::fconn_eff(p, 0.352) == doctest::Approx(0.291).epsilon(1e-14)); CHECK(hgtr::fconn_eff(p, 1.0) == doctest::Approx(0.582 / 0.704).epsilon(1e-14));
+  p.fconn_b = 4.0; CHECK(hgtr::fconn_eff(p, 1.0) == 1.0);                              // clamp at hg_fconn_max
+  p.fconn_min = 0.2; CHECK(hgtr::fconn_eff(p, 0.1) == 0.2);
+  hgtr::Params w = p; w.fconn_mode = 2; hgtr::Flux t = all; t.wt_on = 1;
+  for (int d = 0; d < 10; d++) { t.d_wt[d] = (d < 5) ? 0.0 : 0.15; }                   // half the days saturated to the top, half at z_org
+  CHECK(hgtr::fconn_phi(w, a, t, 3) == doctest::Approx(0.5).epsilon(1e-14));
+  t.wt_on = 0; CHECK(hgtr::fconn_phi(w, a, t, 3) == 1.0);                              // no water-table feed: phi 1
+  hgtr::Params s3 = p; s3.fconn_mode = 3; hgtr::Flux sl = all; sl.slope = 1.7; CHECK(hgtr::fconn_phi(s3, a, sl, 3) == doctest::Approx(1.0).epsilon(1e-14));
+  sl.slope = 0.85; CHECK(hgtr::fconn_phi(s3, a, sl, 3) == doctest::Approx(std::sin(0.85 * 3.14159265358979323846 / 180) / std::sin(1.7 * 3.14159265358979323846 / 180)).epsilon(1e-13));
+  s3.fconn_b = 1.0; s3.fconn_min = 0.0; CHECK(hgtr::fconn_eff(s3, 0.5) == doctest::Approx(0.291).epsilon(1e-14));   // mode 3: no phiref
+}
+
+TEST_CASE("FCONN identity: switch on with b = 0 == off bitwise (T2 dissolved and T3 closure + MeHg transport); diagnostics only when on") {
+  hgtr::Snap a = column(6); hgtr::Flux t = dflux(6, 10, 2.0, 6.0, 1.0, 20.0, 4);
+  { hgtr::Params p = fcparams(); hgtr::Params q = p; q.t2_fconn_trait = 1;
+    hgtr::State s0 = fcrun(p, a, t), s1 = fcrun(q, a, t);
+    for (int l = 0; l < MAX_SOI_LAY; l++) { CHECK(s1.diss[l] == s0.diss[l]); CHECK(s1.soil[l] == s0.soil[l]); }
+    CHECK(s1.m.export_ == s0.m.export_); CHECK(s1.m.down == s0.m.down); CHECK(s1.m.orgexp == s0.m.orgexp);
+    CHECK(s0.m.fcmon == 0.0); CHECK(s0.m.fcn == 0.0); CHECK(s1.m.fcmon == 1.0); CHECK(s1.m.fcsum == p.f_conn);
+    CHECK(s1.m.fcw == doctest::Approx(p.f_conn * s1.m.fcn).epsilon(1e-14)); CHECK(s1.m.fcretain > 0.0);
+    for (int m : {2, 3}) { hgtr::Params q2 = q; q2.fconn_mode = m; hgtr::Flux t2 = t; t2.wt_on = 1; t2.slope = 0.9; for (int d = 0; d < 10; d++) t2.d_wt[d] = 0.1;
+      hgtr::State s2 = fcrun(q2, a, t2), s3 = fcrun(p, a, t2);
+      for (int l = 0; l < MAX_SOI_LAY; l++) { CHECK(s2.diss[l] == s3.diss[l]); } CHECK(s2.m.export_ == s3.m.export_); } }
+  { hgtr::Params p = t3params(); p.t3 = 1; p.t3_closure = 1; p.t2_xpath = 1; p.f_conn = 0.582; p.t2_deeproute = 1; p.z_deep = 0.3;
+    hgtr::Params q = p; q.t2_fconn_trait = 1;
+    hgtr::State s0 = t3state(p, a), s1 = s0; s0.cmt = 6; s1.cmt = 6;
+    hgtr::step(p, s0, a, a, t); hgtr::step(q, s1, a, a, t);
+    CHECK(same_state(s0, s1)); CHECK(s1.m.down == s0.m.down); CHECK(s1.m.fcretain > 0.0); }
+  std::remove(T2DEP);
+}
+
+TEST_CASE("FCONN F2 b = 1: deeper thaw retains more (export down, HG_DOWN up), retained Hg booked; balance to roundoff; random months") {
+  hgtr::Params p = fcparams(); p.t2_fconn_trait = 1; p.fconn_b = 1.0;
+  hgtr::Snap a = column(6);
+  hgtr::Flux sh = dflux(6, 10, 2.0, 6.0, 1.0, 20.0, 3), dp = dflux(6, 10, 2.0, 6.0, 1.0, 20.0);   // thaw 0.15 m (phi 1) vs whole column (phi 0.15/0.45)
+  hgtr::State s1 = fcrun(p, a, sh), s2 = fcrun(p, a, dp);
+  CHECK(s1.m.fcsum == doctest::Approx(0.582 / 0.704).epsilon(1e-14)); CHECK(s2.m.fcsum == doctest::Approx(0.582 * (0.15 / 0.45) / 0.704).epsilon(1e-13));
+  hgtr::Params c = fcparams(); hgtr::State r2 = fcrun(c, a, dp);   // constant f_conn, same flows
+  CHECK(s2.m.export_ < r2.m.export_); CHECK(s2.m.down > r2.m.down);
+  CHECK(s2.m.fcretain > 0.0); CHECK(s2.m.down >= s2.m.fcretain); CHECK(s2.m.fcw == doctest::Approx(s2.m.fcsum * s2.m.fcn).epsilon(1e-13));
+  CHECK(std::fabs(s1.balance_error()) < 1e-13 * s1.total()); CHECK(std::fabs(s2.balance_error()) < 1e-13 * s2.total());
+  std::mt19937 rng(71); std::uniform_real_distribution<double> U(0.0, 1.0);
+  hgtr::Params q = t3params(); q.t3 = 1; q.t3_closure = 1; q.t2_xpath = 1; q.f_conn = 0.582; q.t2_deeproute = 1; q.t2_deepspread = 1; q.z_deep = 0.3;
+  q.t2_fconn_trait = 1; q.fconn_b = 1.5;
+  hgtr::State s = t3state(q, a); s.cmt = 6;
+  for (int it = 0; it < 600; it++) {
+    q.fconn_mode = 1 + it % 3;
+    hgtr::Flux t = dflux(6, 30, 20 * U(rng), 10 * U(rng), 3 * U(rng), 5 + 40 * U(rng), int(U(rng) * 7));
+    t.wt_on = 1; t.slope = 2 * U(rng); for (int d = 0; d < 30; d++) t.d_wt[d] = 0.4 * U(rng);
+    hgtr::step(q, s, a, a, t);
+    if (it % 12 == 11) { s.m.clear(); }
+  }
+  CHECK(std::fabs(s.balance_error()) < 1e-8 * std::fmax(1.0, s.total()));
+  for (int l = 0; l < MAX_SOI_LAY; l++) { CHECK(s.soil[l] >= 0.0); CHECK(s.diss[l] >= 0.0); CHECK(s.mehg[l] >= 0.0); }
+  CHECK(s.cum.fcretain > 0.0); CHECK(s.cum.fcmon == 600.0);
+  std::remove(T2DEP);
+}

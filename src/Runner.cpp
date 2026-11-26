@@ -2857,6 +2857,13 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
         scalar("MEHG_DEMETH", h.mehg_dem_m, h.mehg_dem_y);
         scalar("HG_T3RED", h.m.t3red, h.y.t3red);
       }
+      if (md.hg.t2_fconn_trait == 1) {   // FCONN F2 diagnostics
+        auto fw = [](const hgtr::Acc& a) { return (a.fcn > 0.0) ? a.fcw / a.fcn : ((a.fcmon > 0.0) ? a.fcsum / a.fcmon : 0.0); };
+        auto fp = [](const hgtr::Acc& a) { return (a.fcmon > 0.0) ? a.fcphi / a.fcmon : 0.0; };
+        scalar("HG_FCONN", fw(h.m), fw(h.y));
+        scalar("HG_FCPHI", fp(h.m), fp(h.y));
+        scalar("HG_RETAIN", h.m.fcretain, h.y.fcretain);
+      }
       scalar("HG_BALERR", h.balance_error(), h.balance_error());
     }
   }

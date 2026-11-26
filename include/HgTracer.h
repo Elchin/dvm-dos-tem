@@ -205,6 +205,17 @@
 //   Outputs: HG_SOILEV0 (today's law), HG_EVPESC (decay-weighted P), HG_EVPESCL (P by layer = soil-air Hg(0) / GEM of a
 //   source-free column, by reciprocity). Coefficients from water, ice, T and geometry only: the step stays affine.
 //   All new coefficients come from water, snow, geometry and type only: the step stays affine and exactly conservative.
+// FCONN F2 (docs_src/FCONN_design.md, WORK_NOTES_hg_t2 section 28), default off (bit-identical); needs hg_t2 = 1, hg_t2_xpath = 1:
+//   hg_t2_fconn_trait = 1: the flow-path share of the month is f = clamp(hg_f_conn x x^hg_fconn_b, hg_fconn_min, hg_fconn_max)
+//   instead of the constant hg_f_conn (hg_fconn_b 0, the default, gives f = hg_f_conn exactly, i.e. the T3K model bitwise).
+//   hg_fconn_mode 1 (flow-path depth): x = phi / hg_fconn_phiref, phi = z_org / max(z_org, z_thaw): z_org = top of the first
+//     mineral layer, z_thaw = thaw_depth() (monthly maximum of the daily thaw depth); phi = 1 while the thaw stays in the
+//     organic layers (organic-rich flow paths: MacLean et al. 1999, Petrone et al. 2006, Quinton & Marsh 1999, Koch et al. 2013).
+//   mode 2 (sensitivity): phi = month mean of clamp((z_org - z_wt) / z_org, 0, 1), the saturated share of the organic layers
+//     (daily water table, Flux::d_wt); x = phi / hg_fconn_phiref.
+//   mode 3 (sensitivity): x = sin(cell slope) / sin(hg_fconn_slope_ref) (static; slope already drives Richards lateral drainage).
+//   Outputs (switch on only): HG_FCONN (export-weighted f of the month / year; plain mean when nothing left the organic
+//   layers), HG_FCPHI (mean phi or x), HG_RETAIN (Hg retained on the flow path, part of HG_DOWN). Geometry / water only: affine.
 // T2 phase 5c (docs_src/HG_T2_design.md section 20, WORK_NOTES_hg_t2 section 8), needs hg_t2_xpath = 1:
 //   hg_t2_deeproute = 1: the share hg_f_deep of the Hg retained on the flow path (1 - hg_f_conn of the organic-layer
 //     overland / lateral / melt-overland export) goes to the dissolved pool of the layer containing depth hg_z_deep (m)
@@ -425,6 +436,13 @@ struct Params {
   double t3_so4_ks = 0.1, t3_so4_ki = 1.6, t3_so4_sref = 0.1;   // hg_t3_so4_ks / _ki / _sref (mM; optimum sqrt(Ks Ki) 0.4 mM)
   std::vector<int> t3_cls_cmt; std::vector<double> t3_cls_g;      // hg_t3_class {"<cmt>": g} (T8): methylation factor by CMT
   std::vector<int> t3_so4_cmt; std::vector<double> t3_so4_s;      // hg_t3_so4_class {"<cmt>": S (mM)} (default S_ref)
+  // ---- FCONN F2 (docs_src/FCONN_design.md): flow-path share from site / state traits; default off (see the header comment)
+  int    t2_fconn_trait = 0;    // hg_t2_fconn_trait (needs hg_t2 = 1, hg_t2_xpath = 1)
+  int    fconn_mode = 1;        // hg_fconn_mode: 1 thaw-path phi, 2 water-table phi, 3 static slope ratio
+  double fconn_b = 0.0;         // hg_fconn_b: exponent (0 = constant hg_f_conn, bitwise)
+  double fconn_phiref = 0.704;  // hg_fconn_phiref: reference phi (pooled T3K Hg-export-weighted phi, FCONN_design.md section 2)
+  double fconn_min = 0.0, fconn_max = 1.0;   // hg_fconn_min / hg_fconn_max: clamp of f
+  double fconn_slope_ref = 1.7; // hg_fconn_slope_ref (deg, mode 3; TVC / HPC slopes 1.72 / 1.64)
   bool   dep_comp    = false; // the deposition file has components (hg2_wet / hg2_dry / hg0_soil columns)
   std::vector<double> dep_w, dep_d2, dep_d0, dep_s0;   // components per row (ug/m2/yr)
 };
@@ -590,7 +608,9 @@ inline std::string parse(const Json::Value& ms, Params& p) {
             {"hg_ev_dref", &p.ev_dref, 1e-6, 1}, {"hg_ev_q10", &p.ev_q10, 1, 20}, {"hg_ev_tref", &p.ev_tref, -50, 50},
             {"hg_ev_lref", &p.ev_lref, 1e-3, 10}, {"hg_ev_d0", &p.ev_d0, 1e-7, 1e-3}, {"hg_ev_dwh", &p.ev_dwh, 0, 1e-6},
             {"hg_t3_dlogkd_mehg", &p.t3_dlogkd_mehg, -3, 1}, {"hg_t3_fred", &p.t3_fred, 0, 1}, {"hg_t3_wavail", &p.t3_wavail, 0, 1},
-            {"hg_t3_so4_ks", &p.t3_so4_ks, 1e-4, 100}, {"hg_t3_so4_ki", &p.t3_so4_ki, 1e-4, 100}, {"hg_t3_so4_sref", &p.t3_so4_sref, 1e-4, 100}};
+            {"hg_t3_so4_ks", &p.t3_so4_ks, 1e-4, 100}, {"hg_t3_so4_ki", &p.t3_so4_ki, 1e-4, 100}, {"hg_t3_so4_sref", &p.t3_so4_sref, 1e-4, 100},
+            {"hg_fconn_b", &p.fconn_b, 0, 4}, {"hg_fconn_phiref", &p.fconn_phiref, 1e-6, 1}, {"hg_fconn_min", &p.fconn_min, 0, 1},
+            {"hg_fconn_max", &p.fconn_max, 0, 1}, {"hg_fconn_slope_ref", &p.fconn_slope_ref, 1e-3, 89}};
   struct I { const char* k; int* v; int lo, hi; };
   I is[] = {{"hg_tracer", &p.tracer, 0, 1}, {"hg_mehg", &p.mehg, 0, 1}, {"hg_mehg_driver", &p.mehg_driver, 0, 1},
             {"hg_spinup", &p.spinup, 0, 1}, {"hg_transport", &p.transport, 0, 1}, {"hg_spinup_cycle", &p.spinup_cycle, 1, 50}, {"hg_spinup_closure", &p.spinup_closure, 0, 2}, {"hg_tr_year0", &p.tr_year0, -100000, 100000},
@@ -611,7 +631,8 @@ inline std::string parse(const Json::Value& ms, Params& p) {
             {"hg_t2_doc_hglim", &p.t2_doc_hglim, 0, 1}, {"hg_doc_capmoss", &p.doc_capmoss, 0, 1},
             {"hg_t2_ev_light", &p.t2_ev_light, 0, 1}, {"hg_t2_ev_air", &p.t2_ev_air, 0, 1},
             {"hg_t2_ev_diff", &p.t2_ev_diff, 0, 1}, {"hg_ev_tort", &p.ev_tort, 0, 1}, {"hg_t2_ev_diff_thaw", &p.t2_ev_diff_thaw, 0, 1},
-            {"hg_t3", &p.t3, 0, 1}, {"hg_t3_closure", &p.t3_closure, 0, 1}, {"hg_t3_so4", &p.t3_so4, 0, 1}};
+            {"hg_t3", &p.t3, 0, 1}, {"hg_t3_closure", &p.t3_closure, 0, 1}, {"hg_t3_so4", &p.t3_so4, 0, 1},
+            {"hg_t2_fconn_trait", &p.t2_fconn_trait, 0, 1}, {"hg_fconn_mode", &p.fconn_mode, 1, 3}};
   for (const std::string& key : ms.getMemberNames()) {
     if (key.rfind("hg_", 0) != 0) { continue; }
     bool known = false;
@@ -725,6 +746,13 @@ inline std::string parse(const Json::Value& ms, Params& p) {
   if (p.t2_ev_diff == 1 && p.t2_ev_air == 1) { return "model_settings.hg_t2_ev_diff and hg_t2_ev_air exclude each other"; }
   if (p.t2_ev_diff_thaw == 1 && !(p.t2_ev_diff == 1 && p.t2_thawrel == 1)) { return "model_settings.hg_t2_ev_diff_thaw = 1 needs hg_t2_ev_diff = 1 and hg_t2_thawrel = 1"; }
   if (p.t2_ev_diff_thaw == 1 && p.t2_thaw_evz > 0.0) { return "model_settings.hg_t2_ev_diff_thaw and hg_t2_thaw_evz > 0 exclude each other"; }
+  {   // FCONN F2
+    const bool any = (ms.isMember("hg_fconn_mode") || ms.isMember("hg_fconn_b") || ms.isMember("hg_fconn_phiref") || ms.isMember("hg_fconn_min")
+                      || ms.isMember("hg_fconn_max") || ms.isMember("hg_fconn_slope_ref"));
+    if (any && p.t2_fconn_trait != 1) { return "model_settings.hg_fconn_* settings need hg_t2_fconn_trait = 1"; }
+    if (p.t2_fconn_trait == 1 && !(p.t2 == 1 && p.t2_xpath == 1)) { return "model_settings.hg_t2_fconn_trait = 1 needs hg_t2 = 1 and hg_t2_xpath = 1"; }
+    if (p.fconn_min > p.fconn_max) { return "model_settings.hg_fconn_min must be <= hg_fconn_max"; }
+  }
   {   // T3
     const bool any = (p.t3_closure != 0 || p.t3_dlogkd_mehg != 0.0 || p.t3_fred != 0.0 || p.t3_wavail != 0.0 || p.t3_so4 != 0
                       || !p.t3_cls_cmt.empty() || !p.t3_so4_cmt.empty() || ms.isMember("hg_t3_so4_ks") || ms.isMember("hg_t3_so4_ki")
@@ -795,6 +823,9 @@ struct Flux {
   int    dhg_on = 0;                        // DOC step 2 (hg_t2_doc_hglim = 1, transport step): dfl set
   double gtrans = 1.0;                      // R (hg_t2_ev_light, BGC step): vascular-canopy ground transmission (-)
   DocFlow dfl;                              // DOC step 2: the day's DOC fluxes by layer
+  int    wt_on = 0;                         // FCONN mode 2 (transport step): d_wt set
+  double d_wt[31] = {};                     // FCONN mode 2: the day's water table depth (m)
+  double slope = 0.0;                       // FCONN mode 3: cell slope (deg)
 };
 
 struct Acc {
@@ -812,6 +843,8 @@ struct Acc {
   double soilev0 = 0, gtrans = 0;   // R: re-emission with G = 1 (diagnostic), ground transmission (sum of monthly values)
   double pw = 0, pn = 0;   // B: decay-weighted escape probability sum(decomp x P) / sum(decomp) of thawed layers (diagnostic)
   double t3red = 0;   // T3 (hg_t3_fred): Hg(0) from the reductive demethylation share that evades (part of evasion and soilev)
+  double fcretain = 0, fcw = 0, fcn = 0, fcsum = 0, fcphi = 0, fcmon = 0;   // FCONN (switch on only): retained Hg, sum f x organic export
+                                                                            // before retention, that export, sum of the months' f / phi, months
   void clear() { *this = Acc(); }
   void add(const Acc& o) {
     uptake += o.uptake; dep += o.dep; evasion += o.evasion; export_ += o.export_; fire += o.fire;
@@ -823,6 +856,7 @@ struct Acc {
     thawev += o.thawev; thawex += o.thawex;
     orgexp += o.orgexp; doccap += o.doccap; soilev0 += o.soilev0; gtrans += o.gtrans; pw += o.pw; pn += o.pn;
     t3red += o.t3red;
+    fcretain += o.fcretain; fcw += o.fcw; fcn += o.fcn; fcsum += o.fcsum; fcphi += o.fcphi; fcmon += o.fcmon;
   }
   double net() const { return uptake + dep - evasion - export_ - fire + spin; }   // spin: spin-up jump
 };
@@ -1132,6 +1166,28 @@ inline void thaw_track(const Params& p, State& s, const Snap& b, const Flux& f) 
   if (f.year <= p.thaw_ref_year) { s.zpf = std::fmax(s.zpf, z); }
 }
 
+// FCONN F2: phi of the month (mode 1 thaw path, 2 water table) or the slope ratio (mode 3); lm = first mineral layer (> 0)
+inline double fconn_phi(const Params& p, const Snap& b, const Flux& f, int lm) {
+  if (p.fconn_mode == 3) {
+    const double r = std::sin(p.fconn_slope_ref * 3.14159265358979323846 / 180.0);
+    return (r > 0.0) ? std::sin(std::fmax(0.0, std::fmin(89.0, f.slope)) * 3.14159265358979323846 / 180.0) / r : 1.0;
+  }
+  double zo = 0.0; for (int l = 0; l < std::min(lm, MAX_SOI_LAY); l++) { zo += std::fmax(0.0, b.dz[l]); }
+  if (!(zo > 0.0)) { return 1.0; }
+  if (p.fconn_mode == 2) {
+    const int nd = std::min(31, std::max(0, f.nd)); double a = 0.0; int n = 0;
+    if (f.wt_on == 1) { for (int d = 0; d < nd; d++) { if (std::isfinite(f.d_wt[d])) { a += std::fmax(0.0, std::fmin(1.0, (zo - f.d_wt[d]) / zo)); n++; } } }
+    return (n > 0) ? a / n : 1.0;
+  }
+  const double zt = thaw_depth(b, f);
+  return (zt <= zo) ? 1.0 : zo / zt;
+}
+// FCONN F2: the month's flow-path share (b = 0: exactly p.f_conn)
+inline double fconn_eff(const Params& p, double phi) {
+  const double x = (p.fconn_mode == 3) ? phi : phi / p.fconn_phiref;
+  return std::fmin(p.fconn_max, std::fmax(p.fconn_min, p.f_conn * std::pow(std::fmax(0.0, x), p.fconn_b)));
+}
+
 // T2 phase 2: daily sorption, overland / lateral / vertical transport of the dissolved Hg, then monthly mixing (see top).
 // T3 methylation rate factor of a CMT: g_class (hg_t3_class) x f_SO4 (hg_t3_so4); exactly 1 at the defaults
 inline double t3_so4_raw(const Params& p, double S) { return (S / (p.t3_so4_ks + S)) * (p.t3_so4_ki / (p.t3_so4_ki + S)); }
@@ -1159,7 +1215,9 @@ inline void diss_transport_(const Params& p, State& s, const Snap& b, const Flux
   const double ks = 1.0 - std::exp(-1.0 / p.tau_sorb);
   // phase 5b (hg_t2_xpath): first mineral layer (receives the flow-path retention), share reaching the stream
   int lm = -1; for (int l = 0; l < nb; l++) { if (is_mineral(b.type[l])) { lm = l; break; } }
-  const double fcx = (p.t2_xpath == 1 && lm > 0) ? p.f_conn : 1.0;
+  double fcx = (p.t2_xpath == 1 && lm > 0) ? p.f_conn : 1.0;
+  const bool fct = (p.t2_fconn_trait == 1 && p.t2_xpath == 1 && lm > 0);   // FCONN F2
+  if (fct) { const double ph = fconn_phi(p, b, f, lm); fcx = fconn_eff(p, ph); acc.fcsum += fcx; acc.fcphi += ph; acc.fcmon += 1.0; }
   double M[MAX_SOI_LAY] = {}, ztop[MAX_SOI_LAY] = {};
   { double z = 0.0;
     for (int l = 0; l < nb; l++) {
@@ -1326,8 +1384,9 @@ inline void diss_transport_(const Params& p, State& s, const Snap& b, const Flux
       if (mt) { s.mehg[l] -= mov[l] + mot[l] + mla[l]; if (s.mehg[l] < 0.0) { s.mehg[l] = 0.0; } }
       if (fcx < 1.0 && l < lm) {   // phase 5b: organic-layer export, the share 1 - f_conn retained on the flow path
         const double ro = ov[l] * (1.0 - fcx), rl = lat[l] * (1.0 - fcx);
+        if (fct) { const double x0 = ov[l] + lat[l] + (cl ? mov[l] + mla[l] : 0.0); acc.fcn += x0; acc.fcw += fcx * x0; acc.fcretain += ro + rl; }   // FCONN
         ov[l] -= ro; lat[l] -= rl; retain(ro + rl);
-        if (mt) { const double mr = (mov[l] + mla[l]) * (1.0 - fcx); mov[l] *= fcx; mla[l] *= fcx; retain_m(mr); }
+        if (mt) { const double mr = (mov[l] + mla[l]) * (1.0 - fcx); mov[l] *= fcx; mla[l] *= fcx; retain_m(mr); if (fct && cl) { acc.fcretain += mr; } }
       }
       acc.export_ += ov[l] + lat[l]; acc.runoff += ov[l]; acc.drain += lat[l];
       if (lm < 0 || l < lm) { acc.orgexp += ov[l] + lat[l]; }   // DOC step 1 diagnostic
