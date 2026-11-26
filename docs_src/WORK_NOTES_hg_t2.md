@@ -2840,3 +2840,127 @@ NPP 45.4 (b4f1 63.7), GPP 92.0, J_T_est 1.217.
 - Implication (for the C8 owner): CMT06 cannot reach its productivity target until the N cycle has a sink that grows with
   input. Candidates are an organic N loss (DON leaching, orgnlost), a gaseous loss, or leaching from more than the
   drainage-zone AVLN. That is model code (Calibration-expert thread), not parameter tuning.
+
+## 32. NLOSS: N-loss structural gap: production check and a default-off DON leaching option, 2026-11-26
+
+Asked by Elchin (4:26 PM ET): fix the structural issue of section 31 first, and check whether the current working version
+(not Hg) has the gap and needs the fix too. Cap 0.30 core-h (ledger PHASE NLOSS, S0 = 15.0989), local only, nothing adopted
+or pushed. Branch `feat/hg-nloss` off `feat/hg-toolik-c` 1c7d198e (own worktree ~/tem-dev/nloss/wt). Production
+`v5q-gpp-fleaf2` 29f26b5d was read with `git show` and built in a new detached worktree of my own (~/tem-dev/nloss/prod_wt);
+nothing was checked out or committed on that branch. The f_conn decision is untouched.
+
+### 32.1 Step A: production has the same gap (code)
+- 29f26b5d is an ancestor of the Hg branches (merge-base = 29f26b5d; 0 production commits missing here).
+- The N input / loss block of `Soil_Bgc::deltan()` is textually identical (29f26b5d lines 932-1001 vs 1c7d198e lines
+  2393-2462): input = BNF into AVLN only (no deposition); loss = AVLN leaching only (fnloss x drainage / overland flux);
+  `orgnlost` "not yet done" (baseline C:N diagnostic only, never applied to pools); no denitrification / volatilisation
+  anywhere (git grep).
+- Production `parameters/cmt_bgcsoil.txt` has **fnloss 0.0 for every CMT** (34 entries): with the repo defaults NLOST is 0
+  and any BNF stays in the column.
+
+### 32.2 Step A: production run on the Toolik copy
+- binP29 = 29f26b5d, J=2 (md5 3d6c85ad). Its parameter reader rejects the Hg-branch files (cmt_calparbgc has 23 extra
+  CH4 / s2d / d2m rows), so `mk_prodpar.py` writes production-format copies: every CMT06 row whose name exists in
+  production takes the Toolik copy's values; the extra rows are dropped; `nonvasculartype` keeps the production value.
+  `n_safetynet_conserve` 2 does not exist in production, so all section-32 sp runs (Hg and production) use 1.
+- Production lacks deep_carbon, thermal_solver, moss_water_scheme and other Hg-branch physics, so the Hg-branch eq state is
+  not an equilibrium for it (C also drifts: 117916 -> 115111 g C/m2). The N comparison is still direct: same input, same
+  loss code.
+
+sp 200 from NEW copies of `TC_b4f1_A/output/restart-eq.nc` (bnf_asym 0.6, BNF 0.6 g N/m2/yr), g N/m2/yr, drift %/100 yr
+(restart-eq vs restart-sp; slope = last 100 yr of the yearly totals):
+| run | binary | fnloss | NLOST last 20 | NLOST / input | drift (slope) | NPP first / last 20 | d ORGN last 100 |
+|---|---|---|---|---|---|---|---|
+| NL_H01_S | binT3 (Hg off) | 0.01 | 0.280 | 0.47 | 1.33 (1.30) | 66.5 / 60.7 | +0.329 |
+| NL_H30_S | binT3 (Hg off) | 0.3 | 0.450 | 0.75 | 0.65 (0.64) | 59.3 / 49.6 | +0.162 |
+| NL_P01_S | binP29 | 0.01 | 0.294 | 0.49 | 0.95 (1.12) | 62.3 / 73.5 | +0.279 |
+| NL_P30_S | binP29 | 0.3 | 0.438 | 0.73 | 0.41 (0.62) | 50.9 / 69.1 | +0.152 |
+- **Same gap in production.** Losses saturate at about 73 % of the input at fnloss 0.3 (Hg 75 %), and the surplus goes
+  into soil organic N with no exit. At fnloss 0.3 the 200-yr restart drift is 0.41, but the last-100-yr slope is 0.62
+  (> 0.5): it is not a steady state.
+- The budget residual d(total N)/dt - (NINPUT - NLOST) is <= 0.004 in every run (no hidden flux).
+- **Where the N goes differs (fig 62).** Hg branch (deep_carbon 1): the top 0.25 m loses N and the gain sits below
+  ~0.7 m, spread in proportion to layer thickness down to 5.5 m. My unverified reading is that this is the deep-C SOM
+  transfer. Production: the gain is in the top 0.2 m (layers 1 and 4: +41, +23 g N/m2).
+- **Affected production runs:** any nfeed run with BNF (bnf_scheme > 0) whose input exceeds what AVLN leaching can remove.
+  - With repo fnloss 0.0 that is every BNF run.
+  - The MIP candidates use copied fnloss (TVC S22 CMT51 0.10, HPC S21H CMT01 0.030) and small AET BNF. Their version
+    record shows N-balanced columns, so the gap does not bite there:
+    - TVC W_nfeed 1981-2010: BNF 0.069, NLOST 0.090, dNtot/dt -0.024;
+    - HPC W_nfeed: BNF 0.110, NLOST 0.115, dNtot/dt -0.005.
+  - It bites in a calibration that needs BNF well above the leaching capacity, as Toolik CMT06 at 0.6.
+
+### 32.3 Step B: option `n_don_leach` / `n_don_sol` (commit e79d188d)
+- `model_settings.n_don_leach` 0/1 (default 0; anything else FATAL) and `n_don_sol` >= 0, finite (default 0).
+- 1 = dissolved organic N leaching from soil organic N. It uses the same concentration x flux form as the AVLN term:
+  DON = sol x (sum_dz ORGN fdz)/(sum_dz liq fdz) x qdrain + sol x ORGN[0]/liq[0] x qover (g N/m2/month). The drain part
+  is split over the drainage-zone layers by ORGN x fdz. It uses the current integrator ORGN, so it vanishes with the pool.
+- Booked in `soi2l.orgnlost` (replaces the never-applied baseline mismatch diagnostic only when on) and removed from the
+  ORGN layers in `deltastate()`. It is added to output NLOST, and a new output DONLOST (0 when off) is added to
+  config/output_spec.csv. It does not touch AVLN, the AVLN leaching or its cap.
+- Refs (DON as the dominant N loss where there is no deposition / gas sink): Perakis & Hedin 2002,
+  doi:10.1038/415416a; Hedin et al. 1995, doi:10.2307/1941208; Neff et al. 2003,
+  doi:10.1890/1540-9295(2003)001[0205:BITCDO]2.0.CO;2 (all checked on Crossref 2026-11-26).
+  - n_don_sol has no published source (calibration value).
+- A gaseous AVLN loss was not implemented. It draws on the same AVLN pool as fnloss, which section 31.4 showed saturates
+  and takes away the NPP gain.
+- Unit tests `tests/unit/test_donleach_nloss.cpp` (5 cases):
+  - helper: zero cases, the concentration x flux value with a partial layer, linearity in sol, positivity;
+  - ModelData defaults / validation;
+  - Soil_Bgc deltan + deltastate with baseline 0/1: off with sol set == default bitwise; on removes exactly the booked
+    orgnlost from ORGN; AVLN and avlnlost unchanged.
+  - Suite: 594/594 cases pass. The 8 failing assertions are the same 8 as the binFC baseline (589 cases).
+
+### 32.4 Identities (binNL1 = e79d188d, md5 3a15edad)
+- Switch absent vs T3K (binT3), with the T3K settings, cmp_m5: **0 differing variables** in all 8 groups
+  (TVC/HPC spin000 + main, Toolik proxy / ch4 sp + tr; 121/371, 127/386, 121/364, 127/386, 2/73, 107/386, 2/74, 107/387
+  files/vars).
+  - (NLA0 was launched with an empty settings string by mistake, so it differs from T3K in the Hg variables only. It is
+    void, kept, and counted in the ledger.)
+- Hg-off 8-case production identity (prodNL.sh NLP vs the binR runs of out/R0P_B): **RESULT: PASS**.
+- TVC / HPC are therefore unaffected when off.
+- Port to production: the same patch applies cleanly to 29f26b5d (all anchors identical; uncommitted, in my detached
+  worktree only; saved as dataNL/nloss_port_29f26b5d.patch).
+  - binP29NL off vs binP29 on NL_P01_S: 94 variables, 0 differ.
+
+### 32.5 Toolik test (sp 200 continuations as 32.2, fnloss 0.01 + DON)
+| run | sol | DONLOST last 20 | NLOST total | drift (slope) | NPP first / last 20 | GPP last 20 |
+|---|---|---|---|---|---|---|
+| NL_H01_S (off) | 0 | 0 | 0.280 | 1.33 (1.30) | 66.5 / 60.7 | 118.2 |
+| NL_D015_S | 0.015 | 0.170 | 0.441 | 0.65 (0.69) | 65.6 / 57.1 | 111.6 |
+| **NL_D025_S** | 0.025 | 0.243 | 0.537 | **0.26 (0.36)** | 65.5 / 54.3 | 107.3 |
+| NL_D040_S | 0.040 | 0.174 | 0.489 | -9.2 (0.51) | 65.1 / 35.9 | 71.8 |
+| NL_PD010_S (prod) | 0.010 | 0.263 | 0.581 | -0.57 (-0.17) | 60.6 / 61.7 | 131.8 |
+| NL_PD025_S (prod) | 0.025 | 0.683 | 1.013 | -2.79 (-2.19) | 58.2 / 42.3 | 87.5 |
+- For scale, NLOST at sol 5e-6 (20-yr probe) is ~6.5e-5: DON scales with the small ORGN of the thawed drainage zone.
+- tr 75 from NEW copies of each restart-sp (Hg off, 1946-75 window, tcscore; J_T_est = J_T - J_T(TC_ctl_Cp) + 1.229):
+  - NL_H01_C: NPP 60.6, GPP 122.5, VEGC 88, NLOST 0.285, J_T_est 1.101;
+  - NL_H30_C: NPP 50.8, GPP 101.7, J_T_est 1.134;
+  - **NL_D025_C: NPP 36.5, GPP 74.1, VEGC 45, NLOST 0.384, J_T_est 1.078**.
+  - Closure N residual |mean| <= 2e-4 g N/m2/yr in all three; water < 0.02 % of P; enthalpy ~1e-8 W/m2.
+  - Safety events: 56 / 204 / 33.
+- NL_D040_S restart-sp has 19 soil layers instead of 21, and its restart N is 456 g N/m2 below its own yearly ORGN output.
+  This is a layer-structure / restart bookkeeping event at strong DON (layer_n_remap_fix is 0 in this copy). Not chased;
+  flagged.
+- **Result.** DON removes the drift (sol 0.025: 0.26 %/100 yr, under the gate) and closes the N budget. But it does
+  **not** keep NPP up: NPP falls further than with fnloss.
+  - Hg branch: sp last 20 yr 54 vs 61 (off) and 50 (fnloss 0.3); tr 36.5 vs 60.6 / 50.8.
+  - Production at sol 0.010: 61.7 vs 73.5 / 69.1.
+  - Reason: the drainage-zone SOM N that DON drains is the same topsoil pool whose mineralisation feeds the roots.
+
+### 32.6 What this means
+- No loss term alone can give "BNF up, NPP up, no drift". At steady state the extra N has to leave again, and NPP follows
+  the internal N recycling (mineralisation of the soil N stock), not the input. In these runs the NPP gain from BNF came
+  from the transient build-up.
+- A lasting NPP gain toward the CMT06 target (NPP 144.9; N-unlimited 170, section 31.2) needs faster internal N cycling,
+  e.g. SOM C:N, net mineralisation or microbial immobilisation (micbnup), not a larger throughput.
+- In the Hg branch the surplus ends up below ~0.7 m. Burial of N into permafrost is a real long-term sink, so part of the
+  "drift" there may be legitimate sequestration that an equilibrium gate penalises.
+- Core-h: NLOSS used 0.2808 of 0.30 (ledger total 15.3797). The runs:
+  - prod sp × 2 (+ 2 failed starts at 0 s);
+  - Hg sp × 2;
+  - identities 0.0458 (void NLA0) + 0.0484 (NLA1) + 0.0669 (prod);
+  - DON sp × 3 + 20-yr probe;
+  - tr × 3;
+  - prod DON sp × 3 (incl. the off-identity).
+- Figures: hg_t2_fig61 (drift and NPP, Hg and production), hg_t2_fig62 (cumulative change in soil organic N with depth).

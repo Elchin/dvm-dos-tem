@@ -1,0 +1,12 @@
+2026-11-26 21:30 UTC | PHASE NLOSS | chain A_prod | NLOSS used 0.0000 / 0.3 | total 15.0989
+2026-11-26 21:31 UTC | PHASE NLOSS | chain A_prod | NLOSS used 0.0000 / 0.3 | total 15.0989
+2026-11-26 21:32 UTC | PHASE NLOSS | chain A_hg | NLOSS used 0.0258 / 0.3 | total 15.1247
+2026-11-26 21:33 UTC | PHASE NLOSS | chain A_prod2 | NLOSS used 0.0383 / 0.3 | total 15.1372
+2026-11-26 21:49 UTC | PHASE NLOSS | chain ID | NLOSS used 0.0841 / 0.3 | total 15.1830
+2026-11-26 21:51 UTC | PHASE NLOSS | chain ID1 | NLOSS used 0.1325 / 0.3 | total 15.2314
+2026-11-26 21:52 UTC | PHASE NLOSS | prod identity NLP | NLOSS used 0.1994 / 0.3 | total 15.2983
+2026-11-26 21:53 UTC | PHASE NLOSS | chain probe | NLOSS used 0.2005 / 0.3 | total 15.2994
+2026-11-26 21:55 UTC | PHASE NLOSS | chain Dsp | NLOSS used 0.2394 / 0.3 | total 15.3383
+2026-11-26 21:56 UTC | PHASE NLOSS | chain Ctr | NLOSS used 0.2650 / 0.3 | total 15.3639
+2026-11-26 21:59 UTC | PHASE NLOSS | chain PD | NLOSS used 0.2808 / 0.3 | total 15.3797
+2026-11-26 22:02 UTC | PHASE NLOSS | NLOSS close (A+B) | NLOSS used 0.2808 / 0.3 | total 15.3797

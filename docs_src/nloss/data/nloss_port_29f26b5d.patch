@@ -1,0 +1,242 @@
+diff --git a/config/output_spec.csv b/config/output_spec.csv
+index 0d9fabc9..5768db90 100644
+--- a/config/output_spec.csv
++++ b/config/output_spec.csv
+@@ -68,6 +68,7 @@ NETNMIN,Soil net N mineralization,g/m2/time,,,invalid,invalid,invalid,,double,
+ NIMMOB,Nitrogen immobilization,g/m2/time,,,invalid,invalid,invalid,,double,
+ NINPUT,N inputs into soil (AVLN),g/m2/time,,,invalid,invalid,invalid,invalid,double,
+ NLOST,N losses from soil (AVLN),g/m2/time,,,invalid,invalid,invalid,invalid,double,
++DONLOST,Dissolved organic N leaching (model_settings.n_don_leach 1; 0 otherwise; included in NLOST),g/m2/time,,,invalid,invalid,invalid,invalid,double,
+ BNF,Biological N fixation (total; 0 unless model_settings.bnf_scheme > 0),g/m2/time,,,invalid,invalid,invalid,invalid,double,
+ BNF_VEG,Biological N fixation given to plant labile N (part of BNF; 0 unless model_settings.bnf_to_plant = 1),g/m2/time,,,invalid,invalid,invalid,invalid,double,
+ NPP,NPP,g/m2/time,,,invalid,,,invalid,double,
+diff --git a/include/ModelData.h b/include/ModelData.h
+index 68ed9612..f56918b0 100644
+--- a/include/ModelData.h
++++ b/include/ModelData.h
+@@ -287,6 +287,18 @@ public:
+   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
+   //   no published source (code defect, see Soil_Bgc.h).
+   int n_leach_curn_fix;
++  // NLOSS: model_settings.n_don_leach (0 = off, default, bit-identical; 1 = dissolved organic N (DON) leaching from
++  // soil organic N, Soil_Bgc::donLayers) and n_don_sol (>= 0, finite; default 0; soluble fraction of SOM N in the
++  // drainage-zone water per unit water, same concentration x flux form as the AVLN leaching:
++  // DON = n_don_sol*(sum_dz orgn*fdz)/(sum_dz liq*fdz)*qdrain + n_don_sol*orgn[0]/liq[0]*qover, g N/m2/month).
++  // The loss is booked in soi2l.orgnlost (1: replaces the baseline C:N-mismatch diagnostic, which never touched the
++  // pools), removed from the ORGN pools, added to output NLOST and reported as DONLOST. Needs nfeed (no-op otherwise).
++  // Refs: DON as the main N loss from unpolluted ecosystems with no N-gas/deposition sink: Perakis & Hedin 2002,
++//   doi:10.1038/415416a; Hedin et al. 1995, doi:10.2307/1941208; Neff et al. 2003,
++//   doi:10.1890/1540-9295(2003)001[0205:BITCDO]2.0.CO;2. The concentration x flux form copies the dvmdostem
++//   AVLN leaching term; n_don_sol (soluble fraction of SOM N per mm of water) has NO published source (calibration).
++  int n_don_leach;
++  double n_don_sol;
+   // v5q-humic-stefan (all three default off; see tests/README.md, docs/daily-mode-REFERENCES.md):
+   //  humic_max_thick (m): 0 = off (legacy, bit-identical); otherwise a finite number in
+   //    [0.02, 5.0] m = max thickness of a deep (humic) sublayer, see Organic.h. Anything else FATAL.
+diff --git a/include/OutputHolder.h b/include/OutputHolder.h
+index 5a5d929d..c709fb7b 100644
+--- a/include/OutputHolder.h
++++ b/include/OutputHolder.h
+@@ -48,6 +48,7 @@ public:
+   std::vector<double> lfnvn_for_output; //non-vascular litterfall N
+   std::vector<double> mossdz_for_output;
+   std::vector<double> nlost_for_output;
++  std::vector<double> donlost_for_output;   // NLOSS
+   std::vector<double> qdrain_for_output;
+   std::vector<double> qinfil_for_output;
+   std::vector<double> qrunoff_for_output;
+diff --git a/include/Soil_Bgc.h b/include/Soil_Bgc.h
+index 34434ab6..88f95cbc 100644
+--- a/include/Soil_Bgc.h
++++ b/include/Soil_Bgc.h
+@@ -303,6 +303,16 @@ public:
+   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
+   //   no published source (code defect, see Soil_Bgc.h).
+   int n_leach_curn_fix = 0;
++  // NLOSS: model_settings.n_don_leach / n_don_sol (0 / 0 = off, default). See ModelData.h.
++  int n_don_leach = 0;
++  double n_don_sol = 0.0;
++  // pure helper (unit-tested): DON leaching per layer don[0..n-1] (g N/m2/month) and its sum:
++  // drain = sol*S_o/S_l*qdrain over the drainage zone (S_o = sum max(0,orgn)*fdz, S_l = sum max(0,liq)*fdz,
++  // fdz as drainZoneAvln; 0 when S_l <= 0), split by max(0,orgn)*fdz; over = sol*max(0,orgn[0])/liq[0]*qover
++  // into layer 0 (0 when liq[0] <= 0). Rates vanish with the ORGN state (positivity).
++  static double donLayers(const int n, const double z[], const double dz[], const double liq[],
++                          const double orgn[], const double draindepth, const double qdrain,
++                          const double qover, const double sol, double don[]);
+   // pure helper (unit-tested): sum over the drainage zone of max(0, avln[i])*fdz[i], zone and fdz
+   // exactly as prepareIntegration() builds totdzavln.
+   static double drainZoneAvln(const int n, const double z[], const double dz[], const double avln[],
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index ad15bd4b..bdc401fb 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -321,6 +321,7 @@ void Cohort::initialize_state_parameters() {
+   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
+   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
+   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
++  soilbgc.n_don_leach = md->n_don_leach; soilbgc.n_don_sol = md->n_don_sol; // NLOSS (0 = off)
+   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)
+   ground.layer_bookkeep_fix = md->layer_bookkeep_fix;  // v5q-layer-bookkeep (0 = legacy)
+   ground.organic.humic_max_thick = md->humic_max_thick; // v5q-humic-stefan (0 = off)
+diff --git a/src/ModelData.cpp b/src/ModelData.cpp
+index 018c5c91..810d9a5d 100644
+--- a/src/ModelData.cpp
++++ b/src/ModelData.cpp
+@@ -330,6 +330,21 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
+       exit(EXIT_FAILURE);
+     }
+   }
++  // NLOSS: n_don_leach (0 = off, default; 1 = DON leaching) and n_don_sol (>= 0). Refs: see ModelData.h.
++  {
++    Json::Value dl = controldata["model_settings"].get("n_don_leach", 0);
++    if (!bnf::valid_int(dl, 0, 1)) {
++      std::cerr << "FATAL: model_settings.n_don_leach must be 0 (off) or 1 (dissolved organic N leaching from soil organic N)" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++    n_don_leach = dl.asInt();
++    Json::Value ds = controldata["model_settings"].get("n_don_sol", 0.0);
++    if (!ds.isNumeric() || !std::isfinite(ds.asDouble()) || ds.asDouble() < 0.0) {
++      std::cerr << "FATAL: model_settings.n_don_sol must be a finite number >= 0" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++    n_don_sol = ds.asDouble();
++  }
+   // v5q-humic-stefan: humic_max_thick (0 = off, default; else [0.02, 5.0] m) and
+   // stefan_front_resist_fix (0 = legacy, default; 1 = fix). Refs: see ModelData.h / Organic.h / Stefan.h.
+   {
+@@ -466,6 +481,7 @@ ModelData::ModelData():force_cmt(-1) {
+   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
+   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
+   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
++  n_don_leach = 0; n_don_sol = 0.0; // NLOSS (off)
+   humic_max_thick = 0.0; stefan_front_resist_fix = 0; // v5q-humic-stefan (off)
+   nv_snow_bury_depth = 0.0;
+   set_envmodule(false);
+diff --git a/src/Runner.cpp b/src/Runner.cpp
+index 84b36728..5901722f 100644
+--- a/src/Runner.cpp
++++ b/src/Runner.cpp
+@@ -3763,6 +3763,7 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
+         // year, e.g. ~6400 gN/m2/yr at HPC nfeed with flat N stocks). Report the
+         // inorganic (AVLN) leaching loss only, as described in output_spec.csv.
+         nlost = cohort.bdall->m_soi2l.avlnlost;
++        if (md.n_don_leach == 1) { nlost += cohort.bdall->m_soi2l.orgnlost; }   // NLOSS: + realised DON
+         outhold.nlost_for_output.push_back(nlost);
+ 
+         if(output_this_timestep){
+@@ -3778,6 +3779,7 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
+         // year, e.g. ~6400 gN/m2/yr at HPC nfeed with flat N stocks). Report the
+         // inorganic (AVLN) leaching loss only, as described in output_spec.csv.
+         nlost = cohort.bdall->y_soi2l.avlnlost;
++        if (md.n_don_leach == 1) { nlost += cohort.bdall->y_soi2l.orgnlost; }   // NLOSS: + realised DON
+         outhold.nlost_for_output.push_back(nlost);
+ 
+         if(output_this_timestep){
+@@ -3789,6 +3791,39 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
+   }//end NLOST
+   map_itr = netcdf_outputs.end();
+ 
++  //DONLOST (NLOSS, model_settings.n_don_leach 1; 0 otherwise)
++  map_itr = netcdf_outputs.find("DONLOST");
++  if(map_itr != netcdf_outputs.end()){
++    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: DONLOST";
++    curr_spec = map_itr->second;
++
++    #pragma omp critical(outputDONLOST)
++    {
++      double nlost;
++      //monthly
++      if(curr_spec.monthly){
++        nlost = (md.n_don_leach == 1) ? cohort.bdall->m_soi2l.orgnlost : 0.0;   // NLOSS: DON leaching (0 when off)
++        outhold.donlost_for_output.push_back(nlost);
++
++        if(output_this_timestep){
++          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.donlost_for_output[0], 1, month_start_idx, months_to_output);
++          outhold.donlost_for_output.clear();
++        }
++      }
++      //yearly
++      else if(curr_spec.yearly){
++        nlost = (md.n_don_leach == 1) ? cohort.bdall->y_soi2l.orgnlost : 0.0;   // NLOSS: DON leaching (0 when off)
++        outhold.donlost_for_output.push_back(nlost);
++
++        if(output_this_timestep){
++          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.donlost_for_output[0], 1, year_start_idx, years_to_output);
++          outhold.donlost_for_output.clear();
++        }
++      }
++    }//end critical(outputDONLOST)
++  }//end NLOST
++  map_itr = netcdf_outputs.end();
++
+ 
+   //NPP
+   map_itr = netcdf_outputs.find("NPP");
+diff --git a/src/Soil_Bgc.cpp b/src/Soil_Bgc.cpp
+index d3f73ec2..55b937c5 100644
+--- a/src/Soil_Bgc.cpp
++++ b/src/Soil_Bgc.cpp
+@@ -127,6 +127,30 @@ double Soil_Bgc::drainZoneAvln(const int n, const double z[], const double dz[],
+   return s;
+ }
+ 
++// NLOSS (n_don_leach 1): DON leaching per layer, see Soil_Bgc.h / ModelData.h.
++double Soil_Bgc::donLayers(const int n, const double z[], const double dz[], const double liq[],
++                           const double orgn[], const double draindepth, const double qdrain,
++                           const double qover, const double sol, double don[]) {
++  const int nn = (n < MAX_SOI_LAY) ? n : MAX_SOI_LAY;
++  double wo[MAX_SOI_LAY] = {0.0}, so = 0.0, sl = 0.0;
++  for (int i = 0; i < nn; i++) {
++    don[i] = 0.0;
++    double fdz = 0.0;
++    if ((z[i] + dz[i]) <= draindepth) { fdz = 1.0; }
++    else if (z[i] < draindepth) { fdz = (draindepth - z[i]) / dz[i]; }
++    wo[i] = fmax(0., orgn[i]) * fdz; so += wo[i]; sl += fmax(0., liq[i]) * fdz;
++  }
++  if (nn <= 0 || !(sol > 0.0)) { return 0.0; }
++  if (sl > 0.0 && so > 0.0 && qdrain > 0.0) {
++    const double drain = sol * so / sl * qdrain;
++    for (int i = 0; i < nn; i++) { don[i] = drain * (wo[i] / so); }
++  }
++  if (liq[0] > 0.0 && qover > 0.0) { don[0] += sol * fmax(0., orgn[0]) / liq[0] * qover; }
++  double t = 0.0;
++  for (int i = 0; i < nn; i++) { t += don[i]; }
++  return t;
++}
++
+ double Soil_Bgc::limitedExtraction(const double r, const double A, const double tau) {
+   if (!(r > 0.0)) {
+     return r;
+@@ -999,6 +1023,12 @@ void Soil_Bgc::deltan() {
+         del_soi2l.orgnlost  += bd->m_soid.orgnsum - orgneven;
+       }
+     } // End baseline
++    if (n_don_leach == 1) {   // NLOSS: realised DON leaching replaces the (never applied) baseline mismatch
++      double don[MAX_SOI_LAY];
++      del_soi2l.orgnlost = donLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq,
++                                     tmp_sois.orgn, ed->m_sois.draindepth, ed->m_soi2l.qdrain,
++                                     ed->m_soi2l.qover, n_don_sol, don);
++    }
+   } // end if (nfeed)
+ };
+ 
+@@ -1268,6 +1298,11 @@ void Soil_Bgc::deltastate() {
+   /////////////// Nitrogen pools in soil ///////////////////////////////////
+   if (this->nfeed == 1) {
+     double leach_nd[MAX_SOI_LAY] = {0.0};   // v5q-ndrain (n_leach_fix 1 only)
++    double don_nd[MAX_SOI_LAY] = {0.0};     // NLOSS (n_don_leach 1 only)
++    if (n_don_leach == 1) {
++      donLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.orgn,
++                ed->m_sois.draindepth, ed->m_soi2l.qdrain, ed->m_soi2l.qover, n_don_sol, don_nd);
++    }
+     if (n_leach_fix == 1) {
+       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
+                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
+@@ -1281,6 +1316,7 @@ void Soil_Bgc::deltastate() {
+                    //  or budget estimation) into the first soil layer
+         del_sois.orgn[il] += bd->m_a2soi.orgninput;
+       }
++      if (n_don_leach == 1) { del_sois.orgn[il] -= don_nd[il]; }   // NLOSS: DON leaching
+ 
+ //      double dondrain = 0.0; // dissolved organic N drainage??
+ //
