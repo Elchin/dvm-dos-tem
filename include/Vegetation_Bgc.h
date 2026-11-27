@@ -45,6 +45,10 @@ public:
   // returns -1 if the PFT does not take part (non-vascular with n_nonvasc_extract 0). No state change
   // (fracnuptake is recomputed with the same inputs by deltanfeed).
   double sharedCapDemand(double w[]);
+  // NEXTRACT2 (v2, n_uptake_shared_cap 2): after the month's integration, remove `cut` g/m2 of this PFT's soil N
+  // uptake (fluxes and vegetation N, nushare::debitUptake) and refresh strnall / nall / snuptakeall. The caller
+  // (Cohort) has already reduced bd->m_soi2v.nextract[] by the same amount.
+  void applyUptakeCut(double cut);
   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),

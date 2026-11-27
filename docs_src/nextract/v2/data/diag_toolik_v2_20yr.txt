@@ -1,0 +1,1 @@
+NX2DIAG n=1674 up=8.70221 exsum=8.70221 up_minus_ex=-8.84751e-17 cut=5.00041 pooldebit=5.00041 fluxdebit=5.00041 nl=20 numsl=20

@@ -50,6 +50,7 @@ in N uptake over soil.
 #include "../include/TEMUtilityFunctions.h"
 
 #include "../include/Vegetation_Bgc.h"
+#include "../include/NUptakeShare.h"   // NEXTRACT2 (v2)
 #include "../include/DailyCSplit.h"
 
 extern src::severity_logger< severity_level > glg;
@@ -80,6 +81,18 @@ double Vegetation_Bgc::sharedCapDemand(double w[]) {
     }
   }
   return (d > 0.0) ? d : 0.0;
+}
+
+void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegetation_Bgc.h / NUptakeShare.h
+  if (!(cut > 0.0)) { return; }
+  nushare::debitUptake(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, NUM_PFT_PART);
+  bd->m_vegs.strnall = 0.;
+  bd->m_soi2v.snuptakeall = 0.;
+  for (int i = 0; i < NUM_PFT_PART; i++) {
+    bd->m_vegs.strnall += bd->m_vegs.strn[i];
+    bd->m_soi2v.snuptakeall += bd->m_soi2v.snuptake[i];
+  }
+  bd->m_vegs.nall = bd->m_vegs.strnall + bd->m_vegs.labn;
 }
 
 Vegetation_Bgc::Vegetation_Bgc() {

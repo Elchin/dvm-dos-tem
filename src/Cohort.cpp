@@ -1572,12 +1572,54 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
         soilbgc.bnf_veg_delivered += vegbgc[ip].bnf_labn_in * vegintegrator[ip].monthFractionDone();
       }
       vegbgc[ip].afterIntegration();
+      if (Vegetation_Bgc::n_uptake_shared_cap != 2) {  // legacy / v1 order; v2 accumulates after the scaling below
       bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
 
       if(currmind==11) {
         vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
         //const double & yreet, const double & yrpet, const double & initco2, const double & currentco2
         bd[ip].veg_endOfYear();
+      }
+      }
+    }
+  }
+  if (Vegetation_Bgc::n_uptake_shared_cap == 2) {
+    // NEXTRACT2 (v2): per-layer budget 0.95 x month-start AVLN applied to the ACTUAL extraction of all PFTs
+    // (nushare::scaleLayers); each PFT's uptake and vegetation N are reduced by what was removed from its
+    // extraction (Vegetation_Bgc::applyUptakeCut). Then the monthly / yearly accumulation as in the legacy loop.
+    if (md->get_nfeed()) {
+      const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
+      double ex2[NUM_PFT * MAX_SOI_LAY], b2[MAX_SOI_LAY], cut2[NUM_PFT];
+      double e0 = 0.0, e1 = 0.0;
+      for (int il = 0; il < nl; il++) { b2[il] = 0.95 * std::max(0.0, (double)bdall->m_sois.avln[il]); }
+      for (int ip = 0; ip < NUM_PFT; ip++) {
+        cut2[ip] = 0.0;
+        for (int il = 0; il < nl; il++) {
+          ex2[ip * nl + il] = (cd.m_veg.vegcov[ip] > 0.) ? bd[ip].m_soi2v.nextract[il] : 0.0;
+          if (ex2[ip * nl + il] > 0.0) { e0 += ex2[ip * nl + il]; }
+        }
+      }
+      const int ns = nushare::scaleLayers(NUM_PFT, nl, ex2, b2, cut2);
+      for (int ip = 0; ip < NUM_PFT; ip++) {
+        if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
+        if (cut2[ip] > 0.0) {
+          for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract[il] = ex2[ip * nl + il]; }
+          vegbgc[ip].applyUptakeCut(cut2[ip]);
+        }
+        for (int il = 0; il < nl; il++) { if (ex2[ip * nl + il] > 0.0) { e1 += ex2[ip * nl + il]; } }
+      }
+      ++Vegetation_Bgc::sc_months;
+      if (ns > 0) { ++Vegetation_Bgc::sc_bound_months; }
+      Vegetation_Bgc::sc_demand_total += e0;   // v2: actual extraction before scaling
+      Vegetation_Bgc::sc_alloc_total += e1;    // v2: after scaling
+    }
+    for (int ip=0; ip<NUM_PFT; ip++) {
+      if (cd.m_veg.vegcov[ip]>0.) {
+        bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
+        if(currmind==11) {
+          vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
+          bd[ip].veg_endOfYear();
+        }
       }
     }
   }

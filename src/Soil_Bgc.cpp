@@ -1741,7 +1741,7 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
             double av = fmax(0., bd->m_sois.avln[i]);
             rtnextract[i] += excess * (av - rtnextract[i]) / headroom;
           }
-        } else if (n_uptake_shared_cap == 1) {
+        } else if (n_uptake_shared_cap >= 1) {
           // NEXTRACT (c): keep a per-layer limit (fill every layer to its AVLN, spread only the rest). See NUptakeShare.h.
           double exl[MAX_SOI_LAY], avl[MAX_SOI_LAY];
           const int nn = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;

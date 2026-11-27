@@ -161,8 +161,8 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
             << " richards_ksat_harmonic=" << this->cohort.soilenv.richards.ksat_harmonic
             << " richards_lowsat_deriv_fix=" << this->cohort.soilenv.richards.lowsat_deriv_fix
             << " richards_guard_days_cum=" << this->cohort.soilenv.richards.n_guard << std::endl;
-  if (Vegetation_Bgc::n_uptake_shared_cap == 1) {  // NEXTRACT (c), stderr only (cumulative over the run)
-    std::cerr << "NEXTRACT shared-cap summary: stage=" << stage << " months=" << Vegetation_Bgc::sc_months
+  if (Vegetation_Bgc::n_uptake_shared_cap >= 1) {  // NEXTRACT (c), stderr only (cumulative over the run)
+    std::cerr << "NEXTRACT shared-cap summary: mode=" << Vegetation_Bgc::n_uptake_shared_cap << " stage=" << stage << " months=" << Vegetation_Bgc::sc_months
               << " bound_months=" << Vegetation_Bgc::sc_bound_months
               << " demand_gm2=" << Vegetation_Bgc::sc_demand_total
               << " allocated_gm2=" << Vegetation_Bgc::sc_alloc_total << std::endl;

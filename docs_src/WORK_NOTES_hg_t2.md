@@ -3285,3 +3285,92 @@ layer will trigger it.
 - Core-h: 0.2053 of 0.27 (stage 1, the off-identity runs: 0.0681; stage 2, the 13 on-arms: 0.1372). Ledger total
   15.9889. Builds were -j2. At most 4 processes ran at once. Every run used new restart copies, and no original was
   modified.
+
+## 36. NEXTRACT2: n_uptake_shared_cap v2 splits the per-layer budget by actual uptake; bit-identical when off; HPC NPP +4/+5% with no give-ups, TVC within 1.1%, Toolik −33/−38%, and an open N-closure gain at Toolik, 2026-11-26
+
+Approved by Elchin (about 10:46 PM ET): rework the shared cap so it splits by actual uptake (the §35
+recommendation) and rerun the 13-arm plan. Local only, new ledger phase NEXTRACT2, cap 0.25 core-h. Nothing
+was adopted.
+
+**Design (mode 2; mode 1 = v1 is kept for reproducibility and is marked not for use).**
+- Every plant type is integrated exactly as in legacy: its own 0.95·AVLN cap and its own N-demand limits.
+- Then, for each layer l, the code sums the actual extraction of all plant types,
+  E_l = Σ_p nextract_pl. If E_l exceeds B_l = 0.95·(month-start AVLN_l), every plant type's extraction on that
+  layer is scaled by B_l/E_l (`nushare::scaleLayers`). Layers within budget are untouched.
+- Each plant type's monthly uptake is then reduced by exactly what was removed from its extraction
+  (`Vegetation_Bgc::applyUptakeCut` → `nushare::debitUptake`):
+  - fluxes: labile uptake first, then structural uptake pro rata;
+  - pools: labile N first, up to what is there; then structural N pro rata; any remainder from labile N.
+- The monthly and yearly vegetation accumulation (veg_endOfMonth, the C:N update, veg_endOfYear) moves after the
+  scaling when mode 2 is on, so the outputs show the reduced uptake. The soil-side layer limit (B) from §35 is
+  used for modes ≥ 1.
+- In code: Cohort.cpp (split vegetation loop under `n_uptake_shared_cap == 2`; the legacy loop body is
+  unchanged), NUptakeShare.h (+57 lines), Vegetation_Bgc (+16), ModelData (0/1/2), Soil_Bgc / Runner (≥ 1).
+- Tests: 7 new doctest cases (18 NX cases in total, 674,788 assertions, all passing in both trees):
+  - scaleLayers: no binding gives an unchanged result; pro-rata scaling of one layer; zero or negative budget;
+    random property test (3,000 cases: layer sums ≤ budget, cut = what was removed, shares kept, layers within
+    budget untouched).
+  - debitUptake: labile then structural; depleted labile N; random conservation (2,000 cases).
+  - The full suites pass (Hg 612 cases, production 287). The 8 / 6 failing assertions are the same pre-existing
+    climate, seb, stefan and richards ones.
+
+**Bit-identity with the switch off, re-verified on the rebuilt binaries** (binP29SC2 md5 26dd35c3, binNXSC2 md5
+aab34519; data/ident_ne2.txt), comparing every NetCDF variable byte for byte:
+- Production copy, 4 nfeed cases (spin + main), against e0_neutral_base_prod/A.
+- Hg Toolik (sp200 + tr75) against NC_ref. The stderr logs are also identical.
+- The only differing variable is `run_status.nc:total_runtime` (wall clock).
+- Result: **identical.**
+
+**Results** (v2 vs base, with v1 in brackets; main = 75 yr; Toolik-prod = sp 200 yr; Toolik Hg = tr 1946-75;
+v2+G2 matches v2 to within 0.1%):
+
+| case | give-ups/yr | SN share | NPP | GPP | plant N uptake | NETNMIN | AVLN | VEGN end | SOC end |
+|---|---|---|---|---|---|---|---|---|---|
+| HPC W main | 0.71 → 0 [0] | 31.6% → 0 | 180.2 → 189.5 (+5.2%) [−46%] | +7.3% [−44%] | 1.93 → 1.62 (−16%) [−48%] | +25% [−24%] | +250% [+187%] | −31% [−59%] | +0.5% [−1.0%] |
+| HPC NoW main | 0.65 → 0 [0] | 32.6% → 0 | 166.8 → 173.6 (+4.1%) [−49%] | +6.5% [−45%] | 1.79 → 1.56 (−13%) [−49%] | +32% [−24%] | +252% [+178%] | −25% [−53%] | +0.6% [−1.2%] |
+| TVC W main (spin) | 0 (0.30 → 0.05 [0.10]) | 0 (19.3% → 2.1% [1.9%]) | 192.6 → 190.5 (−1.1%) [−1.2%] | −1.4% [−1.5%] | −19% [−10%] | −10% [−5.5%] | +6.6% [+8.2%] | −3.6% [−3.6%] | −0.2% [−0.2%] |
+| TVC NoW main (spin) | 0 (0.30 → 0 [0.05]) | 0 (23.1% → 0 [1.1%]) | 163.9 → 163.1 (−0.5%) [−0.5%] | −0.6% [−0.7%] | −10% [−5%] | −29% [−24%] | +7.9% [+8.5%] | −2.0% [−2.4%] | −0.1% [−0.1%] |
+| Toolik-prod sp200 | 1.10 → 0 [0.005] | 24.4% → 0 [0.3%] | 69.8 → 43.3 (−38%) [−82%] | −31% [−80%] | 0.59 → 0.17 (−71%) [−79%] | −44% [−72%] | +48% [+30%] | −79% [−86%] | ORGN −1.5% [−1.5%] |
+| Toolik Hg tr | 2.9 → 0 [0] | n/a | 39.1 → 26.0 (−33%) [−77%] | −33% [−78%] | 0.33 → 0.08 (−75%; vascular −91%, moss −65%) [−78%] | −32% [−27%] | −27% [−37%] | VEGC 49 → 35 [8] | −0.3% [−3.3%] |
+
+- **How much v2 removes** (fig 73): 23-27% of the actual extraction at HPC and 16-24% at TVC, with at least one
+  layer scaled in 17-25% of months. At Toolik it removes 57% (production) and 62% (Hg), in 32-34% of months.
+- **Toolik.** About 60% of the legacy extraction at Toolik exceeds the layer budgets. In base, that excess is
+  supplied by give-ups plus the safety net from ORGN (§33-34). v2 removes this N, so NPP falls by a third. This is
+  the structural Toolik N limit from §33 surfacing, not a v2 artefact. It belongs to calibration or to an explicit
+  organic-N uptake path (option (d)), not to this switch.
+- **Hg Toolik restart.** The Hg Toolik sp200 restart is again below the last yearly total (−10.3 g N m⁻²; v1 was
+  −438). This is the same restart layer-drop bug as §33 and §35.
+
+**N closure** (d(VEGNTOT+ORGN+AVLN+DEADN+DWDN) − (NINPUT [+BNF_VEG] − NLOST)):
+- HPC and TVC v2 close to |mean| ≤ 1.9e-5 g N m⁻² yr⁻¹, the same level as base (largest single year 9.7e-4 at
+  HPC W, against base 1.2e-4).
+- **Open defect:** Toolik-prod v2 gains +7.0e-3 g N m⁻² yr⁻¹, positive in 99% of years. Toolik Hg tr gains
+  +3.3e-3. Base is 8e-6 and 1.6e-6. This is still far below the |1.0| gate, but it is systematic.
+- What I checked:
+  - A 20-yr diagnostic run (uncommitted copy ~/tem-dev/nextract/prod_wt_diag, binP29SC2diag) shows the
+    vegetation side is exact. Uptake before the cut equals Σ nextract to 1e-16, and the pool debit equals the
+    flux debit equals the cut (5.0004 g over 20 yr).
+  - So the gain is on the soil side. It is not BNF_VEG (0), not layer changes (it also occurs in years without
+    any layer change), and not negpool (v2 and v2+G2+negpool are identical in Hg).
+- The leading suspect is the inorganic-N budget limiter in Soil_Bgc::deltan, which is now reached far more often.
+  It caps avlnlost against totdzavln − totnextract + netnmin and, when that goes negative, rescales netnmin. The
+  limiter uses the AVLN of the drainage zone only, while extraction can come from deeper layers. A per-month
+  soil-N budget diagnostic would settle it (about 0.01 core-h).
+
+**Recommendation.** v2 is the right design and a large improvement over v1. At HPC it removes all give-ups and the
+32% safety-net share of plant N uptake while NPP rises 4-5%. At TVC it changes NPP by ≤ 1.1%. Do not adopt yet:
+1. Find and fix the Toolik soil-side N gain, then rerun Toolik-prod and Hg Toolik only (about 0.03 core-h).
+2. Treat the Toolik NPP drop as the calibration question it is: the Calibration-expert's kit, or option (d).
+3. Fix the restart layer drop (layer_n_remap_fix / restart numsl) separately.
+
+After step 1, v2 + G2 is a candidate for an HPC/TVC adoption decision. v1 (mode 1) should not be used.
+
+- Figures: hg_t2_fig71 (give-ups and SN share, base / v1 / v2 / v2+G2), hg_t2_fig72 (change vs base, v1 and
+  v2), hg_t2_fig73 (share of extraction removed and months scaled; N closure, log scale).
+- Scripts: docs_src/nextract/v2/src (apply_sc2.py, test_add.cpp, mk_ne2.py, runNE2.sh, ledgerNE2.py, an_ne2.py,
+  an_ne2_hg.py, plots_ne2.py). Data: docs_src/nextract/v2/data. The production-copy patch is
+  data/prod_29f26b5d_sc_v2.patch (prod_wt is not committed).
+- Core-h: 0.2064 of 0.25 (stage 1, off identities: 0.0680; stage 2, 13 on-arms: 0.1378; diagnostic: 0.0006).
+  Ledger total 16.1953. Builds were -j2. At most 4 processes ran at once. Every run used new restart copies, and
+  nothing was deleted.

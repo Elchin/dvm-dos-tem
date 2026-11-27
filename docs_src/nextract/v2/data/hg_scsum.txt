@@ -1,0 +1,6 @@
+N2_v2_S NEXTRACT shared-cap summary: mode=2 stage=sp-run months=2400 bound_months=819 demand_gm2=47.6104 allocated_gm2=18.2156
+N2_v2_C NEXTRACT shared-cap summary: mode=2 stage=tr-run months=900 bound_months=306 demand_gm2=16.427 allocated_gm2=6.29165
+N2_v2g2_S NEXTRACT shared-cap summary: mode=2 stage=sp-run months=2400 bound_months=819 demand_gm2=47.6104 allocated_gm2=18.2156
+N2_v2g2_C NEXTRACT shared-cap summary: mode=2 stage=tr-run months=900 bound_months=306 demand_gm2=16.427 allocated_gm2=6.29165
+NE_sc_S NEXTRACT shared-cap summary: stage=sp-run months=2400 bound_months=2400 demand_gm2=244935 allocated_gm2=86.7499
+NE_sc_C NEXTRACT shared-cap summary: stage=tr-run months=900 bound_months=900 demand_gm2=91863.6 allocated_gm2=31.1572

@@ -359,8 +359,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
   // NEXTRACT (c): n_uptake_shared_cap, 0 = off (legacy, default). Refs: see NUptakeShare.h.
   n_uptake_shared_cap = controldata["model_settings"].get("n_uptake_shared_cap", 0).asInt();
-  if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 1) {
-    std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy) or 1 (shared per-layer uptake budget)" << std::endl;
+  if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 2) {
+    std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy), 1 (v1 claim-based shared budget) or 2 (v2 post-hoc per-layer scaling of actual uptake)" << std::endl;
     exit(EXIT_FAILURE);
   }
   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
