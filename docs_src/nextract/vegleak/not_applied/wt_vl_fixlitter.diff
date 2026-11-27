@@ -1,0 +1,142 @@
+diff --git a/include/Soil_Bgc.h b/include/Soil_Bgc.h
+index 74ce48cf..5b01c918 100644
+--- a/include/Soil_Bgc.h
++++ b/include/Soil_Bgc.h
+@@ -306,6 +306,9 @@ public:
+   static int n_org_uptake;        // NORG (model_settings.n_org_uptake, default 0)
+   double norgExtract(const int il) const { return rtnextract_org[il]; }   // NORG: safety-net debit (Integrator)
+   static long long norg_guard;    // NORG: soil-side guard hits (expected 0)
++  bool litter_fix = false;        // VEGLEAK: litter placement closure (set by Cohort = NORG active), see LitterPlace.h
++  static long long lfix_events;   // VEGLEAK: months with unplaced litter N > 1e-9 g/m2 (moved to the first non-moss layer)
++  static double lfix_n, lfix_c;   // VEGLEAK: litter N / C moved (cumulative, g/m2)
+   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
+   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month
+   bool nx_limiter_active = false;
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index 89974a6c..fa73ea7b 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include <cstdlib>   // VEGLEAK diag (getenv)
+ #include "../include/NUptakeShare.h"   // NEXTRACT (c)
+ #include <cassert>
+ #include <cmath>
+@@ -1496,6 +1497,17 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
+ ///////////////////////////////////////////////////////////////////////////////////////////
+ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+   BOOST_LOG_NAMED_SCOPE("bgc");
++  // VEGLEAK diagnostic (stderr only; env NSBAL_DIAG and n_uptake_shared_cap == 3): monthly veg/soil N budget
++  static const bool nsb = (getenv("NSBAL_DIAG") != NULL);
++  const bool nsb_on = nsb && Vegetation_Bgc::n_uptake_shared_cap == 3;
++  auto nsb_veg = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      v += bd[ip].m_vegs.labn + bd[ip].m_vegs.deadn; for (int i = 0; i < NUM_PFT_PART; i++) { v += bd[ip].m_vegs.strn[i]; } } } return v; };
++  auto nsb_soi = [&]() { double v = bdall->m_sois.wdebrisn; for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) {
++      v += bdall->m_sois.orgn[il] + bdall->m_sois.avln[il]; } return v; };
++  auto nsb_up = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      v += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; } } return v; };
++  double nsb_v0 = 0.0, nsb_s0 = 0.0, nsb_v1 = 0.0, nsb_up1 = 0.0; int nsb_gu = 0;
++  if (nsb_on) { nsb_v0 = nsb_veg(); nsb_s0 = nsb_soi(); }
+   //
+   if(currmind==0) {
+     for (int ip=0; ip<NUM_PFT; ip++) {
+@@ -1612,6 +1624,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+         soilbgc.bnf_veg_delivered += vegbgc[ip].bnf_labn_in * vegintegrator[ip].monthFractionDone();
+       }
+       vegbgc[ip].afterIntegration();
++      if (nsb_on && vegintegrator[ip].monthFractionDone() < 1.0) { nsb_gu |= (1 << ip); }   // VEGLEAK diag
+       if (Vegetation_Bgc::n_uptake_shared_cap < 2) {  // legacy / v1 order; v2 (and NSTARVE mode 3) accumulate after the scaling below
+       bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
+ 
+@@ -1623,6 +1636,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+       }
+     }
+   }
++  if (nsb_on) { nsb_v1 = nsb_veg(); nsb_up1 = nsb_up(); }   // VEGLEAK diag
+   if (Vegetation_Bgc::n_uptake_shared_cap >= 2) {   // 2 = v2, 3 = v2 + NSTARVE
+     // NEXTRACT2 (v2): per-layer budget 0.95 x month-start AVLN applied to the ACTUAL extraction of all PFTs
+     // (nushare::scaleLayers); each PFT's uptake and vegetation N are reduced by what was removed from its
+@@ -1717,6 +1731,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+   BOOST_LOG_SEV(glg, debug) << "RIGHT BEFORE soil integration (midx=" << currmind << "): " << ground.layer_report_string("depth CN desc");
+ 
+   // soil BGC module calling
++  soilbgc.litter_fix = norg_on;   // VEGLEAK: litter placement closure on the NORG (switch-on) path only
+   soilbgc.prepareIntegration(md->get_nfeed(), md->get_avlnflg(),
+                              md->get_baseline());
+   soilbgc.clear_del_structs();
+@@ -1785,6 +1800,17 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+   const double cb_c0 = cbal_diag ? soilc_tot() : 0.0;
+   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
+   soilbgc.afterIntegration();
++  if (nsb_on) {   // VEGLEAK diag line
++    double up2 = 0.0, litn = 0.0, nex = 0.0, nexo = 0.0, norg = 0.0, vdebt = 0.0;
++    for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      up2 += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; litn += bd[ip].m_v2soi.ltrfalnall + bd[ip].m_v2soi.mossdeathn;
++      norg += bd[ip].m_soi2v.norguptake; vdebt += vegbgc[ip].ndebt;
++      for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) { nex += bd[ip].m_soi2v.nextract[il]; nexo += bd[ip].m_soi2v.nextract_org[il]; } } }
++    fprintf(stderr, "NSB %d %d %d %d %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g\n",
++            (int)vegbgc[0].ndebt_year, currmind, nsb_gu, solintegrator.safetynet_fired ? 1 : 0, nsb_v0, nsb_v1, nsb_veg(), nsb_s0, nsb_soi(),
++            nsb_up1, up2, litn, nex, nexo, norg, soilbgc.bnf_veg_delivered, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput,
++            bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, solintegrator.n_debt, vdebt);
++  }
+   if (cbal_diag) {   // soil C step: CB yr m C0 C1 litter_in(soil view) veg_litter(veg view) RH safetynet t0 C_net
+     const double lit = soilbgc.diag_litterc_in(); double rh = bdall->m_soi2a.rhwdeb;
+     for (int il = 0; il < std::min(cd.m_soil.numsl, MAX_SOI_LAY); il++) {
+diff --git a/src/Runner.cpp b/src/Runner.cpp
+index 5c739ec9..0053991b 100644
+--- a/src/Runner.cpp
++++ b/src/Runner.cpp
+@@ -181,6 +181,8 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
+     for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_norg_pft(ip); }
+     std::cerr << " backfill_tot=" << Vegetation_Bgc::norg_bf_tot << " repay_tot=" << Vegetation_Bgc::norg_repay_tot
+               << " orgcut_tot=" << Vegetation_Bgc::norg_cut_tot << " soil_guard=" << Soil_Bgc::norg_guard << std::endl;
++    std::cerr << "VEGLEAK summary: stage=" << stage << " litter_events=" << Soil_Bgc::lfix_events << " litter_n_moved=" << Soil_Bgc::lfix_n
++              << " litter_c_moved=" << Soil_Bgc::lfix_c << std::endl;
+   }
+   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
+     const Integrator& si = this->cohort.get_solintegrator();
+diff --git a/src/Soil_Bgc.cpp b/src/Soil_Bgc.cpp
+index f1f58499..47a5535c 100644
+--- a/src/Soil_Bgc.cpp
++++ b/src/Soil_Bgc.cpp
+@@ -1,3 +1,4 @@
++#include "../include/LitterPlace.h"   // VEGLEAK
+ #include <cmath>
+ /*
+  * Soil_Bgc.cpp
+@@ -40,6 +41,8 @@ extern src::severity_logger< severity_level > glg;
+ int Soil_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+ int Soil_Bgc::n_org_uptake = 0;   // NORG, default off
+ long long Soil_Bgc::norg_guard = 0;
++long long Soil_Bgc::lfix_events = 0;   // VEGLEAK
++double Soil_Bgc::lfix_n = 0.0, Soil_Bgc::lfix_c = 0.0;
+ int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
+ double Soil_Bgc::n_extract_tau = 0.2;    // G1 limiter time scale (month fraction)
+ int Soil_Bgc::n_netnmin_rescale_guard = 0;  // Fix G3 (v5n), default off (legacy)
+@@ -1713,6 +1716,24 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
+     }
+   }
+ 
++  if (litter_fix) {   // VEGLEAK (switch-on path only): litter that the placement above put in no layer
++    const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
++    double mc = 0.0, mn = 0.0;
++    const int j = lplace::placeMissing(nsl, cd->m_soil.type, ltrflc, ltrfln, bd->m_v2soi.ltrfalcall + bd->m_v2soi.mossdeathc,
++                                       bd->m_v2soi.ltrfalnall + bd->m_v2soi.mossdeathn, mc, mn);
++    if (j >= 0) {
++      if (ltrflc[j] > 0. && ltrfln[j] > 0.) { bd->m_soid.ltrfcn[j] = ltrflc[j] / ltrfln[j]; }
++      lfix_n += mn; lfix_c += mc;
++      if (mn > 1.0e-9) {
++        if (++lfix_events <= 30) {
++          std::cerr << "VEGLEAK litter: event=" << lfix_events << " moved_n=" << mn << " moved_c=" << mc << " to_layer=" << j << " types=";
++          for (int i = 0; i < nsl; i++) { std::cerr << cd->m_soil.type[i]; }
++          std::cerr << std::endl;
++        }
++      }
++    }
++  }
++
+   //SOM decompositin Kd will updated based on previous 12
+   //  month accumulative littering C/N
+   updateKdyrly4all();

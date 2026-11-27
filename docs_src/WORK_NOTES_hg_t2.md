@@ -3900,3 +3900,80 @@ C/N vs base and v3 (fig 82):
 - `params/cmt_norg.txt`.
 
 Only new run dirs and new restart copies were used. Nothing was deleted, nothing pushed, and repo parameters/ is untouched.
+
+## 43. VEGLEAK: the K3P2 year-197 N leak (−0.0817 g N) is not a vegetation give-up leak. Give-up months close at roundoff; the loss is in the soil step of one October with no give-up and no uptake. A litter-placement hypothesis was tested and falsified (0 events, bit-identical), so no physics fix was committed. A monthly budget diagnostic (env-gated, stderr only) was committed, 2026-11-27
+
+**Request (Elchin, 11:33 AM ET, widget answer):** "Fix the veg give-up uptake leak (switch-on path only, with tests), cap 0.05 core-h, local only". The target was the §42 K3P2 annual residual (−0.082 g N, year 197), which §42 attributed (as a hypothesis) to a vegetation-integrator give-up.
+
+**Diagnostic (committed, no physics):** `NSBAL_DIAG` environment variable plus n_uptake_shared_cap == 3 → one `NSB` stderr line per month from `Cohort::updateMonthly_Bgc` (wt `src/Cohort.cpp` lines 1499-1512, 1627, 1639, 1802-1813; same in prod_wt via `ns_build/diag_nsbal.py`). Each line carries:
+- veg N at three points: month start, after the vegetation integrators, after the mode-3/NORG block;
+- soil N (ORGN + AVLN + woody debris) before and after the soil integrator;
+- uptake before and after the cut, litter-fall N, mineral and organic extraction, BNF, inputs and losses, soil and veg debts;
+- bitmasks of the PFTs whose vegetation integrator gave up, and of soil safety-net months.
+
+Residuals:
+- veg step = ΔV − (uptake − litter N);
+- soil step = ΔS − (litter N + inputs − losses − extraction);
+- total = Δ(V+S) − (inputs − losses).
+
+Outputs are unchanged when the variable is unset; switch-off identity is shown below.
+
+**Findings: K3P2 (Toolik-prod sp200, mode 3 + NORG, kn_mult 3, φ 0.2), 2400 months:**
+- **Vegetation give-ups:** 5, all Sedges, in year 1 months 1-5. Total residual in those months is −9e-6 to +1.2e-5, the same as the float roundoff of every other month (|res| ≤ 3.8e-5). The vegetation-step residual is ≤ 4.4e-7 in every month.
+  - In a give-up month, `adapt()` resets the plant pools and the integrated uptake/litter fluxes to the same time bh_t0. The soil is charged `nextract` from those reset fluxes, so it is never charged for N the plants did not receive.
+  - So **there is no vegetation give-up uptake leak** in mode 3 + NORG, and nothing to fix there.
+- **The −0.0817 g N is one month: year 197, October (index yr 196, m 9).** That month had:
+  - no vegetation give-up, no soil safety net, no soil debt or veg debt;
+  - zero uptake and extraction, zero inputs and losses;
+  - a veg-step residual of 0.
+  - The vegetation sent 0.1208 g N of litter, but the soil gained only 0.0391. The same month a year earlier (0.1244 in, 0.1244 gained) closes. So the soil step lost 0.0817.
+- **Tested hypothesis: litter placement.** Legacy `Soil_Bgc::prepareIntegration` drops above-ground litter when there is no qualifying shallow (type 1) layer, and root litter in moss layers.
+  - A gated closure (`not_applied/fix_litter.py`, `LitterPlace.h`, 5 unit tests that pass) was built and run on K3P2 (VL_K3P2f).
+  - It found **0 events** (cumulative 8e-15 g N moved), and the run is **bit-identical** to the pre-fix run, leak included.
+  - The hypothesis is falsified, so the change was taken back out of both trees (`unfix_litter.py`; header and test moved aside to `not_applied/`) and **not committed**.
+- **Remaining candidates** (not tested; budget): the legacy SOM vertical transport inside the soil derivative.
+  - Shallow→deep `s2dorgn` is spread by `dcaddfrac = thickadded/xtopdlthick`. If the deep layers are thinner than xtopdlthick (dlleft > 0 at the end), the undelivered share vanishes. Deep→mineral is similar.
+  - These run in every month, which fits a soil-only loss in a month with no fluxes other than litter. Locating it needs a per-layer soil N diagnostic run of about 0.016 core-h (one K3P2 sp200).
+  - This is legacy soil physics, not the vegetation, mode-3 or NORG path. Any fix would need its own approval and gate.
+
+**Results table (Toolik-prod K3P2 sp200):**
+
+| run | binary | annual Nres max | monthly Nres max (excl. leak) | leak month | veg give-ups | soil give-ups / safety net | NPP (last 50 yr) | uptake | NUPTAKEORG |
+|---|---|---|---|---|---|---|---|---|---|
+| §42 NG_K3P2 | binP29NORG | −0.0817 (yr 197) | – | – | 5 (Sedges) | 0 / 0 | 143.0 | 1.147 | 0.970 |
+| VL_K3P2d (diag) | binP29VLD | −0.0817 | 3.8e-5 | yr 197 Oct, −0.0817 (soil step) | 5 (Sedges, yr 1 m1-5, \|res\| ≤ 1.2e-5) | 0 / 0 | identical to §42 (22 files / 105 vars) | identical | identical |
+| VL_K3P2f (litter change) | binP29VL | −0.0817 | 3.8e-5 | unchanged | 5 | 0 / 0 | bit-identical to VL_K3P2d | identical | identical |
+
+- The Hg NORG arm (§42 ngRf) already closes to 2.7e-4 / 2.4e-4 after the §42 safety-net fix, with veg give-ups 2 / 0 and soil 7 / 6. It was not rerun, since there is no Hg leak left to fix and the budget was tight.
+
+**Tests:**
+1. **Switch-off bit-identity** vs the pre-change binaries (§42 T1 outputs). The committed (diagnostic-only) state was run with NSBAL_DIAG unset; the diag+litter binary gave the same results. Only run_status.nc:total_runtime differs.
+
+   | case | binary | files / vars | result |
+   |---|---|---|---|
+   | Toolik-prod sp20, mode 0 | binP29VLD | 21 / 103 | IDENTICAL |
+   | Toolik-prod sp20, mode 3 | binP29VLD | 21 / 103 | IDENTICAL |
+   | Hg S sp20, mode 0 | binNXVLD | 107 / 284 | IDENTICAL |
+   | Hg S sp20, mode 3 | binNXVLD | 107 / 284 | IDENTICAL |
+
+   - The prod binary built from the committed source is byte-identical to binP29VLD (md5 4cfe989b).
+2. **Monthly closure** including give-up months: shown above.
+3. **Give-up counts:** in every table above.
+4. **HPC/TVC mode 3:** not touched. The diagnostic changes nothing (stderr only, env-gated) and no physics was committed, so they were not rerun.
+   - The planned "NORG on, no CMT block" Toolik check (VLNB) failed at start-up (FATAL: param file not created, a script error). It produced no output, cost about 0 s, and is void.
+5. **Unit tests:** VEGLEAK\* cases (5, `not_applied/test_vegleak_litter.cpp`) pass in both trees with the litter change applied: 45 cases, 1,622,727 assertions. After it was taken out, NORG\*/NSTARVE\*/NX\* pass in both trees: 40 cases, 1,622,552 assertions. There is no new unit test for the committed diagnostic (stderr only).
+
+**Budget:** VEGLEAK ledger 0.0406 / 0.05 core-h, runs 11:40 AM-12:05 PM ET. One more K3P2 run (about 55 s) did not fit.
+
+**Recommendation:**
+- Do not pursue a "veg give-up uptake" fix: none is needed.
+- If Elchin wants the remaining soil-step leak found, approve one per-layer soil N diagnostic K3P2 run (about 0.02 core-h). The leak is 0.08 g N once in 200 years (about 3e-5 of soil N) and does not affect any §42 conclusion. X3 fl0.03 stays the calibration of record.
+
+**Files** (`docs_src/nextract/vegleak/`):
+- `ns_build/`: diag patcher, ledger, run scripts, build scripts, unfix script, plot script, prod_wt diff.
+- `data/`: NSB monthly tables before/after, identity reports, unit-test tails, K3P2 summaries.
+- `not_applied/`: the falsified litter-placement change, header, tests and diffs.
+
+**Figure:** `hg_t2_fig87_vegleak_monthly_budget.png`: K3P2 monthly N residual (total, veg step, give-up months marked; inset: all other months) and the leak-month budget vs the same month a year earlier.
+
+Only new run dirs and restart copies were used. Nothing was deleted (moved aside only), nothing pushed, and parameters/ is untouched.

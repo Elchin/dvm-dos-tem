@@ -1,0 +1,10 @@
+sites2/N2_T_VLI0/output vs sites2/N2_T_NGI0new/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_VLI3/output vs sites2/N2_T_NGI3new/output: files 21 vars 103 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sites2/N2_vli0_S/output vs sites2/N2_ngi0new_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sites2/N2_vli3_S/output vs sites2/N2_ngi3new_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_VLNB/output vs sites2/N2_T_NGI3new/output: files 22 vars 103 differing 82 DIFF filesets differ: only A [PosixPath('NUPTAKEORG_yearly_sp.nc')] only B [] AVLN_yearly_sp.nc:AVLN DEADN_yearly_sp.nc:DEADN DEEPC_yearly_sp.nc:DEEPC DWDN_yearly_sp.nc:DWDN GPP_yearly_sp.nc:GPP LAI_yearly_sp.nc:LAI MINEC_yearly_sp.nc:MINEC
+TOTAL_DIFF 83

@@ -1,0 +1,8 @@
+sites2/N2_T_VLD0/output vs sites2/N2_T_NGI0new/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_VLD3/output vs sites2/N2_T_NGI3new/output: files 21 vars 103 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sites2/N2_vld0_S/output vs sites2/N2_ngi0new_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sites2/N2_vld3_S/output vs sites2/N2_ngi3new_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0

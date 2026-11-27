@@ -1,0 +1,11 @@
+Integrator safety net summary: stage=sp-run cell(y,x)=(0,0) soil_safetynet_events=0 veg_integrator_giveups=5
+NEXTRACT shared-cap summary: mode=3 stage=sp-run months=2400 bound_months=583 demand_gm2=46.1437 allocated_gm2=36.0836
+NSTARVE summary: stage=sp-run veg_giveups_pft=0,5,0,0,0,0,0,0,0,0 ndebt_pft=0,0,0,0,0,0,0,0,0,0 flagged_pft=0,0,0,0,0,0,0,0,0,0 flags_total=0
+NORG summary: stage=sp-run norg_pft=13.2168,117.302,33.4157,28.0222,0,0,0,0,0,0 backfill_tot=3.57528 repay_tot=0 orgcut_tot=0 soil_guard=0
+Soil integrator v5n summary (cumulative over the run): stage=sp-run retries=0 retry_failures=0 forced_months=0 rkf45_calls=141477
+Integrator safety net summary: stage=sp-run cell(y,x)=(0,0) soil_safetynet_events=0 veg_integrator_giveups=5
+NEXTRACT shared-cap summary: mode=3 stage=sp-run months=2400 bound_months=583 demand_gm2=46.1437 allocated_gm2=36.0836
+NSTARVE summary: stage=sp-run veg_giveups_pft=0,5,0,0,0,0,0,0,0,0 ndebt_pft=0,0,0,0,0,0,0,0,0,0 flagged_pft=0,0,0,0,0,0,0,0,0,0 flags_total=0
+NORG summary: stage=sp-run norg_pft=13.2168,117.302,33.4157,28.0222,0,0,0,0,0,0 backfill_tot=3.57528 repay_tot=0 orgcut_tot=0 soil_guard=0
+VEGLEAK summary: stage=sp-run litter_events=0 litter_n_moved=8.04912e-15 litter_c_moved=9.06386e-13
+Soil integrator v5n summary (cumulative over the run): stage=sp-run retries=0 retry_failures=0 forced_months=0 rkf45_calls=141477

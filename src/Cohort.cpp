@@ -15,6 +15,7 @@
  *
  */
 
+#include <cstdlib>   // VEGLEAK diag (getenv)
 #include "../include/NUptakeShare.h"   // NEXTRACT (c)
 #include <cassert>
 #include <cmath>
@@ -1496,6 +1497,17 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
 ///////////////////////////////////////////////////////////////////////////////////////////
 void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   BOOST_LOG_NAMED_SCOPE("bgc");
+  // VEGLEAK diagnostic (stderr only; env NSBAL_DIAG and n_uptake_shared_cap == 3): monthly veg/soil N budget
+  static const bool nsb = (getenv("NSBAL_DIAG") != NULL);
+  const bool nsb_on = nsb && Vegetation_Bgc::n_uptake_shared_cap == 3;
+  auto nsb_veg = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
+      v += bd[ip].m_vegs.labn + bd[ip].m_vegs.deadn; for (int i = 0; i < NUM_PFT_PART; i++) { v += bd[ip].m_vegs.strn[i]; } } } return v; };
+  auto nsb_soi = [&]() { double v = bdall->m_sois.wdebrisn; for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) {
+      v += bdall->m_sois.orgn[il] + bdall->m_sois.avln[il]; } return v; };
+  auto nsb_up = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
+      v += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; } } return v; };
+  double nsb_v0 = 0.0, nsb_s0 = 0.0, nsb_v1 = 0.0, nsb_up1 = 0.0; int nsb_gu = 0;
+  if (nsb_on) { nsb_v0 = nsb_veg(); nsb_s0 = nsb_soi(); }
   //
   if(currmind==0) {
     for (int ip=0; ip<NUM_PFT; ip++) {
@@ -1612,6 +1624,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
         soilbgc.bnf_veg_delivered += vegbgc[ip].bnf_labn_in * vegintegrator[ip].monthFractionDone();
       }
       vegbgc[ip].afterIntegration();
+      if (nsb_on && vegintegrator[ip].monthFractionDone() < 1.0) { nsb_gu |= (1 << ip); }   // VEGLEAK diag
       if (Vegetation_Bgc::n_uptake_shared_cap < 2) {  // legacy / v1 order; v2 (and NSTARVE mode 3) accumulate after the scaling below
       bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
 
@@ -1623,6 +1636,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
       }
     }
   }
+  if (nsb_on) { nsb_v1 = nsb_veg(); nsb_up1 = nsb_up(); }   // VEGLEAK diag
   if (Vegetation_Bgc::n_uptake_shared_cap >= 2) {   // 2 = v2, 3 = v2 + NSTARVE
     // NEXTRACT2 (v2): per-layer budget 0.95 x month-start AVLN applied to the ACTUAL extraction of all PFTs
     // (nushare::scaleLayers); each PFT's uptake and vegetation N are reduced by what was removed from its
@@ -1785,6 +1799,17 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   const double cb_c0 = cbal_diag ? soilc_tot() : 0.0;
   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
   soilbgc.afterIntegration();
+  if (nsb_on) {   // VEGLEAK diag line
+    double up2 = 0.0, litn = 0.0, nex = 0.0, nexo = 0.0, norg = 0.0, vdebt = 0.0;
+    for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
+      up2 += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; litn += bd[ip].m_v2soi.ltrfalnall + bd[ip].m_v2soi.mossdeathn;
+      norg += bd[ip].m_soi2v.norguptake; vdebt += vegbgc[ip].ndebt;
+      for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) { nex += bd[ip].m_soi2v.nextract[il]; nexo += bd[ip].m_soi2v.nextract_org[il]; } } }
+    fprintf(stderr, "NSB %d %d %d %d %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g\n",
+            (int)vegbgc[0].ndebt_year, currmind, nsb_gu, solintegrator.safetynet_fired ? 1 : 0, nsb_v0, nsb_v1, nsb_veg(), nsb_s0, nsb_soi(),
+            nsb_up1, up2, litn, nex, nexo, norg, soilbgc.bnf_veg_delivered, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput,
+            bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, solintegrator.n_debt, vdebt);
+  }
   if (cbal_diag) {   // soil C step: CB yr m C0 C1 litter_in(soil view) veg_litter(veg view) RH safetynet t0 C_net
     const double lit = soilbgc.diag_litterc_in(); double rh = bdall->m_soi2a.rhwdeb;
     for (int il = 0; il < std::min(cd.m_soil.numsl, MAX_SOI_LAY); il++) {
