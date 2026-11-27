@@ -1,0 +1,7 @@
+out/NE_OFF/HPC_Warming_nfeed vs /home/ejafarov/tem-dev/regress/out/e0_neutral_base_prod/A/HPC_Warming_nfeed: files 166 vars 709 differing 0 IDENTICAL
+out/NE_OFF/HPC_NoWarming_nfeed vs /home/ejafarov/tem-dev/regress/out/e0_neutral_base_prod/A/HPC_NoWarming_nfeed: files 166 vars 709 differing 1 DIFF spin000/output/run_status.nc:total_runtime
+out/NE_OFF/TVC_Warming_nfeed vs /home/ejafarov/tem-dev/regress/out/e0_neutral_base_prod/A/TVC_Warming_nfeed: files 164 vars 691 differing 1 DIFF main/output/run_status.nc:total_runtime
+out/NE_OFF/TVC_NoWarming_nfeed vs /home/ejafarov/tem-dev/regress/out/e0_neutral_base_prod/A/TVC_NoWarming_nfeed: files 164 vars 691 differing 0 IDENTICAL
+sites2/NE_off_S/output vs sites2/NC_ref_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+sites2/NE_off_C/output vs sites2/NC_ref_C/output: files 107 vars 387 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 4

@@ -300,6 +300,9 @@ public:
   // (organic N uptake), so the total extraction (= vegetation uptake) and N
   // mass are unchanged. Applied only where deltastate() applies extraction.
   static int n_extract_limiter;
+  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy). 1 = layer-limited extraction (nushare::distribute)
+  // instead of the raw per-layer extraction when the total exceeds the column AVLN. See NUptakeShare.h.
+  static int n_uptake_shared_cap;
   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month
   bool nx_limiter_active = false;

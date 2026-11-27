@@ -305,6 +305,9 @@ public:
   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
+  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
+  // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
+  int n_uptake_shared_cap;
   int n_netnmin_rescale_guard;  // G3, see Soil_Bgc.h
   double n_extract_tau;
   // Refs (L1): no published source for the fix; N mass conservation of the TEM N cycle (McGuire et al. 1992, doi:10.1029/92GB00219; Yuan et al. 2012, doi:10.1890/11-1957.1); organic N as donor (Nasholm et al. 1998, doi:10.1038/31921); see docs/daily-mode-REFERENCES.md.

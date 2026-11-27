@@ -1,0 +1,2 @@
+2026-11-27 01:20 UTC | PHASE NEXTRACT | stage 1: off identities (prod 4 nfeed binP29SC; Hg Toolik NC_ref config binNXSC) | NEXTRACT used 0.0681 / 0.27 | total 15.8517
+2026-11-27 01:23 UTC | PHASE NEXTRACT | stage 2: on arms (prod 4 nfeed x SC/SCG2; Toolik-prod SC/SCG2; Hg Toolik sc/scg2) | NEXTRACT used 0.2053 / 0.27 | total 15.9889

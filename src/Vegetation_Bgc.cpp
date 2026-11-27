@@ -54,6 +54,34 @@ in N uptake over soil.
 
 extern src::severity_logger< severity_level > glg;
 
+int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
+double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
+
+// NEXTRACT (c): see Vegetation_Bgc.h / NUptakeShare.h.
+double Vegetation_Bgc::sharedCapDemand(double w[]) {
+  for (int il = 0; il < MAX_SOI_LAY; il++) { w[il] = 0.0; }
+  double d = 0.0;
+  if (cd->m_veg.nonvascular[ipft] == 0) {
+    d = getNuptake(cd->m_vegd.ffoliage[ipft], getRaq10(ed->m_atms.ta), bgcpar.knuptake, calpar.nmax);
+    for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) { w[il] = fracnuptake[il]; }
+  } else {
+    if (n_nonvasc_extract != 1) { return -1.0; }
+    d = calpar.nmax * cd->m_vegd.ffoliage[ipft];
+    double ws = 0.0;
+    for (int pass = 0; pass < 2 && ws <= 0.; pass++) {
+      for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) {
+        w[il] = 0.;
+        if ((pass == 1 || cd->m_soil.type[il] <= 1) && bd->m_sois.avln[il] > 0. && ed->m_sois.liq[il] > 0.) {
+          w[il] = bd->m_sois.avln[il] * ed->m_sois.liq[il];
+        }
+        ws += w[il];
+      }
+    }
+  }
+  return (d > 0.0) ? d : 0.0;
+}
+
 Vegetation_Bgc::Vegetation_Bgc() {
   bgcpar.dc2n = 0.000519;
   //increase of c:n = 0.176 if the nitrogen of veg is
@@ -548,7 +576,12 @@ void Vegetation_Bgc::deltanfeed() {
     }
 
     // Adjust innuptake based on the soil available N.
-    if (cd->m_veg.nonvascular[ipft] == 0) {
+    if (sc_active) {
+      // NEXTRACT (c): this PFT's share of the per-layer budget replaces its own 0.95 x AVLN cap.
+      if (del_soi2v.innuptake > sc_cap) {
+        del_soi2v.innuptake = sc_cap;
+      }
+    } else if (cd->m_veg.nonvascular[ipft] == 0) {
 
       // For vascular plants, find all the available N in soil layers
       // that have fine roots and then give some percentage to innuptake.
@@ -778,6 +811,21 @@ void Vegetation_Bgc::deltanfeed() {
       del_soi2v.lnuptake = 0.0;
     }
 
+    if (sc_active) {
+      // NEXTRACT (c): total soil uptake rate (structural + labile) <= sc_cap (the N-unlimited branch can set
+      // snuptake from NPP/C:N above the capped innuptake); labile first, then structural pro rata.
+      double s = 0.0;
+      for (int i = 0; i < NUM_PFT_PART; i++) { s += del_soi2v.snuptake[i]; }
+      if (s + del_soi2v.lnuptake > sc_cap) {
+        if (s <= sc_cap) {
+          del_soi2v.lnuptake = sc_cap - s;
+        } else {
+          const double f = (s > 0.0) ? sc_cap / s : 0.0;
+          for (int i = 0; i < NUM_PFT_PART; i++) { del_soi2v.snuptake[i] *= f; }
+          del_soi2v.lnuptake = 0.0;
+        }
+      }
+    }
     // end of nfeed
   } else {
     for (int i=0; i<NUM_PFT_PART; i++) {
@@ -899,6 +947,9 @@ void Vegetation_Bgc::afterIntegration() {
       if (ws > 0.) {
         for (int il=0; il<cd->m_soil.numsl; il++) { bd->m_soi2v.nextract[il] = tempnuptake * w[il] / ws; }
       }
+    }
+    if (sc_active) {  // NEXTRACT (c): split by this PFT's per-layer allocation (sum over PFTs <= 0.95 x AVLN_l)
+      for (int il=0; il<cd->m_soil.numsl && il<MAX_SOI_LAY; il++) { bd->m_soi2v.nextract[il] = tempnuptake * sc_frac[il]; }
     }
   }
 };

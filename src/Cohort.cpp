@@ -15,6 +15,7 @@
  *
  */
 
+#include "../include/NUptakeShare.h"   // NEXTRACT (c)
 #include <cassert>
 #include <cmath>
 #include <string>
@@ -86,6 +87,8 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   Integrator::soil_giveup_retry = modeldatapointer->soil_giveup_retry; // Fix G2 (v5n)
   Integrator::soil_giveup_diag = modeldatapointer->soil_giveup_diag;   // v5n diagnostics
   Integrator::soil_negpool_fix = modeldatapointer->soil_negpool_fix;   // Fix NP (v5q-negpool)
+  Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
+  Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
 
   //On construction we assume historic climate, which will be
   // overwritten by projected climate later when necessary.
@@ -1520,6 +1523,46 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   }
 
   if (md->thermokarst == 1 && md->tk_regrow.on && tk_rg_have && ground.tk_months_since_init >= 0) { updateMonthly_RTSRegrowVeg(); }
+  // NEXTRACT (c) n_uptake_shared_cap 1: share one 0.95 x month-start AVLN budget per layer among all PFTs before
+  // any PFT is integrated (the soil state does not change during the PFT loop). See NUptakeShare.h.
+  if (Vegetation_Bgc::n_uptake_shared_cap == 1) {
+    for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].sc_active = false; }
+    if (md->get_nfeed()) {
+      const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
+      double scd[NUM_PFT], scw[NUM_PFT * MAX_SOI_LAY], sca[NUM_PFT * MAX_SOI_LAY], scb[MAX_SOI_LAY];
+      bool part[NUM_PFT];
+      for (int il = 0; il < nl; il++) { scb[il] = 0.95 * std::max(0.0, (double)bdall->m_sois.avln[il]); }
+      double dsum = 0.0;
+      for (int ip = 0; ip < NUM_PFT; ip++) {
+        part[ip] = false; scd[ip] = 0.0;
+        for (int il = 0; il < nl; il++) { scw[ip * nl + il] = 0.0; }
+        if (cd.m_veg.vegcov[ip] > 0.) {
+          double wl[MAX_SOI_LAY];
+          const double dd = vegbgc[ip].sharedCapDemand(wl);
+          if (dd >= 0.0) {
+            part[ip] = true; scd[ip] = dd; dsum += dd;
+            for (int il = 0; il < nl; il++) { scw[ip * nl + il] = wl[il]; }
+          }
+        }
+      }
+      const double asum = nushare::allocate(NUM_PFT, nl, scd, scw, scb, sca);
+      for (int ip = 0; ip < NUM_PFT; ip++) {
+        if (!part[ip]) { continue; }
+        double cap = 0.0;
+        for (int il = 0; il < nl; il++) { cap += sca[ip * nl + il]; }
+        vegbgc[ip].sc_active = true;
+        vegbgc[ip].sc_cap = cap;
+        for (int il = 0; il < MAX_SOI_LAY; il++) {
+          vegbgc[ip].sc_frac[il] = (il < nl && cap > 0.0) ? sca[ip * nl + il] / cap : 0.0;
+        }
+      }
+      ++Vegetation_Bgc::sc_months;
+      if (asum < dsum * (1.0 - 1.0e-12)) { ++Vegetation_Bgc::sc_bound_months; }
+      Vegetation_Bgc::sc_demand_total += dsum;
+      Vegetation_Bgc::sc_alloc_total += asum;
+    }
+  }
+
   // vegetation BGC module calling
   for (int ip=0; ip<NUM_PFT; ip++) {
     if (cd.m_veg.vegcov[ip]>0.) {

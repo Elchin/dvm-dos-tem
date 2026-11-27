@@ -357,6 +357,12 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();
   soil_giveup_retry = controldata["model_settings"].get("soil_giveup_retry", 0).asInt();
   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
+  // NEXTRACT (c): n_uptake_shared_cap, 0 = off (legacy, default). Refs: see NUptakeShare.h.
+  n_uptake_shared_cap = controldata["model_settings"].get("n_uptake_shared_cap", 0).asInt();
+  if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 1) {
+    std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy) or 1 (shared per-layer uptake budget)" << std::endl;
+    exit(EXIT_FAILURE);
+  }
   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
   if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 1) {
     std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0 or 1" << std::endl;
@@ -903,6 +909,7 @@ ModelData::ModelData():force_cmt(-1) {
   et_fpc_once_fix = 0; nv_snow_bury_fix = 0; rain_int_lai_fix = 0; nv_rain_surface = 0; // v5l (off)
   n_safetynet_conserve = 0; // v5m L1 (off)
   n_extract_limiter = 0; soil_giveup_retry = 0; soil_giveup_diag = 0; n_extract_tau = 0.2; n_netnmin_rescale_guard = 0; // v5n (off)
+  n_uptake_shared_cap = 0; // NEXTRACT (c) (off)
   n_rootless_fix = 2; n_som_move_fix = 1; n_nonvasc_extract = 1; // v5o: N1-N3 fixes on by default (legacy = 0)
   daily_c_split = 0; // v5p (off)
   n_leach_fix = 0; // v5q-ndrain (off)

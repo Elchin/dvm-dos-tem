@@ -3195,3 +3195,93 @@ Existing production runs (e0_neutral_base_prod/A, bin_base: 20-yr spin + 75-yr m
 - Scripts: docs_src/nextract/src. Data: docs_src/nextract/data.
 - Core-h: 0.1083, as 11 production-case copies (20 + 75 yr) and 3 Toolik-prod sp 200 runs. NCYCLE used 0.4039 / 0.45;
   ledger total 15.7836.
+
+## 35. NEXTRACT (c): n_uptake_shared_cap, built default-off; bit-identical when off; test plan shows it starves vascular PFTs at HPC and Toolik, 2026-11-26
+
+Approved by Elchin (about 8:00 PM ET): build the shared per-layer uptake budget from NEXTRACT_design.md as a
+default-off switch with tests, and run the test plan (shared cap alone, and shared cap + G2, against base) at
+HPC S21H, TVC S22, Toolik-prod and the Toolik Hg chain. Local only, cap 0.27 core-h. Nothing was adopted.
+
+**Code** (branch feat/hg-nextract off a9ed3767; the same patch is applied to a private detached copy of 29f26b5d at
+~/tem-dev/nextract/prod_wt, which is not committed; it is saved as docs_src/nextract/sc/data/prod_29f26b5d_sc.patch):
+- `include/NUptakeShare.h` (new): `nushare::allocate`, a water-filling pro-rata split of one budget
+  B_l = 0.95·AVLN_l per layer across all PFTs. Each PFT's claim is spread over its layers by its legacy extraction
+  weights (vascular: fracnuptake; moss: avln·liq on type ≤ 1 layers). Claims above B_l are scaled down, and any
+  leftover is re-spread over the PFT's open layers. With one PFT the result equals the legacy cap.
+  `nushare::distribute`: the soil-side per-layer limit that replaces the prepareIntegration cutoff. Each layer is
+  filled to its AVLN, and only the remainder is spread in proportion to the raw extraction, so the total is kept.
+- Changed files: ModelData (setting `n_uptake_shared_cap`, 0/1, FATAL otherwise, default 0); Cohort.cpp (monthly
+  pre-pass: budgets, claims, allocation, counters); Vegetation_Bgc (claim = the PFT's innuptake before the cap;
+  `sc_cap` replaces the PFT's own 0.95·AVLN cap; soil uptake (ST + LAB) ≤ sc_cap; nextract split by the PFT's
+  per-layer allocation); Soil_Bgc (`distribute` branch); Runner (a stderr summary line when the switch is on).
+- Tests: tests/unit/test_nuptake_share_nx.cpp, 11 cases and 338,413 assertions, all passing in both trees: default
+  off; pro rata when nothing binds; one PFT = legacy cap (2,000 random cases); 3:1 overlap; 4-PFT double count
+  removed; water filling; disjoint layer sets; zero and negative inputs; random property test (3,000 cases); the
+  fitting case of distribute equals legacy exactly; the over-drawn case keeps the total. The full unit suites pass
+  (Hg 605 cases, production 280). The 6 to 8 failing assertions are in the climate, seb, stefan and richards tests;
+  they also fail without this patch and none are in the new tests.
+
+**Bit-identity with the switch off.** Every NetCDF variable in every output and restart file was compared
+byte for byte (src2/ident_ne.py, data/ident_ne.txt):
+- Production binary (binP29SC, md5 4025afc6) against e0_neutral_base_prod/A (bin_base 29f26b5d), all 4 nfeed
+  cases, spin 20 yr + main 75 yr: 164-166 files and 691-709 variables per case.
+- Hg binary (binNXSC, md5 1ff45170) against NC_ref (binT3), Toolik sp 200 + tr 75: 107 + 107 files and 284 + 387
+  variables. The stderr logs are also identical.
+- The only differing variable is `run_status.nc:total_runtime`, which is wall-clock time.
+- Result: **bit-identical when off.**
+
+**Results with the switch on.** Main = 75 yr (1950-2024); Toolik-prod = sp 200 yr; Toolik Hg = tr 1946-75. SC+G2
+matches SC to within 0.3% everywhere, and exactly at HPC, where G2 never had to retry.
+
+| case | give-ups/yr base → SC | SN share base → SC | NPP | GPP | plant N uptake | NETNMIN | AVLN | VEGN end | SOC end |
+|---|---|---|---|---|---|---|---|---|---|
+| HPC W main | 0.71 → 0 | 31.6% → 0 | 180.2 → 97.3 (−46%) | −44% | 1.93 → 1.00 (−48%) | −24% | +187% | −59% | −1.0% |
+| HPC NoW main | 0.65 → 0 | 32.6% → 0 | 166.8 → 85.8 (−49%) | −45% | 1.79 → 0.91 (−49%) | −24% | +178% | −53% | −1.2% |
+| TVC W main (spin) | 0 (0.30 → 0.10; G2 0.05) | 0 (19.3% → 1.9%; G2 0.6%) | 192.6 → 190.2 (−1.2%) | −1.5% | −10% | −5.5% | +8.2% | −3.6% | −0.2% |
+| TVC NoW main (spin) | 0 (0.30 → 0.05) | 0 (23.1% → 1.1%; G2 0.2%) | 163.9 → 163.0 (−0.5%) | −0.7% | −5% | −24% | +8.5% | −2.4% | −0.1% |
+| Toolik-prod sp200 | 1.10 → 0.005 (G2 0) | 24.4% → 0.3% (G2 0) | 69.8 → 12.5 (−82%) | −80% | 0.59 → 0.13 (−79%) | −72% | +30% | −86% | ORGN −1.5% |
+| Toolik Hg tr 1946-75 | 2.9 → 0 (sp+tr 791 → 0 events) | n/a | 39.1 → 9.1 (−77%) | −78% (GPP last10) | vasc −95%, moss −67% | −27% | −37% | VEGC 49 → 8 | see below |
+
+**N closure** (d(VEGNTOT+ORGN+AVLN+DEADN+DWDN) − (NINPUT [+BNF_VEG] − NLOST), per year):
+- Every SC and SC+G2 arm closes to |mean| ≤ 1.5e-5 g N m⁻² yr⁻¹, with the largest single year ≤ 1.3e-4. This is
+  the same level as base. Toolik Hg tr: −7.4e-5, against base 1.6e-6.
+- The shared cap therefore conserves N: what the plants take up equals what the soil loses, and the safety net no
+  longer debits ORGN.
+- One new problem shows up in the Toolik Hg sp200 run. Restart-sp total N is 438 g m⁻² below the last yearly
+  total. The shallow organic layer disappeared, numsl went from 21 to 19, and the two deepest mineral layers
+  (432.6 + 13.3 g N) are missing from restart-sp. As a result the "sp200 N drift" reads −9.4 %/century; the
+  last-100-yr slope from the yearly outputs is +0.25. This matches the §33 restart-N anomaly on organic-layer
+  merges (layer_n_remap_fix 0). It is a separate, pre-existing layer bookkeeping bug that the vegetation collapse
+  exposes; this patch does not cause it.
+
+**Why vascular plants are starved (fig 70).** The aggregate budget is not short. At HPC main the shared budget is
+binding in 900 of 900 months; the claims total 3,380 g m⁻² over 75 yr and 644 g m⁻² is allocated. Yet the plants
+take up only 1.0 g m⁻² yr⁻¹ (75 g), so about 88% of the allocated budget goes unused. The problem is the basis for
+the pro-rata split: the claim is the potential uptake (innuptake) before the plant's own N-demand limits.
+- At Toolik each moss PFT claims 0.88 g yr⁻¹ (nmax·ffoliage) but uses 0.03-0.10.
+- Vascular PFTs claim 0.06-0.07 and use about 0.03.
+- Moss and vascular roots share the organic layers, so moss takes most of each binding layer budget. The vascular
+  share then falls below what the vascular plants would actually use, and NPP collapses. Lower VEGC lowers the
+  next month's claims, which feeds the collapse.
+- TVC has little moss demand on the binding layers, so the switch behaves there as designed: spin give-ups fall by
+  67-83%, the safety-net share falls from 19-23% to 1-2%, and NPP drops by only 0.5-1.2%.
+
+**Recommendation.** Do not adopt n_uptake_shared_cap in its current form. Keep the code as default-off
+infrastructure: it is bit-identical when off, and the allocator, soil-side limit and tests are reusable. Change the
+claim basis before testing again:
+- (c2) Scale after the fact on the realised uptake: after each PFT's deltanfeed has applied its N-demand limits, if
+  the sum of nextract in a layer exceeds 0.95·AVLN_l, scale every PFT's extraction in that layer pro rata and reduce
+  that plant's uptake by the same amount, so plant uptake still equals soil loss.
+- Or use claims = min(innuptake, N demand from NPP/C:N).
+
+Rerunning the same 13-arm plan would cost about 0.21 core-h. Until then, G2 (or G1) remains the low-impact backstop
+(§34). Fix the restart layer drop (layer_n_remap_fix / restart numsl) separately; any arm that thins the organic
+layer will trigger it.
+
+- Figures: hg_t2_fig68 (give-ups and safety-net share), hg_t2_fig69 (shared cap vs base: NPP, GPP, uptake,
+  NETNMIN, AVLN, VEGN, SOC), hg_t2_fig70 (claim vs realised uptake by PFT, Toolik Hg).
+- Scripts: docs_src/nextract/sc/src (mk_ne.py, runNE.sh, ledgerNE.py, ident_ne.py, an_ne.py, plots_ne.py).
+  Data: docs_src/nextract/sc/data.
+- Core-h: 0.2053 of 0.27 (stage 1, the off-identity runs: 0.0681; stage 2, the 13 on-arms: 0.1372). Ledger total
+  15.9889. Builds were -j2. At most 4 processes ran at once. Every run used new restart copies, and no original was
+  modified.

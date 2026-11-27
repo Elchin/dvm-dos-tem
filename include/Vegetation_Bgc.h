@@ -30,6 +30,21 @@ public:
   // The non-vascular uptake is then capped at 95 % of the available N in those
   // layers (as for vascular plants in their root zone).
   int n_nonvasc_extract = 1;   // v5o default (was 0)
+  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default). See NUptakeShare.h. With 1, Cohort
+  // computes each PFT's share of the per-layer budget before the vegetation integration (sharedCapDemand +
+  // nushare::allocate) and sets sc_active / sc_cap (g/m2/month) / sc_frac[] (layer split of the extraction);
+  // deltanfeed then uses sc_cap instead of the PFT's own 0.95 x AVLN cap and keeps the total soil uptake rate
+  // (snuptake + lnuptake) <= sc_cap, and afterIntegration splits the extraction by sc_frac.
+  static int n_uptake_shared_cap;
+  static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
+  static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
+  bool sc_active = false;
+  double sc_cap = 0.0;
+  double sc_frac[MAX_SOI_LAY] = {0.0};
+  // month-start uncapped uptake demand (g/m2/month) and legacy extraction weights w[il] of this PFT;
+  // returns -1 if the PFT does not take part (non-vascular with n_nonvasc_extract 0). No state change
+  // (fracnuptake is recomputed with the same inputs by deltanfeed).
+  double sharedCapDemand(double w[]);
   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),

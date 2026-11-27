@@ -1,0 +1,527 @@
+diff --git a/include/ModelData.h b/include/ModelData.h
+index 68ed9612..c87bba55 100644
+--- a/include/ModelData.h
++++ b/include/ModelData.h
+@@ -183,6 +183,9 @@ public:
+   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
+   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
+   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
++  // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
++  int n_uptake_shared_cap;
+   int n_netnmin_rescale_guard;  // G3, see Soil_Bgc.h
+   double n_extract_tau;
+   // Refs (L1): no published source for the fix; N mass conservation of the TEM N cycle (McGuire et al. 1992, doi:10.1029/92GB00219; Yuan et al. 2012, doi:10.1890/11-1957.1); organic N as donor (Nasholm et al. 1998, doi:10.1038/31921); see docs/daily-mode-REFERENCES.md.
+diff --git a/include/Soil_Bgc.h b/include/Soil_Bgc.h
+index 34434ab6..c16aca98 100644
+--- a/include/Soil_Bgc.h
++++ b/include/Soil_Bgc.h
+@@ -239,6 +239,9 @@ public:
+   // (organic N uptake), so the total extraction (= vegetation uptake) and N
+   // mass are unchanged. Applied only where deltastate() applies extraction.
+   static int n_extract_limiter;
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy). 1 = layer-limited extraction (nushare::distribute)
++  // instead of the raw per-layer extraction when the total exceeds the column AVLN. See NUptakeShare.h.
++  static int n_uptake_shared_cap;
+   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
+   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month
+   bool nx_limiter_active = false;
+diff --git a/include/Vegetation_Bgc.h b/include/Vegetation_Bgc.h
+index f01ad1a0..ba04c94b 100644
+--- a/include/Vegetation_Bgc.h
++++ b/include/Vegetation_Bgc.h
+@@ -30,6 +30,21 @@ public:
+   // The non-vascular uptake is then capped at 95 % of the available N in those
+   // layers (as for vascular plants in their root zone).
+   int n_nonvasc_extract = 1;   // v5o default (was 0)
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default). See NUptakeShare.h. With 1, Cohort
++  // computes each PFT's share of the per-layer budget before the vegetation integration (sharedCapDemand +
++  // nushare::allocate) and sets sc_active / sc_cap (g/m2/month) / sc_frac[] (layer split of the extraction);
++  // deltanfeed then uses sc_cap instead of the PFT's own 0.95 x AVLN cap and keeps the total soil uptake rate
++  // (snuptake + lnuptake) <= sc_cap, and afterIntegration splits the extraction by sc_frac.
++  static int n_uptake_shared_cap;
++  static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
++  static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
++  bool sc_active = false;
++  double sc_cap = 0.0;
++  double sc_frac[MAX_SOI_LAY] = {0.0};
++  // month-start uncapped uptake demand (g/m2/month) and legacy extraction weights w[il] of this PFT;
++  // returns -1 if the PFT does not take part (non-vascular with n_nonvasc_extract 0). No state change
++  // (fracnuptake is recomputed with the same inputs by deltanfeed).
++  double sharedCapDemand(double w[]);
+   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
+   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
+   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index ad15bd4b..76ab69bf 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -15,6 +15,7 @@
+  *
+  */
+ 
++#include "../include/NUptakeShare.h"   // NEXTRACT (c)
+ #include <string>
+ #include <map>
+ #include <fstream>
+@@ -83,6 +84,8 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
+   Integrator::soil_giveup_retry = modeldatapointer->soil_giveup_retry; // Fix G2 (v5n)
+   Integrator::soil_giveup_diag = modeldatapointer->soil_giveup_diag;   // v5n diagnostics
+   Integrator::soil_negpool_fix = modeldatapointer->soil_negpool_fix;   // Fix NP (v5q-negpool)
++  Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
++  Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
+ 
+   //On construction we assume historic climate, which will be
+   // overwritten by projected climate later when necessary.
+@@ -946,6 +949,46 @@ void Cohort::updateMonthly_Bgc(const int & currmind) {
+     }
+   }
+ 
++  // NEXTRACT (c) n_uptake_shared_cap 1: share one 0.95 x month-start AVLN budget per layer among all PFTs before
++  // any PFT is integrated (the soil state does not change during the PFT loop). See NUptakeShare.h.
++  if (Vegetation_Bgc::n_uptake_shared_cap == 1) {
++    for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].sc_active = false; }
++    if (md->get_nfeed()) {
++      const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
++      double scd[NUM_PFT], scw[NUM_PFT * MAX_SOI_LAY], sca[NUM_PFT * MAX_SOI_LAY], scb[MAX_SOI_LAY];
++      bool part[NUM_PFT];
++      for (int il = 0; il < nl; il++) { scb[il] = 0.95 * std::max(0.0, (double)bdall->m_sois.avln[il]); }
++      double dsum = 0.0;
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        part[ip] = false; scd[ip] = 0.0;
++        for (int il = 0; il < nl; il++) { scw[ip * nl + il] = 0.0; }
++        if (cd.m_veg.vegcov[ip] > 0.) {
++          double wl[MAX_SOI_LAY];
++          const double dd = vegbgc[ip].sharedCapDemand(wl);
++          if (dd >= 0.0) {
++            part[ip] = true; scd[ip] = dd; dsum += dd;
++            for (int il = 0; il < nl; il++) { scw[ip * nl + il] = wl[il]; }
++          }
++        }
++      }
++      const double asum = nushare::allocate(NUM_PFT, nl, scd, scw, scb, sca);
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        if (!part[ip]) { continue; }
++        double cap = 0.0;
++        for (int il = 0; il < nl; il++) { cap += sca[ip * nl + il]; }
++        vegbgc[ip].sc_active = true;
++        vegbgc[ip].sc_cap = cap;
++        for (int il = 0; il < MAX_SOI_LAY; il++) {
++          vegbgc[ip].sc_frac[il] = (il < nl && cap > 0.0) ? sca[ip * nl + il] / cap : 0.0;
++        }
++      }
++      ++Vegetation_Bgc::sc_months;
++      if (asum < dsum * (1.0 - 1.0e-12)) { ++Vegetation_Bgc::sc_bound_months; }
++      Vegetation_Bgc::sc_demand_total += dsum;
++      Vegetation_Bgc::sc_alloc_total += asum;
++    }
++  }
++
+   // vegetation BGC module calling
+   for (int ip=0; ip<NUM_PFT; ip++) {
+     if (cd.m_veg.vegcov[ip]>0.) {
+diff --git a/src/ModelData.cpp b/src/ModelData.cpp
+index 018c5c91..14094a2a 100644
+--- a/src/ModelData.cpp
++++ b/src/ModelData.cpp
+@@ -175,6 +175,12 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
+   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();
+   soil_giveup_retry = controldata["model_settings"].get("soil_giveup_retry", 0).asInt();
+   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
++  // NEXTRACT (c): n_uptake_shared_cap, 0 = off (legacy, default). Refs: see NUptakeShare.h.
++  n_uptake_shared_cap = controldata["model_settings"].get("n_uptake_shared_cap", 0).asInt();
++  if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 1) {
++    std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy) or 1 (shared per-layer uptake budget)" << std::endl;
++    exit(EXIT_FAILURE);
++  }
+   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
+   if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 1) {
+     std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0 or 1" << std::endl;
+@@ -454,6 +460,7 @@ ModelData::ModelData():force_cmt(-1) {
+   et_fpc_once_fix = 0; nv_snow_bury_fix = 0; rain_int_lai_fix = 0; nv_rain_surface = 0; // v5l (off)
+   n_safetynet_conserve = 0; // v5m L1 (off)
+   n_extract_limiter = 0; soil_giveup_retry = 0; soil_giveup_diag = 0; n_extract_tau = 0.2; n_netnmin_rescale_guard = 0; // v5n (off)
++  n_uptake_shared_cap = 0; // NEXTRACT (c) (off)
+   n_rootless_fix = 2; n_som_move_fix = 1; n_nonvasc_extract = 1; // v5o: N1-N3 fixes on by default (legacy = 0)
+   daily_c_split = 0; // v5p (off)
+   n_leach_fix = 0; // v5q-ndrain (off)
+diff --git a/src/Runner.cpp b/src/Runner.cpp
+index 84b36728..4d0dbfd1 100644
+--- a/src/Runner.cpp
++++ b/src/Runner.cpp
+@@ -140,6 +140,12 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
+             << " cell(y,x)=(" << this->y << "," << this->x << ")"
+             << " soil_safetynet_events=" << sn_n
+             << " veg_integrator_giveups=" << vbh_n << std::endl;
++  if (Vegetation_Bgc::n_uptake_shared_cap == 1) {  // NEXTRACT (c), stderr only (cumulative over the run)
++    std::cerr << "NEXTRACT shared-cap summary: stage=" << stage << " months=" << Vegetation_Bgc::sc_months
++              << " bound_months=" << Vegetation_Bgc::sc_bound_months
++              << " demand_gm2=" << Vegetation_Bgc::sc_demand_total
++              << " allocated_gm2=" << Vegetation_Bgc::sc_alloc_total << std::endl;
++  }
+   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
+     const Integrator& si = this->cohort.get_solintegrator();
+     std::cerr << "Soil integrator v5n summary (cumulative over the run): stage=" << stage
+diff --git a/src/Soil_Bgc.cpp b/src/Soil_Bgc.cpp
+index d3f73ec2..29184b56 100644
+--- a/src/Soil_Bgc.cpp
++++ b/src/Soil_Bgc.cpp
+@@ -26,6 +26,7 @@
+ #include "../include/TEMLogger.h"
+ 
+ #include "../include/Soil_Bgc.h"
++#include "../include/NUptakeShare.h"   // NEXTRACT (c)
+ #include "../include/Ground.h"        // v5q-rh-frozen (layer texture, porosity)
+ #include "../include/MineralLayer.h"  // v5q-rh-frozen
+ #include "../include/DailyCSplit.h"
+@@ -33,6 +34,7 @@
+ extern src::severity_logger< severity_level > glg;
+ 
+ /** New constructor. Build it complete! Build it right! */
++int Soil_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+ int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
+ double Soil_Bgc::n_extract_tau = 0.2;    // G1 limiter time scale (month fraction)
+ int Soil_Bgc::n_netnmin_rescale_guard = 0;  // Fix G3 (v5n), default off (legacy)
+@@ -338,6 +340,12 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
+             double av = fmax(0., bd->m_sois.avln[i]);
+             rtnextract[i] += excess * (av - rtnextract[i]) / headroom;
+           }
++        } else if (n_uptake_shared_cap == 1) {
++          // NEXTRACT (c): keep a per-layer limit (fill every layer to its AVLN, spread only the rest). See NUptakeShare.h.
++          double exl[MAX_SOI_LAY], avl[MAX_SOI_LAY];
++          const int nn = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;
++          for (int i=0; i<nn; i++) { exl[i] = bd->m_soi2v.nextract[i]; avl[i] = bd->m_sois.avln[i]; }
++          nushare::distribute(nn, exl, avl, rtnextract);
+         } else {
+           for (int i=0; i<cd->m_soil.numsl; i++) {
+             rtnextract[i] = bd->m_soi2v.nextract[i];
+diff --git a/src/Vegetation_Bgc.cpp b/src/Vegetation_Bgc.cpp
+index 4df33c22..c4704ce9 100644
+--- a/src/Vegetation_Bgc.cpp
++++ b/src/Vegetation_Bgc.cpp
+@@ -54,6 +54,34 @@ in N uptake over soil.
+ 
+ extern src::severity_logger< severity_level > glg;
+ 
++int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
++long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
++double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
++
++// NEXTRACT (c): see Vegetation_Bgc.h / NUptakeShare.h.
++double Vegetation_Bgc::sharedCapDemand(double w[]) {
++  for (int il = 0; il < MAX_SOI_LAY; il++) { w[il] = 0.0; }
++  double d = 0.0;
++  if (cd->m_veg.nonvascular[ipft] == 0) {
++    d = getNuptake(cd->m_vegd.ffoliage[ipft], getRaq10(ed->m_atms.ta), bgcpar.knuptake, calpar.nmax);
++    for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) { w[il] = fracnuptake[il]; }
++  } else {
++    if (n_nonvasc_extract != 1) { return -1.0; }
++    d = calpar.nmax * cd->m_vegd.ffoliage[ipft];
++    double ws = 0.0;
++    for (int pass = 0; pass < 2 && ws <= 0.; pass++) {
++      for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) {
++        w[il] = 0.;
++        if ((pass == 1 || cd->m_soil.type[il] <= 1) && bd->m_sois.avln[il] > 0. && ed->m_sois.liq[il] > 0.) {
++          w[il] = bd->m_sois.avln[il] * ed->m_sois.liq[il];
++        }
++        ws += w[il];
++      }
++    }
++  }
++  return (d > 0.0) ? d : 0.0;
++}
++
+ Vegetation_Bgc::Vegetation_Bgc() {
+   bgcpar.dc2n = 0.000519;
+   //increase of c:n = 0.176 if the nitrogen of veg is
+@@ -523,7 +551,12 @@ void Vegetation_Bgc::deltanfeed() {
+     }
+ 
+     // Adjust innuptake based on the soil available N.
+-    if (cd->m_veg.nonvascular[ipft] == 0) {
++    if (sc_active) {
++      // NEXTRACT (c): this PFT's share of the per-layer budget replaces its own 0.95 x AVLN cap.
++      if (del_soi2v.innuptake > sc_cap) {
++        del_soi2v.innuptake = sc_cap;
++      }
++    } else if (cd->m_veg.nonvascular[ipft] == 0) {
+ 
+       // For vascular plants, find all the available N in soil layers
+       // that have fine roots and then give some percentage to innuptake.
+@@ -753,6 +786,21 @@ void Vegetation_Bgc::deltanfeed() {
+       del_soi2v.lnuptake = 0.0;
+     }
+ 
++    if (sc_active) {
++      // NEXTRACT (c): total soil uptake rate (structural + labile) <= sc_cap (the N-unlimited branch can set
++      // snuptake from NPP/C:N above the capped innuptake); labile first, then structural pro rata.
++      double s = 0.0;
++      for (int i = 0; i < NUM_PFT_PART; i++) { s += del_soi2v.snuptake[i]; }
++      if (s + del_soi2v.lnuptake > sc_cap) {
++        if (s <= sc_cap) {
++          del_soi2v.lnuptake = sc_cap - s;
++        } else {
++          const double f = (s > 0.0) ? sc_cap / s : 0.0;
++          for (int i = 0; i < NUM_PFT_PART; i++) { del_soi2v.snuptake[i] *= f; }
++          del_soi2v.lnuptake = 0.0;
++        }
++      }
++    }
+     // end of nfeed
+   } else {
+     for (int i=0; i<NUM_PFT_PART; i++) {
+@@ -875,6 +923,9 @@ void Vegetation_Bgc::afterIntegration() {
+         for (int il=0; il<cd->m_soil.numsl; il++) { bd->m_soi2v.nextract[il] = tempnuptake * w[il] / ws; }
+       }
+     }
++    if (sc_active) {  // NEXTRACT (c): split by this PFT's per-layer allocation (sum over PFTs <= 0.95 x AVLN_l)
++      for (int il=0; il<cd->m_soil.numsl && il<MAX_SOI_LAY; il++) { bd->m_soi2v.nextract[il] = tempnuptake * sc_frac[il]; }
++    }
+   }
+ };
+ 
+diff --git a/include/NUptakeShare.h b/include/NUptakeShare.h
+new file mode 100644
+index 00000000..ba66579c
+--- /dev/null
++++ b/include/NUptakeShare.h
+@@ -0,0 +1,106 @@
++#ifndef NUPTAKESHARE_H_
++#define NUPTAKESHARE_H_
++// NEXTRACT option (c): model_settings.n_uptake_shared_cap (0 = legacy, default, bit-identical; 1 = on).
++// Legacy: every PFT caps its monthly soil N uptake at its OWN 0.95 x AVLN (vascular: its fine-root layers,
++// Vegetation_Bgc::deltanfeed; non-vascular with n_nonvasc_extract 1: the moss/fibric layers), and all PFTs read
++// the same month-start AVLN, so the column extraction can reach (number of PFTs) x 0.95 x AVLN. The fixed
++// (zero-order) extraction then drives AVLN negative inside the soil month, adapt() gives up and the safety net
++// books the rest of the uptake from ORGN (NEXTRACT_design.md section 1-2). Soil_Bgc::prepareIntegration also
++// drops the per-layer limit completely when the total exceeds the column AVLN.
++// 1 = (A) one budget B_l = 0.95 x month-start AVLN_l per soil layer, shared by all PFTs: each PFT's demand
++//     (uncapped innuptake) is spread over its layers in proportion to its legacy extraction weights, claims on a
++//     layer above B_l are scaled down pro rata among the PFTs, and the part a PFT could not place is re-spread over
++//     its other layers with room (water filling). The PFT's uptake cap is the sum of its allocations and its soil
++//     extraction is split in their proportion, so sum_p extraction_pl <= B_l in every layer.
++//     With a single PFT whose weights cover its budgeted layers this equals the legacy cap min(d, 0.95 sum AVLN).
++// (B) in prepareIntegration, if the total still exceeds the column AVLN (float only with (A)), every layer is
++//     filled to its AVLN and only the remainder is spread in proportion to the raw extraction (total kept, N
++//     conserved) instead of the raw per-layer extraction.
++// Mass balance: no new pool or flux; plant uptake = soil extraction by construction.
++// Refs: plant N uptake limited by, and competing for, soil mineral N in TEM-type models (Raich et al. 1991,
++//   doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); demand-based uptake down-regulated when the
++//   soil cannot supply it (Thornton et al. 2007, doi:10.1029/2006GB002868); multi-PFT competition for one mineral
++//   N pool in proportion to demand (Zhu et al. 2016, doi:10.5194/bg-13-341-2016); a zero-order sink drives a
++//   non-negative ODE state below zero in finite time (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011).
++//   The 0.95 factor and the pro-rata rule have no published source of their own (they keep the legacy cap).
++#include <cmath>
++
++namespace nushare {
++
++const int MAXP = 16;
++const int MAXL = 64;
++
++// d[p] demand (>= 0, g/m2/month), w[p*nl + l] layer weights (>= 0, any scale), B[l] layer budget (>= 0).
++// Fills a[p*nl + l] (allocation) and returns sum_p sum_l a. Entries with np > MAXP or nl > MAXL are ignored.
++inline double allocate(const int np_in, const int nl_in, const double d[], const double w[],
++                       const double B[], double a[]) {
++  const int np = (np_in < MAXP) ? np_in : MAXP;
++  const int nl = (nl_in < MAXL) ? nl_in : MAXL;
++  double rem[MAXP], used[MAXL], c[MAXP * MAXL];
++  bool open[MAXL];
++  for (int l = 0; l < nl; l++) { used[l] = 0.0; open[l] = (B[l] > 0.0); }
++  for (int p = 0; p < np; p++) {
++    rem[p] = (d[p] > 0.0) ? d[p] : 0.0;
++    for (int l = 0; l < nl; l++) { a[p * nl + l] = 0.0; }
++  }
++  for (int it = 0; it <= nl; it++) {
++    bool any = false;
++    double tot[MAXL];
++    for (int l = 0; l < nl; l++) { tot[l] = 0.0; }
++    for (int p = 0; p < np; p++) {
++      double ws = 0.0;
++      for (int l = 0; l < nl; l++) { if (open[l] && w[p * nl + l] > 0.0) { ws += w[p * nl + l]; } }
++      for (int l = 0; l < nl; l++) {
++        c[p * nl + l] = 0.0;
++        if (rem[p] > 0.0 && ws > 0.0 && open[l] && w[p * nl + l] > 0.0) {
++          c[p * nl + l] = rem[p] * w[p * nl + l] / ws; tot[l] += c[p * nl + l]; any = true;
++        }
++      }
++    }
++    if (!any) { break; }
++    bool sat = false;
++    double s[MAXL];
++    for (int l = 0; l < nl; l++) {
++      s[l] = 1.0;
++      const double room = B[l] - used[l];
++      if (open[l] && tot[l] > room) { s[l] = (room > 0.0) ? room / tot[l] : 0.0; sat = true; }
++    }
++    for (int p = 0; p < np; p++) {
++      for (int l = 0; l < nl; l++) {
++        const double x = c[p * nl + l] * s[l];
++        if (x > 0.0) { a[p * nl + l] += x; used[l] += x; rem[p] -= x; }
++      }
++      if (rem[p] < 0.0) { rem[p] = 0.0; }
++    }
++    if (!sat) { break; }
++    for (int l = 0; l < nl; l++) { if (open[l] && s[l] < 1.0) { open[l] = false; } }
++  }
++  double tsum = 0.0;
++  for (int p = 0; p < np; p++) { for (int l = 0; l < nl; l++) { tsum += a[p * nl + l]; } }
++  return tsum;
++}
++
++// (B) soil-side per-layer extraction with a proper layer limit; ex[] raw extraction (>= 0 used), av[] AVLN
++// (negative treated as 0). out[] has the same total as sum max(0, ex). If total <= sum av: min(ex, av) per layer
++// plus the excess moved to layers with headroom in proportion to the headroom; else every layer gets its AVLN and
++// the remainder is spread in proportion to ex. Returns 0 (fits) or 1 (column over-drawn).
++inline int distribute(const int n, const double ex[], const double av[], double out[]) {
++  double totex = 0.0, totav = 0.0, excess = 0.0, head = 0.0;
++  for (int i = 0; i < n; i++) {
++    const double e = fmax(0., ex[i]), v = fmax(0., av[i]);
++    totex += e; totav += v; out[i] = fmin(e, v); excess += e - out[i]; head += v - out[i];
++  }
++  if (!(excess > 0.0)) { return 0; }
++  if (totex <= totav && head > 0.0) {
++    for (int i = 0; i < n; i++) { const double v = fmax(0., av[i]); out[i] += excess * (v - out[i]) / head; }
++    return 0;
++  }
++  const double rest = totex - totav;
++  for (int i = 0; i < n; i++) {
++    out[i] = fmax(0., av[i]) + ((totex > 0.0) ? rest * fmax(0., ex[i]) / totex : 0.0);
++  }
++  return 1;
++}
++
++}  // namespace nushare
++#endif
+diff --git a/tests/unit/test_nuptake_share_nx.cpp b/tests/unit/test_nuptake_share_nx.cpp
+new file mode 100644
+index 00000000..c8d5cdec
+--- /dev/null
++++ b/tests/unit/test_nuptake_share_nx.cpp
+@@ -0,0 +1,127 @@
++// NEXTRACT option (c): model_settings.n_uptake_shared_cap (default 0 = legacy, bit-identical).
++// Pure helpers nushare::allocate (per-layer 0.95 x AVLN budget shared pro rata by all PFTs, water filling)
++// and nushare::distribute (layer-limited soil-side extraction). See include/NUptakeShare.h.
++#include "doctest.h"
++#include "test_helpers.h"
++#include "../../include/Vegetation_Bgc.h"
++#include "../../include/NUptakeShare.h"
++#include <cmath>
++#include <random>
++#include <vector>
++
++TEST_CASE("NX(c) default is off (legacy)") {
++  CHECK(Vegetation_Bgc::n_uptake_shared_cap == 0);
++  CHECK(Soil_Bgc::n_uptake_shared_cap == 0);
++}
++
++TEST_CASE("NX(c) allocate: nothing binds -> pro rata split of the full demand") {
++  const int np = 2, nl = 3;
++  double d[np] = {0.3, 0.1}, w[np * nl] = {1, 2, 1, 0, 1, 3}, B[nl] = {10, 10, 10}, a[np * nl];
++  double t = nushare::allocate(np, nl, d, w, B, a);
++  CHECK(t == doctest::Approx(0.4));
++  CHECK(a[0] == doctest::Approx(0.075)); CHECK(a[1] == doctest::Approx(0.15)); CHECK(a[2] == doctest::Approx(0.075));
++  CHECK(a[3] == 0.0); CHECK(a[4] == doctest::Approx(0.025)); CHECK(a[5] == doctest::Approx(0.075));
++}
++
++TEST_CASE("NX(c) allocate: one PFT equals the legacy cap min(d, 0.95 sum AVLN) over its layers") {
++  std::mt19937 rng(7); std::uniform_real_distribution<double> U(0.0, 1.0);
++  for (int k = 0; k < 2000; k++) {
++    const int nl = 1 + k % 12;
++    std::vector<double> w(nl), B(nl), a(nl); double sB = 0.0;
++    for (int l = 0; l < nl; l++) {
++      const double av = (U(rng) < 0.2) ? 0.0 : U(rng) * 0.5;
++      B[l] = 0.95 * av; w[l] = (av > 0.0) ? U(rng) + 1e-3 : 0.0; sB += B[l];
++    }
++    double d = U(rng) * 1.5;
++    double t = nushare::allocate(1, nl, &d, w.data(), B.data(), a.data());
++    CHECK(t == doctest::Approx(std::min(d, sB)).epsilon(1e-9));
++    for (int l = 0; l < nl; l++) { CHECK(a[l] <= B[l] * (1 + 1e-12) + 1e-15); }
++  }
++}
++
++TEST_CASE("NX(c) allocate: overlapping PFTs share a layer pro rata and never exceed its budget") {
++  const int np = 2, nl = 1;
++  double d[np] = {0.6, 0.2}, w[np] = {1, 1}, B[1] = {0.4}, a[np];
++  double t = nushare::allocate(np, nl, d, w, B, a);
++  CHECK(t == doctest::Approx(0.4));
++  CHECK(a[0] == doctest::Approx(0.3)); CHECK(a[1] == doctest::Approx(0.1));   // 3:1 like the demands
++}
++
++TEST_CASE("NX(c) allocate: the legacy double count (4 PFTs x 0.95 AVLN) is removed") {
++  const int np = 4, nl = 2;
++  double d[np] = {1, 1, 1, 1}, w[np * nl] = {1, 1, 1, 1, 1, 1, 1, 1}, B[nl] = {0.95 * 0.3, 0.95 * 0.2}, a[np * nl];
++  double legacy = 0.0; for (int p = 0; p < np; p++) { legacy += std::min(d[p], 0.95 * 0.5); }
++  CHECK(legacy == doctest::Approx(4 * 0.475));                    // 3.8x the column budget
++  double t = nushare::allocate(np, nl, d, w, B, a);
++  CHECK(t == doctest::Approx(0.475));
++}
++
++TEST_CASE("NX(c) allocate: unplaced demand is re-spread to the PFT's other layers (water filling)") {
++  const int np = 1, nl = 2;
++  double d[1] = {0.5}, w[2] = {1, 1}, B[2] = {0.1, 1.0}, a[2];
++  nushare::allocate(np, nl, d, w, B, a);
++  CHECK(a[0] == doctest::Approx(0.1)); CHECK(a[1] == doctest::Approx(0.4));
++}
++
++TEST_CASE("NX(c) allocate: disjoint layer sets give each PFT its own single-PFT result") {
++  const int np = 2, nl = 2;
++  double d[np] = {0.5, 0.05}, w[np * nl] = {1, 0, 0, 1}, B[nl] = {0.2, 0.3}, a[np * nl];
++  nushare::allocate(np, nl, d, w, B, a);
++  CHECK(a[0] == doctest::Approx(0.2)); CHECK(a[1] == 0.0); CHECK(a[2] == 0.0); CHECK(a[3] == doctest::Approx(0.05));
++}
++
++TEST_CASE("NX(c) allocate: zero demand, zero budget, zero weights -> zero, no NaN") {
++  const int np = 3, nl = 2;
++  double d[np] = {0.0, 0.4, -1.0}, w[np * nl] = {1, 1, 0, 0, 1, 1}, B[nl] = {0.0, 0.0}, a[np * nl];
++  double t = nushare::allocate(np, nl, d, w, B, a);
++  CHECK(t == 0.0);
++  for (int i = 0; i < np * nl; i++) { CHECK(a[i] == 0.0); CHECK(std::isfinite(a[i])); }
++}
++
++TEST_CASE("NX(c) allocate: random property test (budget, demand, non-negativity)") {
++  std::mt19937 rng(11); std::uniform_real_distribution<double> U(0.0, 1.0);
++  for (int k = 0; k < 3000; k++) {
++    const int np = 1 + k % 10, nl = 1 + (k / 10) % 22;
++    std::vector<double> d(np), w(np * nl), B(nl), a(np * nl);
++    for (int p = 0; p < np; p++) { d[p] = U(rng) * 2; for (int l = 0; l < nl; l++) { w[p * nl + l] = (U(rng) < 0.4) ? 0.0 : U(rng); } }
++    for (int l = 0; l < nl; l++) { B[l] = (U(rng) < 0.15) ? 0.0 : U(rng) * 0.3; }
++    double t = nushare::allocate(np, nl, d.data(), w.data(), B.data(), a.data()), sB = 0.0, sd = 0.0;
++    for (int l = 0; l < nl; l++) {
++      double s = 0.0; for (int p = 0; p < np; p++) { s += a[p * nl + l]; CHECK(a[p * nl + l] >= 0.0); }
++      CHECK(s <= B[l] * (1 + 1e-9) + 1e-15); sB += B[l];
++    }
++    for (int p = 0; p < np; p++) {
++      double s = 0.0; for (int l = 0; l < nl; l++) { s += a[p * nl + l]; if (w[p * nl + l] <= 0.0) { CHECK(a[p * nl + l] == 0.0); } }
++      CHECK(s <= d[p] * (1 + 1e-9) + 1e-15); sd += d[p];
++    }
++    CHECK(t <= std::min(sd, sB) * (1 + 1e-9) + 1e-15);
++  }
++}
++
++TEST_CASE("NX(c) distribute: fitting case is the legacy prepareIntegration arithmetic") {
++  std::mt19937 rng(3); std::uniform_real_distribution<double> U(0.0, 1.0);
++  for (int k = 0; k < 1000; k++) {
++    const int n = 1 + k % 15; std::vector<double> ex(n), av(n), out(n), ref(n);
++    double totex = 0, totav = 0, excess = 0, head = 0;
++    for (int i = 0; i < n; i++) { ex[i] = U(rng) * 0.1; av[i] = U(rng) * 0.3; }
++    for (int i = 0; i < n; i++) {     // legacy (Soil_Bgc::prepareIntegration, de49c6d5)
++      double e = fmax(0., ex[i]), v = fmax(0., av[i]); totex += e; totav += v; ref[i] = fmin(e, v); excess += e - ref[i]; head += v - ref[i];
++    }
++    if (excess > 0. && totex <= totav && head > 0.) { for (int i = 0; i < n; i++) { ref[i] += excess * (fmax(0., av[i]) - ref[i]) / head; } }
++    if (excess > 0. && !(totex <= totav && head > 0.)) { continue; }
++    CHECK(nushare::distribute(n, ex.data(), av.data(), out.data()) == 0);
++    for (int i = 0; i < n; i++) { CHECK(out[i] == ref[i]); }
++  }
++}
++
++TEST_CASE("NX(c) distribute: over-drawn column keeps the total and limits each layer to AVLN + its share") {
++  double ex[3] = {0.009, 0.5, 0.6}, av[3] = {0.0009, 0.4, 0.5}, out[3];
++  CHECK(nushare::distribute(3, ex, av, out) == 1);
++  const double totex = 1.109, rest = totex - 0.9009;
++  CHECK(out[0] + out[1] + out[2] == doctest::Approx(totex));
++  for (int i = 0; i < 3; i++) { CHECK(out[i] == doctest::Approx(av[i] + rest * ex[i] / totex)); }
++  CHECK(out[0] < ex[0]);    // the near-empty layer is no longer overdrawn ~10x (legacy: raw ex)
++  double ex2[2] = {0.1, 0.0}, av2[2] = {-0.01, 0.0}, out2[2];
++  CHECK(nushare::distribute(2, ex2, av2, out2) == 1);
++  CHECK(out2[0] == doctest::Approx(0.1)); CHECK(out2[1] == 0.0);
++}

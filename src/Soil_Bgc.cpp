@@ -26,6 +26,7 @@
 #include "../include/TEMLogger.h"
 
 #include "../include/Soil_Bgc.h"
+#include "../include/NUptakeShare.h"   // NEXTRACT (c)
 #include "../include/SJCurve.h"
 #include "../include/Ground.h"        // v5q-rh-frozen (layer texture, porosity)
 #include "../include/MineralLayer.h"  // v5q-rh-frozen
@@ -36,6 +37,7 @@
 extern src::severity_logger< severity_level > glg;
 
 /** New constructor. Build it complete! Build it right! */
+int Soil_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
 int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
 double Soil_Bgc::n_extract_tau = 0.2;    // G1 limiter time scale (month fraction)
 int Soil_Bgc::n_netnmin_rescale_guard = 0;  // Fix G3 (v5n), default off (legacy)
@@ -1739,6 +1741,12 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
             double av = fmax(0., bd->m_sois.avln[i]);
             rtnextract[i] += excess * (av - rtnextract[i]) / headroom;
           }
+        } else if (n_uptake_shared_cap == 1) {
+          // NEXTRACT (c): keep a per-layer limit (fill every layer to its AVLN, spread only the rest). See NUptakeShare.h.
+          double exl[MAX_SOI_LAY], avl[MAX_SOI_LAY];
+          const int nn = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;
+          for (int i=0; i<nn; i++) { exl[i] = bd->m_soi2v.nextract[i]; avl[i] = bd->m_sois.avln[i]; }
+          nushare::distribute(nn, exl, avl, rtnextract);
         } else {
           for (int i=0; i<cd->m_soil.numsl; i++) {
             rtnextract[i] = bd->m_soi2v.nextract[i];
