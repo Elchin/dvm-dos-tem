@@ -1508,6 +1508,15 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
       v += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; } } return v; };
   double nsb_v0 = 0.0, nsb_s0 = 0.0, nsb_v1 = 0.0, nsb_up1 = 0.0; int nsb_gu = 0;
   if (nsb_on) { nsb_v0 = nsb_veg(); nsb_s0 = nsb_soi(); }
+  // VEGLEAK2 diag: per-layer detail for yr-index range NSBAL_DETAIL="a-b"
+  static int nsb_da = -1, nsb_db = -2;
+  static const bool nsb_dparsed = [&]() { const char *e = getenv("NSBAL_DETAIL"); if (e) { sscanf(e, "%d-%d", &nsb_da, &nsb_db); } return true; }();
+  (void)nsb_dparsed;
+  const bool nsb_det = nsb_on && vegbgc[0].ndebt_year >= nsb_da && vegbgc[0].ndebt_year <= nsb_db;
+  double nsb_lo0[MAX_SOI_LAY] = {0.0}, nsb_la0[MAX_SOI_LAY] = {0.0}, nsb_ldz0[MAX_SOI_LAY] = {0.0}; int nsb_lt0[MAX_SOI_LAY] = {0}; const int nsb_nsl0 = cd.m_soil.numsl;
+  if (nsb_det) { for (int il = 0; il < std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY); il++) {
+      nsb_lo0[il] = bdall->m_sois.orgn[il]; nsb_la0[il] = bdall->m_sois.avln[il]; nsb_ldz0[il] = cd.m_soil.dz[il]; nsb_lt0[il] = cd.m_soil.type[il]; } }
+  soilbgc.nsb_on = nsb_on ? 1 : 0; Integrator::nsb_diag = nsb_on ? 1 : 0; double nsb_sy2c = 0.0;
   //
   if(currmind==0) {
     for (int ip=0; ip<NUM_PFT; ip++) {
@@ -1797,7 +1806,9 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
     return c;
   };
   const double cb_c0 = cbal_diag ? soilc_tot() : 0.0;
+  if (nsb_on) { soilbgc.nsbReset(); }   // VEGLEAK2 diag
   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
+  if (nsb_on) { nsb_sy2c = nsb_soi(); }   // VEGLEAK2 diag: soil N after y2cstate clamps, before afterIntegration
   soilbgc.afterIntegration();
   if (nsb_on) {   // VEGLEAK diag line
     double up2 = 0.0, litn = 0.0, nex = 0.0, nexo = 0.0, norg = 0.0, vdebt = 0.0;
@@ -1809,6 +1820,25 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
             (int)vegbgc[0].ndebt_year, currmind, nsb_gu, solintegrator.safetynet_fired ? 1 : 0, nsb_v0, nsb_v1, nsb_veg(), nsb_s0, nsb_soi(),
             nsb_up1, up2, litn, nex, nexo, norg, soilbgc.bnf_veg_delivered, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput,
             bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, solintegrator.n_debt, vdebt);
+    const Soil_Bgc &sb = soilbgc; const Integrator &si = solintegrator; double ltr = 0.0, rtx = 0.0, rtxo = 0.0;
+    for (int il = 0; il < std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY); il++) { rtx += bdall->m_soi2v.nextract[il]; rtxo += bdall->m_soi2v.nextract_org[il]; }
+    ltr = bdall->m_v2soi.ltrfalnall + bdall->m_v2soi.mossdeathn;
+    // NSBS yr m numsl0 numsl1 S0 Yc2y Y0 Y1 Sy2c S1 ltr ain oin alost olost rtx rtxo ev imb0 imbmean imbmax tr0 trmean s2d0 s2ddel0 d2m0 d2mdel0 dlleft0 mlleft0 xtopdl0 deepthick ltrsum0 wdin0 dwd0
+    fprintf(stderr, "NSBS %d %d %d %d %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %ld %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g\n",
+            (int)vegbgc[0].ndebt_year, currmind, nsb_nsl0, cd.m_soil.numsl, nsb_s0, si.nsb_yc2y, si.nsb_y0, si.nsb_y1, nsb_sy2c, nsb_soi(),
+            ltr, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput, bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, rtx, rtxo,
+            sb.nsb_ev, sb.nsb_imb0, sb.nsb_ev ? sb.nsb_imbsum / sb.nsb_ev : 0.0, sb.nsb_imbmax, sb.nsb_tr0, sb.nsb_ev ? sb.nsb_trsum / sb.nsb_ev : 0.0,
+            sb.nsb_s2d0, sb.nsb_s2ddel0, sb.nsb_d2m0, sb.nsb_d2mdel0, sb.nsb_dlleft0, sb.nsb_mlleft0, sb.nsb_xtopdl0, cd.m_soil.deepthick,
+            sb.nsb_ltr0, sb.nsb_wdin0, sb.nsb_dwd0);
+    if (nsb_det) {   // NSBL yr m il type0 type dz0 dz z orgn0 avln0 orgn1 avln1 ltrfln rtlfalfrac tr_l0 dorgn0 davln0 rtnextract rtnextract_org rawc soma sompr somcr
+      for (int il = 0; il < std::min(std::max(nsb_nsl0, cd.m_soil.numsl), (int)MAX_SOI_LAY); il++) {
+        fprintf(stderr, "NSBL %d %d %d %d %d %.6g %.6g %.6g %.9g %.9g %.9g %.9g %.9g %.6g %.9g %.9g %.9g %.9g %.9g %.6g %.6g %.6g %.6g\n",
+                (int)vegbgc[0].ndebt_year, currmind, il, nsb_lt0[il], cd.m_soil.type[il], nsb_ldz0[il], cd.m_soil.dz[il], cd.m_soil.z[il],
+                nsb_lo0[il], nsb_la0[il], bdall->m_sois.orgn[il], bdall->m_sois.avln[il], sb.nsbLtrfln(il), bdall->m_v2soi.rtlfalfrac[il],
+                sb.nsb_trl0[il], sb.nsb_dorgn0[il], sb.nsb_davln0[il], sb.nsbRtx(il), sb.norgExtract(il),
+                bdall->m_sois.rawc[il], bdall->m_sois.soma[il], bdall->m_sois.sompr[il], bdall->m_sois.somcr[il]);
+      }
+    }
   }
   if (cbal_diag) {   // soil C step: CB yr m C0 C1 litter_in(soil view) veg_litter(veg view) RH safetynet t0 C_net
     const double lit = soilbgc.diag_litterc_in(); double rh = bdall->m_soi2a.rhwdeb;

@@ -2561,6 +2561,7 @@ void Soil_Bgc::deltastate() {
 
   //ground surface wood debris decrement, if any
   del_sois.wdebrisc = d2wdebrisc- del_soi2a.rhwdeb;
+  double nsb_s2ddel = 0.0, nsb_d2mdel = 0.0;   // VEGLEAK2 diag (delivered SOM N, this evaluation)
   double del_orgn[MAX_SOI_LAY]= {0.0}; // soil org. N change with SOMC transformation and/or allocation
   if (deep_carbon == 1) {
     deepCarbonTransfer(del_orgn);   // deep-C burial scheme (see Soil_Bgc.h)
@@ -2633,6 +2634,7 @@ void Soil_Bgc::deltastate() {
 
         if (this->nfeed == 1) {
           del_orgn[il] += s2dorgn;
+          if (nsb_on) { nsb_s2ddel += s2dorgn; }   // VEGLEAK2 diag
         }
       }
 
@@ -2649,6 +2651,7 @@ void Soil_Bgc::deltastate() {
       if (this->nfeed == 1) {
         // Fix N2 (v5k) (b): thickness share, as for C
         del_orgn[il] += (n_som_move_fix == 1) ? dcaddfrac * s2dorgn : s2dorgn;
+        if (nsb_on) { nsb_s2ddel += (n_som_move_fix == 1) ? dcaddfrac * s2dorgn : s2dorgn; }   // VEGLEAK2 diag
       }
 
       // 3) meanwhile, the most mobilable portion of increment in
@@ -2717,6 +2720,7 @@ void Soil_Bgc::deltastate() {
 
       if (this->nfeed == 1) {
         del_orgn[il] = d2morgn * dcaddfrac;
+        if (nsb_on) { nsb_d2mdel += d2morgn * dcaddfrac; }   // VEGLEAK2 diag
       }
 
       if (mlleft<=0.0) {
@@ -2774,11 +2778,18 @@ void Soil_Bgc::deltastate() {
           del_sois.somcr[il] += add*fsomcr;
         }
         if (this->nfeed == 1) {
+          if (nsb_on) { nsb_d2mdel += w[il]*mn; }   // VEGLEAK2 diag
           del_orgn[il] += w[il]*mn;   // += (legacy path assigns)
         }
       }
     }
     d2m_moved_c = mc; d2m_moved_n = mn; d2m_f = f;
+  }
+  if (nsb_on) {   // VEGLEAK2 diag: vertical SOM N transport of this evaluation (sum is 0 if it conserves)
+    nsb_tr_cur = 0.0;
+    for (int il = 0; il < MAX_SOI_LAY; il++) { nsb_trl_cur[il] = (il < cd->m_soil.numsl) ? del_orgn[il] : 0.0; nsb_tr_cur += nsb_trl_cur[il]; }
+    nsb_s2d_cur = s2dorgn; nsb_s2ddel_cur = nsb_s2ddel; nsb_d2m_cur = d2morgn; nsb_d2mdel_cur = nsb_d2mdel;
+    nsb_dl_cur = dlleft; nsb_ml_cur = mlleft; nsb_xd_cur = xtopdlthick;
   }
   } // end deep_carbon == 0 (legacy burial path)
 
@@ -2794,6 +2805,7 @@ void Soil_Bgc::deltastate() {
       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
     }
+    double nsb_nin = 0.0, nsb_ndr = 0.0;   // VEGLEAK2 diag
     for(int il = 0; il<cd->m_soil.numsl; il++) {
       // organic N pools
       //del_orgn[il] is from above SOM C mixing and moving
@@ -2876,6 +2888,7 @@ void Soil_Bgc::deltastate() {
         del_sois.avln[il] = 0;
         del_soi2soi.netnmin[il] = 0.0;
       }
+      if (nsb_on) { nsb_nin += ninput; nsb_ndr += ndrain; }   // VEGLEAK2 diag
     } // end of soil layer loop
 
     // wood debris
@@ -2885,6 +2898,23 @@ void Soil_Bgc::deltastate() {
       if (dwd_n_leak_fix == 1) {   // N released with the DWD respiration -> top-layer ORGN (see ModelData.h)
         del_sois.orgn[0] += del_soi2a.rhwdeb*tmp_sois.wdebrisn/tmp_sois.wdebrisc;
       }
+    }
+    if (nsb_on) {   // VEGLEAK2 diag: N derivative imbalance of this evaluation
+      const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
+      double sd = (tmp_sois.wdebrisc > 0.) ? del_sois.wdebrisn : 0.0, ltr = 0.0, rtx = 0.0, rtxo = 0.0;
+      for (int il = 0; il < nsl; il++) { sd += del_sois.orgn[il] + del_sois.avln[il]; ltr += ltrfln[il]; rtx += rtnextract[il];
+        if (n_org_uptake == 1) { rtxo += rtnextract_org[il]; } }
+      const double wdin = (tmp_sois.wdebrisc > 0.) ? d2wdebrisn : 0.0;
+      const double imb = sd - (ltr + bd->m_a2soi.orgninput + nsb_nin - nsb_ndr - rtx - rtxo + wdin);
+      if (nsb_ev == 0) {
+        nsb_imb0 = imb; nsb_tr0 = nsb_tr_cur; nsb_s2d0 = nsb_s2d_cur; nsb_s2ddel0 = nsb_s2ddel_cur; nsb_d2m0 = nsb_d2m_cur;
+        nsb_d2mdel0 = nsb_d2mdel_cur; nsb_dlleft0 = nsb_dl_cur; nsb_mlleft0 = nsb_ml_cur; nsb_xtopdl0 = nsb_xd_cur;
+        nsb_ltr0 = ltr; nsb_rtx0 = rtx; nsb_rtxo0 = rtxo; nsb_nin0 = nsb_nin; nsb_ndr0 = nsb_ndr; nsb_wdin0 = wdin;
+        nsb_dwd0 = (tmp_sois.wdebrisc > 0.) ? del_sois.wdebrisn : 0.0;
+        for (int il = 0; il < MAX_SOI_LAY; il++) { nsb_trl0[il] = nsb_trl_cur[il];
+          nsb_dorgn0[il] = (il < nsl) ? del_sois.orgn[il] : 0.0; nsb_davln0[il] = (il < nsl) ? del_sois.avln[il] : 0.0; }
+      }
+      ++nsb_ev; nsb_imbsum += imb; nsb_trsum += nsb_tr_cur; if (fabs(imb) > fabs(nsb_imbmax)) { nsb_imbmax = imb; }
     }
   } // end of 'if (this->nfeed == 1)'
 };

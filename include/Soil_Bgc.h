@@ -305,6 +305,15 @@ public:
   static int n_uptake_shared_cap;
   static int n_org_uptake;        // NORG (model_settings.n_org_uptake, default 0)
   double norgExtract(const int il) const { return rtnextract_org[il]; }   // NORG: safety-net debit (Integrator)
+  // VEGLEAK2 diagnostic (stderr only; set by Cohort with env NSBAL_DIAG): per-evaluation soil N derivative check
+  int nsb_on = 0; long nsb_ev = 0; double nsb_imb0 = 0, nsb_imbsum = 0, nsb_imbmax = 0, nsb_tr0 = 0, nsb_trsum = 0;
+  double nsb_s2d0 = 0, nsb_s2ddel0 = 0, nsb_d2m0 = 0, nsb_d2mdel0 = 0, nsb_dlleft0 = 0, nsb_mlleft0 = 0, nsb_xtopdl0 = 0;
+  double nsb_ltr0 = 0, nsb_rtx0 = 0, nsb_rtxo0 = 0, nsb_nin0 = 0, nsb_ndr0 = 0, nsb_wdin0 = 0, nsb_dwd0 = 0;
+  double nsb_trl0[MAX_SOI_LAY] = {0.0}, nsb_dorgn0[MAX_SOI_LAY] = {0.0}, nsb_davln0[MAX_SOI_LAY] = {0.0};
+  double nsb_tr_cur = 0, nsb_s2d_cur = 0, nsb_s2ddel_cur = 0, nsb_d2m_cur = 0, nsb_d2mdel_cur = 0, nsb_dl_cur = 0, nsb_ml_cur = 0, nsb_xd_cur = 0;
+  double nsb_trl_cur[MAX_SOI_LAY] = {0.0};
+  double nsbLtrfln(const int il) const { return ltrfln[il]; } double nsbRtx(const int il) const { return rtnextract[il]; }
+  void nsbReset() { nsb_ev = 0; nsb_imb0 = nsb_imbsum = nsb_imbmax = nsb_tr0 = nsb_trsum = 0.0; }
   static long long norg_guard;    // NORG: soil-side guard hits (expected 0)
   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month

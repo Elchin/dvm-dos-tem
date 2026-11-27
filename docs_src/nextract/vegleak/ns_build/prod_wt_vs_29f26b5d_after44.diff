@@ -1,0 +1,1172 @@
+diff --git a/config/output_spec.csv b/config/output_spec.csv
+index 0d9fabc9..742eec37 100644
+--- a/config/output_spec.csv
++++ b/config/output_spec.csv
+@@ -74,6 +74,7 @@ NPP,NPP,g/m2/time,,,invalid,,,invalid,double,
+ NPP_DS,NPP: statistical daily split of the monthly value (output only; needs daily_c_split=1),g/m2/day,invalid,invalid,,invalid,invalid,invalid,double,
+ NRESORB,NRESORB,??,,,invalid,,,invalid,double,
+ NUPTAKELAB,Labile N uptake by plants,g/m2/time,,,invalid,,invalid,invalid,double,
++NUPTAKEORG,Organic N uptake by plants (NORG; incl. organic N-debt repayment),g/m2/time,,,invalid,,invalid,invalid,double,
+ NUPTAKEST,Structural N uptake by plants,g/m2/time,,,invalid,,,invalid,double,
+ ORGN,Total soil organic N,g/m2,,,invalid,invalid,invalid,,double,
+ PERCOLATION,Percolation by layer,,invalid,invalid,,invalid,invalid,forced,double,
+diff --git a/include/Cohort.h b/include/Cohort.h
+index 3bdcfd8c..0cc01e55 100644
+--- a/include/Cohort.h
++++ b/include/Cohort.h
+@@ -8,6 +8,7 @@
+ 
+ #include "Vegetation_Env.h"
+ #include "Vegetation_Bgc.h"
++#include "NOrgUptake.h"   // NORG
+ 
+ #include "Snow_Env.h"
+ #include "Soil_Env.h"
+@@ -121,6 +122,11 @@ public :
+ 
+   // Integrator safety-net / give-up counters (read-only access for reporting)
+   const Integrator& get_solintegrator() const { return solintegrator; }
++  int get_veg_blackhole_count_pft(int ip) const { return vegintegrator[ip].blackhole_count; }   // NSTARVE summary
++  double get_ndebt_pft(int ip) const { return vegbgc[ip].ndebt; }
++  double get_norg_pft(int ip) const { return vegbgc[ip].norg_cum; }   // NORG
++  norg::Params norgp;   // NORG: this cohort's CMT block (have = false: inactive)
++  int get_ndebt_flag_pft(int ip) const { return vegbgc[ip].ndebt_flagged; }
+   int get_veg_blackhole_count() const {
+     int n = 0;
+     for (int ip = 0; ip < NUM_PFT; ip++) { n += vegintegrator[ip].blackhole_count; }
+diff --git a/include/Integrator.h b/include/Integrator.h
+index 55375a3d..7bd93db9 100644
+--- a/include/Integrator.h
++++ b/include/Integrator.h
+@@ -146,6 +146,9 @@ public :
+   // Soil_Bgc::deltastate() would (rooted top layer, or any top layer when
+   // n_rootless_fix == 2). Total N is then conserved to float round-off.
+   // Carbon: no leak (the veg does not remove soil C; all litter C delivered).
++  static int nsb_diag;            // VEGLEAK2 diag (stderr only, set by Cohort)
++  double nsb_yc2y = 0.0, nsb_y0 = 0.0, nsb_y1 = 0.0;   // VEGLEAK2 diag: soil N of y after c2ystate / heal+debt / adapt
++  double nsbSoilY() const { double v = y[I_WDEBRISN]; for (int il = 0; il < numsl && il < MAX_SOI_LAY; il++) { v += y[I_L_ORGN+il] + y[I_L_AVLN+il]; } return v; }
+   static int n_safetynet_conserve;
+   // Refs (L1): no published source for the fix (code: Integrator::applySoilSafetyNet, be8a62fa); principle restored: closed N mass balance of the TEM / DOS-TEM N cycle, plant N uptake debited from the soil N pools (McGuire et al. 1992, doi:10.1029/92GB00219; Raich et al. 1991, doi:10.2307/1941899; Euskirchen et al. 2009, doi:10.1890/08-0806.1; Yuan et al. 2012, doi:10.1890/11-1957.1); donor = ORGN first: boreal/arctic plants take up organic N (Nasholm et al. 1998, doi:10.1038/31921; Schimel & Bennett 2004, doi:10.1890/03-8002); clipping/resetting a stiff ODE state is not mass-conserving unless the removed mass is booked (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011); unclosed N biases long C-N spin-ups (Thornton & Rosenbloom 2005, doi:10.1016/j.ecolmodel.2005.04.008).
+   // Fix G2 (v5n), OFF by default: model_settings.soil_giveup_retry.
+diff --git a/include/ModelData.h b/include/ModelData.h
+index 68ed9612..52870ee2 100644
+--- a/include/ModelData.h
++++ b/include/ModelData.h
+@@ -183,6 +183,14 @@ public:
+   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
+   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
+   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
++  // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
++  int n_uptake_shared_cap;
++  // NORG (option d, NORG_design.md): model_settings.n_org_uptake (0 = off, default, bit-identical; 1 = organic-N uptake
++  // from a derived labile organic-N pool, only with n_uptake_shared_cap 3 and n_extract_limiter 0) and
++  // n_org_param_file (per-CMT block file, kept outside the repo parameters/). See NOrgUptake.h.
++  int n_org_uptake = 0;
++  std::string n_org_param_file;
+   int n_netnmin_rescale_guard;  // G3, see Soil_Bgc.h
+   double n_extract_tau;
+   // Refs (L1): no published source for the fix; N mass conservation of the TEM N cycle (McGuire et al. 1992, doi:10.1029/92GB00219; Yuan et al. 2012, doi:10.1890/11-1957.1); organic N as donor (Nasholm et al. 1998, doi:10.1038/31921); see docs/daily-mode-REFERENCES.md.
+diff --git a/include/OutputHolder.h b/include/OutputHolder.h
+index 5a5d929d..3f550be3 100644
+--- a/include/OutputHolder.h
++++ b/include/OutputHolder.h
+@@ -162,6 +162,8 @@ public:
+ 
+   std::vector<double> nuptakelab_tot_for_output;
+   std::vector<std::array<double, NUM_PFT>> nuptakelab_pft_for_output;
++  std::vector<double> nuptakeorg_tot_for_output;   // NORG
++  std::vector<std::array<double, NUM_PFT>> nuptakeorg_pft_for_output;   // NORG
+ 
+   std::vector<double> rg_tot_for_output;
+   std::vector<std::array<double, NUM_PFT_PART>> rg_part_for_output;
+diff --git a/include/RestartData.h b/include/RestartData.h
+index 32c01b68..e4543577 100644
+--- a/include/RestartData.h
++++ b/include/RestartData.h
+@@ -75,6 +75,11 @@ public :
+ 
+   double vegc[NUM_PFT_PART][NUM_PFT]; // - 'vegs_bgc'
+   double labn[NUM_PFT];
++  // NSTARVE (n_uptake_shared_cap 3 only): per-PFT N debt state, kept in a text sidecar next to the restart file
++  // (<restart>.nstarve_y<row>_x<col>.txt) so the NetCDF restart format is unchanged; absent sidecar -> zero debt.
++  static int nstarve_sidecar;
++  double ns_debt[NUM_PFT] = {0.0}, ns_lastdebt[NUM_PFT] = {0.0};
++  int ns_grow[NUM_PFT] = {0}, ns_flag[NUM_PFT] = {0};
+   double strn[NUM_PFT_PART][NUM_PFT];
+   double vegC2N[NUM_PFT_PART][NUM_PFT];
+   double deadc[NUM_PFT];
+diff --git a/include/Soil_Bgc.h b/include/Soil_Bgc.h
+index 34434ab6..a9fb3388 100644
+--- a/include/Soil_Bgc.h
++++ b/include/Soil_Bgc.h
+@@ -239,6 +239,21 @@ public:
+   // (organic N uptake), so the total extraction (= vegetation uptake) and N
+   // mass are unchanged. Applied only where deltastate() applies extraction.
+   static int n_extract_limiter;
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy). 1 = layer-limited extraction (nushare::distribute)
++  // instead of the raw per-layer extraction when the total exceeds the column AVLN. See NUptakeShare.h.
++  static int n_uptake_shared_cap;
++  static int n_org_uptake;        // NORG (model_settings.n_org_uptake, default 0)
++  double norgExtract(const int il) const { return rtnextract_org[il]; }   // NORG: safety-net debit (Integrator)
++  // VEGLEAK2 diagnostic (stderr only; set by Cohort with env NSBAL_DIAG): per-evaluation soil N derivative check
++  int nsb_on = 0; long nsb_ev = 0; double nsb_imb0 = 0, nsb_imbsum = 0, nsb_imbmax = 0, nsb_tr0 = 0, nsb_trsum = 0;
++  double nsb_s2d0 = 0, nsb_s2ddel0 = 0, nsb_d2m0 = 0, nsb_d2mdel0 = 0, nsb_dlleft0 = 0, nsb_mlleft0 = 0, nsb_xtopdl0 = 0;
++  double nsb_ltr0 = 0, nsb_rtx0 = 0, nsb_rtxo0 = 0, nsb_nin0 = 0, nsb_ndr0 = 0, nsb_wdin0 = 0, nsb_dwd0 = 0;
++  double nsb_trl0[MAX_SOI_LAY] = {0.0}, nsb_dorgn0[MAX_SOI_LAY] = {0.0}, nsb_davln0[MAX_SOI_LAY] = {0.0};
++  double nsb_tr_cur = 0, nsb_s2d_cur = 0, nsb_s2ddel_cur = 0, nsb_d2m_cur = 0, nsb_d2mdel_cur = 0, nsb_dl_cur = 0, nsb_ml_cur = 0, nsb_xd_cur = 0;
++  double nsb_trl_cur[MAX_SOI_LAY] = {0.0};
++  double nsbLtrfln(const int il) const { return ltrfln[il]; } double nsbRtx(const int il) const { return rtnextract[il]; }
++  void nsbReset() { nsb_ev = 0; nsb_imb0 = nsb_imbsum = nsb_imbmax = nsb_tr0 = nsb_trsum = 0.0; }
++  static long long norg_guard;    // NORG: soil-side guard hits (expected 0)
+   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
+   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month
+   bool nx_limiter_active = false;
+@@ -351,6 +366,9 @@ private:
+   double ltrfln[MAX_SOI_LAY];     //litterfall N into each soil layer
+ 
+   double rtnextract[MAX_SOI_LAY];  // root N extraction from each soil layer
++  // NORG (n_org_uptake 1): organic N extraction from each layer's ORGN (bounded by phi_max x LON in Cohort; guarded
++  // at ORGN here, norg_guard counts guard hits, expected 0).
++  double rtnextract_org[MAX_SOI_LAY] = {0.0};
+ 
+   double kdshlw;
+   double kddeep;
+diff --git a/include/Vegetation_Bgc.h b/include/Vegetation_Bgc.h
+index f01ad1a0..8c831e37 100644
+--- a/include/Vegetation_Bgc.h
++++ b/include/Vegetation_Bgc.h
+@@ -30,6 +30,46 @@ public:
+   // The non-vascular uptake is then capped at 95 % of the available N in those
+   // layers (as for vascular plants in their root zone).
+   int n_nonvasc_extract = 1;   // v5o default (was 0)
++  // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default). See NUptakeShare.h. With 1, Cohort
++  // computes each PFT's share of the per-layer budget before the vegetation integration (sharedCapDemand +
++  // nushare::allocate) and sets sc_active / sc_cap (g/m2/month) / sc_frac[] (layer split of the extraction);
++  // deltanfeed then uses sc_cap instead of the PFT's own 0.95 x AVLN cap and keeps the total soil uptake rate
++  // (snuptake + lnuptake) <= sc_cap, and afterIntegration splits the extraction by sc_frac.
++  static int n_uptake_shared_cap;
++  static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
++  static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
++  bool sc_active = false;
++  double sc_cap = 0.0;
++  double sc_frac[MAX_SOI_LAY] = {0.0};
++  // month-start uncapped uptake demand (g/m2/month) and legacy extraction weights w[il] of this PFT;
++  // returns -1 if the PFT does not take part (non-vascular with n_nonvasc_extract 0). No state change
++  // (fracnuptake is recomputed with the same inputs by deltanfeed).
++  double sharedCapDemand(double w[]);
++  // NEXTRACT2 (v2, n_uptake_shared_cap 2): after the month's integration, remove `cut` g/m2 of this PFT's soil N
++  // uptake (fluxes and vegetation N, nushare::debitUptake) and refresh strnall / nall / snuptakeall. The caller
++  // (Cohort) has already reduced bd->m_soi2v.nextract[] by the same amount.
++  void applyUptakeCut(double cut);
++  // NSTARVE (n_uptake_shared_cap 3, see NUptakeShare.h): per-PFT N debt (g N/m2; counts as negative vegetation N),
++  // borrowed when the v2 cut or an end-of-month floor exceeds what the pools can give, repaid each month before
++  // the cut (repayDebt). debtYearEnd prints the yearly trajectory and flags a debt that grows 10 years running.
++  double ndebt = 0.0, ndebt_borrow_yr = 0.0, ndebt_repay_yr = 0.0, ndebt_lastyr = 0.0;
++  int ndebt_grow_years = 0, ndebt_flagged = 0;
++  long ndebt_year = 0;
++  static long long ns_flag_count;
++  void strnMin(double smin[]) const;
++  void repayDebt();
++  void debtYearEnd(int ip);
++  // NORG (model_settings.n_org_uptake 1, see NOrgUptake.h / NORG_design.md): Cohort sets norg_active, the cap
++  // (this PFT's share of phi_max x LON, g/m2/month), the layer split and the parameters before the integration;
++  // deltanfeed adds inup_org = min(getNuptakeOrg(), norg_cap) to innuptake; afterIntegration splits the actual
++  // uptake by inup_min : inup_org into nextract (AVLN) and nextract_org (ORGN).
++  static int n_org_uptake;
++  static double norg_bf_tot, norg_repay_tot, norg_cut_tot;
++  bool norg_active = false;
++  double norg_a = 0.0, norg_knm = 10.0, norg_q10 = 2.0, norg_cap = 0.0, norg_frac[MAX_SOI_LAY] = {0.0};
++  double inup_min = 0.0, inup_org = 0.0, norg_dem = 0.0;
++  double norg_bf_yr = 0.0, norg_repay_yr = 0.0, norg_cum = 0.0;
++  double getNuptakeOrg();
+   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
+   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
+   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),
+diff --git a/include/fluxes.h b/include/fluxes.h
+index 101c3191..42b8b7e5 100644
+--- a/include/fluxes.h
++++ b/include/fluxes.h
+@@ -174,8 +174,11 @@ struct soi2veg_bgc {
+   double snuptake[NUM_PFT_PART];
+ 
+   double nextract[MAX_SOI_LAY]; //all root N extraction from each soil layer
++  double norguptake;                 // NORG: organic N uptake (incl. organic debt repayment), g/m2/time
++  double nextract_org[MAX_SOI_LAY];  // NORG: organic N extraction from each soil layer (soil ORGN)
+ 
+-  soi2veg_bgc() : innuptake(UIN_D), lnuptake(UIN_D), snuptakeall(UIN_D) {
++  soi2veg_bgc() : innuptake(UIN_D), lnuptake(UIN_D), snuptakeall(UIN_D), norguptake(0.0) {
++    for (int i = 0; i < MAX_SOI_LAY; ++i) { nextract_org[i] = 0.0; }
+     for (int i = 0; i < NUM_PFT_PART; ++i) {
+       snuptake[i] = UIN_D;
+     }
+diff --git a/src/BgcData.cpp b/src/BgcData.cpp
+index 6cafc504..4eb6f541 100644
+--- a/src/BgcData.cpp
++++ b/src/BgcData.cpp
+@@ -144,6 +144,7 @@ void BgcData::veg_endOfMonth(const int currmind) {
+ 
+   y_soi2v.innuptake += m_soi2v.innuptake;
+   y_soi2v.lnuptake  += m_soi2v.lnuptake;
++  y_soi2v.norguptake += m_soi2v.norguptake;   // NORG
+   y_soi2v.snuptakeall+= m_soi2v.snuptakeall;
+ }
+ 
+@@ -196,6 +197,7 @@ void BgcData::veg_beginOfYear() {
+ 
+   y_soi2v.innuptake = 0.;
+   y_soi2v.lnuptake   = 0.;
++  y_soi2v.norguptake = 0.;   // NORG
+   y_soi2v.snuptakeall= 0.;
+ }
+ 
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index ad15bd4b..dca56ea2 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -15,6 +15,8 @@
+  *
+  */
+ 
++#include <cstdlib>   // VEGLEAK diag (getenv)
++#include "../include/NUptakeShare.h"   // NEXTRACT (c)
+ #include <string>
+ #include <map>
+ #include <fstream>
+@@ -83,6 +85,18 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
+   Integrator::soil_giveup_retry = modeldatapointer->soil_giveup_retry; // Fix G2 (v5n)
+   Integrator::soil_giveup_diag = modeldatapointer->soil_giveup_diag;   // v5n diagnostics
+   Integrator::soil_negpool_fix = modeldatapointer->soil_negpool_fix;   // Fix NP (v5q-negpool)
++  Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
++  Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
++  RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
++  Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
++  Soil_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;         // NORG
++  if (modeldatapointer->n_org_uptake == 1) {   // NORG: this CMT's block (none or all a_p = 0: inactive, legacy path)
++    std::string nerr;
++    const int nr = norg::parseCMT(modeldatapointer->n_org_param_file, temutil::cmtnum2str(cd.cmttype), norgp, nerr);
++    if (nr < 0) { std::cerr << "FATAL: n_org_param_file: " << nerr << std::endl; exit(EXIT_FAILURE); }
++    std::cerr << "NORG: " << temutil::cmtnum2str(cd.cmttype) << (norgp.have ? " active" : " inactive (no block or all a_p = 0)")
++              << " kn_mult=" << norgp.kn_mult << " q10=" << norgp.q10 << " phi=" << norgp.phi << " repay=" << norgp.repay << std::endl;
++  }
+ 
+   //On construction we assume historic climate, which will be
+   // overwritten by projected climate later when necessary.
+@@ -914,6 +928,26 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
+ ///////////////////////////////////////////////////////////////////////////////////////////
+ void Cohort::updateMonthly_Bgc(const int & currmind) {
+   BOOST_LOG_NAMED_SCOPE("bgc");
++  // VEGLEAK diagnostic (stderr only; env NSBAL_DIAG and n_uptake_shared_cap == 3): monthly veg/soil N budget
++  static const bool nsb = (getenv("NSBAL_DIAG") != NULL);
++  const bool nsb_on = nsb && Vegetation_Bgc::n_uptake_shared_cap == 3;
++  auto nsb_veg = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      v += bd[ip].m_vegs.labn + bd[ip].m_vegs.deadn; for (int i = 0; i < NUM_PFT_PART; i++) { v += bd[ip].m_vegs.strn[i]; } } } return v; };
++  auto nsb_soi = [&]() { double v = bdall->m_sois.wdebrisn; for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) {
++      v += bdall->m_sois.orgn[il] + bdall->m_sois.avln[il]; } return v; };
++  auto nsb_up = [&]() { double v = 0.0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      v += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; } } return v; };
++  double nsb_v0 = 0.0, nsb_s0 = 0.0, nsb_v1 = 0.0, nsb_up1 = 0.0; int nsb_gu = 0;
++  if (nsb_on) { nsb_v0 = nsb_veg(); nsb_s0 = nsb_soi(); }
++  // VEGLEAK2 diag: per-layer detail for yr-index range NSBAL_DETAIL="a-b"
++  static int nsb_da = -1, nsb_db = -2;
++  static const bool nsb_dparsed = [&]() { const char *e = getenv("NSBAL_DETAIL"); if (e) { sscanf(e, "%d-%d", &nsb_da, &nsb_db); } return true; }();
++  (void)nsb_dparsed;
++  const bool nsb_det = nsb_on && vegbgc[0].ndebt_year >= nsb_da && vegbgc[0].ndebt_year <= nsb_db;
++  double nsb_lo0[MAX_SOI_LAY] = {0.0}, nsb_la0[MAX_SOI_LAY] = {0.0}, nsb_ldz0[MAX_SOI_LAY] = {0.0}; int nsb_lt0[MAX_SOI_LAY] = {0}; const int nsb_nsl0 = cd.m_soil.numsl;
++  if (nsb_det) { for (int il = 0; il < std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY); il++) {
++      nsb_lo0[il] = bdall->m_sois.orgn[il]; nsb_la0[il] = bdall->m_sois.avln[il]; nsb_ldz0[il] = cd.m_soil.dz[il]; nsb_lt0[il] = cd.m_soil.type[il]; } }
++  soilbgc.nsb_on = nsb_on ? 1 : 0; Integrator::nsb_diag = nsb_on ? 1 : 0; double nsb_sy2c = 0.0;
+   //
+   if(currmind==0) {
+     for (int ip=0; ip<NUM_PFT; ip++) {
+@@ -946,6 +980,75 @@ void Cohort::updateMonthly_Bgc(const int & currmind) {
+     }
+   }
+ 
++  // NEXTRACT (c) n_uptake_shared_cap 1: share one 0.95 x month-start AVLN budget per layer among all PFTs before
++  // any PFT is integrated (the soil state does not change during the PFT loop). See NUptakeShare.h.
++  if (Vegetation_Bgc::n_uptake_shared_cap == 1) {
++    for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].sc_active = false; }
++    if (md->get_nfeed()) {
++      const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
++      double scd[NUM_PFT], scw[NUM_PFT * MAX_SOI_LAY], sca[NUM_PFT * MAX_SOI_LAY], scb[MAX_SOI_LAY];
++      bool part[NUM_PFT];
++      for (int il = 0; il < nl; il++) { scb[il] = 0.95 * std::max(0.0, (double)bdall->m_sois.avln[il]); }
++      double dsum = 0.0;
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        part[ip] = false; scd[ip] = 0.0;
++        for (int il = 0; il < nl; il++) { scw[ip * nl + il] = 0.0; }
++        if (cd.m_veg.vegcov[ip] > 0.) {
++          double wl[MAX_SOI_LAY];
++          const double dd = vegbgc[ip].sharedCapDemand(wl);
++          if (dd >= 0.0) {
++            part[ip] = true; scd[ip] = dd; dsum += dd;
++            for (int il = 0; il < nl; il++) { scw[ip * nl + il] = wl[il]; }
++          }
++        }
++      }
++      const double asum = nushare::allocate(NUM_PFT, nl, scd, scw, scb, sca);
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        if (!part[ip]) { continue; }
++        double cap = 0.0;
++        for (int il = 0; il < nl; il++) { cap += sca[ip * nl + il]; }
++        vegbgc[ip].sc_active = true;
++        vegbgc[ip].sc_cap = cap;
++        for (int il = 0; il < MAX_SOI_LAY; il++) {
++          vegbgc[ip].sc_frac[il] = (il < nl && cap > 0.0) ? sca[ip * nl + il] / cap : 0.0;
++        }
++      }
++      ++Vegetation_Bgc::sc_months;
++      if (asum < dsum * (1.0 - 1.0e-12)) { ++Vegetation_Bgc::sc_bound_months; }
++      Vegetation_Bgc::sc_demand_total += dsum;
++      Vegetation_Bgc::sc_alloc_total += asum;
++    }
++  }
++
++  // NORG (n_org_uptake 1, see NOrgUptake.h): month-start LON, per-layer bound phi_max x LON and each PFT's share
++  // (the soil state does not change during the PFT loop).
++  const bool norg_on = (Vegetation_Bgc::n_org_uptake == 1 && norgp.have && md->get_nfeed());
++  double norg_b[MAX_SOI_LAY] = {0.0}, norg_s[NUM_PFT * MAX_SOI_LAY] = {0.0};
++  if (Vegetation_Bgc::n_org_uptake == 1) {
++    for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].norg_active = false; vegbgc[ip].inup_min = 0.0; vegbgc[ip].inup_org = 0.0; vegbgc[ip].norg_dem = 0.0; }
++  }
++  if (norg_on) {
++    const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
++    bool act[NUM_PFT]; double fr[NUM_PFT * MAX_SOI_LAY], tsl[MAX_SOI_LAY];
++    for (int il = 0; il < nl; il++) {
++      norg_b[il] = norgp.phi * norg::lonLayer(bdall->m_sois.orgn[il], bdall->m_sois.rawc[il], bdall->m_sois.soma[il], bdall->m_sois.sompr[il], bdall->m_sois.somcr[il]);
++      tsl[il] = edall->m_sois.ts[il];
++    }
++    for (int ip = 0; ip < NUM_PFT; ip++) {
++      act[ip] = (cd.m_veg.vegcov[ip] > 0.) && (cd.m_veg.nonvascular[ip] == 0);
++      for (int il = 0; il < nl; il++) { fr[ip * nl + il] = cd.m_soil.frootfrac[il][ip]; }
++    }
++    norg::layerShares(NUM_PFT, nl, norgp.a, act, fr, tsl, norg_s);
++    for (int ip = 0; ip < NUM_PFT; ip++) {
++      if (!act[ip] || !(norgp.a[ip] > 0.0)) { continue; }
++      double frac[MAX_SOI_LAY] = {0.0};
++      const double cap = norg::pftCap(nl, ip, norg_s, norg_b, frac);
++      vegbgc[ip].norg_active = true; vegbgc[ip].norg_cap = cap;
++      vegbgc[ip].norg_a = norgp.a[ip]; vegbgc[ip].norg_knm = norgp.kn_mult; vegbgc[ip].norg_q10 = norgp.q10;
++      for (int il = 0; il < MAX_SOI_LAY; il++) { vegbgc[ip].norg_frac[il] = (il < nl) ? frac[il] : 0.0; }
++    }
++  }
++
+   // vegetation BGC module calling
+   for (int ip=0; ip<NUM_PFT; ip++) {
+     if (cd.m_veg.vegcov[ip]>0.) {
+@@ -955,6 +1058,8 @@ void Cohort::updateMonthly_Bgc(const int & currmind) {
+         soilbgc.bnf_veg_delivered += vegbgc[ip].bnf_labn_in * vegintegrator[ip].monthFractionDone();
+       }
+       vegbgc[ip].afterIntegration();
++      if (nsb_on && vegintegrator[ip].monthFractionDone() < 1.0) { nsb_gu |= (1 << ip); }   // VEGLEAK diag
++      if (Vegetation_Bgc::n_uptake_shared_cap < 2) {  // legacy / v1 order; v2 (and NSTARVE mode 3) accumulate after the scaling below
+       bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
+ 
+       if(currmind==11) {
+@@ -962,6 +1067,91 @@ void Cohort::updateMonthly_Bgc(const int & currmind) {
+         //const double & yreet, const double & yrpet, const double & initco2, const double & currentco2
+         bd[ip].veg_endOfYear();
+       }
++      }
++    }
++  }
++  if (nsb_on) { nsb_v1 = nsb_veg(); nsb_up1 = nsb_up(); }   // VEGLEAK diag
++  if (Vegetation_Bgc::n_uptake_shared_cap >= 2) {   // 2 = v2, 3 = v2 + NSTARVE
++    // NEXTRACT2 (v2): per-layer budget 0.95 x month-start AVLN applied to the ACTUAL extraction of all PFTs
++    // (nushare::scaleLayers); each PFT's uptake and vegetation N are reduced by what was removed from its
++    // extraction (Vegetation_Bgc::applyUptakeCut). Then the monthly / yearly accumulation as in the legacy loop.
++    if (md->get_nfeed()) {
++      if (Vegetation_Bgc::n_uptake_shared_cap == 3) {   // NSTARVE: repay N debts before the month's cut
++        for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) { vegbgc[ip].repayDebt(); } }
++      }
++      const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
++      double ex2[NUM_PFT * MAX_SOI_LAY], b2[MAX_SOI_LAY], cut2[NUM_PFT];
++      double e0 = 0.0, e1 = 0.0;
++      for (int il = 0; il < nl; il++) { b2[il] = 0.95 * std::max(0.0, (double)bdall->m_sois.avln[il]); }
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        cut2[ip] = 0.0;
++        for (int il = 0; il < nl; il++) {
++          ex2[ip * nl + il] = (cd.m_veg.vegcov[ip] > 0.) ? bd[ip].m_soi2v.nextract[il] : 0.0;
++          if (ex2[ip * nl + il] > 0.0) { e0 += ex2[ip * nl + il]; }
++        }
++      }
++      const int ns = nushare::scaleLayers(NUM_PFT, nl, ex2, b2, cut2);
++      if (norg_on) {   // NORG (NORG_design.md section 5): organic per-layer bound, back-fill of the mineral cut, organic debt repayment
++        double exo[NUM_PFT * MAX_SOI_LAY], co[NUM_PFT], rem[MAX_SOI_LAY];
++        for (int ip = 0; ip < NUM_PFT; ip++) {
++          co[ip] = 0.0;
++          if (cut2[ip] > 0.0 && cd.m_veg.vegcov[ip] > 0.) { for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract[il] = ex2[ip * nl + il]; } }
++          for (int il = 0; il < nl; il++) { exo[ip * nl + il] = (cd.m_veg.vegcov[ip] > 0.) ? bd[ip].m_soi2v.nextract_org[il] : 0.0; }
++        }
++        nushare::scaleLayers(NUM_PFT, nl, exo, norg_b, co);
++        for (int il = 0; il < nl; il++) {
++          rem[il] = norg_b[il];
++          for (int ip = 0; ip < NUM_PFT; ip++) { if (exo[ip * nl + il] > 0.0) { rem[il] -= exo[ip * nl + il]; } }
++          if (rem[il] < 0.0) { rem[il] = 0.0; }
++        }
++        for (int ip = 0; ip < NUM_PFT; ip++) {
++          if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
++          Vegetation_Bgc &vb = vegbgc[ip];
++          if (co[ip] > 0.0) { cut2[ip] += co[ip]; bd[ip].m_soi2v.norguptake -= co[ip]; Vegetation_Bgc::norg_cut_tot += co[ip]; }
++          if (vb.norg_active) {
++            double exl[MAX_SOI_LAY] = {0.0};
++            if (cut2[ip] > 0.0) {   // back-fill: the plant keeps that N, now taken from soil ORGN instead of AVLN
++              const double want = std::min(cut2[ip], std::max(0.0, vb.norg_dem - bd[ip].m_soi2v.norguptake));
++              const double t = norg::draw(nl, ip, norg_s, rem, want, exl);
++              cut2[ip] -= t; bd[ip].m_soi2v.norguptake += t; vb.norg_bf_yr += t; Vegetation_Bgc::norg_bf_tot += t;
++            }
++            if (norgp.repay == 1 && vb.ndebt > 0.0) {   // organic repayment of the NSTARVE debt (real soil N)
++              const double t = norg::draw(nl, ip, norg_s, rem, vb.ndebt, exl);
++              vb.ndebt -= t; vb.ndebt_repay_yr += t; bd[ip].m_soi2v.norguptake += t; vb.norg_repay_yr += t; Vegetation_Bgc::norg_repay_tot += t;
++            }
++            for (int il = 0; il < nl; il++) { exo[ip * nl + il] += exl[il]; }
++          }
++          for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract_org[il] = exo[ip * nl + il]; }
++        }
++      }
++      for (int ip = 0; ip < NUM_PFT; ip++) {
++        if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
++        if (cut2[ip] > 0.0) {
++          for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract[il] = ex2[ip * nl + il]; }
++          vegbgc[ip].applyUptakeCut(cut2[ip]);
++        }
++        for (int il = 0; il < nl; il++) { if (ex2[ip * nl + il] > 0.0) { e1 += ex2[ip * nl + il]; } }
++      }
++      ++Vegetation_Bgc::sc_months;
++      if (ns > 0) { ++Vegetation_Bgc::sc_bound_months; }
++      Vegetation_Bgc::sc_demand_total += e0;   // v2: actual extraction before scaling
++      Vegetation_Bgc::sc_alloc_total += e1;    // v2: after scaling
++    }
++    for (int ip=0; ip<NUM_PFT; ip++) {
++      if (cd.m_veg.vegcov[ip]>0.) {
++        bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
++        if(currmind==11) {
++          vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
++          bd[ip].veg_endOfYear();
++          if (Vegetation_Bgc::n_uptake_shared_cap == 3) { vegbgc[ip].debtYearEnd(ip); }   // NSTARVE
++          if (Vegetation_Bgc::n_org_uptake == 1 && norgp.have) {   // NORG yearly line (stderr)
++            fprintf(stderr, "NORG y=%ld ip=%d norg=%.6g bf=%.6g repay=%.6g uptake=%.6g ndebt=%.6g\n", vegbgc[ip].ndebt_year, ip,
++                    bd[ip].y_soi2v.norguptake, vegbgc[ip].norg_bf_yr, vegbgc[ip].norg_repay_yr,
++                    bd[ip].y_soi2v.snuptakeall + bd[ip].y_soi2v.lnuptake, vegbgc[ip].ndebt);
++            vegbgc[ip].norg_cum += bd[ip].y_soi2v.norguptake; vegbgc[ip].norg_bf_yr = 0.0; vegbgc[ip].norg_repay_yr = 0.0;
++          }
++        }
++      }
+     }
+   }
+ 
+@@ -978,8 +1168,40 @@ void Cohort::updateMonthly_Bgc(const int & currmind) {
+   soilbgc.prepareIntegration(md->get_nfeed(), md->get_avlnflg(),
+                              md->get_baseline());
+   soilbgc.clear_del_structs();
++  if (nsb_on) { soilbgc.nsbReset(); }   // VEGLEAK2 diag
+   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
++  if (nsb_on) { nsb_sy2c = nsb_soi(); }   // VEGLEAK2 diag: soil N after y2cstate clamps, before afterIntegration
+   soilbgc.afterIntegration();
++  if (nsb_on) {   // VEGLEAK diag line
++    double up2 = 0.0, litn = 0.0, nex = 0.0, nexo = 0.0, norg = 0.0, vdebt = 0.0;
++    for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
++      up2 += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; litn += bd[ip].m_v2soi.ltrfalnall + bd[ip].m_v2soi.mossdeathn;
++      norg += bd[ip].m_soi2v.norguptake; vdebt += vegbgc[ip].ndebt;
++      for (int il = 0; il < cd.m_soil.numsl && il < MAX_SOI_LAY; il++) { nex += bd[ip].m_soi2v.nextract[il]; nexo += bd[ip].m_soi2v.nextract_org[il]; } } }
++    fprintf(stderr, "NSB %d %d %d %d %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g\n",
++            (int)vegbgc[0].ndebt_year, currmind, nsb_gu, solintegrator.safetynet_fired ? 1 : 0, nsb_v0, nsb_v1, nsb_veg(), nsb_s0, nsb_soi(),
++            nsb_up1, up2, litn, nex, nexo, norg, soilbgc.bnf_veg_delivered, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput,
++            bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, solintegrator.n_debt, vdebt);
++    const Soil_Bgc &sb = soilbgc; const Integrator &si = solintegrator; double ltr = 0.0, rtx = 0.0, rtxo = 0.0;
++    for (int il = 0; il < std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY); il++) { rtx += bdall->m_soi2v.nextract[il]; rtxo += bdall->m_soi2v.nextract_org[il]; }
++    ltr = bdall->m_v2soi.ltrfalnall + bdall->m_v2soi.mossdeathn;
++    // NSBS yr m numsl0 numsl1 S0 Yc2y Y0 Y1 Sy2c S1 ltr ain oin alost olost rtx rtxo ev imb0 imbmean imbmax tr0 trmean s2d0 s2ddel0 d2m0 d2mdel0 dlleft0 mlleft0 xtopdl0 deepthick ltrsum0 wdin0 dwd0
++    fprintf(stderr, "NSBS %d %d %d %d %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %ld %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g\n",
++            (int)vegbgc[0].ndebt_year, currmind, nsb_nsl0, cd.m_soil.numsl, nsb_s0, si.nsb_yc2y, si.nsb_y0, si.nsb_y1, nsb_sy2c, nsb_soi(),
++            ltr, bdall->m_a2soi.avlninput, bdall->m_a2soi.orgninput, bdall->m_soi2l.avlnlost, bdall->m_soi2l.orgnlost, rtx, rtxo,
++            sb.nsb_ev, sb.nsb_imb0, sb.nsb_ev ? sb.nsb_imbsum / sb.nsb_ev : 0.0, sb.nsb_imbmax, sb.nsb_tr0, sb.nsb_ev ? sb.nsb_trsum / sb.nsb_ev : 0.0,
++            sb.nsb_s2d0, sb.nsb_s2ddel0, sb.nsb_d2m0, sb.nsb_d2mdel0, sb.nsb_dlleft0, sb.nsb_mlleft0, sb.nsb_xtopdl0, cd.m_soil.deepthick,
++            sb.nsb_ltr0, sb.nsb_wdin0, sb.nsb_dwd0);
++    if (nsb_det) {   // NSBL yr m il type0 type dz0 dz z orgn0 avln0 orgn1 avln1 ltrfln rtlfalfrac tr_l0 dorgn0 davln0 rtnextract rtnextract_org rawc soma sompr somcr
++      for (int il = 0; il < std::min(std::max(nsb_nsl0, cd.m_soil.numsl), (int)MAX_SOI_LAY); il++) {
++        fprintf(stderr, "NSBL %d %d %d %d %d %.6g %.6g %.6g %.9g %.9g %.9g %.9g %.9g %.6g %.9g %.9g %.9g %.9g %.9g %.6g %.6g %.6g %.6g\n",
++                (int)vegbgc[0].ndebt_year, currmind, il, nsb_lt0[il], cd.m_soil.type[il], nsb_ldz0[il], cd.m_soil.dz[il], cd.m_soil.z[il],
++                nsb_lo0[il], nsb_la0[il], bdall->m_sois.orgn[il], bdall->m_sois.avln[il], sb.nsbLtrfln(il), bdall->m_v2soi.rtlfalfrac[il],
++                sb.nsb_trl0[il], sb.nsb_dorgn0[il], sb.nsb_davln0[il], sb.nsbRtx(il), sb.norgExtract(il),
++                bdall->m_sois.rawc[il], bdall->m_sois.soma[il], bdall->m_sois.sompr[il], bdall->m_sois.somcr[il]);
++      }
++    }
++  }
+   if (soilbgc.bnfp.scheme > 0) {   // v5q BNF: remember this month's NPP and ET (transpiration + canopy evaporation)
+     for (int ip = 0; ip < NUM_PFT; ip++) {   // Phase 2: per-PFT annual NPP for the plant shares
+       if (cd.m_veg.vegcov[ip] > 0.) { soilbgc.bnfRecordPft(ip, bd[ip].m_a2v.nppall); }
+@@ -1508,6 +1730,8 @@ void Cohort::getBd4allveg_monthly() {
+   }
+ 
+   bdall->m_soi2v.lnuptake   = 0.;
++  bdall->m_soi2v.norguptake = 0.;   // NORG
++  for (int il=0; il<MAX_SOI_LAY; il++) { bdall->m_soi2v.nextract_org[il] = 0.; }
+   bdall->m_soi2v.snuptakeall= 0.;
+ 
+   for (int ip=0; ip<NUM_PFT; ip++) {
+@@ -1569,6 +1793,8 @@ void Cohort::getBd4allveg_monthly() {
+       }
+ 
+       bdall->m_soi2v.lnuptake += bd[ip].m_soi2v.lnuptake;
++      bdall->m_soi2v.norguptake += bd[ip].m_soi2v.norguptake;   // NORG
++      for (int il=0; il<cd.m_soil.numsl; il++) { bdall->m_soi2v.nextract_org[il] += bd[ip].m_soi2v.nextract_org[il]; }
+       bdall->m_soi2v.snuptakeall += bd[ip].m_soi2v.snuptakeall;
+     } // end of 'vegcov[ip]>0'
+   }
+@@ -1621,6 +1847,10 @@ void Cohort::set_state_from_restartdata() {
+ 
+   for(int ii=0; ii<NUM_PFT; ii++){
+     vegbgc[ii].set_state_from_restartdata(this->restartdata);
++    if (RestartData::nstarve_sidecar) {   // NSTARVE
++      vegbgc[ii].ndebt = restartdata.ns_debt[ii]; vegbgc[ii].ndebt_lastyr = restartdata.ns_lastdebt[ii];
++      vegbgc[ii].ndebt_grow_years = restartdata.ns_grow[ii]; vegbgc[ii].ndebt_flagged = restartdata.ns_flag[ii];
++    }
+     vegenv[ii].set_state_from_restartdata(this->restartdata);
+   }
+ 
+@@ -1648,6 +1878,12 @@ void Cohort::set_restartdata_from_state() {
+ 
+   // clear the restartdata object
+   restartdata.reinitValue();
++  if (RestartData::nstarve_sidecar) {   // NSTARVE
++    for (int ip = 0; ip < NUM_PFT; ip++) {
++      restartdata.ns_debt[ip] = vegbgc[ip].ndebt; restartdata.ns_lastdebt[ip] = vegbgc[ip].ndebt_lastyr;
++      restartdata.ns_grow[ip] = vegbgc[ip].ndebt_grow_years; restartdata.ns_flag[ip] = vegbgc[ip].ndebt_flagged;
++    }
++  }
+   
+   // atm
+   restartdata.dsr                = edall->d_atms.dsr;
+diff --git a/src/Integrator.cpp b/src/Integrator.cpp
+index 9588f605..aafea43d 100644
+--- a/src/Integrator.cpp
++++ b/src/Integrator.cpp
+@@ -22,6 +22,7 @@
+ extern src::severity_logger< severity_level > glg;
+ 
+ #include "../include/Integrator.h"
++#include "../include/NUptakeShare.h"   // NEXTRACT2 fix
+ 
+ float Integrator::a1  =   0.115740741;
+ float Integrator::a3  =   0.548927875;
+@@ -51,6 +52,7 @@ float Integrator::b64 =   0.45297271;
+ float Integrator::b65 =  -0.275;
+ 
+ int Integrator::nmin_tol_fix = 0; // Fix C1 (v5k), default off (legacy)
++int Integrator::nsb_diag = 0;   // VEGLEAK2 diag
+ int Integrator::n_safetynet_conserve = 0; // Fix L1 (v5m), default off (legacy)
+ int Integrator::soil_giveup_retry = 0;    // Fix G2 (v5n), default off (legacy)
+ int Integrator::soil_giveup_diag = 0;     // v5n diagnostics, default off
+@@ -245,6 +247,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
+ 
+   // initialize the state from 'bd';
+   c2ystate_soi(y);
++  if (nsb_diag) { nsb_yc2y = nsbSoilY(); }   // VEGLEAK2 diag
+   // Fix NP (v5q-negpool, F2): no soil month may start with a negative N pool
+   // (it would lock adapt() at t0 = 0); removed N is booked as debt. Refs: Integrator.h.
+   if (soil_negpool_fix == 1) {
+@@ -259,6 +262,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
+     payNDebt();
+   }
+   // integration
++  if (nsb_diag) { nsb_y0 = nsbSoilY(); }   // VEGLEAK2 diag
+   report_array(y);
+   safetynet_fired = false;
+   retry_fired = false;
+@@ -284,6 +288,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
+   if (blackhol) {
+     applySoilSafetyNet();
+   }
++  if (nsb_diag) { nsb_y1 = nsbSoilY(); }   // VEGLEAK2 diag
+   report_array(y);
+   // after integration , save results back to 'bd';
+   y2cstate_soi(y);
+@@ -375,6 +380,10 @@ double Integrator::conserveSafetyNetN(const double frac) {
+     if (il < nsl && (bd->m_v2soi.rtlfalfrac[il] > 0. || ssl->n_rootless_fix == 2)) {
+       w[il] = ssl->rtnextract[il];
+       need += frac * ssl->rtnextract[il];
++      if (Soil_Bgc::n_org_uptake == 1) {   // NORG: remaining organic extraction, debited from ORGN first
++        w[il] += ssl->norgExtract(il);
++        need += frac * ssl->norgExtract(il);
++      }
+     }
+   }
+   safetynet_nneed = need;
+@@ -722,6 +731,14 @@ NOTE:
+   as a member of the Integrator? (this).
+ */
+ void Integrator::y2cstate_veg(float y[]) {
++  if (Vegetation_Bgc::n_uptake_shared_cap == 2) {   // NEXTRACT2 fix: floor before the copy (N conserving), see NUptakeShare.h
++    nushare::labnFloorConserving(y[I_LABN], y[I_STRN]);
++  } else if (Vegetation_Bgc::n_uptake_shared_cap == 3 && veg) {   // NSTARVE: floors into the N debt (conserving)
++    const double d0 = veg->ndebt;
++    nushare::labnFloorDebt(y[I_LABN], veg->ndebt);
++    for (int i = 0; i < NUM_PFT_PART; i++) { nushare::strnFloorDebt(y[I_STRN + i], veg->ndebt); }
++    veg->ndebt_borrow_yr += veg->ndebt - d0;
++  }
+   for (int i=0; i<NUM_PFT_PART; i++) {
+     bd->m_vegs.c[i] = y[I_VEGC+i];
+     bd->m_vegs.strn[i] = y[I_STRN+i] ;
+diff --git a/src/ModelData.cpp b/src/ModelData.cpp
+index 018c5c91..1ea07c3e 100644
+--- a/src/ModelData.cpp
++++ b/src/ModelData.cpp
+@@ -175,6 +175,33 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
+   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();
+   soil_giveup_retry = controldata["model_settings"].get("soil_giveup_retry", 0).asInt();
+   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
++  // NEXTRACT (c): n_uptake_shared_cap, 0 = off (legacy, default). Refs: see NUptakeShare.h.
++  n_uptake_shared_cap = controldata["model_settings"].get("n_uptake_shared_cap", 0).asInt();
++  if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 3) {   // NSTARVE: 3
++    std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy), 1 (v1 claim-based shared budget) 2 (v2 post-hoc per-layer scaling of actual uptake) or 3 (v2 + bounded debit and N debt, NSTARVE)" << std::endl;
++    exit(EXIT_FAILURE);
++  }
++  // NORG: n_org_uptake (0 = off, default) and n_org_param_file. Refs: see NOrgUptake.h.
++  n_org_uptake = controldata["model_settings"].get("n_org_uptake", 0).asInt();
++  n_org_param_file = controldata["model_settings"].get("n_org_param_file", "").asString();
++  if (n_org_uptake < 0 || n_org_uptake > 1) {
++    std::cerr << "FATAL: model_settings n_org_uptake must be 0 (off) or 1 (organic-N uptake, NORG)" << std::endl;
++    exit(EXIT_FAILURE);
++  }
++  if (n_org_uptake == 1) {
++    if (n_uptake_shared_cap != 3) {
++      std::cerr << "FATAL: model_settings n_org_uptake 1 requires n_uptake_shared_cap 3 (NSTARVE)" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++    if (n_extract_limiter != 0) {
++      std::cerr << "FATAL: model_settings n_org_uptake 1 cannot be combined with n_extract_limiter 1 (bulk-ORGN draw)" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++    if (n_org_param_file.empty()) {
++      std::cerr << "FATAL: model_settings n_org_uptake 1 requires n_org_param_file" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++  }
+   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
+   if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 1) {
+     std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0 or 1" << std::endl;
+@@ -454,6 +481,7 @@ ModelData::ModelData():force_cmt(-1) {
+   et_fpc_once_fix = 0; nv_snow_bury_fix = 0; rain_int_lai_fix = 0; nv_rain_surface = 0; // v5l (off)
+   n_safetynet_conserve = 0; // v5m L1 (off)
+   n_extract_limiter = 0; soil_giveup_retry = 0; soil_giveup_diag = 0; n_extract_tau = 0.2; n_netnmin_rescale_guard = 0; // v5n (off)
++  n_uptake_shared_cap = 0; // NEXTRACT (c) (off)
+   n_rootless_fix = 2; n_som_move_fix = 1; n_nonvasc_extract = 1; // v5o: N1-N3 fixes on by default (legacy = 0)
+   daily_c_split = 0; // v5p (off)
+   n_leach_fix = 0; // v5q-ndrain (off)
+diff --git a/src/RestartData.cpp b/src/RestartData.cpp
+index 5d502c73..0d8536ab 100644
+--- a/src/RestartData.cpp
++++ b/src/RestartData.cpp
+@@ -22,6 +22,7 @@
+ #include <mpi.h>
+ #endif
+ 
++#include <fstream>   // NSTARVE sidecar
+ #include "../include/RestartData.h"
+ #include "../include/TEMUtilityFunctions.h"
+ 
+@@ -29,6 +30,11 @@
+ 
+ extern src::severity_logger< severity_level > glg;
+ 
++int RestartData::nstarve_sidecar = 0;   // NSTARVE
++static std::string nstarve_sidecar_name(const std::string &f, int r, int c) {
++  return f + ".nstarve_y" + std::to_string(r) + "_x" + std::to_string(c) + ".txt";
++}
++
+ RestartData::RestartData() {
+   reinitValue();
+ };
+@@ -408,6 +414,13 @@ void RestartData::update_from_ncfile(const std::string& fname, const int rowidx,
+ 
+   read_px_d2m_vars(fname, rowidx, colidx);   // v5q-d2m-gate (optional variable)
+ 
++  if (nstarve_sidecar) {   // NSTARVE: debt state from the sidecar, zero if absent (restart from a non-mode-3 run)
++    for (int ip = 0; ip < NUM_PFT; ip++) { ns_debt[ip] = 0.0; ns_lastdebt[ip] = 0.0; ns_grow[ip] = 0; ns_flag[ip] = 0; }
++    std::ifstream in(nstarve_sidecar_name(fname, rowidx, colidx).c_str());
++    int ip; double d, l; int g, fl; int nread = 0;
++    while (in >> ip >> d >> l >> g >> fl) { if (ip >= 0 && ip < NUM_PFT) { ns_debt[ip] = d; ns_lastdebt[ip] = l; ns_grow[ip] = g; ns_flag[ip] = fl; ++nread; } }
++    std::cerr << "NSTARVE restart sidecar read: " << nread << " PFTs from " << nstarve_sidecar_name(fname, rowidx, colidx) << std::endl;
++  }
+   BOOST_LOG_SEV(glg, debug) << "Done reading data from file into RestartData.";
+ }
+ 
+@@ -421,6 +434,11 @@ void RestartData::write_pixel_to_ncfile(const std::string& fname, const int rowi
+   BOOST_LOG_SEV(glg, debug) << temutil::report_yx_pixel_dims2str(fname);
+   BOOST_LOG_SEV(glg, debug) << temutil::report_on_netcdf_file(fname, "dsr");
+ 
++  if (nstarve_sidecar) {   // NSTARVE sidecar (17 significant digits)
++    std::ofstream out(nstarve_sidecar_name(fname, rowidx, colidx).c_str());
++    out.precision(17);
++    for (int ip = 0; ip < NUM_PFT; ip++) { out << ip << " " << ns_debt[ip] << " " << ns_lastdebt[ip] << " " << ns_grow[ip] << " " << ns_flag[ip] << "\n"; }
++  }
+   write_px_vars(fname, rowidx, colidx);
+ 
+   write_px_pft_vars(fname, rowidx, colidx);
+diff --git a/src/Runner.cpp b/src/Runner.cpp
+index 84b36728..a8a48bf9 100644
+--- a/src/Runner.cpp
++++ b/src/Runner.cpp
+@@ -140,6 +140,27 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
+             << " cell(y,x)=(" << this->y << "," << this->x << ")"
+             << " soil_safetynet_events=" << sn_n
+             << " veg_integrator_giveups=" << vbh_n << std::endl;
++  if (Vegetation_Bgc::n_uptake_shared_cap >= 1) {  // NEXTRACT (c), stderr only (cumulative over the run)
++    std::cerr << "NEXTRACT shared-cap summary: mode=" << Vegetation_Bgc::n_uptake_shared_cap << " stage=" << stage << " months=" << Vegetation_Bgc::sc_months
++              << " bound_months=" << Vegetation_Bgc::sc_bound_months
++              << " demand_gm2=" << Vegetation_Bgc::sc_demand_total
++              << " allocated_gm2=" << Vegetation_Bgc::sc_alloc_total << std::endl;
++  }
++  if (Vegetation_Bgc::n_uptake_shared_cap == 3) {   // NSTARVE, stderr only (per-PFT counts cumulative over the process)
++    std::cerr << "NSTARVE summary: stage=" << stage << " veg_giveups_pft=";
++    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_veg_blackhole_count_pft(ip); }
++    std::cerr << " ndebt_pft=";
++    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_ndebt_pft(ip); }
++    std::cerr << " flagged_pft=";
++    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_ndebt_flag_pft(ip); }
++    std::cerr << " flags_total=" << Vegetation_Bgc::ns_flag_count << std::endl;
++  }
++  if (Vegetation_Bgc::n_org_uptake == 1) {   // NORG, stderr only (cumulative over the process)
++    std::cerr << "NORG summary: stage=" << stage << " norg_pft=";
++    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_norg_pft(ip); }
++    std::cerr << " backfill_tot=" << Vegetation_Bgc::norg_bf_tot << " repay_tot=" << Vegetation_Bgc::norg_repay_tot
++              << " orgcut_tot=" << Vegetation_Bgc::norg_cut_tot << " soil_guard=" << Soil_Bgc::norg_guard << std::endl;
++  }
+   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
+     const Integrator& si = this->cohort.get_solintegrator();
+     std::cerr << "Soil integrator v5n summary (cumulative over the run): stage=" << stage
+@@ -4099,6 +4120,77 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
+   map_itr = netcdf_outputs.end();
+ 
+ 
++  //NUPTAKEORG (NORG: organic N uptake, incl. organic debt repayment; 0 when n_org_uptake 0)
++  map_itr = netcdf_outputs.find("NUPTAKEORG");
++  if(map_itr != netcdf_outputs.end()){
++    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: NUPTAKEORG";
++    curr_spec = map_itr->second;
++
++    #pragma omp critical(outputNUPTAKEORG)
++    {
++      //PFT and compartment
++      if(curr_spec.pft && curr_spec.compartment){
++        /*** STUB ***/
++        //Currently unavailable. Labile N uptake will need to be made
++        // accessible by PFT compartment.
++      }
++      //PFT only (4 dimensions)
++      else if(curr_spec.pft && !curr_spec.compartment){
++        std::array<double, NUM_PFT> m_orgnuptake{};
++        std::array<double, NUM_PFT> y_orgnuptake{};
++
++        for(int ip=0; ip<NUM_PFT; ip++){
++          m_orgnuptake[ip] = cohort.bd[ip].m_soi2v.norguptake;
++          y_orgnuptake[ip] = cohort.bd[ip].y_soi2v.norguptake;
++        }
++
++        if(curr_spec.monthly){
++          outhold.nuptakeorg_pft_for_output.push_back(m_orgnuptake);
++
++          if(output_this_timestep){
++            output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_pft_for_output[0], NUM_PFT, month_start_idx, months_to_output);
++            outhold.nuptakeorg_pft_for_output.clear();
++          }
++        }
++        else if(curr_spec.yearly){
++          outhold.nuptakeorg_pft_for_output.push_back(y_orgnuptake);
++
++          if(output_this_timestep){
++            output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_pft_for_output[0], NUM_PFT, year_start_idx, years_to_output);
++            outhold.nuptakeorg_pft_for_output.clear();
++          }
++        }
++      }
++      //Compartment only
++      else if(!curr_spec.pft && curr_spec.compartment){
++        /*** STUB ***/
++      }
++      //Neither PFT nor compartment
++      else if(!curr_spec.pft && !curr_spec.compartment){
++        //monthly
++        if(curr_spec.monthly){
++          outhold.nuptakeorg_tot_for_output.push_back(cohort.bdall->m_soi2v.norguptake);
++
++          if(output_this_timestep){
++            output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_tot_for_output[0], 1, month_start_idx, months_to_output);
++            outhold.nuptakeorg_tot_for_output.clear();
++          }
++        }
++        //yearly
++        else if(curr_spec.yearly){
++          outhold.nuptakeorg_tot_for_output.push_back(cohort.bdall->y_soi2v.norguptake);
++
++          if(output_this_timestep){
++            output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_tot_for_output[0], 1, year_start_idx, years_to_output);
++            outhold.nuptakeorg_tot_for_output.clear();
++          }
++        }
++      }
++    }//end critical(outputNUPTAKEORG)
++  }//end NUPTAKEORG
++  map_itr = netcdf_outputs.end();
++
++
+   //NUPTAKEST
+   map_itr = netcdf_outputs.find("NUPTAKEST");
+   if(map_itr != netcdf_outputs.end()){
+diff --git a/src/Soil_Bgc.cpp b/src/Soil_Bgc.cpp
+index d3f73ec2..96136690 100644
+--- a/src/Soil_Bgc.cpp
++++ b/src/Soil_Bgc.cpp
+@@ -26,6 +26,7 @@
+ #include "../include/TEMLogger.h"
+ 
+ #include "../include/Soil_Bgc.h"
++#include "../include/NUptakeShare.h"   // NEXTRACT (c)
+ #include "../include/Ground.h"        // v5q-rh-frozen (layer texture, porosity)
+ #include "../include/MineralLayer.h"  // v5q-rh-frozen
+ #include "../include/DailyCSplit.h"
+@@ -33,6 +34,9 @@
+ extern src::severity_logger< severity_level > glg;
+ 
+ /** New constructor. Build it complete! Build it right! */
++int Soil_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
++int Soil_Bgc::n_org_uptake = 0;   // NORG, default off
++long long Soil_Bgc::norg_guard = 0;
+ int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
+ double Soil_Bgc::n_extract_tau = 0.2;    // G1 limiter time scale (month fraction)
+ int Soil_Bgc::n_netnmin_rescale_guard = 0;  // Fix G3 (v5n), default off (legacy)
+@@ -338,6 +342,12 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
+             double av = fmax(0., bd->m_sois.avln[i]);
+             rtnextract[i] += excess * (av - rtnextract[i]) / headroom;
+           }
++        } else if (n_uptake_shared_cap >= 1) {
++          // NEXTRACT (c): keep a per-layer limit (fill every layer to its AVLN, spread only the rest). See NUptakeShare.h.
++          double exl[MAX_SOI_LAY], avl[MAX_SOI_LAY];
++          const int nn = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;
++          for (int i=0; i<nn; i++) { exl[i] = bd->m_soi2v.nextract[i]; avl[i] = bd->m_sois.avln[i]; }
++          nushare::distribute(nn, exl, avl, rtnextract);
+         } else {
+           for (int i=0; i<cd->m_soil.numsl; i++) {
+             rtnextract[i] = bd->m_soi2v.nextract[i];
+@@ -346,6 +356,16 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
+       }
+     }
+ 
++    if (n_org_uptake == 1) {   // NORG: organic extraction from ORGN (see Soil_Bgc.h / NOrgUptake.h)
++      for (int i=0; i<MAX_SOI_LAY; i++) { rtnextract_org[i] = 0.0; }
++      for (int i=0; i<cd->m_soil.numsl && i<MAX_SOI_LAY; i++) {
++        double x = fmax(0., bd->m_soi2v.nextract_org[i]);
++        const double lim = fmax(0., bd->m_sois.orgn[i]);
++        if (x > lim) { x = lim; ++norg_guard; }
++        rtnextract_org[i] = x;
++      }
++    }
++
+     //soil liq. water controlling factor for soil N
+     //  minralization/immobilization and root N extraction
+     for (int i=0; i<cd->m_soil.numsl; i++) {
+@@ -1064,6 +1084,7 @@ void Soil_Bgc::deltastate() {
+   double mlleft    = xtopmlthick;
+   double dcaddfrac = 0.0;
+   double thickadded= 0.0;
++  double nsb_s2ddel = 0.0, nsb_d2mdel = 0.0;   // VEGLEAK2 diag (delivered SOM N, this evaluation)
+   double del_orgn[MAX_SOI_LAY]= {0.0}; // soil org. N change with SOMC transformation and/or allocation
+   int d2m_donor[MAX_SOI_LAY] = {0};   // v5q-d2m-gate (gate 1/2): donor layers of step 3)
+ 
+@@ -1118,6 +1139,7 @@ void Soil_Bgc::deltastate() {
+ 
+         if (this->nfeed == 1) {
+           del_orgn[il] += s2dorgn;
++          if (nsb_on) { nsb_s2ddel += s2dorgn; }   // VEGLEAK2 diag
+         }
+       }
+     // end soil type 0 or 1
+@@ -1133,6 +1155,7 @@ void Soil_Bgc::deltastate() {
+       if (this->nfeed == 1) {
+         // Fix N2 (v5k) (b): thickness share, as for C
+         del_orgn[il] += (n_som_move_fix == 1) ? dcaddfrac * s2dorgn : s2dorgn;
++        if (nsb_on) { nsb_s2ddel += (n_som_move_fix == 1) ? dcaddfrac * s2dorgn : s2dorgn; }   // VEGLEAK2 diag
+       }
+ 
+       // 3) meanwhile, the most mobilable portion of increment in
+@@ -1201,6 +1224,7 @@ void Soil_Bgc::deltastate() {
+ 
+       if (this->nfeed == 1) {
+         del_orgn[il] = d2morgn * dcaddfrac;
++        if (nsb_on) { nsb_d2mdel += d2morgn * dcaddfrac; }   // VEGLEAK2 diag
+       }
+ 
+       if (mlleft<=0.0) {
+@@ -1258,6 +1282,7 @@ void Soil_Bgc::deltastate() {
+           del_sois.somcr[il] += add*fsomcr;
+         }
+         if (this->nfeed == 1) {
++          if (nsb_on) { nsb_d2mdel += w[il]*mn; }   // VEGLEAK2 diag
+           del_orgn[il] += w[il]*mn;   // += (legacy path assigns)
+         }
+       }
+@@ -1265,6 +1290,12 @@ void Soil_Bgc::deltastate() {
+     d2m_moved_c = mc; d2m_moved_n = mn; d2m_f = f;
+   }
+ 
++  if (nsb_on) {   // VEGLEAK2 diag: vertical SOM N transport of this evaluation (sum is 0 if it conserves)
++    nsb_tr_cur = 0.0;
++    for (int il = 0; il < MAX_SOI_LAY; il++) { nsb_trl_cur[il] = (il < cd->m_soil.numsl) ? del_orgn[il] : 0.0; nsb_tr_cur += nsb_trl_cur[il]; }
++    nsb_s2d_cur = s2dorgn; nsb_s2ddel_cur = nsb_s2ddel; nsb_d2m_cur = d2morgn; nsb_d2mdel_cur = nsb_d2mdel;
++    nsb_dl_cur = dlleft; nsb_ml_cur = mlleft; nsb_xd_cur = xtopdlthick;
++  }
+   /////////////// Nitrogen pools in soil ///////////////////////////////////
+   if (this->nfeed == 1) {
+     double leach_nd[MAX_SOI_LAY] = {0.0};   // v5q-ndrain (n_leach_fix 1 only)
+@@ -1272,6 +1303,7 @@ void Soil_Bgc::deltastate() {
+       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
+                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
+     }
++    double nsb_nin = 0.0, nsb_ndr = 0.0;   // VEGLEAK2 diag
+     for(int il = 0; il<cd->m_soil.numsl; il++) {
+       // organic N pools
+       //del_orgn[il] is from above SOM C mixing and moving
+@@ -1281,6 +1313,7 @@ void Soil_Bgc::deltastate() {
+                    //  or budget estimation) into the first soil layer
+         del_sois.orgn[il] += bd->m_a2soi.orgninput;
+       }
++      if (n_org_uptake == 1) { del_sois.orgn[il] -= rtnextract_org[il]; }   // NORG: organic N uptake
+ 
+ //      double dondrain = 0.0; // dissolved organic N drainage??
+ //
+@@ -1352,6 +1385,7 @@ void Soil_Bgc::deltastate() {
+         del_sois.avln[il] = 0;
+         del_soi2soi.netnmin[il] = 0.0;
+       }
++      if (nsb_on) { nsb_nin += ninput; nsb_ndr += ndrain; }   // VEGLEAK2 diag
+     } // end of soil layer loop
+ 
+ 
+@@ -1360,6 +1394,23 @@ void Soil_Bgc::deltastate() {
+       del_sois.wdebrisn = d2wdebrisn;
+       del_sois.wdebrisn -=del_soi2a.rhwdeb*tmp_sois.wdebrisn/tmp_sois.wdebrisc;
+     }
++    if (nsb_on) {   // VEGLEAK2 diag: N derivative imbalance of this evaluation
++      const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
++      double sd = (tmp_sois.wdebrisc > 0.) ? del_sois.wdebrisn : 0.0, ltr = 0.0, rtx = 0.0, rtxo = 0.0;
++      for (int il = 0; il < nsl; il++) { sd += del_sois.orgn[il] + del_sois.avln[il]; ltr += ltrfln[il]; rtx += rtnextract[il];
++        if (n_org_uptake == 1) { rtxo += rtnextract_org[il]; } }
++      const double wdin = (tmp_sois.wdebrisc > 0.) ? d2wdebrisn : 0.0;
++      const double imb = sd - (ltr + bd->m_a2soi.orgninput + nsb_nin - nsb_ndr - rtx - rtxo + wdin);
++      if (nsb_ev == 0) {
++        nsb_imb0 = imb; nsb_tr0 = nsb_tr_cur; nsb_s2d0 = nsb_s2d_cur; nsb_s2ddel0 = nsb_s2ddel_cur; nsb_d2m0 = nsb_d2m_cur;
++        nsb_d2mdel0 = nsb_d2mdel_cur; nsb_dlleft0 = nsb_dl_cur; nsb_mlleft0 = nsb_ml_cur; nsb_xtopdl0 = nsb_xd_cur;
++        nsb_ltr0 = ltr; nsb_rtx0 = rtx; nsb_rtxo0 = rtxo; nsb_nin0 = nsb_nin; nsb_ndr0 = nsb_ndr; nsb_wdin0 = wdin;
++        nsb_dwd0 = (tmp_sois.wdebrisc > 0.) ? del_sois.wdebrisn : 0.0;
++        for (int il = 0; il < MAX_SOI_LAY; il++) { nsb_trl0[il] = nsb_trl_cur[il];
++          nsb_dorgn0[il] = (il < nsl) ? del_sois.orgn[il] : 0.0; nsb_davln0[il] = (il < nsl) ? del_sois.avln[il] : 0.0; }
++      }
++      ++nsb_ev; nsb_imbsum += imb; nsb_trsum += nsb_tr_cur; if (fabs(imb) > fabs(nsb_imbmax)) { nsb_imbmax = imb; }
++    }
+   } // end of 'if (this->nfeed == 1)'
+ };
+ 
+diff --git a/src/Vegetation_Bgc.cpp b/src/Vegetation_Bgc.cpp
+index 4df33c22..4f16cb8d 100644
+--- a/src/Vegetation_Bgc.cpp
++++ b/src/Vegetation_Bgc.cpp
+@@ -50,10 +50,87 @@ in N uptake over soil.
+ #include "../include/TEMUtilityFunctions.h"
+ 
+ #include "../include/Vegetation_Bgc.h"
++#include "../include/NUptakeShare.h"   // NEXTRACT2 (v2)
++#include <iostream>   // NSTARVE yearly lines
+ #include "../include/DailyCSplit.h"
++#include "../include/NOrgUptake.h"   // NORG
+ 
+ extern src::severity_logger< severity_level > glg;
+ 
++long long Vegetation_Bgc::ns_flag_count = 0;   // NSTARVE diagnostics
++int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
++double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
++int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
++long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
++double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
++
++// NEXTRACT (c): see Vegetation_Bgc.h / NUptakeShare.h.
++double Vegetation_Bgc::sharedCapDemand(double w[]) {
++  for (int il = 0; il < MAX_SOI_LAY; il++) { w[il] = 0.0; }
++  double d = 0.0;
++  if (cd->m_veg.nonvascular[ipft] == 0) {
++    d = getNuptake(cd->m_vegd.ffoliage[ipft], getRaq10(ed->m_atms.ta), bgcpar.knuptake, calpar.nmax);
++    for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) { w[il] = fracnuptake[il]; }
++  } else {
++    if (n_nonvasc_extract != 1) { return -1.0; }
++    d = calpar.nmax * cd->m_vegd.ffoliage[ipft];
++    double ws = 0.0;
++    for (int pass = 0; pass < 2 && ws <= 0.; pass++) {
++      for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) {
++        w[il] = 0.;
++        if ((pass == 1 || cd->m_soil.type[il] <= 1) && bd->m_sois.avln[il] > 0. && ed->m_sois.liq[il] > 0.) {
++          w[il] = bd->m_sois.avln[il] * ed->m_sois.liq[il];
++        }
++        ws += w[il];
++      }
++    }
++  }
++  return (d > 0.0) ? d : 0.0;
++}
++
++void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegetation_Bgc.h / NUptakeShare.h
++  if (!(cut > 0.0)) { return; }
++  if (n_uptake_shared_cap == 3) {   // NSTARVE: bounded debit, unpaid rest -> N debt
++    double smin[NUM_PFT_PART], taken = 0.0;
++    strnMin(smin);
++    const double r = nushare::debitBounded(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, smin, NUM_PFT_PART, nushare::NS_LABN_FLOOR, taken);
++    ndebt += r; ndebt_borrow_yr += r;
++  } else {
++  nushare::debitUptake(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, NUM_PFT_PART);
++  }
++  bd->m_vegs.strnall = 0.;
++  bd->m_soi2v.snuptakeall = 0.;
++  for (int i = 0; i < NUM_PFT_PART; i++) {
++    bd->m_vegs.strnall += bd->m_vegs.strn[i];
++    bd->m_soi2v.snuptakeall += bd->m_soi2v.snuptake[i];
++  }
++  bd->m_vegs.nall = bd->m_vegs.strnall + bd->m_vegs.labn;
++}
++
++void Vegetation_Bgc::strnMin(double smin[]) const {   // NSTARVE: structural-N floor c_i / (3 c2neven_i)
++  for (int i = 0; i < NUM_PFT_PART; i++) { smin[i] = nushare::strnMinPart(bd->m_vegs.c[i], bgcpar.c2neven[i]); }
++}
++void Vegetation_Bgc::repayDebt() {   // NSTARVE: repay from N above the floors, before the month's cut
++  if (!(ndebt > 0.0)) { return; }
++  double smin[NUM_PFT_PART];
++  strnMin(smin);
++  ndebt_repay_yr += nushare::repayDebt(ndebt, bd->m_vegs.labn, bd->m_vegs.strn, smin, NUM_PFT_PART, nushare::NS_LABN_FLOOR);
++  bd->m_vegs.strnall = 0.;
++  for (int i = 0; i < NUM_PFT_PART; i++) { bd->m_vegs.strnall += bd->m_vegs.strn[i]; }
++  bd->m_vegs.nall = bd->m_vegs.strnall + bd->m_vegs.labn;
++}
++void Vegetation_Bgc::debtYearEnd(int ip) {   // NSTARVE: yearly trajectory (stderr) and the 10-year growth flag
++  ++ndebt_year;
++  if (nushare::debtGrowthFlag(ndebt, ndebt_lastyr, ndebt_grow_years, ndebt_flagged, 10)) {
++    ++ns_flag_count;
++    std::cerr << "NSTARVE WARNING: PFT " << ip << " N debt grew 10 consecutive years (year " << ndebt_year
++              << ", ndebt=" << ndebt << " g/m2); flagged, not capped" << std::endl;
++  }
++  std::cerr << "NSTARVE y=" << ndebt_year << " ip=" << ip << " ndebt=" << ndebt << " borrow=" << ndebt_borrow_yr
++            << " repay=" << ndebt_repay_yr << " grow_years=" << ndebt_grow_years << " flagged=" << ndebt_flagged << std::endl;
++  ndebt_borrow_yr = 0.0; ndebt_repay_yr = 0.0;
++}
++
+ Vegetation_Bgc::Vegetation_Bgc() {
+   bgcpar.dc2n = 0.000519;
+   //increase of c:n = 0.176 if the nitrogen of veg is
+@@ -523,7 +600,12 @@ void Vegetation_Bgc::deltanfeed() {
+     }
+ 
+     // Adjust innuptake based on the soil available N.
+-    if (cd->m_veg.nonvascular[ipft] == 0) {
++    if (sc_active) {
++      // NEXTRACT (c): this PFT's share of the per-layer budget replaces its own 0.95 x AVLN cap.
++      if (del_soi2v.innuptake > sc_cap) {
++        del_soi2v.innuptake = sc_cap;
++      }
++    } else if (cd->m_veg.nonvascular[ipft] == 0) {
+ 
+       // For vascular plants, find all the available N in soil layers
+       // that have fine roots and then give some percentage to innuptake.
+@@ -557,6 +639,13 @@ void Vegetation_Bgc::deltanfeed() {
+       // For non-vascular plants innuptake is not influenced by soil
+       // available Nitrogen! Nothing to do...
+     }
++    if (norg_active) {   // NORG: parallel organic-N uptake, bounded by this PFT's share of phi_max x LON
++      inup_min = del_soi2v.innuptake;
++      norg_dem = getNuptakeOrg();
++      inup_org = (norg_dem < norg_cap) ? norg_dem : norg_cap;
++      if (!(inup_org > 0.0)) { inup_org = 0.0; }
++      del_soi2v.innuptake = inup_min + inup_org;
++    }
+ 
+ 
+     // N litterfall and accompanying resorbtion
+@@ -753,6 +842,21 @@ void Vegetation_Bgc::deltanfeed() {
+       del_soi2v.lnuptake = 0.0;
+     }
+ 
++    if (sc_active) {
++      // NEXTRACT (c): total soil uptake rate (structural + labile) <= sc_cap (the N-unlimited branch can set
++      // snuptake from NPP/C:N above the capped innuptake); labile first, then structural pro rata.
++      double s = 0.0;
++      for (int i = 0; i < NUM_PFT_PART; i++) { s += del_soi2v.snuptake[i]; }
++      if (s + del_soi2v.lnuptake > sc_cap) {
++        if (s <= sc_cap) {
++          del_soi2v.lnuptake = sc_cap - s;
++        } else {
++          const double f = (s > 0.0) ? sc_cap / s : 0.0;
++          for (int i = 0; i < NUM_PFT_PART; i++) { del_soi2v.snuptake[i] *= f; }
++          del_soi2v.lnuptake = 0.0;
++        }
++      }
++    }
+     // end of nfeed
+   } else {
+     for (int i=0; i<NUM_PFT_PART; i++) {
+@@ -851,6 +955,19 @@ void Vegetation_Bgc::afterIntegration() {
+   if (nfeed) {
+     // total actual N uptake for root N extraction from different soil layers
+     double tempnuptake = bd->m_soi2v.snuptakeall+bd->m_soi2v.lnuptake;
++    if (n_org_uptake == 1) {   // NORG: split the actual uptake into mineral (nextract) and organic (nextract_org)
++      for (int il = 0; il < MAX_SOI_LAY; il++) { bd->m_soi2v.nextract_org[il] = 0.0; }
++      bd->m_soi2v.norguptake = 0.0;
++      if (norg_active) {
++        double umin = tempnuptake, uorg = 0.0;
++        norg::splitUptake(tempnuptake, inup_min, inup_org, umin, uorg);
++        if (uorg > 0.0) {
++          tempnuptake = umin;
++          bd->m_soi2v.norguptake = uorg;
++          for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) { bd->m_soi2v.nextract_org[il] = uorg * norg_frac[il]; }
++        }
++      }
++    }
+ 
+     for (int il=0; il<cd->m_soil.numsl; il++) {
+       if (fracnuptake[il]>0.) {
+@@ -875,6 +992,9 @@ void Vegetation_Bgc::afterIntegration() {
+         for (int il=0; il<cd->m_soil.numsl; il++) { bd->m_soi2v.nextract[il] = tempnuptake * w[il] / ws; }
+       }
+     }
++    if (sc_active) {  // NEXTRACT (c): split by this PFT's per-layer allocation (sum over PFTs <= 0.95 x AVLN_l)
++      for (int il=0; il<cd->m_soil.numsl && il<MAX_SOI_LAY; il++) { bd->m_soi2v.nextract[il] = tempnuptake * sc_frac[il]; }
++    }
+   }
+ };
+ 
+@@ -1072,6 +1192,29 @@ void Vegetation_Bgc::adapt_c2n_ratio_with_co2(
+ //};
+ 
+ // modified to reflect N uptake upon layered soil N, water content, and root distribution
++// NORG: organic-N uptake potential (g/m2/month), as getNuptake but on the root-zone LON / liq, with the soil-temperature
++// Q10 factor (frozen layers 0, root-weighted) instead of raq10, kn_org = norg_knm * knuptake, times the access norg_a.
++double Vegetation_Bgc::getNuptakeOrg() {
++  double totrz = 0., meanrzksoil = 0., totrzliq = 0., totrzlon = 0., totfrootfrac = 0., ft = 0.;
++  for (int il = 0; il < cd->m_soil.numsl; il++) {
++    const double fr = cd->m_soil.frootfrac[il][ipft];
++    if (fr > 0.) {
++      totrz += cd->m_soil.dz[il];
++      meanrzksoil += bd->m_soid.knmoist[il] * cd->m_soil.dz[il];
++      totrzliq += ed->m_sois.liq[il];
++      totrzlon += norg::lonLayer(bd->m_sois.orgn[il], bd->m_sois.rawc[il], bd->m_sois.soma[il], bd->m_sois.sompr[il], bd->m_sois.somcr[il]);
++      totfrootfrac += fr;
++      ft += fr * norg::tempFactor(ed->m_sois.ts[il], norg_q10);
++    }
++  }
++  if (totrz > 0.) { meanrzksoil /= totrz; }
++  if (!(totfrootfrac > 0.)) { return 0.0; }
++  ft /= totfrootfrac;
++  const double f = norg::mmFactor(meanrzksoil, totrzlon, totrzliq, norg_knm * bgcpar.knuptake);
++  const double u = norg_a * calpar.nmax * cd->m_vegd.ffoliage[ipft] * totfrootfrac * f * ft;
++  return (u > 0.0) ? u : 0.0;
++}
++
+ double Vegetation_Bgc::getNuptake(const double & foliage, const double & raq10,
+                                   const double & kn1, const double &nmax) {
+   double nuptake = 0.;

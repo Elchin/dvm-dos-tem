@@ -162,6 +162,9 @@ public :
   // accepted step: pools and flux accumulators get the same increments, so
   // C and N are conserved to double round-off (plus one float rounding per
   // pool at the end of the month). Vegetation integration unchanged.
+  static int nsb_diag;            // VEGLEAK2 diag (stderr only, set by Cohort)
+  double nsb_yc2y = 0.0, nsb_y0 = 0.0, nsb_y1 = 0.0;   // VEGLEAK2 diag: soil N of y after c2ystate / heal+debt / adapt
+  double nsbSoilY() const { double v = y[I_WDEBRISN]; for (int il = 0; il < numsl && il < MAX_SOI_LAY; il++) { v += y[I_L_ORGN+il] + y[I_L_AVLN+il]; } return v; }
   static int n_safetynet_conserve;
   // Refs (L1): no published source for the fix (code: Integrator::applySoilSafetyNet, be8a62fa); level 2: compensated / higher-precision accumulation of small increments into large sums (Higham 2002, Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4, doi:10.1137/1.9780898718027; Kahan 1965, doi:10.1145/363707.363723); principle restored: closed N mass balance of the TEM / DOS-TEM N cycle, plant N uptake debited from the soil N pools (McGuire et al. 1992, doi:10.1029/92GB00219; Raich et al. 1991, doi:10.2307/1941899; Euskirchen et al. 2009, doi:10.1890/08-0806.1; Yuan et al. 2012, doi:10.1890/11-1957.1); donor = ORGN first: boreal/arctic plants take up organic N (Nasholm et al. 1998, doi:10.1038/31921; Schimel & Bennett 2004, doi:10.1890/03-8002); clipping/resetting a stiff ODE state is not mass-conserving unless the removed mass is booked (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011); unclosed N biases long C-N spin-ups (Thornton & Rosenbloom 2005, doi:10.1016/j.ecolmodel.2005.04.008).
   // Fix G2 (v5n), OFF by default: model_settings.soil_giveup_retry.

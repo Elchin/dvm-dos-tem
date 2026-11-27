@@ -1,0 +1,15 @@
+Total Seconds: 55
+EXIT=0
+   2400 dataN2/nsb_VL2_K3P2.txt
+    480 dataN2/nsbl_VL2_K3P2.txt
+   2400 dataN2/nsbs_VL2_K3P2.txt
+   5280 total
+left 16s
+sites2/N2_T_VL2I0/output vs sites2/N2_T_NGI0new/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_VL2I3/output vs sites2/N2_T_NGI3new/output: files 21 vars 103 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sites2/N2_vl2i3_S/output vs sites2/N2_ngi3new_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0
+left 6s
+VL2DONE

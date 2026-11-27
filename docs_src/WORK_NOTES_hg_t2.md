@@ -3977,3 +3977,93 @@ Outputs are unchanged when the variable is unset; switch-off identity is shown b
 **Figure:** `hg_t2_fig87_vegleak_monthly_budget.png`: K3P2 monthly N residual (total, veg step, give-up months marked; inset: all other months) and the leak-month budget vs the same month a year earlier.
 
 Only new run dirs and restart copies were used. Nothing was deleted (moved aside only), nothing pushed, and parameters/ is untouched.
+
+
+## 44. VEGLEAK2: the K3P2 year-197 October soil-step loss (−0.0817 g N) is float32 absorption inside the soil integrator `adapt()`. That month the step size collapsed (797,502 derivative evaluations; the median month has 6), and the soil state y[] is float, so litter-N increments smaller than half a float spacing of the layer ORGN were rounded away. The derivatives themselves conserve N to 3e-17. Diagnosis only, no fix built, 2026-11-27
+
+**Request (Elchin, 12:23 PM ET, widget answer):** "Find the year-197 soil-step leak with one per-layer soil N diagnostic K3P2 run, cap 0.02 core-h, no fix, local only".
+
+**Diagnostic** (extends §43 NSB; env-gated `NSBAL_DIAG` plus mode 3, stderr only, no physics; patcher `ns_build/diag_nsbal2.py`, wt and prod_wt):
+- **`Soil_Bgc::deltastate`** checks every evaluation:
+  - N derivative imbalance: imb = Σ(dORGN + dAVLN) + dWDEBRISN − (litter N + orgninput + avlninput − leaching − mineral and organic root extraction + debris N input);
+  - vertical SOM N transport Σ del_orgn (0 if it conserves);
+  - shallow→deep and deep→mineral N exported vs delivered, dlleft / mlleft, xtopdlthick.
+  - Locations: wt `src/Soil_Bgc.cpp` 2564, 2637, 2654, 2723, 2781, 2788-2794, 2808, 2891, 2902-2920.
+- **`Integrator::updateMonthlySbgc`** sums the soil N of y after c2ystate, after the negpool heal / debt payment (Y0), and after adapt() + safety net (Y1, before the y2cstate clamps). wt `src/Integrator.cpp` 250, 265, 291.
+- **`Cohort`** prints:
+  - an NSBS line every month: stage decomposition, evaluation count, first-evaluation and mean imbalance, transport terms, deepthick;
+  - NSBL per-layer lines for yr-index 195-196 (`NSBAL_DETAIL`): type, dz, z, ORGN/AVLN start and end, litter N per layer, rtlfalfrac, first-evaluation transport / dORGN / dAVLN, extraction, and the C pools (rawc, soma, sompr, somcr).
+  - wt `src/Cohort.cpp` 1511-1522, 1809-1811, and the NSBS/NSBL block after the §43 NSB line.
+- dvmdostem has one ORGN pool per layer, so "ORGN by pool" is reported as the layer's four C pools.
+- Layer split / merge / remap happens in `updateMonthly_DIMgrd`, outside the soil step. numsl and types are printed before and after the step: numsl stays 20 in every month and does not change within any soil step.
+
+**The run:** VL2_K3P2, binP29VL2D, Toolik-prod sp200, the same config as §42/§43 (mode 3 + NORG, kn_mult 3, φ 0.2, n_safetynet_conserve 1).
+- Outputs are bit-identical to §42 NG_K3P2 (only run_status runtime differs).
+- 5 vegetation give-ups (Sedges), 0 soil safety-net events, 0 forced months, as before.
+
+**Where the 0.0817 g N goes (year 197 October = yr-index 196, month index 9):**
+
+| stage (soil N, g/m²) | yr 196 Oct (closes) | yr 197 Oct (leak) |
+|---|---|---|
+| litter N in (veg → soil); inputs / losses / extraction | 0.124367; all 0 | 0.120798; all 0 |
+| prepareIntegration + c2ystate, heal / debt | 0 (+8.5072 = layers ≥ numsl, see below), 0 | same |
+| **adapt() integration, Y1 − Y0** | **0.124340** | **0.039100** |
+| y2cstate clamps, afterIntegration | 0 (−8.5072 range artefact), 0 | same |
+| **integration residual** | **−2.7e-5** | **−0.081698** |
+| deltastate evaluations | 40 | **797,502** |
+| first-evaluation / mean / max imbalance | 0 / −1e-18 / −2.8e-17 | 0 / −1.2e-18 / −2.8e-17 |
+| SOM N transport Σ del_orgn; shallow→deep, deep→mineral exported = delivered | 0; 0.01286 = 0.01286, 0.00952 = 0.00952 | 4e-19; 0.01227 = 0.01227, 0.00209 = 0.00209 |
+
+- The Integrator sums y over MAX_SOI_LAY. The 8.507 g in y[] layers ≥ numsl is copied in and out unchanged, nets to ±1e-5, and is not a leak.
+- In all 2400 months there are no months with undelivered shallow→deep N and no months with |transport| > 1e-6.
+
+**Per layer, year 197 October** (litter N in → soil N kept, dORGN + dAVLN; ORGN at month start; float spacing of that ORGN):
+
+| layer | in → kept | ORGN | spacing |
+|---|---|---|---|
+| L1 shallow | 0.0619 → 0.0168 (27%) | 30.6 | 1.9e-6 |
+| L2 shallow | 0.0075 → 0.0022 (30%) | 3.6 | 2.4e-7 |
+| L3 shallow | 0.0222 → 0.0067 (30%) | 8.8 | 9.5e-7 |
+| L4 deep | 0.0240 → 0.0111 (46%) | 132.6 | 1.5e-5 |
+| L5 mineral | 0.0031 → 0.0014 (43%) | 91.9 | 7.6e-6 |
+| L6 mineral | 0.0020 → 0.0010 (49%) | 98.9 | 7.6e-6 |
+
+- The missing amounts sum to 0.0816. Per-layer "kept" also contains the internal SOM transport and mineralisation, which net to 0 over the column.
+- **Same month a year earlier:** 0.1244 in, 0.1243 kept, 40 evaluations.
+
+**Cause:**
+1. The N derivatives conserve exactly. The SOM transport, litter placement, rootless and leaching branches are all exonerated: imbalance ≤ 3e-17 in every evaluation of every month.
+2. All of the loss happens inside the soil `adapt()` (prod_wt `src/Integrator.cpp` 542-623).
+3. The soil state `float y[NUMEQ]` (prod_wt `include/Integrator.h` 259) is advanced in float: `step()` `ptstate[i] = pstate[i] + pdt*pdstate[i]` (prod_wt `src/Integrator.cpp` 945), with the final RKF stage `step(numeq, dum4, yprime, dum4, pdt)` (line 715) and the accepted copy `pstate[i] = dum4[i]` (line 591).
+4. In this month the step size collapsed: about 133k accepted/rejected RKF steps (797,502 evaluations, vs a median of 6 and a previous maximum of 106).
+5. Each step's litter-N increment, pdt × ltrfln (e.g. L2: about 0.0075 × 7.5e-6 ≈ 6e-8 g), is below half the float spacing of the receiving layer's ORGN (L2: 2.4e-7), so it is rounded away. Partly-absorbed increments in the other layers give the 27-49% retention.
+6. The flux accumulators keep the full litter input, so the budget shows a soil-only loss with no give-up.
+- This is the mechanism documented for `n_safetynet_conserve` level 2 (wt commit d9336b3b, `include/Integrator.h` 138-164: "the state y[] is float … once the step size collapses … systematic C and N gain"). Here it shows up as a loss, because the litter increments into ORGN are what get absorbed.
+- Level 2 exists in wt (`adapt()` keeps `ystate_d` in double; `acceptStep`, wt `src/Integrator.cpp` 546-573) and is used by the Hg runs, which close to 2.7e-4. prod_wt, the v5q-gpp-fleaf2 base that Toolik-prod uses, only allows 0/1 (prod_wt `src/ModelData.cpp` 169).
+- Why the step size collapsed in that one month was not diagnosed. K3P2 already needs 141k soil RKF calls over 200 years vs 7k in NORG R, so the strong organic draw (φ 0.2) makes the soil system stiff.
+- The same absorption would also drop litter C that month (not measured).
+
+**Proposed fix (NOT built; for Elchin's approval):**
+- Port the wt `n_safetynet_conserve` level 2 (double-precision soil state in `adapt()`, d9336b3b: `acceptStep`, `ystate_d`, the ModelData range 0-2) into prod_wt.
+- **Gate:** the existing switch value `n_safetynet_conserve=2`, default 0, set explicitly in the mode 3 + NORG Toolik-prod configs. It touches only the soil `adapt()` and only when 2 is set, so all other runs stay bit-identical.
+- Optionally make n_org_uptake=1 require it (FATAL otherwise), which is narrower than turning it on automatically.
+- Check: K3P2 rerun (about 0.015 core-h) should show the October-197 residual at float round-off, plus Toolik / Hg sp20 identity off.
+
+**Switch-off identity of the diagnostic build** (NSBAL_DIAG unset, vs the §42 T1 outputs). Only run_status runtime differs.
+
+| case | binary | files / vars | result |
+|---|---|---|---|
+| Toolik-prod sp20, mode 0 | binP29VL2D | 21 / 103 | IDENTICAL |
+| Toolik-prod sp20, mode 3 | binP29VL2D | 21 / 103 | IDENTICAL |
+| Hg S sp20, mode 3 | binNXVL2D | 107 / 284 | IDENTICAL |
+
+- Hg mode 0 was not run (budget).
+- wt unit tests (NORG\*/NSTARVE\*/NX\*): see `data/ut44_wt.tail.txt`.
+
+**Budget:** VEGLEAK2 ledger 0.0183 / 0.02 core-h (K3P2 55 s; identity runs 10 s), runs 12:31-12:33 PM ET.
+
+**Figure:** `hg_t2_fig88_vegleak2_float_absorption.png`:
+- (a) per-layer litter N in vs soil N kept, October yr 196 vs yr 197, with each layer's ORGN and float spacing;
+- (b) monthly soil-integration N residual vs deltastate evaluations for all 2400 months; the leak month is the single outlier at 797,502 evaluations.
+
+**Files** (`docs_src/nextract/vegleak/`): `ns_build/diag_nsbal2.py`, ledgerVL2.py, runVL4.sh, plot_vl44.py, the prod_wt diff; `data/` nsbs / nsbl / nsb tables for VL2_K3P2, ident_vl2.txt, unit-test tail. A stale binary copy (`bins/binNXVL2D`, copied from a failed wt build) was moved aside to `bins/moved_aside/`. Nothing deleted or pushed, parameters/ untouched, no fix built.

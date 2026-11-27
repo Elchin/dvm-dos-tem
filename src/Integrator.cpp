@@ -52,6 +52,7 @@ float Integrator::b64 =   0.45297271;
 float Integrator::b65 =  -0.275;
 
 int Integrator::nmin_tol_fix = 0; // Fix C1 (v5k), default off (legacy)
+int Integrator::nsb_diag = 0;   // VEGLEAK2 diag
 int Integrator::n_safetynet_conserve = 0; // Fix L1 (v5m), default off (legacy)
 int Integrator::soil_giveup_retry = 0;    // Fix G2 (v5n), default off (legacy)
 int Integrator::soil_giveup_diag = 0;     // v5n diagnostics, default off
@@ -246,6 +247,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
 
   // initialize the state from 'bd';
   c2ystate_soi(y);
+  if (nsb_diag) { nsb_yc2y = nsbSoilY(); }   // VEGLEAK2 diag
   // Fix NP (v5q-negpool, F2): no soil month may start with a negative N pool
   // (it would lock adapt() at t0 = 0); removed N is booked as debt. Refs: Integrator.h.
   if (soil_negpool_fix == 1) {
@@ -260,6 +262,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
     payNDebt();
   }
   // integration
+  if (nsb_diag) { nsb_y0 = nsbSoilY(); }   // VEGLEAK2 diag
   report_array(y);
   safetynet_fired = false;
   retry_fired = false;
@@ -285,6 +288,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   if (blackhol) {
     applySoilSafetyNet();
   }
+  if (nsb_diag) { nsb_y1 = nsbSoilY(); }   // VEGLEAK2 diag
   report_array(y);
   // after integration , save results back to 'bd';
   y2cstate_soi(y);
