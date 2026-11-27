@@ -36,6 +36,22 @@ public:
   // deltanfeed then uses sc_cap instead of the PFT's own 0.95 x AVLN cap and keeps the total soil uptake rate
   // (snuptake + lnuptake) <= sc_cap, and afterIntegration splits the extraction by sc_frac.
   static int n_uptake_shared_cap;
+  // veg_rm_n_release (section 50, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): when maintenance
+  // respiration exceeds a part's GPP share (Vegetation_Bgc::delta, rm_wholePFT > gpp_all: npp[i] = gpp*cpart[i] - rm[i]
+  // < 0) the legacy code removes that C from the part (deltastate: dC = npp - ltrfalc) but moves no N, so the part's
+  // C:N falls every winter (sedge leaf C:N 12.7 vs demand 58, section 49). With 1, deltanfeed moves
+  // |npp[i]| x strn[i]/c[i] (the respired C at the tissue C:N) from the part's structural N to the PFT's labile N
+  // through the resorption flux (del_v2v.nresorb[i], so NRESORB includes it); capped so the month's net structural-N
+  // rate (snuptake + nmobil - ltrfaln - nresorb - release) never takes strn[i] below 0. Vegetation-internal transfer:
+  // N conserved, no soil flux. Refs: N retranslocation from senescing/respiring tissue to a labile pool in TEM-family
+  // models (Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); the respiration-
+  // coupled rule itself has no published source.
+  static int veg_rm_n_release;
+  // Pure helper (unit-tested): for sw == 1 adds the release of every part with npp[i] < 0, c[i] > 0, strn[i] > 0 to
+  // nresorb[i]: rel = min(-npp[i]*strn[i]/c[i], max(0, strn[i] + nin[i])), nin[i] = the part's other net
+  // structural-N rate this month (snuptake + nmobil - ltrfaln - nresorb). Returns the total; sw != 1: no-op, 0.
+  static double rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
+                           double nresorb[], int n);
   static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
   static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
   bool sc_active = false;

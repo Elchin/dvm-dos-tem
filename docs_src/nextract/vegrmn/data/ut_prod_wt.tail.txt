@@ -1,0 +1,5 @@
+===============================================================================
+[doctest] test cases:     321 |     321 passed | 0 failed | 0 skipped
+[doctest] assertions: 1938270 | 1938264 passed | 6 failed |
+[doctest] Status: SUCCESS!
+make[1]: Leaving directory '/home/ejafarov/tem-dev/nextract/prod_wt/tests/unit'

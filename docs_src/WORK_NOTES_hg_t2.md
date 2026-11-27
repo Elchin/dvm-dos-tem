@@ -4477,3 +4477,122 @@ No parameters were changed and no runs were made.
 **Files:** `docs_src/nextract/cnevena/ns_build/{an49.py, plot_s49.py}`, `data/{an49.json, an49.out}`; figure fig94.
 
 ![fig94](figures_hg_t2/hg_t2_fig94_leafN_winter_rm.png)
+
+## §50 VEGRMN: `veg_rm_n_release` built as a default-off switch, with tests, switch-off identity and a K3P2 pair (cnevena-0 parameter copy, switch 0 vs 1). Gate PASS on the 128 sp years that completed (of 200; both runs hit my per-run time limit). Not adopted, 2026-11-27
+
+**Request (Elchin, 5:57 PM ET, widget t265s2102):** "Build veg_rm_n_release as a default-off switch with tests, check switch-off identity, and run one K3P2 pair (switch 0 vs 1, cnevena 0 parameter copy) with monthly per-part outputs, cap 0.02 core-h, local only".
+
+### 50.1 Code
+The same patch (`vegrmn/ns_build/port_vrn.py`) went into the private production copy prod_wt (uncommitted, as in §45) and into this branch (feat/hg-nextract, committed here). Five files, +57 lines in wt:
+- `ModelData.h`/`.cpp`: `int veg_rm_n_release = 0`. The parser accepts 0 or 1; any other value is FATAL. Documentation block in `ModelData.h`.
+- `Vegetation_Bgc.h`/`.cpp`:
+  - static `veg_rm_n_release` (default 0).
+  - Pure helper `rmNRelease(sw, npp[], c[], strn[], nin[], nresorb[], n)`. For sw == 1 and every part with npp < 0, c > 0 and strn > 0, it adds `rel = min(-npp·strn/c, max(0, strn + nin))` to `nresorb[i]`. Here nin = snuptake + nmobil − ltrfaln − nresorb, the part's other net structural-N rate. For sw ≠ 1 it returns 0 and changes nothing.
+  - Called at the end of the `deltanfeed` nfeed block only when the switch is 1.
+  - The release goes through the existing resorption flux. So `deltastate` moves it strn[i] → labn, N stays inside the vegetation (no soil flux), and NRESORB includes it.
+- `Cohort.cpp`: `Vegetation_Bgc::veg_rm_n_release = modeldatapointer->veg_rm_n_release`.
+- With 0, the only code path change is one integer comparison per deltanfeed call.
+
+### 50.2 Tests
+- New file `tests/unit/test_vrn.cpp`, 6 cases:
+  - switch 0 and switch 2 are a no-op (nresorb bit-identical, return 0);
+  - the negative-growth release is |npp|·N/C and keeps tissue C:N (sedge leaf B numbers, to 1e-12);
+  - positive or zero growth is unaffected, and only the negative part of a mixed PFT changes;
+  - N is conserved (strn + labn identical with and without the release, 12-month cycle, 1e-13);
+  - strn never goes negative (cap at strn + nin, no release from c = 0 or strn = 0);
+  - ModelData accepts 0/1 (default 0) and rejects 2 and −1.
+- **prod_wt:** full suite 321/321 cases passed. The 6 failed assertions are the existing "Failed as expected" ones (test_climate, test_seb, test_stefan_water).
+  - `-tc=vrn*,snc2*,L1*,NORG*,NSTARVE*,NX*`: 60/60 cases, 1,622,775 assertions.
+  - vrn suite: 6/6, 85 assertions.
+- **wt (this branch):** full suite 640/640 cases passed. The 8 failed assertions are expected ones, the same count as earlier wt logs. vrn suite: 6/6, 85 assertions.
+
+### 50.3 Switch-off identity
+Every variable compared bitwise (`ident_ne.py` plus an50); run_status runtime is the only allowed difference.
+
+| check | comparison | result |
+|---|---|---|
+| Toolik-prod sp20 mode 0, level 0 (key absent) | binP29VRN (new) vs pre-change binP29CS2: §45 N2_T_CS2I0N outputs; new dir N2_T_VRNI0 with identical config/spec/params | IDENTICAL (21 files / 103 vars) |
+| Toolik-prod sp20 mode 3, level 0 | binP29VRN vs binP29CS2 (§45 N2_T_CS2I3N) | IDENTICAL (21 / 103) |
+| full K3P2 config (mode 3 + NORG + conserve 2, cnevena 0), years 0–127 | pair arm A (binP29VRN, `veg_rm_n_release: 0`) vs §48 N2_T_CNV_B (binP29CS2) | 42 of 42 common yearly variables identical except NETNMIN, which is column in A and per-layer in CNV_B (column sum differs by 5.6e-17, summation order only). Per-part VEGC/VEGNSTR/NPP/NRESORB (A December / 12-month sums of the monthly files vs CNV_B yearly): bitwise identical |
+
+- Not run: a wt (Hg) run identity for binNXVRN. The cap had no room for it. The wt build and its unit tests passed.
+
+### 50.4 K3P2 pair
+- New site dirs N2_T_VRN_A/B, new restart copies, the §48 config, and the cnevena-0 parameter copy (byte-identical to §48 CNV_B). `veg_rm_n_release` is 0 in A and 1 in B; that key is the only config difference.
+- The output-spec copy sets y+m for per-part VEGC, VEGNSTR, NPP, NRESORB and VEGNLAB. dvmdostem then wrote *only* monthly files for those: 57.6 MB each, preallocated.
+- **Both runs hit my per-run timeout of 33 s (EXIT 124) after 128 complete sp years (of 200).** The killed runs' restart-sp.nc is not used.
+- All numbers are means over years 78–127.
+  - Demand C:N with cnevena 0 is `cnevenb × 1.1575` and depends neither on the state nor on the switch. It is taken from the §48 CNV_B restart.
+  - Give-ups come from the monthly NSB lines (PFT bitmask), because the end-of-run summaries are missing.
+  - N closure: yearly d(VEGNTOT + ORGN + AVLN + DEADN + DWDN) − (NINPUT − NLOST) − d(debt).
+
+**Gate:**
+
+| criterion | A (switch 0) | B (switch 1) | pass |
+|---|---|---|---|
+| sedge leaf C:N / demand (58.04), ±20% | 15.00 / 58.04 = 0.26 | 58.04 / 58.04 = **1.000** | yes |
+| sedge root C:N change B vs A, < 5% | 64.83 | 67.43 (**+4.0%**) | yes |
+| max \|annual N residual\| (years 1–127), ≤ 1e-4 | 3.9e-5 | **6.7e-5** | yes |
+| give-ups (months with a veg give-up, by PFT; soil safety net) | sedge 5; soil 0 | sedge 5; soil 0 | yes (no new) |
+
+**Key numbers** (years 78–127):
+
+| quantity | A | B | target / obs |
+|---|---|---|---|
+| total vascular uptake / organic | 2.388 / 1.985 | 2.097 / 1.799 | — |
+| sedge uptake (organic) | 1.123 (1.100) | 0.933 (0.915) | 1.758 |
+| net N mineralisation (column) | 0.252 | 0.158 | 0.43 |
+| NPP total / GPP total | 104.2 / 245.1 | 131.8 / 281.3 | — |
+| sedge NPP / GPP / CUE | 35.4 / 135.0 / 0.26 | 62.5 / 171.0 / 0.37 | NPP 98.9 |
+| sedge uptake / NPP (g N per g C) | 0.032 | 0.015 | 1.758/98.9 = 0.018 |
+| sedge leaf C / root C | 97.0 / 151.8 | 81.4 / 308.2 | 37.1 / 161.28 |
+| sedge leaf N / root N | 6.466 / 2.341 | 1.402 / 4.572 | 0.740 / 2.776 |
+| sedge leaf / root NPP share | 0.25 / 0.75 | 0.13 / 0.87 | 0.187 / 0.813 |
+| sedge leaf release (NRESORB) | (would be 2.01) | 0.537 g N/yr | — |
+| graminoid organic share | 97.9% | 98.1% | 30–70% gate |
+| N debt (NSTARVE) | 0 | 0 | — |
+| VEGC / VEGNSTR | 282.4 / 9.53 | 422.3 / 6.52 | — |
+
+**Leaf C:N realised/demand per PFT:**
+
+| PFT | A | B |
+|---|---|---|
+| Decid | 0.997 | 1.000 |
+| Sedge | 0.258 | 1.000 |
+| Grass | 0.976 | 1.004 |
+| Forb | 1.005 | 1.004 |
+| Lichen | 0.853 | 1.001 |
+| Feather | 0.671 | 0.999 |
+| **Sphag** | 1.136 | **1.548** |
+
+- Roots in B: sedge 1.003, grass 1.007 (A 0.80), forb 1.009.
+- **Monthly sedge leaf in B** (cycle over years 118–127): C:N stays at 58.1–58.2 every month.
+  - Leaf C goes 62 → 78 (Aug) → 62 g, N 1.07–1.35.
+  - The release is 0.009–0.113 g N/month in the months with NPP < 0 (Jan–May, Sep–Dec) and 0 in Jun–Aug.
+  - A: leaf C:N 11.9–15.3, with N almost flat at 7.3–7.8.
+
+**Reading**
+- The switch does what §49 predicted. Every PFT whose leaf C:N fell below demand (sedge, lichen, feather moss) now sits at demand, and roots stay within 1% of demand.
+- In B, sedge leaf N falls 4.6× and the N goes to roots (root N +95%) through labile N. Sedge NPP rises 77%, because less N is locked in leaves and the per-part demand is met.
+- Uptake and net mineralisation *fall* (uptake −12%, net N min −37%, now 2.7× below the buried-bag 0.43). Plants recycle internally the N that used to drop with long-lived leaves.
+- Sphagnum moves the other way, to 1.55× demand. Its N comes through the nonvascular uptake path (`n_nonvasc_extract`). Not resolved; it is open.
+- Sedge pools are still off target in B: leaf C 2.2×, root C 1.9×, leaf N 1.9×, root N 1.65×.
+
+### 50.5 Budget
+- VEGRMN used **0.0194 of the 0.02 core-h cap**: identity 2 × 2 s; pair 2 × 33 s, killed by the limit. Runs 6:13 PM ET. Ledger total 16.6847.
+- The VEGRMN line (`PHASE VEGRMN`) is in LEDGER.txt. Nothing further can be run in this phase.
+
+### 50.6 Deviations and caveats
+- **The pair is truncated at 128 of 200 years.** I set the per-run limit to half the remaining cap minus 1 s (33 s), sized on §48's 26 s runs, but the monthly per-part files made each run slower. So the gate and all numbers are years 78–127, not 150–199, and not at equilibrium. For example, A here (bit-identical to §48 CNV_B over these years) has sedge leaf C:N 15.0 vs 12.7 at years 150–199.
+- With y+m both set, only monthly files were written. Yearly per-part values are derived as December states and 12-month sums. The A-vs-CNV_B bitwise check validates this.
+- Demand C:N comes from the §48 restart, not from the killed runs (equal by construction with cnevena 0).
+- No wt run identity (budget). wt is covered only by its build and unit tests.
+- An accidental binary copy (`src/vegrmn/.prod_dvmdostem_pre50_md5`, identical to binP29CS2) was moved aside to `src/vegrmn/_aside/`, not deleted.
+- prod_wt `obj` was copied to `obj_pre50` before the build, and the same in wt (untracked).
+
+**Proposal (not done):** finish the pair with a full 200-year run when budget allows, with monthly output limited to sedge-relevant variables or yearly-only per-part outputs (about 0.015 core-h). Then look at sphagnum uptake.
+
+**Files:** `docs_src/nextract/vegrmn/{ns_build,data}` (port_vrn.py, test_vrn.cpp, runVRN.sh, mk_vrn.py, ledgerVRN.py, an50.py, plot_s50.py, diffs; an50.json, an50.out, runVRN.out, ident_vrn.txt, ledger); figures fig95 (sedge leaf monthly C, N, C:N and release) and fig96 (per-PFT leaf ratio, sedge pools vs target, summary and gate).
+
+![fig95](figures_hg_t2/hg_t2_fig95_vegrmn_sedge_monthly.png)
+![fig96](figures_hg_t2/hg_t2_fig96_vegrmn_pft_summary.png)

@@ -92,6 +92,7 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
   RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
   Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
+  Vegetation_Bgc::veg_rm_n_release = modeldatapointer->veg_rm_n_release;   // section 50 (default 0)
   Soil_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;         // NORG
   if (modeldatapointer->n_org_uptake == 1) {   // NORG: this CMT's block (none or all a_p = 0: inactive, legacy path)
     std::string nerr;

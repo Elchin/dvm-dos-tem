@@ -61,6 +61,21 @@ long long Vegetation_Bgc::ns_flag_count = 0;   // NSTARVE diagnostics
 int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
 double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
 int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+int Vegetation_Bgc::veg_rm_n_release = 0;      // section 50, default off (legacy)
+double Vegetation_Bgc::rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
+                                  double nresorb[], int n) {   // veg_rm_n_release, see Vegetation_Bgc.h
+  if (sw != 1) { return 0.0; }
+  double tot = 0.0;
+  for (int i = 0; i < n; i++) {
+    if (npp[i] < 0.0 && c[i] > 0.0 && strn[i] > 0.0) {
+      double rel = -npp[i] * strn[i] / c[i];
+      const double cap = strn[i] + nin[i];
+      if (!(cap > 0.0)) { rel = 0.0; } else if (rel > cap) { rel = cap; }
+      nresorb[i] += rel; tot += rel;
+    }
+  }
+  return tot;
+}
 long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
 double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
 
@@ -881,6 +896,14 @@ void Vegetation_Bgc::deltanfeed() {
           del_soi2v.lnuptake = 0.0;
         }
       }
+    }
+    if (veg_rm_n_release == 1) {   // section 50: N leaves a part with the C its maintenance respiration removes
+      double npp[NUM_PFT_PART], c[NUM_PFT_PART], s[NUM_PFT_PART], nin[NUM_PFT_PART];
+      for (int i = 0; i < NUM_PFT_PART; i++) {
+        npp[i] = del_a2v.npp[i]; c[i] = tmp_vegs.c[i]; s[i] = tmp_vegs.strn[i];
+        nin[i] = del_soi2v.snuptake[i] + del_v2v.nmobil[i] - del_v2soi.ltrfaln[i] - del_v2v.nresorb[i];
+      }
+      rmNRelease(1, npp, c, s, nin, del_v2v.nresorb, NUM_PFT_PART);
     }
     // end of nfeed
   } else {

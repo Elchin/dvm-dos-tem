@@ -1,0 +1,34 @@
+start left 72s 23:13:15
+VRNI0 config/spec/params same as CS2I0N
+VRNI3 config/spec/params same as CS2I3N
+Toolik-prod sp20 mode 0 level 0, veg_rm_n_release absent (=0): binP29VRN vs pre-change binP29CS2 (N2_T_CS2I0N)
+sites2/N2_T_VRNI0/output vs sites2/N2_T_CS2I0N/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 0, veg_rm_n_release absent (=0): binP29VRN vs pre-change binP29CS2 (N2_T_CS2I3N)
+sites2/N2_T_VRNI3/output vs sites2/N2_T_CS2I3N/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+left 68s
+identity ok (run_status runtime excepted)
+VRN_A cmt_norg same as CNV_B
+VRN_A {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+VRN_B cmt_norg same as CNV_B
+VRN_B {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+A,B params = section 48 CNV_B (cnevena 0) copy
+200d199
+<     "veg_rm_n_release": 0,
+(A vs CNV_B config diff above: only veg_rm_n_release expected)
+200c200
+<     "veg_rm_n_release": 0,
+---
+>     "veg_rm_n_release": 1,
+(A vs B config diff above)
+restart_in copies identical to the section 48 start
+pair limit 33 s each, start 23:13:21
+NSBS 128 8 21 21 2485.07734 2485.07734 2485.07734 2485.38669 2485.38669 2485.38669 0.323749432 0 0 0.00178006501 0 0.00865398903 0.00396681824 42 0 3.96508223e-18 5.55111512e-17 0 -1.2390882e-19 0.0148949591 0.0148949591 0.00450917699 0.00450917699 0 0 0.1 0.14708391 0.323749432 0 0
+EXIT=124
+WALL=33
+NSBS 128 3 20 20 2478.54875 2487.05593 2487.05593 2487.17157 2478.66439 2478.66439 0.115640858 0 0 0 0 0 0 6 0 0 1.38777878e-17 4.33680869e-19 2.16840434e-19 0.00689835673 0.00689835673 0.0021345144 0.0021345144 0 0 0.1 0.156859019 0.115640858 0 0
+EXIT=124
+WALL=33
+used 0.0194 23:13:56
+VRNDONE

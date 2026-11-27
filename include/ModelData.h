@@ -302,6 +302,17 @@ public:
   // Fix L1 (v5m), OFF by default (0 = legacy): the soil integrator safety net
   // debits the root N extraction it skips, see Integrator.h (n_safetynet_conserve).
   int n_safetynet_conserve;
+  // veg_rm_n_release (section 50, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): when maintenance
+  // respiration exceeds a part's GPP share (Vegetation_Bgc::delta, rm_wholePFT > gpp_all: npp[i] = gpp*cpart[i] - rm[i]
+  // < 0) the legacy code removes that C from the part (deltastate: dC = npp - ltrfalc) but moves no N, so the part's
+  // C:N falls every winter (sedge leaf C:N 12.7 vs demand 58, section 49). With 1, deltanfeed moves
+  // |npp[i]| x strn[i]/c[i] (the respired C at the tissue C:N) from the part's structural N to the PFT's labile N
+  // through the resorption flux (del_v2v.nresorb[i], so NRESORB includes it); capped so the month's net structural-N
+  // rate (snuptake + nmobil - ltrfaln - nresorb - release) never takes strn[i] below 0. Vegetation-internal transfer:
+  // N conserved, no soil flux. Refs: N retranslocation from senescing/respiring tissue to a labile pool in TEM-family
+  // models (Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); the respiration-
+  // coupled rule itself has no published source.
+  int veg_rm_n_release = 0;   // 0 (default, legacy) or 1
   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;

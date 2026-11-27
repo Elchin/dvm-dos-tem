@@ -1,0 +1,6 @@
+Toolik-prod sp20 mode 0 level 0, veg_rm_n_release absent (=0): binP29VRN vs pre-change binP29CS2 (N2_T_CS2I0N)
+sites2/N2_T_VRNI0/output vs sites2/N2_T_CS2I0N/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 0, veg_rm_n_release absent (=0): binP29VRN vs pre-change binP29CS2 (N2_T_CS2I3N)
+sites2/N2_T_VRNI3/output vs sites2/N2_T_CS2I3N/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
