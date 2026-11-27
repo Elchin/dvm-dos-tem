@@ -3474,3 +3474,92 @@ arms. Local only, inside the remaining NEXTRACT2 budget (cap 0.25 core-h). Nothi
 - Core-h: NEXTRACT2 used 0.2489 of 0.25 (this section: 0.0425, of which the diagnostics took 0.0016 and the fix
   runs 0.0409). Ledger total 16.2378. Builds were -j2, at most 2 processes ran at once, every run used new
   restart copies, and nothing was deleted.
+
+## 38. NEXTRACT3: HPC/TVC confirmation of shared cap v2 + floor fix (46bf3441); v3 = v2 at HPC/TVC, N closes at base level, no frozen PFTs; but the Toolik arms of §36/§37 have vegetation-integrator give-ups in nearly every month, 2026-11-27
+
+Approved by Elchin (about 7:23 AM ET): run the HPC/TVC confirmation of shared cap v2 with the floor fix. New ledger
+phase NEXTRACT3, cap 0.15 core-h. Local only. Nothing was adopted.
+
+**Runs.**
+- Production copy binary binP29SC3 (md5 239cc93b, the 46bf3441 code ported to the 29f26b5d copy).
+- HPC W/NoW and TVC W/NoW, spin + main 75 yr, each from a new case copy (cs_ne2/V3, V3G2). Each run made its
+  own new restarts.
+- Arms: V3 (`n_uptake_shared_cap=2`, `soil_giveup_diag=1`) and V3G2 (+ `soil_giveup_retry=1`).
+- Every run exited OK. 4 processes at most.
+- Core-h: **0.0672 of 0.15** (V3 0.0339, V3G2 0.0333); ledger total 16.3050.
+- Scripts: docs_src/nextract/v3/src (runNE4.sh, ledgerNE3.py, an_ne4.py, plots_ne4.py).
+  Data: docs_src/nextract/v3/data (an_ne4.json, an_ne4_extra.json).
+
+**v3 is bit-identical to v2 at HPC/TVC except one case** (every NetCDF variable compared; the only difference
+elsewhere is `run_status:total_runtime`):
+- In 7 of the 8 spin/main runs, the labile-N floor never fired under v2.
+- HPC Warming main is the exception. The floor fired in one year, and v2's largest annual residual there
+  (9.7e-4) came from it.
+  - With the fix that year closes: max |annual| is 6.2e-5 and the mean is −8.1e-6 (v2: +5.6e-6).
+  - All other means move by ≤ 1e-5 relative.
+- V3G2 equals V3 except TVC Warming (G2 retries in spin; differences ≤ 0.1%).
+- **So the §36 HPC/TVC results stand unchanged under v3.**
+
+**Results, main 75 yr, V3 vs base (V3 = V2 from §36 to ≤ 1e-5 relative):**
+
+| case | soil give-ups/yr | SN share | veg give-ups (75 yr) | N resid mean / max abs | NPP | GPP | uptake | NETNMIN | AVLN | VEGN end | SOC end | leaf C max (LAI ∝) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HPC W | 0.71 → 0 | 31.6% → 0 | 0 → 1 | −8.2e-6 / 1.2e-4 → −8.1e-6 / 6.2e-5 (v2 +5.6e-6 / 9.7e-4) | +5.1% | +7.3% | −16.0% | +24.7% | +250% | −30.8% | +0.5% | +4.0% |
+| HPC NoW | 0.65 → 0 | 32.6% → 0 | 0 → 0 | −1.5e-5 / 7.9e-5 → −1.9e-5 / 7.1e-5 | +4.1% | +6.4% | −12.8% | +31.8% | +252% | −25.1% | +0.6% | +3.1% |
+| TVC W | 0 → 0 | 0 → 0 | 0 → 0 | +2.6e-6 / 1.2e-4 → −2.2e-7 / 1.5e-4 | −1.1% | −1.4% | −19.1% | −10.4% | +6.6% | −3.6% | −0.2% | −0.9% |
+| TVC NoW | 0 → 0 | 0 → 0 | 0 → 0 | −1.3e-5 / 1.2e-4 → −1.2e-5 / 1.4e-4 | −0.4% | −0.6% | −10.1% | −29.5% | +7.9% | −2.1% | −0.1% | −0.4% |
+
+- **Spin.** Soil give-ups go from 0.25-0.3/yr to 0, except TVC W (0.05/yr). The SN share goes from 12-23% to 0
+  (TVC W 2.1%).
+- **N closure** is at base level in all four cases, and in v3 + G2 too: |mean| ≤ 1.9e-5, max |annual| ≤ 1.5e-4.
+
+**LAI check.**
+- The production cases do not write LAI. LAI is SLA × leaf C (`Vegetation::updateLai`, dynamic LAI), so I used
+  the annual maximum of vascular + non-vascular leaf C as the proxy.
+- HPC +3-4%, TVC −0.4 to −0.9%, consistent with the NPP and VEGC changes (HPC VEGC +13%).
+- There are no vegetation-integrator give-ups (0-1 in 75 yr, the same as v2), so no PFT is frozen at
+  HPC/TVC. A flat month-to-month leaf-C scan found nothing either, but the outputs are PFT-summed, so
+  that scan is weak evidence.
+- **The Hg Toolik LAI oddity is a stuck PFT** (fig 77), not a real LAI rise:
+  - In Hg v3, PFT 3 stops changing from spin-up year ~4. After a few step-downs it stays at LAI 0.540 for the
+    rest of the spin-up and all of the transient run.
+  - Total LAI is 0.76 against 0.36 in base, and the extra is all PFT 3.
+  - The cause is that the vegetation integrator gives up for that PFT in almost every month, which leaves its
+    state unchanged.
+
+**The vegetation-integrator give-up counts were not in the §36/§37 tables, and they are large at Toolik.**
+§36/§37 reported only *soil* give-ups. The run-log summary also counts `veg_integrator_giveups` (all PFTs):
+
+| run | base | v2 | v3 (+fix) |
+|---|---|---|---|
+| Toolik-prod sp200 (2400 months) | 11 | 2398 | 6106 (V3G2 5918) |
+| Hg Toolik sp200 / tr75 | 2 / 2 | 565 / 189 | 2697 / 1049 |
+| HPC/TVC main (900 months each) | 0 | 0-1 | 0-1 |
+
+- Under v2, Toolik-prod already had roughly one PFT stuck in every month. With the floor fix it is about 2.5
+  PFT-months per month.
+- The fix turned the N *creation* into a structural-N debit. That leaves strn small or negative for the
+  N-starved Toolik PFTs, and the vegetation integrator then rejects the step.
+- The v3 Toolik N closure is therefore exact partly because stuck PFTs do nothing.
+- **The §36/§37 Toolik NPP, uptake and VEGN changes are confounded by this.** Treat them as unreliable until the
+  stuck-PFT mechanism is fixed. The HPC/TVC numbers are not affected.
+
+**Recommendation.**
+- **HPC/TVC: v3 is ready for an adoption decision.**
+  - It reproduces v2 exactly where the floor does not fire, and closes the one HPC W year where it does.
+  - It removes all soil give-ups and the 32% safety-net share at HPC.
+  - NPP changes by +4/+5% at HPC and ≤ 1.1% at TVC; LAI (leaf C) by +3/+4% at HPC and ≤ 1% at TVC.
+  - N closes at base level, with no vegetation-integrator give-ups and no frozen PFTs.
+  - G2 changes nothing material, so v3 without G2 is sufficient.
+- **Scope the decision to HPC/TVC and keep Toolik (CMT06) out.** At Toolik both v2 and v3 freeze PFTs.
+  - Next step: a design for N-starved PFTs under the shared cap. One option is to cap the debit at the
+    available labile + structural N above a floor, carrying any remainder as unmet demand rather than a pool
+    debit.
+  - Also run a per-PFT give-up diagnostic at Toolik-prod (about 0.005 core-h).
+- Add `veg_integrator_giveups` to the standard arm tables from now on.
+
+- Figures: hg_t2_fig76 (HPC/TVC N closure base / V2 / V3 / V3G2, and V3 change vs base including leaf C),
+  hg_t2_fig77 (vegetation-integrator give-ups per month for every Toolik and HPC/TVC arm, and Hg Toolik LAI by
+  PFT).
+- Also committed here: include/NUptakeShare.h in docs_src/nextract/v3/data/prod_NUptakeShare.h. It is untracked in
+  the production copy, so it was missing from §37's prod_29f26b5d_sc_v3.patch.

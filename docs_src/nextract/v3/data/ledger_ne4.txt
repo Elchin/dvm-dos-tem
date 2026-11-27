@@ -1,0 +1,2 @@
+2026-11-27 12:25 UTC | PHASE NEXTRACT3 | V3: HPC/TVC 4 nfeed, cap2 + floor fix | NEXTRACT3 used 0.0339 / 0.15 | total 16.2717
+2026-11-27 12:25 UTC | PHASE NEXTRACT3 | V3G2: HPC/TVC 4 nfeed, cap2 + floor fix + G2 | NEXTRACT3 used 0.0672 / 0.15 | total 16.3050
