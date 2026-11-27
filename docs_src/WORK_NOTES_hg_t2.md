@@ -3111,3 +3111,87 @@ Method:
 - Core-h: NCYCLE used 0.2956 of 0.45 (ledger total 15.6753): 8 arms x (sp 200 + tr 75). N0 and N3 used 0.
 - Figures: hg_t2_fig63 (N0 safety-net audit), hg_t2_fig64 (N1 screen).
 - Scripts: docs_src/ncycle/src. Data: docs_src/ncycle/data.
+
+## 34. NEXTRACT: design for the N extraction / give-up path, and its measured impact in production 29f26b5d (read-only), 2026-11-26
+
+Asked by Elchin (widget answer to t261s1982, ~7:20 PM ET): "Draft a design for fixing the N extraction / give-up path (0 core-h)
+and measure how often it fires and what it changes in production v5q-gpp-fleaf2 runs, read-only".
+- Design: `docs_src/NEXTRACT_design.md`.
+- **No physics change, no build, no push.**
+- Production was read with `git show` only.
+- Runs used the existing clean 29f26b5d build `bins/bin_base` (md5 452bcca8) on **new copies** of the production case set
+  (S22 / S21H) and of the section-32 Toolik production-format copy. They used only existing default-off switches:
+  `soil_giveup_diag` (shown to be state-neutral), G1 `n_extract_limiter` and G2 `soil_giveup_retry`. The production
+  config already has `soil_negpool_fix` 1 and `n_safetynet_conserve` 1.
+- Ledger: PHASE NCYCLE (NEXTRACT), 0.1083 of the remaining 0.154 core-h (NCYCLE 0.4039 / 0.45).
+
+### 34.1 Code path (29f26b5d line numbers; full table in the design, section 1)
+- **Per-PFT uptake before the soil.** Uptake is computed per PFT before the soil step (Cohort 950-958). Every PFT reads the
+  whole soil AVLN (`assignSoilBd2pfts_monthly` 1445).
+- **Independent 0.95 caps.** Each PFT caps at **its own** 0.95 x AVLN: vascular PFTs use their fine-root layers
+  (Vegetation_Bgc 526-538), moss PFTs use the moss + fibric layers (541-555). The column extraction is the sum
+  (Cohort 1568), so it can reach (number of PFTs) x 0.95 x AVLN.
+- **prepareIntegration cliff.** `Soil_Bgc::prepareIntegration` (315-347) limits each layer to its AVLN only when total <=
+  column AVLN. Otherwise it falls back to the raw per-layer extraction, which is a cliff.
+- **Give-up and safety net.** The fixed-rate sink drives AVLN negative, `adapt` gives up (542-601), the safety net skips the
+  rest of the month (303-357), and L1 debits the rest of the extraction from **ORGN** (369-394). That is an unbooked organic-N
+  uptake.
+
+### 34.2 Production impact
+Existing production runs (e0_neutral_base_prod/A, bin_base: 20-yr spin + 75-yr main) plus the new copies:
+
+| run | give-ups/yr | skipped month-fr./yr (% thawed season) | SN share of plant N uptake | G1 / G2: give-ups/yr | G1 / G2: NPP mean, last 10 yr | G1 / G2: NETNMIN, RH, AVLN end, VEGN end, SOC end |
+|---|---|---|---|---|---|---|
+| HPC_W main | 0.71 | 0.67 (15 %) | 31.6 % (0.61 / 1.93 g N/m2/yr) | 0.03 / 0.03 | +0.1 %, -1.2 % | +46 %, +2.0 %, -5.8 %, -1.7 %, -0.7 % |
+| HPC_NW main | 0.65 | 0.62 (15 %) | 32.6 % (0.58 / 1.79) | 0.07 / 0.05 | +0.5 %, -1.7 % | +49 %, +1.2 %, -4.7 %, +1.4 %, -0.4 % |
+| TVC_W / NW main | 0 / 0 | 0 | 0 | 0.05 / 0 | <= 0.1 % | <= 1.3 % |
+| TVC spin (20 yr) | 0.30 | 0.13-0.15 (3-4 %) | 19-23 % | 0.30-0.35 (not removed) | - | - |
+| HPC spin (20 yr) | 0.25-0.30 | 0.22-0.26 (5-6 %) | 12-14 % | 0.05-0.10 | - | - |
+| Toolik CMT06 prod-format sp 200 | 1.10 | 0.58 (~13 %) | 24.4 % (0.14 / 0.59) | 0.005 / 0.005 | **-8.8 %**, -1.5 % | +20 %, -2.5 %, -1.0 %, -9.3 %, - |
+
+- **Diagnostic check.** `soil_giveup_diag` 1 vs the existing runs: 130 / 130 variables bit-identical (HPC_W, HPC_NW, TVC_W).
+- **Why it gives up** (diag, fig 66):
+  - In 100 % of the HPC main give-ups and 56 % of the Toolik-prod ones, the month's total extraction exceeded the
+    month-start **column** AVLN (median 1.12-1.17x and 1.05x). A single PFT cannot do that, so it is the per-PFT cap
+    overlap.
+  - All give-ups are a negative AVLN in a rooted layer, in Jul-Sep (76-83 % in August at HPC).
+  - TVC spin events are different. The column ratio is about 0.27, but prepareIntegration lets one layer's extraction equal
+    100 % of its AVLN, and in-month immobilisation then pushes it negative. G1 and G2 do not remove these; G2 retries fail
+    6/6.
+- **G2 (+NP) equals G1 to within 0.1 %.**
+  - G2 retries: 50-65 per 75 yr at HPC (2-4 still fail), 187 per 200 yr at Toolik-prod (1 fails).
+  - G2 leaves non-event months bit-identical.
+- **Removing the give-up does not raise NPP.**
+  - The legacy reset keeps AVLN at its t0 value (an artificial floor), and the rest of the uptake comes from ORGN.
+  - Once the month integrates to the end, AVLN is drawn down and next month's uptake falls (Toolik -5.6 %).
+  - Skipped decomposition comes back (NETNMIN +20-49 %). The extra RH is small (+1-2 %), because the delivered litter is
+    respired later anyway (event-month RH was 6-7 % of the same-month climatology).
+  - This corrects the N0 expectation (section 33.4 / NCYCLE design section 9): **the give-up is not the cause of the Toolik
+    NPP gap.**
+- **Shared-cap estimate** (0 core-h): trimming the event months to 0.95x column AVLN removes >= 5.6-6.4 % of the annual
+  uptake at HPC and 5.9 % at Toolik-prod.
+- **Bound without the organic path:** the uptake would fall by up to the SN share, so NPP <= -32 % (HPC) / -24 % (Toolik-prod)
+  at fixed C:N (not run).
+
+### 34.3 Options and recommendation (design sections 3-5)
+- **Options.** All are default-off, bit-identical when off, and come with tests:
+  - (a) G1 always on (exists);
+  - (b) G2 + NP (exists);
+  - (c) new `n_uptake_shared_cap`: one budget of 0.95 x AVLN per layer, shared pro rata between all PFTs (vascular + moss),
+    plus a layer-limited prepareIntegration distribution in place of the cliff;
+  - (d) new `n_org_uptake`: an explicit, booked organic-N uptake with an output and parameters.
+- **Recommendation:** (c) + (b) as the backstop; not (a); (d) only through the Calibration-expert and Elchin.
+  - Any fix removes a de-facto 24-33 % organic-N supply, which lowers NPP by 0-9 % (measured) or more.
+  - None of (a)-(c) is an NPP lever for the Toolik 145 target.
+  - Production HPC S21H books about a third of its plant N through the safety net. That is for the production owner to
+    decide; v5q-gpp-fleaf2 was not changed.
+- **Test plan:** T0 unit (0), T1 identity (0.08), T2 production copies (0.08), T3 Hg Toolik 3 arms with `layer_n_remap_fix` 1
+  (0.11). Total about 0.27 core-h, which needs a new phase budget (NCYCLE has 0.046 left).
+- **Open items:**
+  - The residual TVC spin layer-level give-ups.
+  - TVC main plant N uptake of only 0.055-0.066 g N/m2/yr, against 0.40 in the spin (noticed, not investigated).
+- Figures: hg_t2_fig65 (give-up frequency and SN share), hg_t2_fig66 (over-extraction ratio and month), hg_t2_fig67
+  (G1 / G2 effect).
+- Scripts: docs_src/nextract/src. Data: docs_src/nextract/data.
+- Core-h: 0.1083, as 11 production-case copies (20 + 75 yr) and 3 Toolik-prod sp 200 runs. NCYCLE used 0.4039 / 0.45;
+  ledger total 15.7836.

@@ -1,0 +1,44 @@
+{
+ "prod/HPC_NoWarming_nfeed/spin": {
+  "n": 5,
+  "cut_per_yr": 0.02899413250000001,
+  "event_extract_per_yr": 0.26916120000000004,
+  "uptake_per_yr": 1.9075621758082988,
+  "cut_share_of_uptake": 0.015199574025792481
+ },
+ "prod/HPC_NoWarming_nfeed/main": {
+  "n": 49,
+  "cut_per_yr": 0.0999048026666667,
+  "event_extract_per_yr": 0.6156682133333333,
+  "uptake_per_yr": 1.7917048695400914,
+  "cut_share_of_uptake": 0.05575963115639186
+ },
+ "prod/HPC_Warming_nfeed/spin": {
+  "n": 6,
+  "cut_per_yr": 0.04063738750000001,
+  "event_extract_per_yr": 0.30174955,
+  "uptake_per_yr": 1.9401898587631294,
+  "cut_share_of_uptake": 0.020945057163584153
+ },
+ "prod/HPC_Warming_nfeed/main": {
+  "n": 53,
+  "cut_per_yr": 0.12235778933333336,
+  "event_extract_per_yr": 0.6443081066666665,
+  "uptake_per_yr": 1.9252217752702063,
+  "cut_share_of_uptake": 0.0635551659060995
+ },
+ "prod/TVC_Warming_nfeed/spin": {
+  "n": 6,
+  "cut_per_yr": 0.0,
+  "event_extract_per_yr": 0.20408035,
+  "uptake_per_yr": 0.4115354843825571,
+  "cut_share_of_uptake": 0.0
+ },
+ "tlk/D/sp": {
+  "n": 220,
+  "cut_per_yr": 0.03466206550000002,
+  "event_extract_per_yr": 0.2562241410000001,
+  "uptake_per_yr": 0.5920182038733257,
+  "cut_share_of_uptake": 0.058548985948777804
+ }
+}

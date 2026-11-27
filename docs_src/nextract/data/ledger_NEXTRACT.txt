@@ -1,0 +1,1 @@
+2026-11-27 00:27 UTC | PHASE NCYCLE (NEXTRACT) | chain NX (prod D x3, G1 x4, G2 x4 + Toolik-prod D/G1/G2 sp200; bin_base 29f26b5d) | NEXTRACT used 0.1083 / 0.154 | NCYCLE used 0.4039 / 0.45 | total 15.7836
