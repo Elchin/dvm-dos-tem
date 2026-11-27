@@ -53,10 +53,13 @@ in N uptake over soil.
 #include "../include/NUptakeShare.h"   // NEXTRACT2 (v2)
 #include <iostream>   // NSTARVE yearly lines
 #include "../include/DailyCSplit.h"
+#include "../include/NOrgUptake.h"   // NORG
 
 extern src::severity_logger< severity_level > glg;
 
 long long Vegetation_Bgc::ns_flag_count = 0;   // NSTARVE diagnostics
+int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
+double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
 int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
 long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
 double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
@@ -661,6 +664,13 @@ void Vegetation_Bgc::deltanfeed() {
       // For non-vascular plants innuptake is not influenced by soil
       // available Nitrogen! Nothing to do...
     }
+    if (norg_active) {   // NORG: parallel organic-N uptake, bounded by this PFT's share of phi_max x LON
+      inup_min = del_soi2v.innuptake;
+      norg_dem = getNuptakeOrg();
+      inup_org = (norg_dem < norg_cap) ? norg_dem : norg_cap;
+      if (!(inup_org > 0.0)) { inup_org = 0.0; }
+      del_soi2v.innuptake = inup_min + inup_org;
+    }
 
 
     // N litterfall and accompanying resorbtion
@@ -970,6 +980,19 @@ void Vegetation_Bgc::afterIntegration() {
   if (nfeed) {
     // total actual N uptake for root N extraction from different soil layers
     double tempnuptake = bd->m_soi2v.snuptakeall+bd->m_soi2v.lnuptake;
+    if (n_org_uptake == 1) {   // NORG: split the actual uptake into mineral (nextract) and organic (nextract_org)
+      for (int il = 0; il < MAX_SOI_LAY; il++) { bd->m_soi2v.nextract_org[il] = 0.0; }
+      bd->m_soi2v.norguptake = 0.0;
+      if (norg_active) {
+        double umin = tempnuptake, uorg = 0.0;
+        norg::splitUptake(tempnuptake, inup_min, inup_org, umin, uorg);
+        if (uorg > 0.0) {
+          tempnuptake = umin;
+          bd->m_soi2v.norguptake = uorg;
+          for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) { bd->m_soi2v.nextract_org[il] = uorg * norg_frac[il]; }
+        }
+      }
+    }
 
     for (int il=0; il<cd->m_soil.numsl; il++) {
       if (fracnuptake[il]>0.) {
@@ -1194,6 +1217,29 @@ void Vegetation_Bgc::adapt_c2n_ratio_with_co2(
 //};
 
 // modified to reflect N uptake upon layered soil N, water content, and root distribution
+// NORG: organic-N uptake potential (g/m2/month), as getNuptake but on the root-zone LON / liq, with the soil-temperature
+// Q10 factor (frozen layers 0, root-weighted) instead of raq10, kn_org = norg_knm * knuptake, times the access norg_a.
+double Vegetation_Bgc::getNuptakeOrg() {
+  double totrz = 0., meanrzksoil = 0., totrzliq = 0., totrzlon = 0., totfrootfrac = 0., ft = 0.;
+  for (int il = 0; il < cd->m_soil.numsl; il++) {
+    const double fr = cd->m_soil.frootfrac[il][ipft];
+    if (fr > 0.) {
+      totrz += cd->m_soil.dz[il];
+      meanrzksoil += bd->m_soid.knmoist[il] * cd->m_soil.dz[il];
+      totrzliq += ed->m_sois.liq[il];
+      totrzlon += norg::lonLayer(bd->m_sois.orgn[il], bd->m_sois.rawc[il], bd->m_sois.soma[il], bd->m_sois.sompr[il], bd->m_sois.somcr[il]);
+      totfrootfrac += fr;
+      ft += fr * norg::tempFactor(ed->m_sois.ts[il], norg_q10);
+    }
+  }
+  if (totrz > 0.) { meanrzksoil /= totrz; }
+  if (!(totfrootfrac > 0.)) { return 0.0; }
+  ft /= totfrootfrac;
+  const double f = norg::mmFactor(meanrzksoil, totrzlon, totrzliq, norg_knm * bgcpar.knuptake);
+  const double u = norg_a * calpar.nmax * cd->m_vegd.ffoliage[ipft] * totfrootfrac * f * ft;
+  return (u > 0.0) ? u : 0.0;
+}
+
 double Vegetation_Bgc::getNuptake(const double & foliage, const double & raq10,
                                   const double & kn1, const double &nmax) {
   double nuptake = 0.;

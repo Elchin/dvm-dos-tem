@@ -1,0 +1,12 @@
+out/NG_T2/HPC_Warming_nfeed/spin000/output vs out/NS_NS3/HPC_Warming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/HPC_Warming_nfeed/main/output vs out/NS_NS3/HPC_Warming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0
+out/NG_T2/HPC_NoWarming_nfeed/spin000/output vs out/NS_NS3/HPC_NoWarming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/HPC_NoWarming_nfeed/main/output vs out/NS_NS3/HPC_NoWarming_nfeed/main/output: files 71 vars 257 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+out/NG_T2/TVC_Warming_nfeed/spin000/output vs out/NS_NS3/TVC_Warming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/TVC_Warming_nfeed/main/output vs out/NS_NS3/TVC_Warming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0
+out/NG_T2/TVC_NoWarming_nfeed/spin000/output vs out/NS_NS3/TVC_NoWarming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/TVC_NoWarming_nfeed/main/output vs out/NS_NS3/TVC_NoWarming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0

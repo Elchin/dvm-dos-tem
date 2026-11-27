@@ -8,6 +8,7 @@
 
 #include "Vegetation_Env.h"
 #include "Vegetation_Bgc.h"
+#include "NOrgUptake.h"   // NORG
 
 #include "Snow_Env.h"
 #include "Soil_Env.h"
@@ -138,6 +139,8 @@ public :
   const Integrator& get_solintegrator() const { return solintegrator; }
   int get_veg_blackhole_count_pft(int ip) const { return vegintegrator[ip].blackhole_count; }   // NSTARVE summary
   double get_ndebt_pft(int ip) const { return vegbgc[ip].ndebt; }
+  double get_norg_pft(int ip) const { return vegbgc[ip].norg_cum; }   // NORG
+  norg::Params norgp;   // NORG: this cohort's CMT block (have = false: inactive)
   int get_ndebt_flag_pft(int ip) const { return vegbgc[ip].ndebt_flagged; }
   int get_veg_blackhole_count() const {
     int n = 0;

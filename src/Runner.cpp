@@ -176,6 +176,12 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
     for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_ndebt_flag_pft(ip); }
     std::cerr << " flags_total=" << Vegetation_Bgc::ns_flag_count << std::endl;
   }
+  if (Vegetation_Bgc::n_org_uptake == 1) {   // NORG, stderr only (cumulative over the process)
+    std::cerr << "NORG summary: stage=" << stage << " norg_pft=";
+    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_norg_pft(ip); }
+    std::cerr << " backfill_tot=" << Vegetation_Bgc::norg_bf_tot << " repay_tot=" << Vegetation_Bgc::norg_repay_tot
+              << " orgcut_tot=" << Vegetation_Bgc::norg_cut_tot << " soil_guard=" << Soil_Bgc::norg_guard << std::endl;
+  }
   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
     const Integrator& si = this->cohort.get_solintegrator();
     std::cerr << "Soil integrator v5n summary (cumulative over the run): stage=" << stage
@@ -5176,6 +5182,77 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
     }//end critical(outputNUPTAKELAB)
   }//end NUPTAKELAB
+  map_itr = netcdf_outputs.end();
+
+
+  //NUPTAKEORG (NORG: organic N uptake, incl. organic debt repayment; 0 when n_org_uptake 0)
+  map_itr = netcdf_outputs.find("NUPTAKEORG");
+  if(map_itr != netcdf_outputs.end()){
+    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: NUPTAKEORG";
+    curr_spec = map_itr->second;
+
+    #pragma omp critical(outputNUPTAKEORG)
+    {
+      //PFT and compartment
+      if(curr_spec.pft && curr_spec.compartment){
+        /*** STUB ***/
+        //Currently unavailable. Labile N uptake will need to be made
+        // accessible by PFT compartment.
+      }
+      //PFT only (4 dimensions)
+      else if(curr_spec.pft && !curr_spec.compartment){
+        std::array<double, NUM_PFT> m_orgnuptake{};
+        std::array<double, NUM_PFT> y_orgnuptake{};
+
+        for(int ip=0; ip<NUM_PFT; ip++){
+          m_orgnuptake[ip] = cohort.bd[ip].m_soi2v.norguptake;
+          y_orgnuptake[ip] = cohort.bd[ip].y_soi2v.norguptake;
+        }
+
+        if(curr_spec.monthly){
+          outhold.nuptakeorg_pft_for_output.push_back(m_orgnuptake);
+
+          if(output_this_timestep){
+            output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_pft_for_output[0], NUM_PFT, month_start_idx, months_to_output);
+            outhold.nuptakeorg_pft_for_output.clear();
+          }
+        }
+        else if(curr_spec.yearly){
+          outhold.nuptakeorg_pft_for_output.push_back(y_orgnuptake);
+
+          if(output_this_timestep){
+            output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_pft_for_output[0], NUM_PFT, year_start_idx, years_to_output);
+            outhold.nuptakeorg_pft_for_output.clear();
+          }
+        }
+      }
+      //Compartment only
+      else if(!curr_spec.pft && curr_spec.compartment){
+        /*** STUB ***/
+      }
+      //Neither PFT nor compartment
+      else if(!curr_spec.pft && !curr_spec.compartment){
+        //monthly
+        if(curr_spec.monthly){
+          outhold.nuptakeorg_tot_for_output.push_back(cohort.bdall->m_soi2v.norguptake);
+
+          if(output_this_timestep){
+            output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_tot_for_output[0], 1, month_start_idx, months_to_output);
+            outhold.nuptakeorg_tot_for_output.clear();
+          }
+        }
+        //yearly
+        else if(curr_spec.yearly){
+          outhold.nuptakeorg_tot_for_output.push_back(cohort.bdall->y_soi2v.norguptake);
+
+          if(output_this_timestep){
+            output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nuptakeorg_tot_for_output[0], 1, year_start_idx, years_to_output);
+            outhold.nuptakeorg_tot_for_output.clear();
+          }
+        }
+      }
+    }//end critical(outputNUPTAKEORG)
+  }//end NUPTAKEORG
   map_itr = netcdf_outputs.end();
 
 

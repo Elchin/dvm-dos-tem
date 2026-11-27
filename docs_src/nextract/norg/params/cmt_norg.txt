@@ -1,0 +1,11 @@
+// NORG (option d) parameter file: per-CMT blocks, NOT part of the repo parameters/ (WORK_NOTES_hg_t2 §42, NORG_design.md §7).
+// Format per block: 10 access factors a_p (one per PFT column), then kn_mult (kn_org = kn_mult x knuptake), q10_org,
+// phi_max (max fraction of LON taken per layer per month, all PFTs), n_org_repay (0/1). A CMT without a block, or
+// with all a_p = 0, takes the legacy (mode-3) path. Only CMT06 is provided (Elchin 2026-11-27: CMT06 only).
+// CMT06 // Wet sedge tundra // NORG recommended start (access Sedges/Grasses 1, Decid 0.8 mycorrhizal, Forbs 0.3, non-vascular 0)
+//     Decid   Sedges  Grasses  Forbs  Lichens  Feather  Sphag  PFT7  PFT8  PFT9
+0.8 1.0 1.0 0.3 0.0 0.0 0.0 0.0 0.0 0.0 // a_p (access)
+10.0 // kn_mult
+2.0 // q10_org
+0.10 // phi_max
+1 // n_org_repay

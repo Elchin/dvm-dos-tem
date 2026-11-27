@@ -3784,3 +3784,119 @@ C/N vs base and v3 (fig 82):
 - (b) the LON turnover needed for 0.05-1.7 g N/yr of organic uptake at Toolik-prod and Hg, against φ_max.
 
 **Files:** `docs_src/nextract/norg/` holds NORG_design.md, plot_norg.py and lon_read.py. No runs (the NSTARVE ledger stays at 0.0794 / 0.12); no code or parameter changes; nothing deleted.
+
+## 42. NORG built and run (n_org_uptake=1, CMT06 block only, with mode 3): bit-identical when off and at HPC/TVC with no block; at Toolik-prod and Hg, N debt stays 0, soil give-ups drop to 0 to 7 and N closes. But the graminoid organic share is 96-98% (gate 30-70%) and total uptake is about 1.0 vs 2.33, and net mineralisation is unchanged (a Stage B item). Not for adoption, 2026-11-27
+
+**Request (Elchin, 9:02 AM ET):** build n_org_uptake with the recommended choices (derived pool, access 1/1/0.8/0.3/0, 10% bound, proportional split, repays debt, CMT06 only), run T0-T5, cap 0.20 core-h, local only; the net-mineralisation gate is a Stage B item.
+
+**Implementation** (wt and prod_wt; both default-off):
+- `model_settings.n_org_uptake` (0/1) and `n_org_param_file`. It is FATAL unless n_uptake_shared_cap=3, and FATAL with n_extract_limiter=1.
+- `include/NOrgUptake.h` (namespace norg) contains:
+  - LON_l = ORGN_l·(RAWC+SOMA)/SOC;
+  - a Michaelis-Menten potential on LON/liq with kn_mult·knuptake, a root-weighted Q10 soil-T factor, and 0 in frozen layers;
+  - a per-layer bound φ·LON, shared among PFTs by a_p·froot;
+  - a proportional split of the actual uptake into mineral and organic parts;
+  - parseCMT.
+- Cohort, mode-3 block, in this order: organic scaleLayers → back-fill the mineral cut from organic headroom → organic debt repayment (n_org_repay) → applyUptakeCut.
+- Soil: `del_sois.orgn -= rtnextract_org` with an ORGN guard.
+- Output: new NUPTAKEORG (y/m, per PFT). Log lines: `NORG y=` and `NORG summary`.
+- Parameters: `cmt_norg.txt` lives outside repo parameters/ (repo copy at `docs_src/nextract/norg/params/cmt_norg.txt`) and has a CMT06 block only:
+  - a_p = Decid 0.8, Sedges 1, Grasses 1, Forbs 0.3, non-vascular 0;
+  - kn_mult 10, q10_org 2, φ_max 0.10, repay 1.
+  - A CMT without a block logs `NORG: CMTxx inactive` and takes the identical path.
+- **Fix found during T4 (`fix_sn.py`, binNXNORG2 / binP29NORG2):** in a soil-integrator safety-net month, `conserveSafetyNetN` now also debits (1−t0)·rtnextract_org, from ORGN first.
+  - Before the fix, Hg leaked +0.01 to +0.16 g N in exactly the give-up years (9/9 years in S, 5/5 in C).
+  - The fix only acts when n_org_uptake=1, and it adds exactly 0 when rtnextract_org=0.
+- Patch scripts: `ns_build/apply_norg.py`, then `ns_build/fix_sn.py`. Unit tests: `test_add_norg.cpp` (9 NORG cases).
+
+**T0 (builds and tests):** both trees rc=0, rebuilt after fix_sn. Filtered doctest (NORG\*, NSTARVE\*, NX\*): 40 cases and 1,622,552 assertions pass in both trees. The full suite was not rerun.
+
+**T1 (identity off, n_org_uptake absent):** run with binNORG, i.e. before fix_sn. All IDENTICAL:
+- Toolik-prod sp20, mode 0 and mode 3: 21 files / 103 vars each;
+- Hg S sp20, mode 0 and mode 3: 107 files / 284 vars each.
+- Not rerun with NORG2, which is identical by construction because the change sits inside an `n_org_uptake==1` branch.
+
+**T2a (HPC/TVC, n_org_uptake=1 with the CMT06-only file):** all 4 HPC/TVC cases (spin and main) are IDENTICAL to §40 NS3. The only difference is the run_status total_runtime field. T2b was not run (budget).
+
+**T3 Toolik-prod screen** (sp200 from new eq copies, last-50-yr means; base / mode 3 NS3 / NORG R):
+
+| | base | NS3 | **R** | A5 | K3 | A5K3 | P05 | K3P2 |
+|---|---|---|---|---|---|---|---|---|
+| NPP | 74.9 | 50.5 | **93.8** | 89.0 | 100.2 | 111.6 | 94.1 | 143.0 |
+| GPP | 156 | 107 | **250** | 232 | 267 | 264 | 255 | 295 |
+| uptake (total) | 0.643 | 0.190 | **0.975** | 0.875 | 1.049 | 1.021 | 0.962 | 1.147 |
+| NUPTAKEORG | – | – | **0.774** | 0.676 | 0.855 | 0.832 | 0.770 | 0.970 |
+| graminoid org share | – | – | **0.96** | 0.95 | 0.97 | 0.96 | 0.96 | 0.97 |
+| NETNMIN | 0.202 | 0.120 | **0.134** | 0.132 | 0.126 | 0.119 | 0.123 | 0.101 |
+| AVLN | 0.415 | 0.643 | **0.636** | 0.641 | 0.632 | 0.632 | 0.630 | 0.621 |
+| ORGN | 2522 | 2498 | **2483** | 2484 | 2483 | 2483 | 2483 | 2483 |
+| VEGN | 1.73 | 0.36 | **4.37** | 3.70 | 4.85 | 4.43 | 4.17 | 5.10 |
+| LAI | 0.89 | 0.59 | **1.45** | 1.38 | 1.51 | 1.32 | 1.48 | 1.08 |
+| soil / veg give-ups | 220 / 11 | 2 / 10 | **0 / 6** | 0 / 5 | 0 / 5 | 0 / 5 | 0 / 5 | 0 / 5 |
+| debt end (sum) | – | 10.64 (flagged) | **0** | 0 | 0 | 0 | 0 | 0 |
+| Nres max | 1e-4 | 0.08 (raw) | **1e-4** | 1e-4 | 1e-4 | 1e-4 | 1e-4 | **0.082** |
+
+- RP0 (no organic repayment) is identical to R, because no debt ever forms: back-fill covers every mineral cut (repay_tot = 0, soil_guard = 0).
+- Veg give-ups in R: Sedges 5, Sphag 1.
+- Per-PFT uptake in R vs targets: Decid 0.064 vs 0.04; Sedges 0.453 vs 1.76; Grasses 0.150 vs 0.38; Forbs 0.146 vs 0.09; total 0.975 vs 2.33. Non-vascular: 0.032 / 0.073 / 0.057.
+- K3P2 closure spike: −0.082 g N in year 197 only. There was no soil give-up that year, so it is a veg give-up month.
+  - The veg integrator resets the plant state to the month start, but the month's uptake is still taken from the soil. This is a pre-existing mechanism that NORG-sized uptake magnifies.
+  - Not fixed here (open item). The other 6 arms close to 1e-4.
+
+**T4 Hg** (CMT06, bnf 0.15; S sp200 + C tr75 from a new copy of the S restart + sidecar; binNXNORG2, setting R). Each cell is S / C; references off2 and ns3 are §40.
+
+| | off2 | ns3 | **NORG R** |
+|---|---|---|---|
+| NPP | 37.9 / 38.5 | 32.1 / 31.4 | **120 / 125** |
+| uptake | 0.329 / 0.333 | 0.101 / 0.096 | **0.981 / 1.018** |
+| NUPTAKEORG | – | – | 0.870 / 0.909 |
+| NETNMIN | 0.030 / 0.031 | 0.032 / 0.032 | 0.046 / 0.048 |
+| AVLN | 0.106 / 0.093 | 0.063 / 0.066 | 0.080 / 0.063 |
+| ORGN end | 2292 / 2298 | 2295 / 2302 | 2286 / 2290 |
+| VEGN end | 0.60 / 0.59 | 0.18 / 0.13 | 4.04 / 4.25 |
+| LAI | 0.354 / 0.352 | 0.299 / 0.277 | 1.09 / 1.11 |
+| soil give-ups / veg give-ups | 570 / 2, 221 / 2 | 1 / 3, 0 / 1 | **7 / 2, 6 / 0** |
+| debt end | – | 4.75 / 6.22 (flagged) | **0 / 0** |
+| Nres max | 2.4e-4 / 1.8e-4 | 0.043 raw (3e-4 debt-corrected) | **2.7e-4 / 2.4e-4** |
+
+- Graminoid organic share: 0.98.
+- Per-PFT uptake (S): Decid 0.067, Sedges 0.513, Grasses 0.170, Forbs 0.143.
+- Veg give-ups (S): Sedges 1, Grasses 1.
+- Hg R and K3 were also run with binNXNORG (before fix_sn). Their results match within trajectory noise, but closure leaked in the give-up years, so those runs are superseded and kept only as evidence for the fix. K3 was not rerun (budget).
+
+**T5 fresh vs restart (Toolik-prod, sp 120 + 80 from a new restart copy vs a continuous 200):**
+- Neither NORG R nor mode 3 alone is bit-identical. This is the known pre-existing spin-split behaviour.
+- NORG max relative diff vs mode 3 alone: NPP 5.0% vs 6.7%; GPP 2.4% vs 4.1%; ORGN 0.35% vs 0.34%; VEGN 1.6% vs 10%; NETNMIN 6.1% vs 27%; AVLN 78% vs 83% (abs 0.46).
+- Debt is 0 in both NORG runs. NORG adds no restart error of its own.
+
+**Gates:**
+- Debt stops growing: PASS (0 everywhere).
+- Soil give-ups: PASS (Toolik 220 → 0; Hg 570 → 7).
+- N closure with the organic flux: PASS after fix_sn; one veg-give-up spike in K3P2 is open.
+- Organic share ≤ 70%: FAIL (96-98%).
+- Total uptake 2.33: FAIL (0.88-1.15).
+  - Sedges reach about 26-31% of target; Grasses about 40-45%.
+  - Decid and Forbs overshoot their small targets (0.064-0.077 vs 0.04; 0.14-0.15 vs 0.09).
+- Net mineralisation (Stage B, not pass/fail): Toolik 0.10-0.13 (base 0.20); Hg 0.046-0.048. The fig 83 requirement is ≥ 0.70.
+  - The mineral part of uptake stays about 0.2 g/yr, roughly net min plus the input margin. So the share is set by the mineral supply, as §41 predicted.
+- GPP +60-90% and LAI +45-60% at Toolik over base. VEGN 2.5× base, against the 5.53 obs-based target. These need checking against obs in Stage B.
+
+**Recommendation:**
+- Do not adopt. X3 fl0.03 stays the CMT06 calibration of record.
+- Mode 3 + NORG is the first configuration that removes the N debt and the soil give-ups while conserving N, so it is the candidate mechanism to keep.
+- The share and uptake gates cannot be met until net mineralisation is raised via the NCYCLE levers in a CMT06 Stage B recalibration, or until the 2.33 / share targets are revisited with Calibration-expert. Elchin's call.
+- Before any Stage B, fix the veg-give-up uptake reset seen in K3P2.
+
+**Figures:**
+- `hg_t2_fig84_norg_uptake_share.png`: per-PFT uptake (organic/mineral) vs targets, and organic share vs the gate band.
+- `hg_t2_fig85_norg_closure_debt.png`: annual N residual (Hg before and after fix_sn; the K3P2 spike) and per-PFT debt (mode 3 grows, NORG stays 0).
+- `hg_t2_fig86_norg_changes_t5.png`: % change vs base and mode 3 (Toolik, Hg), and T5 split-restart agreement.
+
+**Budget:** NORG ledger 0.1911 / 0.20 core-h (part 1 0.1014; T4 Hg R+K3 0.0597; Hg Rf 0.0300). Runs took place 9:24-9:46 AM ET. ≤ 4 processes, -j2 builds.
+
+**Files** (`docs_src/nextract/norg/`):
+- `ns_build/`: patchers, header, tests, run, ledger and analysis scripts, run logs, and the prod_wt diff vs 29f26b5d (uncommitted there) with its NOrgUptake.h / NUptakeShare.h.
+- `data/`: an_ng.json, prints, identity reports, unit-test tails.
+- `params/cmt_norg.txt`.
+
+Only new run dirs and new restart copies were used. Nothing was deleted, nothing pushed, and repo parameters/ is untouched.

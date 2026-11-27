@@ -376,6 +376,10 @@ double Integrator::conserveSafetyNetN(const double frac) {
     if (il < nsl && (bd->m_v2soi.rtlfalfrac[il] > 0. || ssl->n_rootless_fix == 2)) {
       w[il] = ssl->rtnextract[il];
       need += frac * ssl->rtnextract[il];
+      if (Soil_Bgc::n_org_uptake == 1) {   // NORG: remaining organic extraction, debited from ORGN first
+        w[il] += ssl->norgExtract(il);
+        need += frac * ssl->norgExtract(il);
+      }
     }
   }
   safetynet_nneed = need;

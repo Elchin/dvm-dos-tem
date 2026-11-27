@@ -303,6 +303,9 @@ public:
   // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy). 1 = layer-limited extraction (nushare::distribute)
   // instead of the raw per-layer extraction when the total exceeds the column AVLN. See NUptakeShare.h.
   static int n_uptake_shared_cap;
+  static int n_org_uptake;        // NORG (model_settings.n_org_uptake, default 0)
+  double norgExtract(const int il) const { return rtnextract_org[il]; }   // NORG: safety-net debit (Integrator)
+  static long long norg_guard;    // NORG: soil-side guard hits (expected 0)
   static double n_extract_tau;   // month fraction, default 0.2 (v5n tests: 0.02, 0.05, 0.2) (0 < tau <= 1)
   // G2 (v5n, Integrator::soil_giveup_retry): limiter on for one retry month
   bool nx_limiter_active = false;
@@ -451,6 +454,9 @@ private:
   double ch4_oxid_monthly[MAX_SOI_LAY];
 
   double rtnextract[MAX_SOI_LAY];  // root N extraction from each soil layer
+  // NORG (n_org_uptake 1): organic N extraction from each layer's ORGN (bounded by phi_max x LON in Cohort; guarded
+  // at ORGN here, norg_guard counts guard hits, expected 0).
+  double rtnextract_org[MAX_SOI_LAY] = {0.0};
 
   double kdshlw;
   double kddeep;

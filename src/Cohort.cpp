@@ -90,6 +90,15 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
   Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
   RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
+  Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
+  Soil_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;         // NORG
+  if (modeldatapointer->n_org_uptake == 1) {   // NORG: this CMT's block (none or all a_p = 0: inactive, legacy path)
+    std::string nerr;
+    const int nr = norg::parseCMT(modeldatapointer->n_org_param_file, temutil::cmtnum2str(cd.cmttype), norgp, nerr);
+    if (nr < 0) { std::cerr << "FATAL: n_org_param_file: " << nerr << std::endl; exit(EXIT_FAILURE); }
+    std::cerr << "NORG: " << temutil::cmtnum2str(cd.cmttype) << (norgp.have ? " active" : " inactive (no block or all a_p = 0)")
+              << " kn_mult=" << norgp.kn_mult << " q10=" << norgp.q10 << " phi=" << norgp.phi << " repay=" << norgp.repay << std::endl;
+  }
 
   //On construction we assume historic climate, which will be
   // overwritten by projected climate later when necessary.
@@ -845,6 +854,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
     // parameterized external source: deposition/fixation): an implicit input
     double next = 0.;
     for (int il = 0; il < cd.m_soil.numsl; il++) { next += bdall->m_soi2v.nextract[il]; }
+    if (Vegetation_Bgc::n_org_uptake == 1) { for (int il = 0; il < cd.m_soil.numsl; il++) { next += bdall->m_soi2v.nextract_org[il]; } }   // NORG
     const double vegin = bdall->m_soi2v.snuptakeall + bdall->m_soi2v.lnuptake - next;
     // columns: yr m N0 N1 avlninput orgninput avlnlost orgnlost tk_lat tk_resp vegin
     // (in 'baseline' mode orgnlost is the C:N-budget mismatch; it is not
@@ -1564,6 +1574,35 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
     }
   }
 
+  // NORG (n_org_uptake 1, see NOrgUptake.h): month-start LON, per-layer bound phi_max x LON and each PFT's share
+  // (the soil state does not change during the PFT loop).
+  const bool norg_on = (Vegetation_Bgc::n_org_uptake == 1 && norgp.have && md->get_nfeed());
+  double norg_b[MAX_SOI_LAY] = {0.0}, norg_s[NUM_PFT * MAX_SOI_LAY] = {0.0};
+  if (Vegetation_Bgc::n_org_uptake == 1) {
+    for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].norg_active = false; vegbgc[ip].inup_min = 0.0; vegbgc[ip].inup_org = 0.0; vegbgc[ip].norg_dem = 0.0; }
+  }
+  if (norg_on) {
+    const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
+    bool act[NUM_PFT]; double fr[NUM_PFT * MAX_SOI_LAY], tsl[MAX_SOI_LAY];
+    for (int il = 0; il < nl; il++) {
+      norg_b[il] = norgp.phi * norg::lonLayer(bdall->m_sois.orgn[il], bdall->m_sois.rawc[il], bdall->m_sois.soma[il], bdall->m_sois.sompr[il], bdall->m_sois.somcr[il]);
+      tsl[il] = edall->m_sois.ts[il];
+    }
+    for (int ip = 0; ip < NUM_PFT; ip++) {
+      act[ip] = (cd.m_veg.vegcov[ip] > 0.) && (cd.m_veg.nonvascular[ip] == 0);
+      for (int il = 0; il < nl; il++) { fr[ip * nl + il] = cd.m_soil.frootfrac[il][ip]; }
+    }
+    norg::layerShares(NUM_PFT, nl, norgp.a, act, fr, tsl, norg_s);
+    for (int ip = 0; ip < NUM_PFT; ip++) {
+      if (!act[ip] || !(norgp.a[ip] > 0.0)) { continue; }
+      double frac[MAX_SOI_LAY] = {0.0};
+      const double cap = norg::pftCap(nl, ip, norg_s, norg_b, frac);
+      vegbgc[ip].norg_active = true; vegbgc[ip].norg_cap = cap;
+      vegbgc[ip].norg_a = norgp.a[ip]; vegbgc[ip].norg_knm = norgp.kn_mult; vegbgc[ip].norg_q10 = norgp.q10;
+      for (int il = 0; il < MAX_SOI_LAY; il++) { vegbgc[ip].norg_frac[il] = (il < nl) ? frac[il] : 0.0; }
+    }
+  }
+
   // vegetation BGC module calling
   for (int ip=0; ip<NUM_PFT; ip++) {
     if (cd.m_veg.vegcov[ip]>0.) {
@@ -1604,6 +1643,39 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
         }
       }
       const int ns = nushare::scaleLayers(NUM_PFT, nl, ex2, b2, cut2);
+      if (norg_on) {   // NORG (NORG_design.md section 5): organic per-layer bound, back-fill of the mineral cut, organic debt repayment
+        double exo[NUM_PFT * MAX_SOI_LAY], co[NUM_PFT], rem[MAX_SOI_LAY];
+        for (int ip = 0; ip < NUM_PFT; ip++) {
+          co[ip] = 0.0;
+          if (cut2[ip] > 0.0 && cd.m_veg.vegcov[ip] > 0.) { for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract[il] = ex2[ip * nl + il]; } }
+          for (int il = 0; il < nl; il++) { exo[ip * nl + il] = (cd.m_veg.vegcov[ip] > 0.) ? bd[ip].m_soi2v.nextract_org[il] : 0.0; }
+        }
+        nushare::scaleLayers(NUM_PFT, nl, exo, norg_b, co);
+        for (int il = 0; il < nl; il++) {
+          rem[il] = norg_b[il];
+          for (int ip = 0; ip < NUM_PFT; ip++) { if (exo[ip * nl + il] > 0.0) { rem[il] -= exo[ip * nl + il]; } }
+          if (rem[il] < 0.0) { rem[il] = 0.0; }
+        }
+        for (int ip = 0; ip < NUM_PFT; ip++) {
+          if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
+          Vegetation_Bgc &vb = vegbgc[ip];
+          if (co[ip] > 0.0) { cut2[ip] += co[ip]; bd[ip].m_soi2v.norguptake -= co[ip]; Vegetation_Bgc::norg_cut_tot += co[ip]; }
+          if (vb.norg_active) {
+            double exl[MAX_SOI_LAY] = {0.0};
+            if (cut2[ip] > 0.0) {   // back-fill: the plant keeps that N, now taken from soil ORGN instead of AVLN
+              const double want = std::min(cut2[ip], std::max(0.0, vb.norg_dem - bd[ip].m_soi2v.norguptake));
+              const double t = norg::draw(nl, ip, norg_s, rem, want, exl);
+              cut2[ip] -= t; bd[ip].m_soi2v.norguptake += t; vb.norg_bf_yr += t; Vegetation_Bgc::norg_bf_tot += t;
+            }
+            if (norgp.repay == 1 && vb.ndebt > 0.0) {   // organic repayment of the NSTARVE debt (real soil N)
+              const double t = norg::draw(nl, ip, norg_s, rem, vb.ndebt, exl);
+              vb.ndebt -= t; vb.ndebt_repay_yr += t; bd[ip].m_soi2v.norguptake += t; vb.norg_repay_yr += t; Vegetation_Bgc::norg_repay_tot += t;
+            }
+            for (int il = 0; il < nl; il++) { exo[ip * nl + il] += exl[il]; }
+          }
+          for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract_org[il] = exo[ip * nl + il]; }
+        }
+      }
       for (int ip = 0; ip < NUM_PFT; ip++) {
         if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
         if (cut2[ip] > 0.0) {
@@ -1624,6 +1696,12 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
           vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
           bd[ip].veg_endOfYear();
           if (Vegetation_Bgc::n_uptake_shared_cap == 3) { vegbgc[ip].debtYearEnd(ip); }   // NSTARVE
+          if (Vegetation_Bgc::n_org_uptake == 1 && norgp.have) {   // NORG yearly line (stderr)
+            fprintf(stderr, "NORG y=%ld ip=%d norg=%.6g bf=%.6g repay=%.6g uptake=%.6g ndebt=%.6g\n", vegbgc[ip].ndebt_year, ip,
+                    bd[ip].y_soi2v.norguptake, vegbgc[ip].norg_bf_yr, vegbgc[ip].norg_repay_yr,
+                    bd[ip].y_soi2v.snuptakeall + bd[ip].y_soi2v.lnuptake, vegbgc[ip].ndebt);
+            vegbgc[ip].norg_cum += bd[ip].y_soi2v.norguptake; vegbgc[ip].norg_bf_yr = 0.0; vegbgc[ip].norg_repay_yr = 0.0;
+          }
         }
       }
     }
@@ -2294,6 +2372,8 @@ void Cohort::getBd4allveg_monthly() {
   }
 
   bdall->m_soi2v.lnuptake   = 0.;
+  bdall->m_soi2v.norguptake = 0.;   // NORG
+  for (int il=0; il<MAX_SOI_LAY; il++) { bdall->m_soi2v.nextract_org[il] = 0.; }
   bdall->m_soi2v.snuptakeall= 0.;
 
   for (int ip=0; ip<NUM_PFT; ip++) {
@@ -2355,6 +2435,8 @@ void Cohort::getBd4allveg_monthly() {
       }
 
       bdall->m_soi2v.lnuptake += bd[ip].m_soi2v.lnuptake;
+      bdall->m_soi2v.norguptake += bd[ip].m_soi2v.norguptake;   // NORG
+      for (int il=0; il<cd.m_soil.numsl; il++) { bdall->m_soi2v.nextract_org[il] += bd[ip].m_soi2v.nextract_org[il]; }
       bdall->m_soi2v.snuptakeall += bd[ip].m_soi2v.snuptakeall;
     } // end of 'vegcov[ip]>0'
   }

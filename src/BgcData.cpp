@@ -166,6 +166,7 @@ void BgcData::veg_endOfMonth(const int currmind) {
 
   y_soi2v.innuptake += m_soi2v.innuptake;
   y_soi2v.lnuptake  += m_soi2v.lnuptake;
+  y_soi2v.norguptake += m_soi2v.norguptake;   // NORG
   y_soi2v.snuptakeall+= m_soi2v.snuptakeall;
 }
 
@@ -218,6 +219,7 @@ void BgcData::veg_beginOfYear() {
 
   y_soi2v.innuptake = 0.;
   y_soi2v.lnuptake   = 0.;
+  y_soi2v.norguptake = 0.;   // NORG
   y_soi2v.snuptakeall= 0.;
 }
 

@@ -1,0 +1,31 @@
+sites2/N2_T_NGI0new/output vs sites2/N2_T_NGI0old/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_NGI3new/output vs sites2/N2_T_NGI3old/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_ngi0new_S/output vs sites2/N2_ngi0old_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_ngi3new_S/output vs sites2/N2_ngi3old_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0
+out/NG_T2/HPC_Warming_nfeed/spin000/output vs out/NS_NS3/HPC_Warming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/HPC_Warming_nfeed/main/output vs out/NS_NS3/HPC_Warming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0
+out/NG_T2/HPC_NoWarming_nfeed/spin000/output vs out/NS_NS3/HPC_NoWarming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/HPC_NoWarming_nfeed/main/output vs out/NS_NS3/HPC_NoWarming_nfeed/main/output: files 71 vars 257 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+out/NG_T2/TVC_Warming_nfeed/spin000/output vs out/NS_NS3/TVC_Warming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/TVC_Warming_nfeed/main/output vs out/NS_NS3/TVC_Warming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0
+out/NG_T2/TVC_NoWarming_nfeed/spin000/output vs out/NS_NS3/TVC_NoWarming_nfeed/spin000/output: files 65 vars 244 differing 0 IDENTICAL
+out/NG_T2/TVC_NoWarming_nfeed/main/output vs out/NS_NS3/TVC_NoWarming_nfeed/main/output: files 71 vars 257 differing 0 IDENTICAL
+TOTAL_DIFF 0
+      2 NORG: CMT01 inactive (no block or all a_p = 0) kn_mult=10 q10=2 phi=0.1 repay=1
+      2 NORG: CMT51 inactive (no block or all a_p = 0) kn_mult=10 q10=2 phi=0.1 repay=1
+NG_R EXIT=0 NORG summary: stage=sp-run norg_pft=12.144,88.1411,28.9274,26.9017,0,0,0,0,0,0 backfill_tot=14.0555 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_A5 EXIT=0 NORG summary: stage=sp-run norg_pft=12.3091,72.699,24.6331,27.4292,0,0,0,0,0,0 backfill_tot=12.444 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_K3 EXIT=0 NORG summary: stage=sp-run norg_pft=12.9284,99.2761,32.9113,27.6578,0,0,0,0,0,0 backfill_tot=11.308 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_A5K3 EXIT=0 NORG summary: stage=sp-run norg_pft=13.1311,93.3888,31.5418,28.3927,0,0,0,0,0,0 backfill_tot=11.4605 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_RP0 EXIT=0 NORG summary: stage=sp-run norg_pft=12.144,88.1411,28.9274,26.9017,0,0,0,0,0,0 backfill_tot=14.0555 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_P05 EXIT=0 NORG summary: stage=sp-run norg_pft=12.1837,86.3969,29.4215,26.434,0,0,0,0,0,0 backfill_tot=21.1737 repay_tot=0 orgcut_tot=0 soil_guard=0
+NG_K3P2 EXIT=0 NORG summary: stage=sp-run norg_pft=13.2168,117.302,33.4157,28.0222,0,0,0,0,0,0 backfill_tot=3.57528 repay_tot=0 orgcut_tot=0 soil_guard=0
+left 354s
+NGDONE1

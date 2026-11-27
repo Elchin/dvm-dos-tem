@@ -38,6 +38,8 @@ extern src::severity_logger< severity_level > glg;
 
 /** New constructor. Build it complete! Build it right! */
 int Soil_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+int Soil_Bgc::n_org_uptake = 0;   // NORG, default off
+long long Soil_Bgc::norg_guard = 0;
 int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
 double Soil_Bgc::n_extract_tau = 0.2;    // G1 limiter time scale (month fraction)
 int Soil_Bgc::n_netnmin_rescale_guard = 0;  // Fix G3 (v5n), default off (legacy)
@@ -1755,6 +1757,16 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
       }
     }
 
+    if (n_org_uptake == 1) {   // NORG: organic extraction from ORGN (see Soil_Bgc.h / NOrgUptake.h)
+      for (int i=0; i<MAX_SOI_LAY; i++) { rtnextract_org[i] = 0.0; }
+      for (int i=0; i<cd->m_soil.numsl && i<MAX_SOI_LAY; i++) {
+        double x = fmax(0., bd->m_soi2v.nextract_org[i]);
+        const double lim = fmax(0., bd->m_sois.orgn[i]);
+        if (x > lim) { x = lim; ++norg_guard; }
+        rtnextract_org[i] = x;
+      }
+    }
+
     //soil liq. water controlling factor for soil N
     //  minralization/immobilization and root N extraction
     for (int i=0; i<cd->m_soil.numsl; i++) {
@@ -2791,6 +2803,7 @@ void Soil_Bgc::deltastate() {
                    //  or budget estimation) into the first soil layer
         del_sois.orgn[il] += bd->m_a2soi.orgninput;
       }
+      if (n_org_uptake == 1) { del_sois.orgn[il] -= rtnextract_org[il]; }   // NORG: organic N uptake
       if (n_don_leach == 1) { del_sois.orgn[il] -= don_nd[il]; }   // NLOSS: DON leaching
 
 //      double dondrain = 0.0; // dissolved organic N drainage??

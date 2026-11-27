@@ -363,6 +363,27 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     std::cerr << "FATAL: model_settings n_uptake_shared_cap must be 0 (legacy), 1 (v1 claim-based shared budget) 2 (v2 post-hoc per-layer scaling of actual uptake) or 3 (v2 + bounded debit and N debt, NSTARVE)" << std::endl;
     exit(EXIT_FAILURE);
   }
+  // NORG: n_org_uptake (0 = off, default) and n_org_param_file. Refs: see NOrgUptake.h.
+  n_org_uptake = controldata["model_settings"].get("n_org_uptake", 0).asInt();
+  n_org_param_file = controldata["model_settings"].get("n_org_param_file", "").asString();
+  if (n_org_uptake < 0 || n_org_uptake > 1) {
+    std::cerr << "FATAL: model_settings n_org_uptake must be 0 (off) or 1 (organic-N uptake, NORG)" << std::endl;
+    exit(EXIT_FAILURE);
+  }
+  if (n_org_uptake == 1) {
+    if (n_uptake_shared_cap != 3) {
+      std::cerr << "FATAL: model_settings n_org_uptake 1 requires n_uptake_shared_cap 3 (NSTARVE)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    if (n_extract_limiter != 0) {
+      std::cerr << "FATAL: model_settings n_org_uptake 1 cannot be combined with n_extract_limiter 1 (bulk-ORGN draw)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    if (n_org_param_file.empty()) {
+      std::cerr << "FATAL: model_settings n_org_uptake 1 requires n_org_param_file" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
   if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 1) {
     std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0 or 1" << std::endl;

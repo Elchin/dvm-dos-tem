@@ -59,6 +59,17 @@ public:
   void strnMin(double smin[]) const;
   void repayDebt();
   void debtYearEnd(int ip);
+  // NORG (model_settings.n_org_uptake 1, see NOrgUptake.h / NORG_design.md): Cohort sets norg_active, the cap
+  // (this PFT's share of phi_max x LON, g/m2/month), the layer split and the parameters before the integration;
+  // deltanfeed adds inup_org = min(getNuptakeOrg(), norg_cap) to innuptake; afterIntegration splits the actual
+  // uptake by inup_min : inup_org into nextract (AVLN) and nextract_org (ORGN).
+  static int n_org_uptake;
+  static double norg_bf_tot, norg_repay_tot, norg_cut_tot;
+  bool norg_active = false;
+  double norg_a = 0.0, norg_knm = 10.0, norg_q10 = 2.0, norg_cap = 0.0, norg_frac[MAX_SOI_LAY] = {0.0};
+  double inup_min = 0.0, inup_org = 0.0, norg_dem = 0.0;
+  double norg_bf_yr = 0.0, norg_repay_yr = 0.0, norg_cum = 0.0;
+  double getNuptakeOrg();
   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),

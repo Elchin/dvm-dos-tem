@@ -208,6 +208,8 @@ public:
 
   std::vector<double> nuptakelab_tot_for_output;
   std::vector<std::array<double, NUM_PFT>> nuptakelab_pft_for_output;
+  std::vector<double> nuptakeorg_tot_for_output;   // NORG
+  std::vector<std::array<double, NUM_PFT>> nuptakeorg_pft_for_output;   // NORG
 
   std::vector<double> rg_tot_for_output;
   std::vector<std::array<double, NUM_PFT_PART>> rg_part_for_output;

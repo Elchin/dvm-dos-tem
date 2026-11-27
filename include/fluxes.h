@@ -174,8 +174,11 @@ struct soi2veg_bgc {
   double snuptake[NUM_PFT_PART];
 
   double nextract[MAX_SOI_LAY]; //all root N extraction from each soil layer
+  double norguptake;                 // NORG: organic N uptake (incl. organic debt repayment), g/m2/time
+  double nextract_org[MAX_SOI_LAY];  // NORG: organic N extraction from each soil layer (soil ORGN)
 
-  soi2veg_bgc() : innuptake(UIN_D), lnuptake(UIN_D), snuptakeall(UIN_D) {
+  soi2veg_bgc() : innuptake(UIN_D), lnuptake(UIN_D), snuptakeall(UIN_D), norguptake(0.0) {
+    for (int i = 0; i < MAX_SOI_LAY; ++i) { nextract_org[i] = 0.0; }
     for (int i = 0; i < NUM_PFT_PART; ++i) {
       snuptake[i] = UIN_D;
     }
