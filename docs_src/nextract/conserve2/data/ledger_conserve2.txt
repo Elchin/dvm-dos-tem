@@ -1,0 +1,4 @@
+2026-11-27 18:30 UTC | PHASE CONSERVE2 | CONSERVE2 CS2_K3P2 K3P2 sp200 n_safetynet_conserve=2 (binP29CS2) | CONSERVE2 used 0.0047 / 0.02 | total 16.6455
+2026-11-27 18:31 UTC | PHASE CONSERVE2 | CONSERVE2 level-0 identity Toolik-prod sp20 mode 0/3 (binP29VL2D vs binP29CS2) | CONSERVE2 used 0.0067 / 0.02 | total 16.6475
+2026-11-27 18:31 UTC | PHASE CONSERVE2 | CONSERVE2 Hg S sp20 mode 0 identity (binNXVL2D) | CONSERVE2 used 0.0089 / 0.02 | total 16.6497
+2026-11-27 18:32 UTC | PHASE CONSERVE2 | CONSERVE2 level-1 identity Toolik-prod sp20 mode 0/3 (binP29CS2 vs s42) | CONSERVE2 used 0.0100 / 0.02 | total 16.6508

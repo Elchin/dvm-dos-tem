@@ -4067,3 +4067,78 @@ Only new run dirs and restart copies were used. Nothing was deleted (moved aside
 - (b) monthly soil-integration N residual vs deltastate evaluations for all 2400 months; the leak month is the single outlier at 797,502 evaluations.
 
 **Files** (`docs_src/nextract/vegleak/`): `ns_build/diag_nsbal2.py`, ledgerVL2.py, runVL4.sh, plot_vl44.py, the prod_wt diff; `data/` nsbs / nsbl / nsb tables for VL2_K3P2, ident_vl2.txt, unit-test tail. A stale binary copy (`bins/binNXVL2D`, copied from a failed wt build) was moved aside to `bins/moved_aside/`. Nothing deleted or pushed, parameters/ untouched, no fix built.
+
+## 45. CONSERVE2: `n_safetynet_conserve` level 2 (double-precision soil state in `adapt()`, port of wt d9336b3b) added to the private production copy prod_wt as a default-off switch. With level 2, K3P2 closes N every year (max |annual residual| 4.5e-5 vs 0.0817), the year-197 October soil residual is +6.9e-6 (was −0.0817), and the step collapse is gone (6 evaluations that month, vs 797,502). Levels 0 and 1 are bit-identical. Not for adoption, 2026-11-27
+
+**Request (Elchin, 1:25 PM ET, widget answer):** "Port n_safetynet_conserve level 2 into the private production copy as a default-off switch with tests, set it in the mode 3 + NORG Toolik configs, rerun K3P2 plus identity checks, cap 0.02 core-h, local only".
+
+**The port** (prod_wt, uncommitted private copy; patcher `conserve2/ns_build/port_snc2.py`; port-only diff `ns_build/prod_wt_port45_only.diff`; full prod_wt diff vs 29f26b5d `ns_build/prod_wt_vs_29f26b5d_after45.diff`):
+- `include/Integrator.h`: level-2 documentation and refs (Higham 2002; Kahan 1965); `static void acceptStep(...)` (line 166); `double ystate_d[NUMEQ]` (line 282).
+- `src/Integrator.cpp`:
+  - `acceptStep` (546): legacy copies the float RKF result; level 2 adds the float increment dt·yprime to the double state and copies it to y[]. A step forced after a negative pool adds nothing.
+  - `adapt()`: `dacc = soibgc && n_safetynet_conserve == 2` (573); `stepok` (586); double backup and restore of the give-up state (608, 641); the accepted step goes through `acceptStep` (617).
+  - The L1 branches `== 1` became `>= 1` (261, 342, 351), so level 2 includes L1.
+- `src/ModelData.cpp:169`: accepts 0, 1 or 2 (FATAL otherwise). `src/Runner.cpp:245`: the L1 stderr line is printed for `>= 1`.
+- Default stays 0. Only the soil `adapt()` changes, and only when the level is exactly 2.
+- Not ported: the RTS parts (prod_wt has no thermokarst), the CB diagnostic, and the RTS python tests.
+- Deviation from wt: `acceptStep` is public, so the test needs no `#define private public`.
+- Not added (not approved, proposal only): a FATAL unless n_safetynet_conserve=2 when n_org_uptake=1.
+
+**Tests:**
+- New file `tests/unit/test_snc2.cpp` (6 cases):
+  - the legacy acceptStep copy is bit-identical;
+  - float absorption reproduces the §44 L2 numbers: ORGN 3.6, dt 7.5e-6, litter 0.0075, 133k steps; the legacy pool stays at 3.6 while the accumulator books 0.0075;
+  - level 2 keeps the increments (pool gain = booked flux to 3e-7);
+  - the wt large-pool drain case;
+  - a forced step (stepok false) adds nothing;
+  - ModelData accepts 0/1/2 (default 0) and rejects 3 and −1.
+- `test_fixes_v5m.cpp`: level 2 is now valid; 3 is FATAL.
+- prod_wt unit tests (`-tc=snc2*,L1*,NORG*,NSTARVE*,NX*`): 54 of 54 passed, 1,622,690 assertions (`data/ut45_prod_wt.tail.txt`).
+
+**Config:** CS2_K3P2 is a new site copy (`mk_norg.py tlk`, same as §42/§44 K3P2: mode 3 + NORG, cmt_norg byte-identical to VL2_K3P2) plus `n_safetynet_conserve=2`. Only that key and the param-file path differ from VL2_K3P2. Binary binP29CS2; `NSBAL_DIAG=1`, `NSBAL_DETAIL=195-196`. parameters/ and repo configs were not touched.
+
+**K3P2 results** (sp200; last-50-year means unless noted; level 1 = §42 NG_K3P2, which §44 VL2_K3P2 reproduces bit for bit):
+
+| quantity | level 1 (§42) | level 2 (§45) |
+|---|---|---|
+| annual N residual, year 197 | −0.08172 | −1.4e-5 |
+| max \|annual N residual\| (all years) | 0.0817 (yr 197) | 4.5e-5 (yr 157) |
+| mean annual N residual (all years) / cumulative | −4.1e-4 / −0.0811 | +2.4e-6 / +4.7e-4 |
+| year-197 Oct soil-step residual / evaluations | −0.081698 / 797,502 | +6.9e-6 / 6 |
+| year-196 Oct soil-step residual / evaluations | −2.7e-5 / 40 | −1.6e-6 / 39 |
+| max \|monthly soil residual\| | 0.0817 | 2.8e-5 |
+| deltastate evaluations (run) / max per month | 843,773 / 797,502 | 46,035 / 90 |
+| soil RKF calls (run) | 141,477 | 8,515 |
+| max derivative imbalance | 3.3e-16 | 2.2e-16 |
+| veg give-ups / soil safety-net events | 5 / 0 | 5 / 0 |
+| NPP g C/m²/yr | 142.98 | 142.35 (−0.4%) |
+| N uptake (ST+LAB) / organic uptake | 1.1469 / 0.9696 | 1.1456 / 0.9683 |
+| graminoid organic share | 97.4% | 97.4% |
+| NETNMIN | 0.1007 | 0.1014 |
+| VEGC end / VEGNTOT end / ORGN end / AVLN end | 546.1 / 5.182 / 2485.01 / 1.006 | 538.5 / 5.213 / 2485.03 / 0.997 |
+| approx. annual C residual: mean / year 197 / max | +0.0219 / +0.195 / 0.195 | +0.0011 / −0.0071 / 0.0177 |
+
+- The step collapse itself goes away under level 2. The year-197 October collapse at level 1 therefore looks like a consequence of the float state, not of stiffness. This is an inference: there were no extra runs to prove it.
+- NPP, uptake and VEGC differ by 0.1–1.4%. Level 2 changes the arithmetic of every soil month, so the trajectories diverge, and the year-197 loss is missing.
+- C closure is approximate: d(VEGC+SHLWC+DEEPC+MINEC) − (NPP − RHSOM), from yearly outputs. Woody-debris C and its RH are not in the outputs, so only the difference between the runs is meaningful. Level 1 shows a systematic +0.02 g C/m²/yr gain (RH booked, SOM pools not decremented by float-absorbed increments) and +0.195 in year 197. Level 2 removes both.
+- The organic share is still 97% vs the 30–70% gate (§42, a Stage B item).
+
+**Switch-off identity** (`data/ident_cs2.txt`; only run_status runtime differs where noted):
+
+| case | comparison | result |
+|---|---|---|
+| Toolik-prod sp20 mode 0, level 0 | pre-port binP29VL2D vs binP29CS2 (new paired runs; no §42 level-0 reference exists) | IDENTICAL (21 files / 103 vars) |
+| Toolik-prod sp20 mode 3, level 0 | same | IDENTICAL apart from runtime |
+| Toolik-prod sp20 mode 0, level 1 | binP29CS2 vs §42 N2_T_NGI0new | IDENTICAL |
+| Toolik-prod sp20 mode 3, level 1 | binP29CS2 vs §42 N2_T_NGI3new | IDENTICAL |
+| Hg S sp20 mode 0 | binNXVL2D (wt §44 build; wt compiled code unchanged in §45) vs §42 N2_ngi0new_S | IDENTICAL apart from runtime (107 / 284) |
+
+- The Hg check covers the §44 wt diagnostic build in mode 0 (skipped in §44). It does not exercise the port, which is prod_wt only.
+
+**Budget:** CONSERVE2 used 0.0100 of the 0.02 core-h cap (K3P2 17 s wall, vs 56 s at level 1; identity 19 s). Runs 1:29–1:32 PM ET.
+
+**Proposal (not built):** `n_org_uptake=1` FATAL unless `n_safetynet_conserve=2` in prod_wt (one check in `ModelData.cpp` next to line 169, plus a unit test). Alternatively, warn only.
+
+**Files:** `docs_src/nextract/conserve2/{ns_build,data}`; figure `figures_hg_t2/hg_t2_fig89_conserve2_k3p2.png`: (a) annual N residual, (b) monthly soil residual vs evaluations, (c) approximate C residual.
+
+![fig89](figures_hg_t2/hg_t2_fig89_conserve2_k3p2.png)

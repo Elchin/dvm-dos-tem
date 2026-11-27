@@ -1,0 +1,268 @@
+diff -ruN a/include/Integrator.h b/include/Integrator.h
+--- a/include/Integrator.h	2026-11-27 18:33:07.827034318 +0000
++++ b/include/Integrator.h	2026-11-27 18:33:07.803032162 +0000
+@@ -146,11 +146,26 @@
+   // Soil_Bgc::deltastate() would (rooted top layer, or any top layer when
+   // n_rootless_fix == 2). Total N is then conserved to float round-off.
+   // Carbon: no leak (the veg does not remove soil C; all litter C delivered).
++  // 2 = L1 plus exact accumulation in the soil adapt(): the state y[] is float,
++  // so an accepted step adds dt*f to each pool in float. A large pool (SOMCR
++  // ~1e3 g/m2, float spacing ~1e-4) loses every increment below half its
++  // spacing, while the small RH / N-flux accumulators keep it; once the step
++  // size collapses that is a systematic C and N error (K3P2 yr 197 Oct:
++  // -0.0817 g N of litter N absorbed by layer ORGN, WORK_NOTES_hg_t2 sec. 44).
++  // With 2 the soil adapt() keeps the state in double (ystate_d), adds the
++  // float increments dt*yprime there and copies it to y[] after every
++  // accepted step: pools and flux accumulators get the same increments, so
++  // C and N are conserved to double round-off (plus one float rounding per
++  // pool at the end of the month). Vegetation integration unchanged.
++  // Port of wt d9336b3b (sec. 45); levels 0 and 1 are bit-identical.
+   static int nsb_diag;            // VEGLEAK2 diag (stderr only, set by Cohort)
+   double nsb_yc2y = 0.0, nsb_y0 = 0.0, nsb_y1 = 0.0;   // VEGLEAK2 diag: soil N of y after c2ystate / heal+debt / adapt
+   double nsbSoilY() const { double v = y[I_WDEBRISN]; for (int il = 0; il < numsl && il < MAX_SOI_LAY; il++) { v += y[I_L_ORGN+il] + y[I_L_AVLN+il]; } return v; }
+   static int n_safetynet_conserve;
+-  // Refs (L1): no published source for the fix (code: Integrator::applySoilSafetyNet, be8a62fa); principle restored: closed N mass balance of the TEM / DOS-TEM N cycle, plant N uptake debited from the soil N pools (McGuire et al. 1992, doi:10.1029/92GB00219; Raich et al. 1991, doi:10.2307/1941899; Euskirchen et al. 2009, doi:10.1890/08-0806.1; Yuan et al. 2012, doi:10.1890/11-1957.1); donor = ORGN first: boreal/arctic plants take up organic N (Nasholm et al. 1998, doi:10.1038/31921; Schimel & Bennett 2004, doi:10.1890/03-8002); clipping/resetting a stiff ODE state is not mass-conserving unless the removed mass is booked (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011); unclosed N biases long C-N spin-ups (Thornton & Rosenbloom 2005, doi:10.1016/j.ecolmodel.2005.04.008).
++  // one accepted adapt() step (legacy float copy, or n_safetynet_conserve 2 double sum); public static for unit tests
++  static void acceptStep(float pstate[], const float pdum4[], double pyd[], const float pyprime[],
++                         const float pdt, const bool pstepok, const bool pdacc, const int numeq);
++  // Refs (L1): no published source for the fix (code: Integrator::applySoilSafetyNet, be8a62fa); level 2: compensated / higher-precision accumulation of small increments into large sums (Higham 2002, Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4, doi:10.1137/1.9780898718027; Kahan 1965, doi:10.1145/363707.363723); principle restored: closed N mass balance of the TEM / DOS-TEM N cycle, plant N uptake debited from the soil N pools (McGuire et al. 1992, doi:10.1029/92GB00219; Raich et al. 1991, doi:10.2307/1941899; Euskirchen et al. 2009, doi:10.1890/08-0806.1; Yuan et al. 2012, doi:10.1890/11-1957.1); donor = ORGN first: boreal/arctic plants take up organic N (Nasholm et al. 1998, doi:10.1038/31921; Schimel & Bennett 2004, doi:10.1890/03-8002); clipping/resetting a stiff ODE state is not mass-conserving unless the removed mass is booked (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011); unclosed N biases long C-N spin-ups (Thornton & Rosenbloom 2005, doi:10.1016/j.ecolmodel.2005.04.008).
+   // Fix G2 (v5n), OFF by default: model_settings.soil_giveup_retry.
+   // 1 = event-only retry: the soil month is first integrated exactly as in
+   // legacy; only if adapt() gives up (100 steps forced at the minimum step
+@@ -264,6 +279,7 @@
+   float dumy[NUMEQ];
+ 
+   float ydum[NUMEQ];
++  double ystate_d[NUMEQ];   // n_safetynet_conserve 2: double-precision soil state in adapt()
+   float yprime[NUMEQ];
+   float rk45[NUMEQ];
+ 
+diff -ruN a/src/Integrator.cpp b/src/Integrator.cpp
+--- a/src/Integrator.cpp	2026-11-27 18:33:07.827034318 +0000
++++ b/src/Integrator.cpp	2026-11-27 18:33:07.807032521 +0000
+@@ -258,7 +258,7 @@
+   }
+   // Fix L1 (v5m): N owed by an earlier safety-net event whose donors were empty
+   // Refs (L1): see Integrator.h (n_safetynet_conserve).
+-  if ((n_safetynet_conserve == 1 || soil_negpool_fix == 1) && n_debt > 0.0) {
++  if ((n_safetynet_conserve >= 1 || soil_negpool_fix == 1) && n_debt > 0.0) {
+     payNDebt();
+   }
+   // integration
+@@ -339,7 +339,7 @@
+     // v5q: with bnf_scheme > 0 (needs n_rootless_fix 2) the BNF input is always
+     // deposited as deltastate() does. Refs: see Bnf.h.
+     if (bd->m_v2soi.rtlfalfrac[0] > 0. ||
+-        (n_safetynet_conserve == 1 && ssl->n_rootless_fix == 2) ||
++        (n_safetynet_conserve >= 1 && ssl->n_rootless_fix == 2) ||
+         (ssl->bnfp.scheme > 0 && ssl->n_rootless_fix == 2)) {
+       double an = frac * bd->m_a2soi.avlninput;
+       y[I_L_AVLN] += an;
+@@ -348,7 +348,7 @@
+   }
+   // Fix L1 (v5m): debit the root N extraction the vegetation already took for
+   // the remaining (1 - t0) of the month. Refs (L1): see Integrator.h.
+-  if (nf && n_safetynet_conserve == 1) {
++  if (nf && n_safetynet_conserve >= 1) {
+     safetynet_ndebit = conserveSafetyNetN(frac);
+   }
+   safetynet_fired = true;
+@@ -361,7 +361,7 @@
+                            << " N=" << dn << " (g/m2)";
+ }
+ 
+-/** Fix L1 (v5m), only called with n_safetynet_conserve == 1 and nfeed.
++/** Fix L1 (v5m), only called with n_safetynet_conserve >= 1 and nfeed.
+ *   N that must leave the soil = (1 - t0) of this month's root N extraction, in
+ *   exactly the layers where Soil_Bgc::deltastate() applies it (rooted layers,
+ *   or every layer with n_rootless_fix == 2). Donors: ORGN of those layers by
+@@ -538,6 +538,26 @@
+   diag_totnextract = ssl->dg_totnextract; diag_totdzavln = ssl->dg_totdzavln;
+ }
+ 
++/** One accepted adapt() step. Legacy (pdacc false): the state becomes the float
++*   RKF result pdum4 = pstate + dt*yprime. n_safetynet_conserve 2 (pdacc true,
++*   soil only): the same float increment dt*yprime is added to the double state
++*   pyd, which is copied to pstate; a step forced after a negative pool
++*   (pstepok false, pdum4 == pstate) adds nothing. See Integrator.h. */
++void Integrator::acceptStep(float pstate[], const float pdum4[], double pyd[],
++                            const float pyprime[], const float pdt, const bool pstepok,
++                            const bool pdacc, const int numeq) {
++  if (pdacc) {
++    for (int i = 0; i < numeq; i++) {
++      if (pstepok) { pyd[i] += (double)(pdt * pyprime[i]); }
++      pstate[i] = (float)pyd[i];
++    }
++  } else {
++    for (int i = 0; i < numeq; i++) {
++      pstate[i] = pdum4[i];
++    }
++  }
++}
++
+ /** Has some mechanism to check error and change step-size accordingly */
+ int Integrator::adapt(float pstate[], const int & numeq) {
+   int i;
+@@ -549,6 +569,11 @@
+   last_reject_test = -1; last_reject_pool = -1;  // v5n diag only
+   float  ptol = 0.01;
+   blackhol = 0;
++  // n_safetynet_conserve 2 (soil only): state kept in double, see Integrator.h
++  const bool dacc = (soibgc && n_safetynet_conserve == 2);
++  bool stepok = false;
++  double oldstate_d[NUMEQ];
++  if (dacc) { for (i = 0; i < numeq; i++) { ystate_d[i] = pstate[i]; } }
+ 
+   while ( time != 1.0 ) {
+     test = REJECT;
+@@ -558,6 +583,7 @@
+ 
+         // false indicates that some pool went negative....
+         bool testavln = rkf45(numeq, pstate, dt);
++        stepok = testavln;
+ 
+         if(testavln) {
+           test = boundcon(dum4, error, ptol);
+@@ -579,6 +605,7 @@
+             for( i = 0; i < numeq; i++ ) {
+               oldstate[i] = pstate[i];
+             }
++            if (dacc) { for (i = 0; i < numeq; i++) { oldstate_d[i] = ystate_d[i]; } }
+             bh_t0 = time;
+           }
+ 
+@@ -587,9 +614,7 @@
+ 
+         // We are keeping this one...
+         if ( test == ACCEPT ) {
+-          for( i = 0; i < numeq; i++ ) {
+-            pstate[i] = dum4[i];
+-          }
++          acceptStep(pstate, dum4, ystate_d, yprime, dt, stepok, dacc, numeq);
+ 
+           time += dt;
+ 
+@@ -613,6 +638,7 @@
+           for( i = 0; i < numeq; i++ ) {
+             pstate[i] = oldstate[i];
+           }
++          if (dacc) { for (i = 0; i < numeq; i++) { ystate_d[i] = oldstate_d[i]; } }
+         }
+       } // end while test != accept
+     } // end syint loop
+diff -ruN a/src/ModelData.cpp b/src/ModelData.cpp
+--- a/src/ModelData.cpp	2026-11-27 18:33:07.827034318 +0000
++++ b/src/ModelData.cpp	2026-11-27 18:33:07.811032880 +0000
+@@ -166,8 +166,8 @@
+   }
+   // Fix L1 (v5m), default 0 = off (legacy). Refs (L1): see Integrator.h.
+   n_safetynet_conserve = controldata["model_settings"].get("n_safetynet_conserve", 0).asInt();
+-  if (n_safetynet_conserve < 0 || n_safetynet_conserve > 1) {
+-    std::cerr << "FATAL: model_settings n_safetynet_conserve must be 0 or 1" << std::endl;
++  if (n_safetynet_conserve < 0 || n_safetynet_conserve > 2) {
++    std::cerr << "FATAL: model_settings n_safetynet_conserve must be 0, 1 or 2" << std::endl;
+     exit(EXIT_FAILURE);
+   }
+   // v5n (G1, G2, diagnostics), default 0 = off (legacy). Refs: see Soil_Bgc.h / Integrator.h.
+diff -ruN a/src/Runner.cpp b/src/Runner.cpp
+--- a/src/Runner.cpp	2026-11-27 18:33:07.831034677 +0000
++++ b/src/Runner.cpp	2026-11-27 18:33:07.819033599 +0000
+@@ -242,7 +242,7 @@
+             << " t0=" << si.safetynet_t0
+             << " C_delivered=" << si.safetynet_c
+             << " N_delivered=" << si.safetynet_n << std::endl;
+-  if (Integrator::n_safetynet_conserve == 1) {  // Fix L1 (v5m), stderr only (CSV format unchanged)
++  if (Integrator::n_safetynet_conserve >= 1) {  // Fix L1 (v5m), stderr only (CSV format unchanged)
+     std::cerr << "  n_safetynet_conserve: root N extraction to debit=" << si.safetynet_nneed
+               << " debited=" << si.safetynet_ndebit << " carried_debt=" << si.n_debt
+               << " (g/m2)" << std::endl;
+diff -ruN a/tests/unit/test_fixes_v5m.cpp b/tests/unit/test_fixes_v5m.cpp
+--- a/tests/unit/test_fixes_v5m.cpp	2026-11-27 18:33:07.823033958 +0000
++++ b/tests/unit/test_fixes_v5m.cpp	2026-11-27 18:33:07.823033958 +0000
+@@ -60,7 +60,8 @@
+   ModelData md; CHECK(md.n_safetynet_conserve == 0);
+   ModelData m0(ms("svp_ice_fix", 0)); CHECK(m0.n_safetynet_conserve == 0);
+   ModelData m1(ms("n_safetynet_conserve", 1)); CHECK(m1.n_safetynet_conserve == 1);
+-  CHECK(ut::exit_status_of([] { ModelData m(ms("n_safetynet_conserve", 2)); }) == EXIT_FAILURE);
++  ModelData m2(ms("n_safetynet_conserve", 2)); CHECK(m2.n_safetynet_conserve == 2);   // level 2 (test_snc2.cpp)
++  CHECK(ut::exit_status_of([] { ModelData m(ms("n_safetynet_conserve", 3)); }) == EXIT_FAILURE);
+   CHECK(ut::exit_status_of([] { ModelData m(ms("n_safetynet_conserve", -1)); }) == EXIT_FAILURE);
+   CHECK(ut::exit_status_of([] { ModelData m(ms("n_safetynet_conserve", 1)); }) == 0);
+   Integrator in;
+diff -ruN a/tests/unit/test_snc2.cpp b/tests/unit/test_snc2.cpp
+--- a/tests/unit/test_snc2.cpp	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/unit/test_snc2.cpp	2026-11-27 18:33:07.831034677 +0000
+@@ -0,0 +1,73 @@
++// n_safetynet_conserve 2 (default 0 = legacy) in the production copy (port of wt d9336b3b, WORK_NOTES_hg_t2 sec. 45):
++// L1 plus exact accumulation in the soil adapt(). The soil state y[] is float; an accepted step adds dt*f to each
++// pool in float, so a large pool drops every increment below half its float spacing while the small flux
++// accumulators keep it (K3P2 yr 197 Oct: -0.0817 g N, sec. 44). Level 2 sums the same float increments in double
++// (Integrator::acceptStep). Refs: Higham 2002, doi:10.1137/1.9780898718027 (ch. 4); Kahan 1965, doi:10.1145/363707.363723.
++#include "doctest.h"
++#include "test_helpers.h"
++#include <json/json.h>
++#include <cmath>
++
++namespace {
++// pool (index 0) receives f per unit time from an accumulator-tracked input (index 1 books the same flux); n steps
++void run(bool dacc, int n, float dt, float f, float p0, float &pool, float &acc) {
++  float st[2] = {p0, 0.0f}, d4[2], yp[2] = {f, f};
++  double yd[2] = {st[0], st[1]};
++  for (int k = 0; k < n; ++k) {
++    for (int i = 0; i < 2; ++i) d4[i] = st[i] + dt * yp[i];   // what rkf45 returns
++    Integrator::acceptStep(st, d4, yd, yp, dt, true, dacc, 2);
++  }
++  pool = st[0]; acc = st[1];
++}
++Json::Value msj(const char *k, int v) { Json::Value c; c["model_settings"][k] = v; return c; }
++}
++
++TEST_SUITE("snc2") {
++
++TEST_CASE("snc2: acceptStep legacy (level 0/1) copies the float RKF result unchanged (bit-identical)") {
++  float st[3] = {1.f, 2.f, 3.f}, d4[3] = {1.5f, 2.25f, -0.125f}, yp[3] = {9.f, 9.f, 9.f};
++  double yd[3] = {7., 7., 7.};
++  Integrator::acceptStep(st, d4, yd, yp, 0.5f, true, false, 3);
++  for (int i = 0; i < 3; ++i) { CHECK(st[i] == d4[i]); CHECK(yd[i] == 7.); }
++}
++
++TEST_CASE("snc2: float absorption of litter N into a layer ORGN (sec. 44 L2: ORGN 3.6, collapsed dt)") {
++  float pool, acc;
++  const int n = 133000; const float dt = 7.5e-6f, f = 0.0075f;      // dt*f ~ 5.6e-8 < half spacing of 3.6 (1.2e-7)
++  run(false, n, dt, f, 3.6f, pool, acc);
++  CHECK(pool == 3.6f);                                               // legacy: the layer never receives it
++  CHECK(acc == doctest::Approx(n * (double)dt * f).epsilon(1e-3));   // but the flux is booked
++}
++
++TEST_CASE("snc2: level 2 keeps the same increments (double sum); pool gains what the accumulator books") {
++  float pool, acc;
++  const int n = 133000; const float dt = 7.5e-6f, f = 0.0075f;
++  run(true, n, dt, f, 3.6f, pool, acc);
++  CHECK(acc == doctest::Approx(n * (double)dt * f).epsilon(1e-3));
++  CHECK(std::fabs(((double)pool - 3.6f) - (double)acc) < 3e-7);      // one float rounding of the pool
++  CHECK((double)pool == doctest::Approx(3.6f + n * (double)dt * f).epsilon(1e-7));
++}
++
++TEST_CASE("snc2: level 2 conserves a large pool draining to an accumulator (wt d9336b3b case)") {
++  float pool, acc; const int n = 100000; const float dt = std::ldexp(1.0f, -17), f = -0.01f;
++  run(false, n, dt, f, 1500.f, pool, acc); CHECK(pool == 1500.0f);
++  run(true, n, dt, f, 1500.f, pool, acc);
++  CHECK(std::fabs((double)pool - 1500.0 - acc) < 1.3e-4);
++}
++
++TEST_CASE("snc2: level 2, a step forced after a negative pool (stepok false) adds nothing") {
++  float st[2] = {1.f, 2.f}, d4[2] = {1.f, 2.f}, yp[2] = {100.f, -100.f};
++  double yd[2] = {1.0, 2.0};
++  Integrator::acceptStep(st, d4, yd, yp, 0.25f, false, true, 2);
++  CHECK(st[0] == 1.f); CHECK(st[1] == 2.f); CHECK(yd[0] == 1.0); CHECK(yd[1] == 2.0);
++}
++
++TEST_CASE("snc2: ModelData accepts 0/1/2 (default 0), rejects 3 and -1") {
++  ModelData md; CHECK(md.n_safetynet_conserve == 0);
++  for (int v = 0; v <= 2; ++v) { ModelData m(msj("n_safetynet_conserve", v)); CHECK(m.n_safetynet_conserve == v); }
++  CHECK(ut::exit_status_of([] { ModelData m(msj("n_safetynet_conserve", 3)); }) == EXIT_FAILURE);
++  CHECK(ut::exit_status_of([] { ModelData m(msj("n_safetynet_conserve", -1)); }) == EXIT_FAILURE);
++  CHECK(Integrator::n_safetynet_conserve == 0);
++}
++
++} // TEST_SUITE snc2

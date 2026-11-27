@@ -1,0 +1,15 @@
+Toolik-prod sp20 mode 0 level 0: binP29VL2D vs binP29CS2
+sites2/N2_T_CS2I0O/output vs sites2/N2_T_CS2I0N/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 0: binP29VL2D vs binP29CS2
+sites2/N2_T_CS2I3O/output vs sites2/N2_T_CS2I3N/output: files 21 vars 103 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+Hg S sp20 mode 0 (binNXVL2D vs section 42 N2_ngi0new_S)
+sites2/N2_cs2i0_S/output vs sites2/N2_ngi0new_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+Toolik-prod sp20 mode 0 level 1: binP29CS2 vs section 42 N2_T_NGI0new
+sites2/N2_T_CS2I0L1/output vs sites2/N2_T_NGI0new/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 1: binP29CS2 vs section 42 N2_T_NGI3new
+sites2/N2_T_CS2I3L1/output vs sites2/N2_T_NGI3new/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
