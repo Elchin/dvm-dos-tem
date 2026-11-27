@@ -4257,3 +4257,36 @@ Only new run dirs and restart copies were used. Nothing was deleted (moved aside
 
 ![fig90](figures_hg_t2/hg_t2_fig90_netmin_buriedbag.png)
 ![fig91](figures_hg_t2/hg_t2_fig91_sedge_cn_uptake.png)
+
+## §47 Where the CMT06 cnevena values came from (read-only, 0 core-h, docs only)
+
+Question: CMT06 `cnevena` = 59.88086806 56.42476956 54.41223337 28.22 47.39 43.05 66.09, while upstream master has 0.0 ("for eet/pet adjusting (0.0 for none)").
+
+**Commit that added them:** 842155d1 (842155d14e09b95eb347ccefc3c86cb8cb8b0d41), bmaglio <bmaglio@alaska.edu>, 2026-01-30 13:58 −0900. Message: "add parameters and cmt exceptions / Adding parameters for regional runs / copying bog and wet sedge calibration for other wetland classes for testing". Public: https://github.com/uaf-arctic-eco-modeling/dvm-dos-tem/commit/842155d14e09b95eb347ccefc3c86cb8cb8b0d41
+- `git log -S` across all refs and paths finds only this commit (plus our §46 notes). `git blame` puts lines 253 (CMT06), 768 (CMT55) and 1323 (CMT93) on 842155d1.
+- The commit replaced the whole CMT06 block. Before it, the parent had cnevena all 0.0. The same commit also changed cnevenbl for deciduous (33.557 → 50.73), among other rows.
+
+**Misaligned or deliberate?** The columns line up and the row sits in the correct cnevena slot. The values are exactly the C-allocation-weighted whole-plant target C:N, 1/Σ(cpart_i/cneven_i):
+- deciduous: 1/(0.318/50.73 + 0.635/66.44 + 0.047/53.71) = 59.88
+- sedge: 1/(0.187/50.14 + 0.813/58.1) = 56.42
+- grass: 54.41
+- forb/lichen/feather/sphagnum = leaf C:N
+
+So someone computed these numbers on purpose (a derived "whole-plant C:N" row), but they went into the field the code reads as the EET/PET slope (c2na in `adapt_c2n_ratio_with_co2`). That makes it a semantic mis-mapping, not a column shift. Its comment also lacks the UPDATED/IGNORE tags that the neighbouring calibrated rows carry. The commit says nothing about why. The same row was copied into CMT55 (Arctic Fen) and CMT93.
+
+**Where it went:** upstream/regional_wetland, regional_wetland_deepc and RTS carry it. upstream/master, upstream/develop, fork/master, 23322af0 and 29f26b5d `parameters/` have CMT06 cnevena = 0. The row reached our branches through the regional_wetland_deepc merges (be2ae7a1 / 24ca2b3b / daf3be2a), so 842155d1 is an ancestor of 5a55bb53. 5a55bb53 is the moss-snowcap base commit, and the cal-cmt06 kits record it as `repo_commit`.
+
+**X3:** inherited it. The j3 S0_base params already have it. The X3 fl0.03 CMT06 block (j4/runs/R0_X3_fl03_alive) is identical to the 842155d1 block once whitespace is normalised, so calibration never edited any CMT06 vegetation row. 126 of 127 cmt_bgcvegetation files under ~/cal-cmt06 carry it. The exception is m2d1/runs/T3_oldset, which has 0.
+
+**Run parameter sets with it:** Toolik-prod (sites2/NL_P01_S, N2_T_*), Hg (params_tc/ctl, N2_ngK3_S, all params_tc variants derived from ctl), and every j3/j4/j5 CMT06 calibration case. Production *code* 29f26b5d reads cnevena, but its repo parameters/ has 0. The Toolik-prod runs use the calibration params, so they are affected anyway.
+
+**Other nonzero cnevena values** (repo parameters/; these come from upstream and are older):
+- CMT07: 1×6
+- CMT20: 1×7
+- CMT57: 1.0 for PFT0–4
+- CMT74: PFT1 1.0
+- upstream/master only: CMT13 PFT1 0.25 (not in 29f26b5d or wt)
+
+These "1"/"0.25" values are small slopes, not C:N-sized.
+
+No parameters were changed and no runs were made.
