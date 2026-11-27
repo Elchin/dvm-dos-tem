@@ -1,0 +1,23 @@
+objdump -d function-level diff, new obj vs obj_pre37
+all other .o: .text identical (both trees)
+Integrator.o: only y2cstate_veg changed (+guard cmp $0x2 / jne / call labnFloorConserving, frame setup) + new inline nushare::labnFloorConserving
+3a4
+> sub    $0x20,%rsp
+5a7,17
+> mov    0x0(%rip),%rax        # J
+> mov    (%rax),%eax
+> cmp    $0x2,%eax
+> jne    J
+> mov    -0x20(%rbp),%rax
+> lea    0xc(%rax),%rdx
+> mov    -0x20(%rbp),%rax
+> add    $0x18,%rax
+> mov    %rdx,%rsi
+> mov    %rax,%rdi
+> callq  J
+85c97
+< pop    %rbp
+---
+> leaveq 
+87d98
+< nop

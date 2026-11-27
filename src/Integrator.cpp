@@ -22,6 +22,7 @@
 extern src::severity_logger< severity_level > glg;
 
 #include "../include/Integrator.h"
+#include "../include/NUptakeShare.h"   // NEXTRACT2 fix
 
 float Integrator::a1  =   0.115740741;
 float Integrator::a3  =   0.548927875;
@@ -748,6 +749,9 @@ NOTE:
   as a member of the Integrator? (this).
 */
 void Integrator::y2cstate_veg(float y[]) {
+  if (Vegetation_Bgc::n_uptake_shared_cap == 2) {   // NEXTRACT2 fix: floor before the copy (N conserving), see NUptakeShare.h
+    nushare::labnFloorConserving(y[I_LABN], y[I_STRN]);
+  }
   for (int i=0; i<NUM_PFT_PART; i++) {
     bd->m_vegs.c[i] = y[I_VEGC+i];
     bd->m_vegs.strn[i] = y[I_STRN+i] ;

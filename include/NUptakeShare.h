@@ -157,5 +157,17 @@ inline double debitUptake(const double cut, double &labn, double &lnup, double s
   return fl + fs;
 }
 
+// NEXTRACT2 fix (WORK_NOTES 37): legacy Integrator::y2cstate_veg copies structural N into the model state before
+// its labile-N floor (labn < 0 -> labn = 0.001, strn[0] += labn - 0.001) runs on the integration array, so the floor
+// creates 0.001 - labn of N. v2 drains labile N first (debitUptake), which makes the floor fire every few months
+// (Toolik: +3..7e-3 g N/m2/yr). With n_uptake_shared_cap 2 the same floor (same float arithmetic) is applied BEFORE
+// the copy, so the 0.001 - labn really comes out of strn[0]. Off and mode 1: legacy order (bit-identical).
+inline void labnFloorConserving(float &labn, float &strn0) {
+  if (labn < 0) {
+    strn0 += labn - 0.001;
+    labn = 0.001;
+  }
+}
+
 }  // namespace nushare
 #endif

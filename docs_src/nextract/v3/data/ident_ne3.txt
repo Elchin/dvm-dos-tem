@@ -1,0 +1,2 @@
+sites2/N2_T_ID3new/output vs sites2/N2_T_ID3old/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0

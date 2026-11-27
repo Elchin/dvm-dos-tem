@@ -1,0 +1,54 @@
+--- prod_wt/src/Cohort.cpp	2026-11-27 03:48:52.478460592 +0000
++++ prod_wt_diag/src/Cohort.cpp	2026-11-27 11:24:15.682315617 +0000
+@@ -989,6 +989,14 @@
+     }
+   }
+ 
++  auto nx2tot = [this]() { double s = bdall->m_sois.wdebrisn;
++    for (int il = 0; il < cd.m_soil.numsl; il++) { s += bdall->m_sois.orgn[il] + bdall->m_sois.avln[il]; }
++    for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) { s += bd[ip].m_vegs.labn + bd[ip].m_vegs.deadn; for (int i = 0; i < NUM_PFT_PART; i++) s += bd[ip].m_vegs.strn[i]; } }
++    return s; };
++  auto nx2veg = [this]() { double s = 0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) { s += bd[ip].m_vegs.labn + bd[ip].m_vegs.deadn; for (int i = 0; i < NUM_PFT_PART; i++) s += bd[ip].m_vegs.strn[i]; } } return s; };
++  const double nx2_v0 = nx2veg();
++  const double nx2_n0 = nx2tot(); double nx2_bnfveg = 0.0;
++  for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) nx2_bnfveg += vegbgc[ip].bnf_labn_in; }
+   // vegetation BGC module calling
+   for (int ip=0; ip<NUM_PFT; ip++) {
+     if (cd.m_veg.vegcov[ip]>0.) {
+@@ -1028,10 +1036,19 @@
+       const int ns = nushare::scaleLayers(NUM_PFT, nl, ex2, b2, cut2);
+       for (int ip = 0; ip < NUM_PFT; ip++) {
+         if (!(cd.m_veg.vegcov[ip] > 0.)) { continue; }
++        { static double dg_mis = 0, dg_cut = 0, dg_pool = 0, dg_flux = 0, dg_up = 0, dg_exb = 0; static long dg_n = 0;
++          double up0 = bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake, exb = 0.0;
++          for (int il = 0; il < cd.m_soil.numsl; il++) { exb += bd[ip].m_soi2v.nextract[il]; }
++          double p0 = bd[ip].m_vegs.labn; for (int i = 0; i < NUM_PFT_PART; i++) p0 += bd[ip].m_vegs.strn[i];
+         if (cut2[ip] > 0.0) {
+           for (int il = 0; il < nl; il++) { bd[ip].m_soi2v.nextract[il] = ex2[ip * nl + il]; }
+           vegbgc[ip].applyUptakeCut(cut2[ip]);
+         }
++          double p1 = bd[ip].m_vegs.labn; for (int i = 0; i < NUM_PFT_PART; i++) p1 += bd[ip].m_vegs.strn[i];
++          double up1 = bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake;
++          dg_mis += up0 - exb; dg_cut += cut2[ip]; dg_pool += p0 - p1; dg_flux += up0 - up1; dg_up += up0; dg_exb += exb; dg_n++;
++          if (currmind == 11 && ip == 0) std::cerr << "NX2DIAG n=" << dg_n << " up=" << dg_up << " exsum=" << dg_exb << " up_minus_ex=" << dg_mis << " cut=" << dg_cut << " pooldebit=" << dg_pool << " fluxdebit=" << dg_flux << " nl=" << nl << " numsl=" << cd.m_soil.numsl << std::endl;
++        }
+         for (int il = 0; il < nl; il++) { if (ex2[ip * nl + il] > 0.0) { e1 += ex2[ip * nl + il]; } }
+       }
+       ++Vegetation_Bgc::sc_months;
+@@ -1065,6 +1082,16 @@
+   soilbgc.clear_del_structs();
+   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
+   soilbgc.afterIntegration();
++  { static double cum = 0; static long nm = 0; nm++;
++    double ex = 0, amin = 1e9; for (int il = 0; il < cd.m_soil.numsl; il++) { ex += bdall->m_soi2v.nextract[il]; amin = std::min(amin, (double)bdall->m_sois.avln[il]); }
++    const double res = (nx2tot() - nx2_n0) - (bdall->m_a2soi.avlninput + bdall->m_a2soi.orgninput - bdall->m_soi2l.avlnlost - bdall->m_soi2l.orgnlost + nx2_bnfveg);
++    cum += res;
++    double upt = 0; for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) upt += bd[ip].m_soi2v.snuptakeall + bd[ip].m_soi2v.lnuptake; }
++    const double dv = nx2veg() - nx2_v0, ds = (nx2tot() - nx2_n0) - dv;
++    const double lit = bdall->m_v2soi.ltrfalnall + bdall->m_v2soi.mossdeathn + bdall->m_v2soi.d2wdebrisn;
++    if (std::fabs(res) > 1e-4) std::cerr << "NX2SPLIT m=" << nm << " dveg=" << dv << " upt=" << upt << " bnfv=" << nx2_bnfveg << " lit=" << lit << " vegres(dveg-upt-bnfv+lit)=" << dv - upt - nx2_bnfveg + lit << " dsoil=" << ds << " soilres(dsoil-in+lost+ex-lit)=" << ds - bdall->m_a2soi.avlninput - bdall->m_a2soi.orgninput + bdall->m_soi2l.avlnlost + bdall->m_soi2l.orgnlost + ex - lit << std::endl;
++    if (std::fabs(res) > 1e-9) std::cerr << "NX2SOIL m=" << nm << " mo=" << currmind << " res=" << res << " cum=" << cum << " ex=" << ex << " nscale=" << soilbgc.dg_nscale << " totdzavln=" << soilbgc.dg_totdzavln << " totnex=" << soilbgc.dg_totnextract << " netnmin_raw=" << soilbgc.dg_totnetnmin_raw << " avlnlost=" << bdall->m_soi2l.avlnlost << " orgnin=" << bdall->m_a2soi.orgninput << " avlnmin=" << amin << " numsl=" << cd.m_soil.numsl << std::endl;
++    if (currmind == 11) std::cerr << "NX2SOILY m=" << nm << " cum=" << cum << std::endl; }
+   if (soilbgc.bnfp.scheme > 0) {   // v5q BNF: remember this month's NPP and ET (transpiration + canopy evaporation)
+     for (int ip = 0; ip < NUM_PFT; ip++) {   // Phase 2: per-PFT annual NPP for the plant shares
+       if (cd.m_veg.vegcov[ip] > 0.) { soilbgc.bnfRecordPft(ip, bd[ip].m_a2v.nppall); }

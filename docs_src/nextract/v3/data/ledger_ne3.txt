@@ -1,0 +1,2 @@
+2026-11-27 04:10 UTC | PHASE NEXTRACT2 | diag: Toolik-prod v2 sp 20 yr with binP29SC2diag (uncommitted copy prod_wt_diag; veg-side N debit check) | NEXTRACT2 used 0.2064 / 0.25 | total 16.1953
+2026-11-27 11:41 UTC | PHASE NEXTRACT2 | section 37 fix runs (diag 20-yr x3 earlier; identity Toolik-prod 20 yr new vs pre-fix; Hg Toolik v3; Toolik-prod V3/V3G2 as budget allowed) | NEXTRACT2 used 0.2489 / 0.25 | total 16.2378

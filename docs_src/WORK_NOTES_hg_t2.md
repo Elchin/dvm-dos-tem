@@ -3374,3 +3374,103 @@ After step 1, v2 + G2 is a candidate for an HPC/TVC adoption decision. v1 (mode 
 - Core-h: 0.2064 of 0.25 (stage 1, off identities: 0.0680; stage 2, 13 on-arms: 0.1378; diagnostic: 0.0006).
   Ledger total 16.1953. Builds were -j2. At most 4 processes ran at once. Every run used new restart copies, and
   nothing was deleted.
+
+## 37. NEXTRACT2 fix: the Toolik N gain was a vegetation-side labile-N floor in Integrator::y2cstate_veg, not the soil limiter; fixed in mode 2 only, off path unchanged; Toolik N closure back to base level, 2026-11-27
+
+Approved by Elchin (about 6:20 AM ET): find and fix the Toolik N gain left open in §36 and rerun only the Toolik
+arms. Local only, inside the remaining NEXTRACT2 budget (cap 0.25 core-h). Nothing was adopted.
+
+**Diagnosis (3 diagnostic Toolik-prod runs of 20 yr each, uncommitted copy ~/tem-dev/nextract/prod_wt_diag).**
+- The suspect from §36, the inorganic-N limiter in Soil_Bgc::deltan, is **not** the cause:
+  - In the months with a gain, the netnmin rescale factor is 1, so the limiter never fires there.
+  - A monthly whole-system N budget split into a vegetation part and a soil part (NX2SPLIT) gives a soil
+    residual of about 1e-5 g N m⁻² per month (float noise). The vegetation residual is 0.001-0.005 g N m⁻² in the
+    flagged months, mostly September and October, and takes round values (0.000999996, 0.00199999, …).
+  - Over 20 years the cumulative residual is +0.0879 g N m⁻² in v2 and −7.9e-5 with the switch off.
+- **Root cause.** Integrator::y2cstate_veg copies `strn[i] = y[I_STRN+i]` first and only then applies the
+  legacy labile-N floor `if (y[I_LABN] < 0) { y[I_STRN] += y[I_LABN] − 0.001; y[I_LABN] = 0.001; }`.
+  Because the copy has already happened, the structural-N debit is lost, and every time the floor fires it
+  creates 0.001 − labn g N m⁻².
+  - Under v2, `debitUptake` drains labile N first (§36), so labile N is often near zero.
+  - The next month's integration can then drive labn negative, the floor fires, and N is created.
+  - §36's vegetation check missed this. It compared the pool debit against the cut in the same month, while the
+    floor acts inside the following month's integrator step.
+- The same ordering bug exists in the legacy (off) path. It fires rarely there, because labile N is seldom
+  negative. It was deliberately left untouched (see the recommendation).
+
+**Fix (mode 2 only).**
+- New `nushare::labnFloorConserving(labn, strn0)` in NUptakeShare.h. It is the same floor with the same float
+  arithmetic.
+- At the start of y2cstate_veg, under `if (Vegetation_Bgc::n_uptake_shared_cap == 2)`, it is applied *before*
+  the copy. The later legacy floor then sees labn ≥ 0 and does nothing.
+- Off and mode 1 keep the legacy order.
+- Diff: NUptakeShare.h +12, Integrator.cpp +4, tests +26.
+- Tests: 3 new doctest cases (21 NX cases, 676,795 assertions, all passing in both trees):
+  - no-op for labn ≥ 0;
+  - bitwise the same result as the legacy floor, with total N conserved;
+  - 1,000 random cases showing that the legacy order creates 0.001 − labn while the new order conserves N.
+- The full suites still give only the pre-existing 8 (Hg) and 6 (production) failing assertions.
+
+**The off path is provably unchanged** (data/offproof_ident_ne3.txt):
+- Source: the only change is the added mode-2 branch. The legacy statements are untouched, and the new
+  static-int test defaults to 0.
+- Object code, `objdump -d` of every object against the pre-fix objects (obj_pre37), in both trees:
+  - all objects except Integrator.o have identical .text;
+  - in Integrator.o only y2cstate_veg differs: a stack-frame adjustment, then `cmp $0x2` / `jne` around the
+    call, and leaveq in the epilogue. The new inline nushare::labnFloorConserving was added.
+  - The legacy instruction sequence that follows is identical.
+- Empirical check: Toolik-prod off run (diag 1, negpool 1, 20 yr), new binP29SC3 (md5 239cc93b) against the
+  pre-fix binP29SC2 (26dd35c3), every variable in 21 files: **IDENTICAL**.
+- The §36 off identities therefore carry over to the Hg binary binNXSC3 (3e88a295). No further Hg off run was
+  spent.
+
+**Results** (new restart copies: Toolik-prod sp200; Hg Toolik sp200 → tr 1946-75. v3 = v2 + fix):
+
+| | base | v2 (§36) | v3 | v3 + G2 |
+|---|---|---|---|---|
+| Toolik-prod N residual mean (max abs) | −8.1e-6 (9.6e-5) | +6.95e-3 (1.5e-2) | **−1.8e-6 (5.2e-5)** | +1.1e-6 (1.1e-3, one year) |
+| Toolik-prod NPP / GPP | 69.8 / 141.1 | 43.3 / 98.0 | 40.0 (−43%) / 97.2 (−31%) | 38.4 / 93.4 |
+| Toolik-prod uptake / AVLN / VEGN end | 0.592 / 0.406 / 1.79 | 0.174 / 0.600 / 0.379 | 0.177 (−70%) / 0.610 (+50%) / 0.400 (−78%) | 0.174 / 0.608 / 0.446 |
+| Toolik-prod NETNMIN / ORGN end | 0.172 / 2529 | 0.097 / 2492 | 0.102 / 2490 | 0.099 / 2491 |
+| Toolik-prod give-ups/yr, SN share | 1.10, 24.4% | 0, 0 | 0.035, 0.1% | 0 (4 retries) |
+| Hg Toolik tr N residual mean | +1.6e-6 | +3.30e-3 | **−9.4e-6** | not run (cap) |
+| Hg NPP / GPP last10 | 39.06 / 80.04 | 26.02 / 53.99 | 27.91 (−29%) / 59.63 (−26%) | |
+| Hg uptake vasc / nonvasc | 0.1255 / 0.2089 | 0.0111 / 0.0727 | 0.0207 / 0.0764 | |
+| Hg AVLN / VEGC / NETNMIN | 0.092 / 49.3 / 0.028 | 0.068 / 35.0 / 0.019 | 0.062 / 40.4 / 0.028 | |
+| Hg N drift sp200 (%/century) / restart − yearly | +0.348 / 0.0 | +0.094 / −10.33 | +0.319 / 0.0 | |
+| Hg give-up events sp+tr | 791 | 0 | 0 | |
+
+- **N closure is back to base level** in both Toolik models (fig 74). In Toolik-prod v3 the residual is
+  positive in 45% of years (v2: 99%), with a median |residual| of 1.4e-5.
+- The fix removes the N that v2 was creating, so most of the v2 numbers barely move:
+  - Toolik-prod NPP: −43% vs base, against −38% in v2.
+  - Hg NPP: −29% vs base, against −33% in v2. Vascular uptake recovers slightly.
+  - The Toolik N limitation from §36 stands (fig 75).
+- **Hg restart check.** It now passes: restart − yearly is 0.0 (v2: −10.33) and the restart_N_check gate passes.
+  So the v2 restart mismatch was most likely caused by the same floor bug, not by the layer-drop bug as §36
+  assumed. This is inferred from the result; the restart code was not traced.
+- **Open notes:**
+  - Hg v3 reports an LAI of 0.76 against 0.36 in base, even though VEGC is lower. This needs a look before
+    any Toolik use.
+  - Toolik-prod v3 + G2 has one year (year 86) at +1.13e-3. It coincides with the G2 retry path (4 retries),
+    not with the floor. The mean is still 1.1e-6.
+  - The Hg v3 + G2 arm was not run because of the cap. G2 was inert in every earlier Toolik arm (v2 = v2 + G2).
+
+**Recommendation.**
+- Keep the fix as part of n_uptake_shared_cap = 2. With it, v2 closes N at base level at all sites, which
+  removes the §36 blocker.
+- v2 (+fix) is now a candidate for an HPC/TVC adoption decision. The HPC/TVC numbers of §36 should hold,
+  because their closure was already at base level. A cheap confirmation rerun is advisable before adoption.
+- Separately, as its own default-off switch with its own identity runs: fix the same floor ordering bug in the
+  legacy path. It is small but non-conserving.
+- Look at the G2 retry residual and the Hg LAI before any Toolik use.
+- Toolik NPP stays a calibration question (§36).
+
+- Figures: hg_t2_fig74 (N closure, log scale: Toolik-prod yearly |residual| for base / v2 / v3 / v3+G2; Hg
+  mean), hg_t2_fig75 (change vs base, v2 and v3, Toolik-prod and Hg).
+- Scripts: docs_src/nextract/v3/src (apply_sc3.py, test_add3.cpp, runNE3.sh, an_ne3.py, plots_ne3.py,
+  nx2diag_cohort.patch for the diagnostic). Data: docs_src/nextract/v3/data. The production-copy patch is
+  data/prod_29f26b5d_sc_v3.patch.
+- Core-h: NEXTRACT2 used 0.2489 of 0.25 (this section: 0.0425, of which the diagnostics took 0.0016 and the fix
+  runs 0.0409). Ledger total 16.2378. Builds were -j2, at most 2 processes ran at once, every run used new
+  restart copies, and nothing was deleted.
