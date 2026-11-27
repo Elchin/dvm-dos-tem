@@ -4142,3 +4142,118 @@ Only new run dirs and restart copies were used. Nothing was deleted (moved aside
 **Files:** `docs_src/nextract/conserve2/{ns_build,data}`; figure `figures_hg_t2/hg_t2_fig89_conserve2_k3p2.png`: (a) annual N residual, (b) monthly soil residual vs evaluations, (c) approximate C residual.
 
 ![fig89](figures_hg_t2/hg_t2_fig89_conserve2_k3p2.png)
+
+## 46. Pre-Stage-B checks (read-only, 0 core-h): (1) the buried-bag target is annual net N mineralisation over August to August from O-horizon bags; the depth is not stated in any public source. With the model computed the same way, the gap is at least 4× at Toolik-prod (4.8× for the organic horizon, 7.5× for the top 10 cm) and 9–10× at Hg. The model has no winter net mineralisation, which is when the obs says most of it happens. (2) Sedge N uptake is limited by supply, but the model's sedge demand C:N is not the target C:N: `cnevena` (56.4) holds the target whole-plant C:N, while the code uses it as an EET/PET slope, so the effective demand C:N is about 90–130. At Hg, sedge leaf N is 3.5× the target and root N 0.5×. No runs, no restarts read, 2026-11-27
+
+**Request (Elchin, 3:14 PM ET, widget answer):** "Do the read-only pre-Stage-B checks: confirm the model net-mineralisation diagnostic matches Giblin's buried-bag definition and depth, and check sedge allocation and tissue C:N against the VegStructuralNitrogen targets, 0 core-h, local only".
+
+### 46.1 The obs target
+
+- **Where 0.42–0.43 comes from** (cited in our NORG design, §42): Shaver et al. 2014, *Terrestrial ecosystems at Toolik Lake, Alaska*, in Hobbie & Kling (eds.) *Alaska's Changing Arctic*, Table 5.2, p. 107. Public copy: https://research.fs.usda.gov/treesearch/62929 (PDF https://research.fs.usda.gov/download/treesearch/62929.pdf). Excerpt: `prestageb/data/shaver2014_table5_2_excerpt.txt`.
+- **Table 5.2:** "Annual net N mineralization rates (g N m⁻² y⁻¹) using buried bags (Giblin et al. 1991; J. Laundre, unpublished data). In this case the year runs from early August to early August; values are means among years."
+  - Sag River wet sedge: 0.43 (NH₄ 0.41 + NO₃ 0.02), 1985–1989, the Giblin et al. 1991 toposequence.
+  - LTER acidic tussock: 0.42, 1990–2006, the LTER series.
+  - Others: nonacidic tussock 0.03, Sag River tussock 0.18, heath 0.67, Equisetum 0.08, shrub/lupine 0.12, riparian shrub 0.40.
+- **Definition (Shaver 2014, p. 107):** net mineralisation is taken as "the remainder of the gross N mineralization after microbial N uptake". The text adds: "Typically during the growing season, net N immobilization occurs, with net N mineralization occurring only during the winter", and net mineralisation covers only about one-third of plant uptake.
+- **Method and depth:**
+  - Giblin et al. 1991 (Ecol. Monogr. 61:415–435, doi:10.2307/2937049) is closed access (Wiley/JSTOR; OpenAlex lists no open-access copy). The public abstract only says "Annual rates of net N mineralization were assayed using a buried bag method".
+  - The Arctic LTER buried-bag data package (EDI knb-lter-arc.1428.9, doi:10.6073/pasta/79e01a508bb9021e265eec2a8201b2f9) says bags are "deployed every August since 1990". Its full metadata needs a login (PASTA returned 403 for public access), so I skipped it.
+  - A Toolik buried-bag study from the same group (UAF thesis, hdl:11122/9329) describes 6.5 cm cores of the O2 (organic) horizon, bagged and incubated in that horizon, with net mineralisation = the increase in KCl-extractable NH₄ + NO₃.
+  - **The depth in cm is not stated in any public source I could reach, so I did not assume one.** The model is reported for the organic horizon and for several top-of-profile depths.
+- **Units:** g N m⁻² yr⁻¹, the same as model NETNMIN. **Season:** annual (August to August), not growing season only. **No plant uptake:** the bag excludes roots.
+
+### 46.2 What the model's net mineralisation is
+
+- `Soil_Bgc::deltan` (prod_wt `src/Soil_Bgc.cpp` 896–930) and `getNetmin` (1454–1475):
+  - per layer, netnmin = (ORGN/C − micbnup·nimmob·decay)·RH, times (N/C)·nmincnsoil when ≥ 0 (or the inverse when < 0);
+  - nimmob = f(AVLN, knmoist, liquid water), from `getNimmob` (1437);
+  - so it is gross mineralisation of the decomposed SOM minus microbial immobilisation, without plant uptake. That is the buried-bag definition.
+- **It is exactly 0 in any layer with ts ≤ 0** (the `soilts > 0` gate). `thawfrac_decomp` is off in every run here, so the model has no winter net mineralisation.
+- It covers every layer with C (organic and mineral; the moss layer has ORGN 0). With `n_rootless_fix=2` all of it reaches AVLN. It is rescaled when `avlnlost < 0` (lines 968–990).
+- **Output:** NETNMIN = `y_soi2soi.netnminsum`, the sum over layers of the integrated monthly `y[I_L_NMIN+il]` (`Integrator.cpp:833`; `BgcData.cpp` 305, 327; `Runner.cpp` 3607), written as a yearly column total. **No run has per-layer NETNMIN output.**
+- **Per-layer reconstruction** (Toolik-prod detail years only, from the §44/§45 NSBL lines): netnmin_l = ΔAVLN_l + mineral root extraction_l, and the column adds NLOST − NINPUT. It reproduces the CS2_K3P2 NETNMIN output exactly (0.0944 and 0.0605 for output years 195 and 196). For VL2 (level 1) it is within 0.002, the float-absorption effect from §44.
+
+### 46.3 Comparable model numbers
+
+| run (last 50 yr, column, calendar year) | NETNMIN | NIMMOB | RHSOM | 0.43 / model |
+|---|---|---|---|---|
+| Toolik-prod base (mode 0) | 0.202 | 0.207 | 88.1 | 2.1× |
+| Toolik-prod mode 3 | 0.120 | 0.229 | 67.0 | 3.6× |
+| Toolik-prod NORG R | 0.134 | 0.309 | 106.4 | 3.2× |
+| Toolik-prod K3P2 (L1, §42) | 0.101 | 0.310 | 142.8 | 4.3× |
+| Toolik-prod CS2_K3P2 (L2, §45) | 0.101 | 0.318 | 142.4 | 4.2× |
+| Hg NORG R / Rf / K3 (sp200) | 0.046 / 0.046 / 0.043 | 0.17 | 129–134 | 9.3–10.1× |
+
+**Bag-year (August of yr 195 to July of yr 196) in CS2_K3P2, by depth** (organic horizon 33.6 cm under a 1 cm moss layer; VL2 within 0.002):
+
+| model quantity | g N m⁻² | 0.43 / model |
+|---|---|---|
+| whole column | 0.086 | 5.0× |
+| organic horizon (shallow 0.062 + deep 0.028) | 0.090 | 4.8× |
+| 0–5 / 0–10 / 0–15 / 0–20 cm below the moss | 0.053 / 0.057 / 0.063 / 0.070 | 8.2× / 7.5× / 6.9× / 6.1× |
+| mineral layers | −0.004 | – |
+| June–August / September–May | 0.046 / 0.040 (all in September–October; November–May is 0, apart from 3e-4 in January) | – |
+
+- The bag year is one year. The column NETNMIN swings between 0.06 and 0.15 from year to year (50-year mean 0.10), so the depth split is indicative.
+- Per-layer numbers are not available for Hg (no layer output, no detail lines).
+
+**Conclusion, check 1:**
+- The model diagnostic matches the bag definition (gross minus immobilisation, no plant uptake, annual, g N m⁻² yr⁻¹).
+- The depth can't be confirmed from public sources. At any plausible depth (organic horizon or 0–20 cm) the Toolik-prod model gives 0.05–0.09, so the gap is at least 4× and probably 5–8×. At Hg it is about 9–10×.
+- **Season is a structural mismatch, not a bookkeeping one:** the obs gets most of its net mineralisation in winter, and the model gate gives none. Stage B should either compare like with like or turn on a frozen-soil net-mineralisation option (`thawfrac_decomp` only covers partly thawed layers). Not built; that is a design question.
+
+### 46.4 Sedge (and other vascular) N: demand vs supply
+
+**Targets (pyddt `calibration_targets.py`, "wet sedge tundra", CMT06) and the parameters (identical CMT06 values in the Toolik-prod and Hg parameter sets, apart from fnloss 0.01 / 0.03):**
+- Sedge targets: leaf C 37.1, root C 161.28, leaf N 0.740, root N 2.776 (C:N 50.1 / 58.1); NPP 98.9; INNPP 187.0; INGPP 197.9; Nuptake 1.758.
+- The parameters are consistent with these targets: `cpartl` / `cpartr` 0.187 / 0.813 = 37.1 / (37.1 + 161.28); `cnevenbl` / `cnevenbr` 50.14 / 58.1; and target NPP × Σ(cpart/cnevenb) = 1.753 ≈ the Nuptake target.
+
+**But the demand C:N the model actually uses is not cnevenb:**
+- `Vegetation_Bgc::adapt_c2n_ratio_with_co2` (`Vegetation_Bgc.cpp` 1153–1171, called every December from `Cohort.cpp` 1066/1144) sets c2neven = (c2nb + c2na·EET/PET)·(1 + 0.000519·(CO2 − 0)). Here c2na = `cnevena`, which the parameter file describes as "for eet/pet adjusting (0.0 for none)", and dc2n is hard-coded at line 135 with initco2 passed as 0.
+- The CMT06 `cnevena` values (59.88, 56.42, 54.41, …) are exactly the NPP-weighted target whole-plant C:N of each PFT. So they look like whole-plant C:N values entered in a slope slot.
+- For sedge, at EET/PET 0.4–1.0 and CO2 280–300, c2neven is 83–123 for leaf and 92–132 for root (effective 90–130 vs the target 56). Demand per g of NPP is therefore about 0.45–0.6 of what the target assumes, and the uptake needed for the target NPP is 0.76–1.09, not 1.758 (fig91c).
+- EET/PET is not in the outputs, so the exact value is a range. This is a parameter or definition question for Elchin; nothing was changed.
+
+**Uptake (ST + LAB; the organic part is inside ST + LAB), last 50 years:**
+
+| run | Decid | Sedges (organic) | Grasses | Forbs |
+|---|---|---|---|---|
+| target | 0.041 | 1.758 | 0.382 | 0.089 |
+| Toolik-prod NORG R | 0.064 | 0.453 (0.435) | 0.150 | 0.146 |
+| Toolik-prod K3P2 / CS2_K3P2 | 0.069 | 0.613 / 0.611 (0.60) | 0.171 | 0.151 |
+| Hg NORG R | 0.067 | 0.513 (0.504) | 0.171 | 0.143 |
+| Hg NORG K3 | 0.074 | 0.525 (0.516) | 0.176 | 0.147 |
+
+- Toolik-prod base and mode 3 have no per-PFT uptake output.
+
+**Hg sedge (the only runs with per-PFT INNPP/INGPP/GPP and per-compartment structural N; last 50 years, NORG R):**
+- INGPP 187 (target 198), but INNPP is only 85 (target 187). The no-N-limit carbon side is already at 45% of the target because maintenance respiration takes INGPP − INNPP = 102 vs a target of 11.
+- NPP = INNPP − (INGPP − GPP)/(1 + frg) = 47 (target 98.9). The N reduction NPP/INNPP is 0.56: N limits sedge in about 1.1–1.3 peak months a year, which carry 52–63% of its annual INNPP.
+- INNUPTAKE (pre-scaling potential) is 1.02 vs actual uptake 0.51, so the mode-3 shared AVLN budget and the organic cap set the uptake. **Sedge is supply-limited.**
+- Structural N: leaf 2.57 vs 0.74 target (3.5×), root 1.40 vs 2.776 (0.5×); total 3.97 vs 3.52.
+- Leaf C ≈ yearly LAI / SLA = 0.584 / 0.0072 ≈ 81 (target 37.1), so leaf C:N ≈ 32 vs 50. This assumes LAI = SLA·leaf C (`Vegetation.cpp:244`) and that the yearly LAI output represents the leaf C; that is approximate.
+- Root C is not in any output, so root C:N and the actual C allocation fractions can't be read without the restart files (not opened, per the rules) or an output-spec addition in a future approved run.
+- Toolik-prod has no per-compartment or per-PFT C outputs at all.
+
+**Conclusion, check 2:**
+- The low sedge uptake (Toolik-prod 0.45–0.61, Hg 0.51–0.53, vs 1.76) is supply-limited in the model: the N reduction is 0.56 and INNUPTAKE is twice the uptake.
+- The 1.76 target itself assumes tissue C:N 50/58 and NPP 99, while the model uses a demand C:N of about 90–130 (the `cnevena` slot) and reaches a no-N-limit NPP of only 85. Even with N unlimited, the model sedge would take up only about 0.7–0.95.
+- The model's N allocation doesn't follow the targets either: leaf N is too high and root N too low.
+- So the sedge gap is three things, not one:
+  - a supply limit (net mineralisation 4–10× low; organic N carries 97%);
+  - a carbon-side shortfall (sedge Ra / INNPP);
+  - a demand-C:N parameter mismatch (`cnevena`).
+- Fixing supply alone would not bring sedge to 1.76.
+
+### 46.5 Deviations and limits
+- No model runs, no restart files read, 0 core-h. Analysis of existing §42/§44/§45 outputs only (`prestageb/ns_build/an46.py`).
+- The obs depth is unconfirmed: Giblin 1991 is closed access and the EDI metadata needs a login, so I did not assume a depth.
+- The per-layer split covers one bag year of Toolik-prod K3P2 only; there is none for Hg.
+- Sedge compartment C:N is approximate (leaf only, from LAI/SLA); root C and Toolik-prod compartments are unavailable.
+- EET/PET is not in the outputs, so c2neven is given as a range.
+- Base and mode-3 Toolik-prod runs have no per-PFT outputs.
+
+**Files:** `docs_src/nextract/prestageb/{ns_build,data}`; figures `figures_hg_t2/hg_t2_fig90_netmin_buriedbag.png` and `hg_t2_fig91_sedge_cn_uptake.png`.
+
+![fig90](figures_hg_t2/hg_t2_fig90_netmin_buriedbag.png)
+![fig91](figures_hg_t2/hg_t2_fig91_sedge_cn_uptake.png)

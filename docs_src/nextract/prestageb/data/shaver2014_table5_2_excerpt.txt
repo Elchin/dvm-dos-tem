@@ -1,0 +1,25 @@
+                Table 5.2 Annual net N mineralization rates (g N m–2 y–1) using buried bags (Giblin
+                et al. 1991; J. Laundre, unpublished data). In this case the year runs from early
+                August to early August; values are means among years
+                                             NH4         NO3        Total N            Years
+                LTER acidic tussock          0.40        0.02        0.42            1990–2006
+                LTER nonacidic tussock       0.03        0.00        0.03            1998–2006
+                Sag river tussock            0.15        0.03        0.18            1987–2005
+                Sag river riparian shrub     0.16        0.23        0.40            1985–1989
+                Sag river wet sedge          0.41        0.02        0.43            1985–1989
+                Sag river equisetum          0.06        0.01        0.08            1985–1989
+                Sag river shrub/lupine       0.08        0.04        0.12            1985–1989
+                Sag river heath              0.64        0.04        0.67            1985–1989
+
+
+
+
+                   Net N mineralization rates have been estimated in several studies near Toolik
+                Lake, under the assumption that the inorganic N supply to plants is essen-
+                tially the remainder of the gross N mineralization after microbial N uptake
+                (Table 5.2). Net N mineralization, however, is insufficient to account for total
+                plant N uptake, usually amounting to only about one-third of the amount needed.
+                Typically during the growing season, net N immobilization occurs, with net N
+                mineralization occurring only during the winter. Thus, by this measure, plants
+                appear to compete directly with microbes for uptake of N produced by gross
+                mineralization processes, in which case net mineralization underestimates the
