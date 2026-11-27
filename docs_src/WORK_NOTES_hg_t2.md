@@ -4587,7 +4587,7 @@ Every variable compared bitwise (`ident_ne.py` plus an50); run_status runtime is
 - With y+m both set, only monthly files were written. Yearly per-part values are derived as December states and 12-month sums. The A-vs-CNV_B bitwise check validates this.
 - Demand C:N comes from the §48 restart, not from the killed runs (equal by construction with cnevena 0).
 - No wt run identity (budget). wt is covered only by its build and unit tests.
-- An accidental binary copy (`src/vegrmn/.prod_dvmdostem_pre50_md5`, identical to binP29CS2) was moved aside to `src/vegrmn/_aside/`, not deleted.
+- An accidental binary copy (identical to binP29CS2) was moved aside to `hg_t2/src/vegrmn/_aside/prod_dvmdostem_pre50_dup`, not deleted.
 - prod_wt `obj` was copied to `obj_pre50` before the build, and the same in wt (untracked).
 
 **Proposal (not done):** finish the pair with a full 200-year run when budget allows, with monthly output limited to sedge-relevant variables or yearly-only per-part outputs (about 0.015 core-h). Then look at sphagnum uptake.
