@@ -1,0 +1,20 @@
+climate /home/ejafarov/cal-cmt06/j4/inputs/toolik06/historic-climate.nc
+tair    -24.1  -25.5  -24.3  -15.1   -1.1    8.1   10.6    8.9   -1.7  -14.1  -18.4  -26.5
+sedge leaf rm frac/month (GPP=0 months; kr=0.511)  0.008  0.005  0.008  0.067  0.000  0.000  0.000  0.000  0.000  0.080  0.034  0.004
+upper bound (all months)                         0.008  0.005  0.008  0.067  0.100  0.100  0.100  0.100  0.100  0.080  0.034  0.004
+Decid   A leafCN   164.2 dem  157.9 obs  1.04 pred [0.89,0.99] cfall 0.3147 kr 0.016 L 0.99 W [0.01,0.12] Nin 0.054 gross 8.5 net 11.3 litC 8.8 Wimpl -2.8 | root CN 1.0 dem 161.4 obs 0.01 cfall 0.0732 kr 0.0023 W 0.001 L 0.60 Nin 0.000 net 0.0 litC 0.0
+Decid   B leafCN    58.4 dem   58.7 obs  0.99 pred [0.89,0.99] cfall 0.3147 kr 0.016 L 0.99 W [0.01,0.12] Nin 0.146 gross 8.6 net 10.6 litC 8.5 Wimpl -2.1 | root CN 1.0 dem 62.2 obs 0.02 cfall 0.0732 kr 0.0023 W 0.001 L 0.60 Nin 0.000 net 0.0 litC 0.0
+Sedge   A leafCN    32.3 dem  151.5 obs  0.21 pred [0.17,0.36] cfall 0.0093 kr 0.511 L 0.11 W [0.19,0.52] Nin 0.269 gross 40.7 net 7.6 litC 8.7 Wimpl 33.1 | root CN 161.1 dem 160.7 obs 1.00 cfall 0.0142 kr 0.0119 W 0.005 L 0.16 Nin 0.347 net 60.3 litC 55.9
+Sedge   B leafCN    12.7 dem   58.0 obs  0.22 pred [0.17,0.36] cfall 0.0093 kr 0.511 L 0.11 W [0.19,0.52] Nin 0.739 gross 42.9 net 9.3 litC 9.4 Wimpl 33.6 | root CN 64.7 dem 67.3 obs 0.96 cfall 0.0142 kr 0.0120 W 0.005 L 0.16 Nin 0.573 net 39.4 litC 37.1
+Grass   A leafCN   149.3 dem  148.1 obs  1.01 pred [0.70,0.95] cfall 0.4591 kr 0.119 L 1.00 W [0.05,0.44] Nin 0.031 gross 4.5 net 8.3 litC 4.6 Wimpl -3.8 | root CN 130.4 dem 157.4 obs 0.83 cfall 0.1348 kr 0.7626 W 0.259 L 0.82 Nin 0.117 net 16.0 litC 15.2
+Grass   B leafCN    55.9 dem   57.9 obs  0.97 pred [0.70,0.95] cfall 0.4591 kr 0.119 L 1.00 W [0.05,0.44] Nin 0.066 gross 3.8 net 7.2 litC 3.7 Wimpl -3.4 | root CN 53.4 dem 67.3 obs 0.79 cfall 0.1348 kr 0.7625 W 0.259 L 0.82 Nin 0.299 net 16.6 litC 15.9
+Forb    A leafCN    82.8 dem   79.4 obs  1.04 pred [0.98,1.00] cfall 0.7892 kr 0.002 L 1.00 W [0.00,0.02] Nin 0.022 gross 1.8 net 8.8 litC 1.9 Wimpl -7.0 | root CN 82.5 dem 79.4 obs 1.04 cfall 0.4417 kr 0.0110 W 0.004 L 1.00 Nin 0.075 net 11.9 litC 6.2
+Forb    B leafCN    32.6 dem   32.7 obs  1.00 pred [0.98,1.00] cfall 0.7892 kr 0.002 L 1.00 W [0.00,0.02] Nin 0.059 gross 1.9 net 8.9 litC 1.9 Wimpl -7.0 | root CN 32.5 dem 32.7 obs 1.00 cfall 0.4417 kr 0.0110 W 0.004 L 1.00 Nin 0.181 net 10.6 litC 5.9
+Lichen  A leafCN   116.3 dem  133.4 obs  0.87 pred [0.63,0.79] cfall 0.2028 kr 0.675 L 0.93 W [0.24,0.55] Nin 0.028 gross 3.7 net 4.0 litC 3.2 Wimpl -0.3
+Lichen  B leafCN    46.4 dem   54.9 obs  0.85 pred [0.63,0.79] cfall 0.2028 kr 0.675 L 0.93 W [0.24,0.55] Nin 0.069 gross 3.8 net 4.0 litC 3.2 Wimpl -0.2
+Feather A leafCN    80.2 dem  121.2 obs  0.66 pred [0.43,0.72] cfall 0.0392 kr 0.389 L 0.38 W [0.15,0.50] Nin 0.074 gross 8.9 net 6.0 litC 5.9 Wimpl 2.9
+Feather B leafCN    33.3 dem   49.8 obs  0.67 pred [0.43,0.72] cfall 0.0392 kr 0.389 L 0.38 W [0.15,0.50] Nin 0.177 gross 8.8 net 6.0 litC 5.9 Wimpl 2.8
+Sphag   A leafCN   209.7 dem  186.0 obs  1.13 pred [0.54,0.71] cfall 0.0854 kr 0.851 L 0.66 W [0.27,0.57] Nin 0.039 gross 7.3 net 8.2 litC 8.2 Wimpl -0.9
+Sphag   B leafCN    91.7 dem   76.5 obs  1.20 pred [0.54,0.71] cfall 0.0854 kr 0.851 L 0.66 W [0.27,0.57] Nin 0.075 gross 5.7 net 6.8 litC 6.9 Wimpl -1.1
+labn A [0.0069, 0.1776, 0.0264, 0.0595, 0.004, 0.0335, 0.0]
+labn B [0.0192, 0.0138, 0.0634, 0.12, 0.0098, 0.0817, 0.0001]

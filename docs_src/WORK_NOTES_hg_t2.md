@@ -4381,3 +4381,99 @@ No parameters were changed and no runs were made.
 
 ![fig92](figures_hg_t2/hg_t2_fig92_cnevena_sedge_cn_uptake.png)
 ![fig93](figures_hg_t2/hg_t2_fig93_cnevena_npp_netmin.png)
+
+## §49 Why sedge leaf N overshoots (read-only, 0 core-h, no runs): winter maintenance respiration takes C out of the leaf but leaves its N behind, combined with a calibrated sedge leaf turnover of only 11%/yr. Diagnostic only, 2026-11-27
+
+**Request (Elchin, 4:13 PM ET, widget answer):** "Diagnose why sedge leaf N overshoots (leaf C:N 12.7) while root follows demand C:N with cnevena 0, read the allocation/N-partition code and existing B outputs, read-only, 0 core-h, local only".
+
+**Code path** (prod_wt `src/Vegetation_Bgc.cpp`; legacy code, also in 29f26b5d and upstream, last touched by 9ed93a85 Tobey Carman 2023-01-23, a line-ending normalisation):
+
+1. **N allocation is demand-proportional and not leaf-preferential.**
+   - `deltanfeed` gives each part a requirement `nrequire[i] = innpp[i]/c2neven[i]` (lines ~700/~271 of the excerpt), counted only when innpp > 0.
+   - Under N limitation, each part gets `nmobil[i]` and `snuptake[i]` in proportion to `nrequire[i]/nrequireall` (~751–755).
+   - With no limitation, each part gets `npp[i]/c2neven[i] − nmobil[i]` (~801).
+   - So N enters each part at the demand C:N of its *positive* (gross) growth.
+2. **Winter maintenance respiration removes C only.**
+   - When `rm_wholePFT > gpp_all` (`delta()` ~506–522): `innpp[i] = gpp_all·cpart[i] − rm[i]`, which is negative.
+   - `deltastate` (~874) applies `del_vegs.c[i] = npp[i] − ltrfalc[i]`, but no N flux goes with a negative npp, and nrequire is 0 for that month.
+   - Result: the respired leaf C leaves the tissue and its N stays behind.
+   - `getRm` (~1050): rm = kr·C·raq10, capped at 10% of the part's C per month. `getKr`: kr = exp(kra·C + krb[part]).
+3. **N leaves a part only with litterfall.**
+   - The part loses `ltrfalc/c2n_tissue` per month (ltrfaln plus nresorb, ~223–260), which equals cfall·N.
+   - At quasi-steady state, N in = 12·cfall·N, and tissue C:N / c2neven ≈ L/(L+W), where L is litterfall C and W is winter-rm C.
+4. **What did not matter:**
+   - NORG: organic uptake is added to innuptake and split by the same nrequire shares.
+   - Mode 3: `debitBounded` takes from labile N first, then structural N pro rata.
+   - The legacy labn floor takes N *out of* `strn[0]`, the opposite direction.
+   - None of the switch-on paths route N to the leaf.
+
+**CMT06 sedge parameters** (site copy = cal-cmt06 X3 = Hg ctl = 5a55bb53):
+- Leaf: cfall 0.009281/month (11%/yr), nfall 0.1308, krb −0.665377, so kr ≈ 0.51/month.
+- Root: cfall 0.014185, krb −4.406624, so kr ≈ 0.012.
+- These came in with 99cb5928 (Ben Maglio, May 10 2026, "adding CMT6 and 31 recalibrated for deepc"; on upstream/regional_wetland_deepc and RTS, not in 29f26b5d). Earlier values:
+  - 842155d1: leaf cfall 0.779, krb −9.74.
+  - upstream/master and 29f26b5d `parameters/`: leaf cfall 0.097, krb −0.8, root krb −6.0.
+
+**Numbers** (B = §48 cnevena 0; last-50-year means; budget from the outputs and parameters):
+
+| sedge, B | leaf | root |
+|---|---|---|
+| C / structural N | 84.3 / 6.633 | 217.8 / 3.368 |
+| N in = N out = 12·cfall·N | 0.739 | 0.573 |
+| implied gross C growth = N in × demand C:N | 42.9 (×58.0) | 38.6 (×67.3) |
+| net NPP output / litterfall C (12·cfall·C) | 9.3 / 9.4 | 39.4 / 37.1 |
+| winter-rm C loss (gross − net) | **33.6** (40% of leaf C per yr) | ≈0 |
+| realised / demand C:N | 12.7 / 58.0 = **0.22** | 64.7 / 67.3 = 0.96 |
+
+- **A shows the same thing:** leaf N in 0.269, implied gross 40.7, net 7.6, winter-rm 33.1. Realised/demand = 32.3/151.5 = 0.21 (B: 0.22). Root is 1.00.
+- **Monthly sedge leaf respiration fraction (emulated):** computed from the code (raq10 polynomial, kr 0.51, 10% cap) with the mean tair of the first 30 climate years. This is not model output: there are no monthly outputs, and runs were not allowed.
+
+| month | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tair °C | −24.1 | −25.5 | −24.3 | −15.1 | −1.1 | 8.1 | 10.6 | 8.9 | −1.7 | −14.1 | −18.4 | −26.5 |
+| rm fraction | 0.008 | 0.005 | 0.008 | 0.067 | (≤0.10) | (≤0.10) | (≤0.10) | (≤0.10) | (≤0.10) | 0.080 | 0.034 | 0.004 |
+
+  - Months with GPP = 0 (tair ≤ −5 °C) alone give W = 19% of leaf C per year.
+  - The shoulder months May and Sep, at tair ≈ −1 °C with GPP small, would add up to 10% each, so the upper bound is W = 52%.
+  - Predicted realised/demand ratio: 0.17–0.36. Observed: 0.21–0.22. The implied W of 40% sits inside the bracket.
+- **Other PFTs:** realised/demand leaf C:N, B (A in brackets), against the predicted bracket:
+
+| PFT | realised/demand | predicted | leaf cfall | leaf kr |
+|---|---|---|---|---|
+| Decid | 0.99 (1.04) | 0.89–0.99 | 0.31 | 0.016 |
+| Grass | 0.97 (1.01) | 0.70–0.95 | 0.46 | 0.12 |
+| Forb | 1.00 (1.04) | 0.98–1.00 | 0.79 | 0.002 |
+| Lichen | 0.85 (0.87) | 0.63–0.79 | 0.20 | 0.68 |
+| Feather | 0.67 (0.66) | 0.43–0.72 | 0.039 | 0.39 |
+| Sphag | 1.20 (1.13) | 0.54–0.71 | 0.085 | 0.85 |
+
+  - Sphagnum does not fit (nonvascular uptake path, not resolved here).
+  - Grass root is 0.79–0.83 because root krb is −0.27, giving kr ≈ 0.76.
+  - Sedge is the extreme case: the highest leaf kr combined with the lowest leaf cfall.
+- **Labile N** (restart-sp, own runs): sedge A 0.178, B 0.014. It is small and does not explain the leaf N.
+
+**Scope:**
+- The mechanism is in **production** code: legacy `delta()`/`deltanfeed()`/`deltastate()`, present in 29f26b5d and upstream.
+- It is **not** in our switch-on paths (mode 3, NORG, conserve2).
+- Its size comes from the CMT06 sedge leaf parameters (cfall 0.0093, krb −0.665) that every Toolik-prod, Hg and X3 run uses.
+- cnevena 0 does not cause it. It only makes it visible: in A, leaf C:N 32 looked "close to target" because the demand C:N was 151.
+
+**Proposed fix (not built)**
+- **Option 1, code, default-off switch `veg_rm_n_release=1`:**
+  - When npp[i] < 0 for a part with C and N, move N at the tissue C:N, `(-npp[i])·strn[i]/c[i]`, from strn[i] to labn (same path as nresorb: `del_v2v.nresorb[i] +=`).
+  - Tissue C:N then stays constant under respiration loss, and the N is reallocated by demand next season.
+  - Mass-conserving; one block in `deltanfeed` after the litterfall/resorption loop.
+  - Precedent: retranslocation from senescing or respiring tissue is standard in TEM-family models. The specific respiration-coupled rule has no published source.
+- **Option 2, parameters (Calibration-expert):** revisit the CMT06 sedge leaf cfall (0.0093/month, i.e. leaves living ~9 years, against upstream 0.097) and krb leaf (−0.665). Recalibration only; no code change.
+- **Gate:**
+  - Unit test: a part with npp < 0 keeps C:N, and total N is conserved to 1e-12. Switch-off is bit-identical (Toolik sp20 modes 0 and 3).
+  - Then one K3P2 pair (B config, switch 0 vs 1, monthly per-part VEGC/VEGNSTR output on, about 0.015 core-h). Pass: sedge leaf C:N within ±20% of c2neven, root unchanged within 5%, N residual ≤ 1e-4, no new give-ups. Report uptake, net mineralisation and NPP.
+
+**Deviations:**
+- The monthly numbers are a code-based emulation with the input climate. The model has no monthly outputs for these runs, and runs were not allowed.
+- The first-30-years climate window is an assumption for the sp climate cycle.
+- Read-only inputs: the two runs' own new `restart-sp.nc` (labn), the climate input, and the B parameter copy.
+
+**Files:** `docs_src/nextract/cnevena/ns_build/{an49.py, plot_s49.py}`, `data/{an49.json, an49.out}`; figure fig94.
+
+![fig94](figures_hg_t2/hg_t2_fig94_leafN_winter_rm.png)
