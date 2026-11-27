@@ -3563,3 +3563,79 @@ elsewhere is `run_status:total_runtime`):
   PFT).
 - Also committed here: include/NUptakeShare.h in docs_src/nextract/v3/data/prod_NUptakeShare.h. It is untracked in
   the production copy, so it was missing from §37's prod_29f26b5d_sc_v3.patch.
+
+## 39. NSTARVE: per-PFT diagnostic of vegetation-integrator give-ups at Toolik under shared cap v2/v3; the post-hoc debit exceeds small PFTs' whole N stock; design for N-starved PFTs (no physics change), 2026-11-27
+
+Approved by Elchin (about 7:30 AM ET): run the per-PFT give-up diagnostic at Toolik-prod (Hg Toolik only if it
+fits), and draft a design for N-starved PFTs. Hard stop for this step: 0.010 core-h. No physics code changes,
+nothing adopted.
+
+**Diagnostic (copy only).**
+- ~/tem-dev/nextract/prod_wt_diag4 is a copy of prod_wt (v3), patched with docs_src/nextract/nstarve/apply_diag4.py.
+  The binary is bins/binP29DIAG4 (md5 f4821533).
+- Prints to stderr only:
+  - every vegetation give-up: month, PFT, give-up time, the pool that was negative, pools before and after,
+    fluxes, an N-demand estimate, and the previous month's debit;
+  - every v2 debit: the debit and the pools before and after.
+- Env `NX4_NOFIX=1` turns the mode-2 floor fix off in the same binary, which reproduces v2.
+- Runs, both from new case copies:
+  - N2_T_D4V3: v3, sp 200 yr.
+  - N2_T_D4V2: v2, sp 50 yr.
+- The diagnostic is non-intrusive: D4V3 output is identical to N2_T_V3 (every variable except
+  total_runtime), with the same 6,106 give-ups.
+- Core-h: 0.0064 (NEXTRACT3 0.0736 / 0.15).
+- **Hg Toolik was not run.** 12 s were left under the step cap, and a diagnostic Hg build would also have been
+  needed. The existing Hg output already shows the same signature (§38: PFT 3 LAI constant).
+
+**Findings (figs 78-79; PFTs are CMT06 Decid, Sedges, Grasses, Forbs, Lichens, Feather, Sphag):**
+
+| | base | v2 (sp 50) | v3 (sp 200) |
+|---|---|---|---|
+| veg give-ups / yr | 0.06 | 9.3 | 30.5 |
+| negative pool at rejection | | labile N 100% | leaf strn 71%, labile N 29% |
+| give-ups at t = 0 (whole month lost) | | 98.7% | 99.97% |
+| Grasses / Forbs give-ups per yr | | 1.8 / 1.8 | 11.0 / 11.0 (frozen 92% of months) |
+| Decid / Sedges / Sphag give-ups per yr | | 3.3 / 1.5 / 1.0 (Nov-Apr) | 4.8 / 2.9 / 0.7 (Nov-Apr) |
+| Lichens / Feather | | 0 | 0 |
+
+- **Debit vs stock.** The debit (cut) is applied after the month's uptake has already gone through labile N to
+  tissue, and partly out as litterfall.
+  - Median cut / (labn + Σ strn): Grasses 1.22 (max 1.36), Forbs 1.00 (1.32), Decid 0.77 (1.04), Sedges
+    0.07, Sphag 0.16, mosses and lichens ≤ 0.04.
+  - In 95-99% of the Decid, Sedges, Grasses, Forbs and Sphag debits, the cut is larger than labile N.
+- **What happens when the cut is larger than the stock.** `debitUptake` sets every strn to exactly 0 and pushes
+  labile N negative.
+  - v2: the legacy floor resets labile N to 0.001, which creates N (§36/§37).
+  - v3: the deficit goes to leaf strn, which becomes negative (−0.005 to −0.012 g N m⁻²).
+- **What happens when labile N is left at exactly 0** (after 78% of Decid cuts and 53% of Sedges cuts). Any
+  outflow at t = 0 is rejected. In winter there is no uptake, so the month is lost; hence the Nov-Apr give-ups
+  in both v2 and v3.
+- **Frozen PFTs.** With negative leaf strn the integrator rejects at t = 0 every month. A skipped month has no
+  uptake, so the PFT cannot recover.
+  - Grasses and Forbs integrate about one month a year (mostly August). The next debit wipes the stock out
+    again.
+- Demand vs available: the v2 run total is 73.6 g N m⁻² of extraction demand against 35.4 allowed over 200 yr
+  (§37). The per-give-up flux fields are 0 because 99.97% of the months were never integrated. The debit per
+  PFT and its ratio to the stock is the usable demand-vs-available measure.
+
+**Design: /workspace/hg/nloss/NSTARVE_design.md** (copy: docs_src/nextract/nstarve/NSTARVE_design.md).
+- A. Bounded debit (labile ≥ ε = 0.001, strn ≥ c / (3·cneven)) plus a conserving per-PFT N-debt pool, repaid
+  from later N before new cuts.
+  - Exact closure; removes both the N creation and the frozen PFTs.
+  - Expected bit-identical to v3 at HPC/TVC.
+  - About 0.11 core-h.
+- B. Two-pass integration with uptake capped inside the integration, so the existing N limitation lowers C
+  assimilation in the same month.
+  - Physically best, but changes 17-25% of HPC/TVC months.
+  - About 0.15-0.20 core-h.
+- C. Floor the debit and give the unpaid part back to the soil. Exact, but it breaks the per-layer 0.95·AVLN
+  budget and brings back soil give-ups.
+- **Recommendation: A, as a new mode 3** (modes 0, 1 and 2 unchanged), with B kept as the longer-term
+  calibration-coupled design. Until A is done, keep any v3 adoption scoped to HPC/TVC.
+
+- Figures:
+  - hg_t2_fig78: give-ups per PFT × month for v2 and v3, and the negative pool.
+  - hg_t2_fig79: v3 debit / PFT N stock through time, and leaf strn before give-ups for Grasses, Forbs and
+    Decid.
+- Scripts and data: docs_src/nextract/nstarve/ (apply_diag4.py, runNE5.sh, plots_ne5.py, NSTARVE_design.md,
+  data/N2_T_D4V3.nx4.txt, data/N2_T_D4V2.nx4.txt). prod_wt_diag4 is kept and not committed.

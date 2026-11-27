@@ -1,0 +1,1 @@
+2026-11-27 12:34 UTC | PHASE NEXTRACT3 | NX4 per-PFT veg give-up diagnostic (Toolik-prod D4V3 sp200, D4V2 sp50 with NX4_NOFIX) | NEXTRACT3 used 0.0736 / 0.15 | total 16.3114
