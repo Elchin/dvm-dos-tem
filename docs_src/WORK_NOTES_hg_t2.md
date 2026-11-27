@@ -4596,3 +4596,95 @@ Every variable compared bitwise (`ident_ne.py` plus an50); run_status runtime is
 
 ![fig95](figures_hg_t2/hg_t2_fig95_vegrmn_sedge_monthly.png)
 ![fig96](figures_hg_t2/hg_t2_fig96_vegrmn_pft_summary.png)
+
+## §51 SPHAG: why CMT06 'Sphag' leaf C:N is above demand (1.14 with the switch off, 1.55 with it on). Read-only, 0 core-h, 2026-11-27
+
+**Request (Elchin, 6:33 PM ET):** "Diagnose why sphagnum leaf C:N worsens to 1.55 with veg_rm_n_release on, read-only from existing outputs and code, 0 core-h, local only".
+
+**Inputs:**
+- Only the §50 N2_T_VRN_A/B outputs: monthly per-part VEGC, VEGNSTR, NPP and NRESORB; yearly NUPTAKEST/LAB/ORG, INNPP and GPP; and the run.log NSB/NORG lines. Years 78–127, the last 50 of the 128 that completed.
+- Demand C:N from an50.json (the §48 CNV_B restart, which §50 already used).
+- The code in prod_wt, i.e. the binary that ran (line numbers below).
+- The run's parameter copy, plus the repo `parameters/cmt_dimvegetation.txt` read-only.
+
+No runs, no new restart reads, no parameter or code changes. LEDGER.txt is unchanged: earlier read-only phases (§47, §49) added no line, so I followed that convention.
+
+### 51.1 How the CMT06 'Sphag' PFT (index 6) is set up
+| item | value | consequence |
+|---|---|---|
+| `nonvasculartype` (cmt_dimvegetation CMT06, repo line 270; the same in the run copy) | **0 = vascular** (Lichens 3, Feather 2; CMT05's Sphag is 1). This string goes back at least to commit 8f9709e4, 2019-11-11 | Uses the vascular paths: `getNuptake` uptake (Vegetation_Bgc.cpp 594–) capped by root-layer AVLN; vascular litter, not moss death |
+| parts | cpartl 1.0, cpartw = cpartr = 0 | Leaf only. All N allocation and mobilisation go to the leaf |
+| roots | frprod[0] = 1, other layers 0 | All extraction from rooting layer 0 (top 10 cm) |
+| NORG | `a_p` = 0 for Sphag (run copy cmt_norg.txt). Cohort.cpp 1039 excludes it anyway via the nonvascular test, and a_p = 0 skips it at 1043 | **No organic uptake and no organic back-fill of the mineral cut** (Cohort.cpp 1115). NORG log: norg = 0, bf = 0 every year |
+| litter | cfall_l 0.0854, nfall_l 0.514 | nfall > cfall, so ltrfaln is capped at ltrfalc·N/C (lines 689–694). Legacy resorption is 0 and litter N leaves at tissue C:N. NRESORB is therefore purely the §50 release |
+| demand C:N | cnevenbl 66.09 × (1 + 0.000519·CO2) = 66.09 × 1.1575 = **76.50** | cnevena 0, cnevenminl 1; state-independent |
+| maintenance respiration | krb_l −0.161 (the highest leaf krb in CMT06) | NPP < 0 in ~8 months/yr (A −2.96, B −2.27 g C/yr against +10.85 / +8.60) |
+
+### 51.2 Monthly strN bookkeeping
+For sphagnum (single part), with start-of-month state X0 = previous month end:
+- litter L = cfall·N0, at tissue C:N;
+- growth G = max(NPP, 0)/c2neven. Every allocation branch of deltanfeed gives new tissue the demand C:N: N-limited branch lines 736–770, where npp = innpp·reduction and N supplied = nrequire·reduction; and the unlimited branch lines 796–826;
+- release R = NRESORB (B only);
+- **X = ΔN − (G − L − R)** is the N that left or entered strN without matching C.
+
+The C side closes: litter C implied by NPP − ΔC equals cfall·C0 to 0.1% (A 7.876 vs 7.877, B 6.340 vs 6.335). So the bookkeeping is right, and X is real N removed outside the C flows.
+
+| g N m⁻² yr⁻¹ (years 78–127) | A (switch 0) | B (switch 1) |
+|---|---|---|
+| growth N at demand G | 0.1418 | 0.1124 |
+| litter N L | 0.0867 | 0.0542 |
+| release R | 0 | 0.0192 (= −NPP·N/C in negative months exactly; the cap never binds) |
+| **residual X** (net; negative part / positive part) | **−0.0545** (−0.0573 / +0.0028) | **−0.0392** (−0.0416 / +0.0024) |
+| N retained when respiration removes C (A only; −NPP·N/C) | 0.0315 | — |
+| net uptake cut, all PFTs (NSB up1 − up2) | 0.1227 | 0.0695 |
+| sphagnum uptake: structural / labile / organic | 0.0886 / 0.0010 / 0 | 0.0547 / 0.0011 / 0 |
+| NPP / INNPP / GPP | 7.89 / 17.25 / 16.54 | 6.33 / 18.33 / 13.29 |
+| leaf C / strN / C:N (/demand) | 7.55 / 0.0869 / 86.9 (1.136) | 5.98 / 0.0505 / 118.5 (1.548) |
+| give-up months (PFT 6) | 0 | 0 |
+
+**Monthly pattern.** The negative X is confined to Jun–Aug: A −0.0021, −0.0366, −0.0186; B −0.0020, −0.0245, −0.0145. Those are exactly the months with a post-hoc uptake cut (all PFTs: A 0.0096, 0.0882, 0.0247; B 0.0059, 0.0444, 0.0186). In winter X is +0.0002–0.0004/month, which is integrator-scale.
+
+**Sphagnum takes 44% (A) and 56% (B) of the net cut of all PFTs**, although it accounts for about 4% (A) and 3% (B) of total uptake.
+
+### 51.3 Mechanism
+1. **The post-hoc layer cut takes N out of sphagnum strN without C.** Under `n_uptake_shared_cap 3` (v2 + NSTARVE), after all PFTs are integrated, Cohort.cpp 1086–1094 scales each layer's actual extraction to 0.95 × month-start AVLN (`nushare::scaleLayers`, NUptakeShare.h 114). Then:
+   - NORG back-fills the cut from organic N for PFTs with access (1110–1118). Sphagnum has none.
+   - What remains is debited by `applyUptakeCut` (Vegetation_Bgc.cpp 106) → `debitBounded` (NUptakeShare.h 183–215). That takes the cut from this month's *labile uptake* first (line 187), and only up to that from the labile pool (195). The rest comes **from structural N pro rata**, with no change to C.
+   - Sphagnum's uptake is almost all structural (0.055–0.089 vs 0.001 labile; an N-limited vascular PFT books its uptake as snuptake). Its extraction sits in one layer, layer 0, which binds in summer. So the cut lands on its leaf strN. With NPP unchanged this means new tissue at an effective C:N of c2neven/(1 − f), where f = −X/G ≈ 0.38 (A) and 0.35 (B).
+   - Feather moss and lichen use the nonvascular path. Their uptake is mostly labile (feather B: 0.119 labile vs 0.002 structural), so the cut is absorbed by `lnup` and their net X is ≈ 0 (feather −0.011/+0.0001, lichen −0.002/−0.0001 g/yr, A/B). Their leaf C:N goes to 0.999 and 1.001 of demand in B.
+2. **With the switch off, winter respiration offsets this.** In A the C lost through negative NPP (deltastate, line 897) takes no N, an N gain of 0.0315 g/yr that lowers C:N.
+3. **Steady state from the yearly budget.** C:N/demand = (1 − |NPP−|/NPP+ if there is no release) × G/(G + X).
+   - A: (1 − 2.96/10.85) × 0.1418/0.0873 = 0.727 × 1.62 = **1.18** (realised 1.14).
+   - B: the release takes the respired C's N at tissue C:N, so the first factor drops out: 0.1124/0.0732 = **1.54** (realised 1.55).
+   - **The switch does not create the deficit. It removes the winter N retention that was masking it (×0.73).** The deficit itself is the post-hoc strN debit.
+4. **Release path for moss.**
+   - The release equals the respired C × N/C exactly (0.0192 = 0.0192), so the cap (strn + nin) never binds.
+   - Legacy resorption is 0 (nfall > cfall), so the release doesn't interact with litter resorption.
+   - The released N goes to the PFT's labile pool. In the next growth month it is mobilised to the leaf (single part; lines 766/815) at demand C:N, and it displaces soil uptake: structural uptake 0.089 → 0.055 (−38%) while growth N falls 0.029 and release adds 0.019. It isn't lost (B column N residual 6.7e-5, §50).
+   - Labile N in the pool doesn't protect strN from the cut, because `debitBounded` touches the labile pool only up to the labile-uptake share before going to structural N.
+5. **N limitation and growth.**
+   - Sphagnum is strongly N-limited: NPP/INNPP 0.46 (A) and 0.35 (B).
+   - B's sphagnum GPP is lower (13.3 vs 16.5) and leaf C lower (5.98 vs 7.55), because the sedge recovery in B (§50) takes more layer-0 AVLN and sphagnum's uptake falls.
+   - The C:N rise is not a demand-definition artefact. Demand is 76.50 in both runs; with cnevena 0 and leaf only, there is no root/leaf partition effect.
+
+### 51.4 Fix options (none built or run)
+1. **Code: make the post-hoc cut C:N-neutral.** Debit the remaining cut from this month's *growth* instead: reduce npp/innpp of the parts that took the snuptake by cut × c2neven, booked as reduced GPP the way the N-limitation `reduction` does. Or take it from the PFT labile pool above eps before structural N. The first keeps tissue at demand like the pre-check N limitation; the second is a smaller change in `debitBounded`, but only works when labile N exists. Default-off switch, with tests mirroring test_vrn: no-op when off, N conserved, C:N preserved under a cut.
+2. **Use the pre-integration budget** (`n_uptake_shared_cap 1`, Cohort.cpp 986–1021). N limitation then enters through `reduction` (NPP falls, tissue at demand) rather than a post-hoc debit. The trade-off: modes 2/3 were chosen in §40 for the NSTARVE debt accounting. This needs a pair to compare.
+3. **Parameter (copy only): flag CMT06 Sphag as `nonvasculartype 1`, as CMT05 does.**
+   - It would use the nonvascular uptake (moss/fibric layers weighted by AVLN × liquid; mostly labile like feather) and moss-death litter.
+   - But it also changes ground moss handling (Cohort.cpp 1368–1372) and the ground-moss initialisation (723), so it is a recalibration-scale change.
+   - The 2019 flag may be deliberate; check with the CMT06 calibration owners before relying on it.
+4. **Parameter (copy only): give Sphag organic access (`a_p` > 0)** so NORG back-fills its cut like the vascular PFTs. Smallest change, but it's a physiological assumption I haven't checked against literature here. It would also raise organic uptake, which the §50 gate already flags as high (98%).
+5. **Do not tune cnevenbl or cfall to hide it.** The deficit scales with the cut fraction, not with the demand value.
+
+**Recommendation:** try option 1 as a default-off switch (`n_cut_cn_neutral`). It fixes the cause for any PFT whose uptake is structural, and it would also explain the residual N-poor tissue elsewhere under mode 3. Pair it with a K3P2 run on the §50 B configuration, about 0.02 core-h, with per-part outputs yearly-only so the run fits the time limit.
+
+### 51.5 Caveats
+- There is no per-PFT cut output. X is inferred from state changes, so it also contains integrator numerics, which are small (winter +0.0003/month).
+- The "44/56% of the net cut" share compares a sphagnum strN residual with a column uptake difference that already nets out NORG back-fill.
+- Years 78–127 of truncated runs, not equilibrated (§50).
+- The CMT06 flag history was traced with `git log -S` on repo parameters/, read-only.
+
+**Files:** `docs_src/nextract/sphag/{ns_build/an51.py, ns_build/plot_s51.py, data/an51.json, data/an51.out, data/contrast_lichen_feather.txt}`; fig97. Box copies: /workspace/hg/nloss/data/sphag/an51.json, /workspace/hg/nloss/figs/hg_t2_fig97_sphag_cn_mechanism.png.
+
+![fig97](figures_hg_t2/hg_t2_fig97_sphag_cn_mechanism.png)

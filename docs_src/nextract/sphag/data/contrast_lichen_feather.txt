@@ -1,0 +1,18 @@
+== ip 4
+A: C 1.31 N 0.0281 C:N 46.82 (/dem 0.853)  NPP 3.98 (+4.43 / -0.45, 7.4 neg months)  INNPP 3.98 GPP 6.34
+   N/yr: growth@demand 0.0808  litter 0.0787  release 0.0000  residual X -0.0021 (neg -0.0073, pos 0.0052)  rm C loss w/o N (A keeps) 0.0088
+   litter C implied 3.987 vs cfall*C 3.986; uptake st 0.0565 lab 0.0224 org 0.0000 (NORG log 0.0789); all-PFT cut 0.1227; giveups 0.0
+   X         0.0005   0.0004   0.0004   0.0003  -0.0001  -0.0027  -0.0035  -0.0010   0.0010   0.0010   0.0008   0.0007
+B: C 1.31 N 0.0239 C:N 54.90 (/dem 1.001)  NPP 3.98 (+4.43 / -0.45, 7.4 neg months)  INNPP 3.98 GPP 6.33
+   N/yr: growth@demand 0.0807  litter 0.0725  release 0.0082  residual X -0.0001 (neg -0.0056, pos 0.0055)  rm C loss w/o N (A keeps) 0.0082
+   litter C implied 3.982 vs cfall*C 3.981; uptake st 0.0478 lab 0.0247 org 0.0000 (NORG log 0.0725); all-PFT cut 0.0695; giveups 0.0
+   X         0.0005   0.0004   0.0003   0.0003  -0.0001  -0.0025  -0.0019  -0.0010   0.0010   0.0014   0.0009   0.0006
+== ip 5
+A: C 12.52 N 0.3743 C:N 33.44 (/dem 0.671)  NPP 5.99 (+9.26 / -3.27, 8.5 neg months)  INNPP 5.99 GPP 16.89
+   N/yr: growth@demand 0.1859  litter 0.1748  release 0.0000  residual X -0.0106 (neg -0.0131, pos 0.0025)  rm C loss w/o N (A keeps) 0.0932
+   litter C implied 5.994 vs cfall*C 5.993; uptake st 0.1024 lab 0.0723 org 0.0000 (NORG log 0.1747); all-PFT cut 0.1227; giveups 0.0
+   X         0.0003   0.0003   0.0003   0.0003   0.0002  -0.0044  -0.0080  -0.0006   0.0003   0.0003   0.0003   0.0003
+B: C 12.51 N 0.2511 C:N 49.80 (/dem 0.999)  NPP 5.98 (+9.27 / -3.29, 8.5 neg months)  INNPP 5.98 GPP 16.86
+   N/yr: growth@demand 0.1860  litter 0.1202  release 0.0660  residual X +0.0001 (neg -0.0029, pos 0.0030)  rm C loss w/o N (A keeps) 0.0660
+   litter C implied 5.986 vs cfall*C 5.985; uptake st 0.0017 lab 0.1186 org 0.0000 (NORG log 0.1203); all-PFT cut 0.0695; giveups 0.0
+   X         0.0002   0.0002   0.0002   0.0004   0.0003  -0.0012  -0.0010  -0.0007   0.0005   0.0007   0.0004   0.0002
