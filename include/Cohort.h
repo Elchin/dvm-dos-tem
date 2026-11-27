@@ -136,6 +136,9 @@ public :
 
   // Integrator safety-net / give-up counters (read-only access for reporting)
   const Integrator& get_solintegrator() const { return solintegrator; }
+  int get_veg_blackhole_count_pft(int ip) const { return vegintegrator[ip].blackhole_count; }   // NSTARVE summary
+  double get_ndebt_pft(int ip) const { return vegbgc[ip].ndebt; }
+  int get_ndebt_flag_pft(int ip) const { return vegbgc[ip].ndebt_flagged; }
   int get_veg_blackhole_count() const {
     int n = 0;
     for (int ip = 0; ip < NUM_PFT; ip++) { n += vegintegrator[ip].blackhole_count; }

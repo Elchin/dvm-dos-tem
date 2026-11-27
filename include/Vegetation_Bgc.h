@@ -49,6 +49,16 @@ public:
   // uptake (fluxes and vegetation N, nushare::debitUptake) and refresh strnall / nall / snuptakeall. The caller
   // (Cohort) has already reduced bd->m_soi2v.nextract[] by the same amount.
   void applyUptakeCut(double cut);
+  // NSTARVE (n_uptake_shared_cap 3, see NUptakeShare.h): per-PFT N debt (g N/m2; counts as negative vegetation N),
+  // borrowed when the v2 cut or an end-of-month floor exceeds what the pools can give, repaid each month before
+  // the cut (repayDebt). debtYearEnd prints the yearly trajectory and flags a debt that grows 10 years running.
+  double ndebt = 0.0, ndebt_borrow_yr = 0.0, ndebt_repay_yr = 0.0, ndebt_lastyr = 0.0;
+  int ndebt_grow_years = 0, ndebt_flagged = 0;
+  long ndebt_year = 0;
+  static long long ns_flag_count;
+  void strnMin(double smin[]) const;
+  void repayDebt();
+  void debtYearEnd(int ip);
   // v5q-gpp-fleaf: model_settings.gpp_fleaf_mode (0 = legacy, default: no multiplication at all,
   // bit-identical; 1 = gpp_all *= fleaf for every PFT; 2 = only for PFTs with ifwoody == 0).
   // fleaf = cd->m_vegd.fleaf[ipft] of the same month (Vegetation::phenology runs before the BGC step),

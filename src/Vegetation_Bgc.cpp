@@ -51,10 +51,12 @@ in N uptake over soil.
 
 #include "../include/Vegetation_Bgc.h"
 #include "../include/NUptakeShare.h"   // NEXTRACT2 (v2)
+#include <iostream>   // NSTARVE yearly lines
 #include "../include/DailyCSplit.h"
 
 extern src::severity_logger< severity_level > glg;
 
+long long Vegetation_Bgc::ns_flag_count = 0;   // NSTARVE diagnostics
 int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
 long long Vegetation_Bgc::sc_months = 0, Vegetation_Bgc::sc_bound_months = 0;
 double Vegetation_Bgc::sc_demand_total = 0.0, Vegetation_Bgc::sc_alloc_total = 0.0;
@@ -85,7 +87,14 @@ double Vegetation_Bgc::sharedCapDemand(double w[]) {
 
 void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegetation_Bgc.h / NUptakeShare.h
   if (!(cut > 0.0)) { return; }
+  if (n_uptake_shared_cap == 3) {   // NSTARVE: bounded debit, unpaid rest -> N debt
+    double smin[NUM_PFT_PART], taken = 0.0;
+    strnMin(smin);
+    const double r = nushare::debitBounded(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, smin, NUM_PFT_PART, nushare::NS_LABN_FLOOR, taken);
+    ndebt += r; ndebt_borrow_yr += r;
+  } else {
   nushare::debitUptake(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, NUM_PFT_PART);
+  }
   bd->m_vegs.strnall = 0.;
   bd->m_soi2v.snuptakeall = 0.;
   for (int i = 0; i < NUM_PFT_PART; i++) {
@@ -93,6 +102,30 @@ void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegeta
     bd->m_soi2v.snuptakeall += bd->m_soi2v.snuptake[i];
   }
   bd->m_vegs.nall = bd->m_vegs.strnall + bd->m_vegs.labn;
+}
+
+void Vegetation_Bgc::strnMin(double smin[]) const {   // NSTARVE: structural-N floor c_i / (3 c2neven_i)
+  for (int i = 0; i < NUM_PFT_PART; i++) { smin[i] = nushare::strnMinPart(bd->m_vegs.c[i], bgcpar.c2neven[i]); }
+}
+void Vegetation_Bgc::repayDebt() {   // NSTARVE: repay from N above the floors, before the month's cut
+  if (!(ndebt > 0.0)) { return; }
+  double smin[NUM_PFT_PART];
+  strnMin(smin);
+  ndebt_repay_yr += nushare::repayDebt(ndebt, bd->m_vegs.labn, bd->m_vegs.strn, smin, NUM_PFT_PART, nushare::NS_LABN_FLOOR);
+  bd->m_vegs.strnall = 0.;
+  for (int i = 0; i < NUM_PFT_PART; i++) { bd->m_vegs.strnall += bd->m_vegs.strn[i]; }
+  bd->m_vegs.nall = bd->m_vegs.strnall + bd->m_vegs.labn;
+}
+void Vegetation_Bgc::debtYearEnd(int ip) {   // NSTARVE: yearly trajectory (stderr) and the 10-year growth flag
+  ++ndebt_year;
+  if (nushare::debtGrowthFlag(ndebt, ndebt_lastyr, ndebt_grow_years, ndebt_flagged, 10)) {
+    ++ns_flag_count;
+    std::cerr << "NSTARVE WARNING: PFT " << ip << " N debt grew 10 consecutive years (year " << ndebt_year
+              << ", ndebt=" << ndebt << " g/m2); flagged, not capped" << std::endl;
+  }
+  std::cerr << "NSTARVE y=" << ndebt_year << " ip=" << ip << " ndebt=" << ndebt << " borrow=" << ndebt_borrow_yr
+            << " repay=" << ndebt_repay_yr << " grow_years=" << ndebt_grow_years << " flagged=" << ndebt_flagged << std::endl;
+  ndebt_borrow_yr = 0.0; ndebt_repay_yr = 0.0;
 }
 
 Vegetation_Bgc::Vegetation_Bgc() {

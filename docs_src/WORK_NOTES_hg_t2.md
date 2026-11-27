@@ -3639,3 +3639,119 @@ nothing adopted.
     Decid.
 - Scripts and data: docs_src/nextract/nstarve/ (apply_diag4.py, runNE5.sh, plots_ne5.py, NSTARVE_design.md,
   data/N2_T_D4V3.nx4.txt, data/N2_T_D4V2.nx4.txt). prod_wt_diag4 is kept and not committed.
+
+## 40. NSTARVE mode 3: n_uptake_shared_cap=3 (capped debit + per-PFT N debt) built and tested; modes 0/2 bit-identical; Toolik veg give-ups 6106 → 10 and N closes exactly once the debt is counted; but Decid/Grasses/Forbs debt grows linearly and is never repaid, so this is an implicit N subsidy (~30% of Toolik uptake). Not for adoption at Toolik; ≈ v3 at HPC/TVC, 2026-11-27
+
+**Request (Elchin, 7:47 AM ET):** build mode 3 (NSTARVE_design.md option A) with the recommended settings, test it, cap 0.12 core-h, local only. Settings: labile-N floor 0.001 g/m²; structural-N minimum c_i/(3·c2neven_i); a PFT whose debt grows 10 consecutive years is flagged, not capped.
+
+### 40.1 Implementation (wt and prod_wt; mode 3 only, modes 0/1/2 untouched)
+
+- `nushare::debitBounded` (NUptakeShare.h): fluxes are cut exactly as in `debitUptake`. Pool arithmetic is identical to `debitUptake` when no floor binds. When a floor binds:
+  - labile N goes down to 0.001 at most;
+  - structural N is taken pro rata of the excess above smin = c/(3·c2neven);
+  - the unpaid rest goes to the per-PFT `ndebt`.
+  - Also added: `repayDebt`, `labnFloorDebt`, `strnFloorDebt`, `debtGrowthFlag`.
+- Vegetation_Bgc gets a mode-3 branch in `applyUptakeCut`, plus `repayDebt` and `debtYearEnd`. Cohort:
+  - repays each PFT's debt every month before the cut, from labile N above the floor, then structural N above smin;
+  - writes a yearly `NSTARVE y= ip= ndebt= borrow= repay= grow_years= flagged=` line;
+  - prints a one-time `NSTARVE WARNING` after 10 consecutive years of growth.
+- Integrator::y2cstate_veg (mode 3): a negative end-of-month labile or structural pool is reset to its floor (0.001 / 0), and the added N is booked as debt. This is exactly conserving.
+- Debt state is saved in a text sidecar next to the restart (`<restart>.nstarve_y<row>_x<col>.txt`). The restart NetCDF format is unchanged, and a missing sidecar means zero debt. Runner prints an `NSTARVE summary` line (veg give-ups, debt and flags per PFT).
+- Closure: the debt is treated as a negative vegetation pool, so the corrected residual = uncorrected residual − Δ(total debt).
+- Patch: `docs_src/nextract/nstarve/ns3/apply_ns.py`. The prod_wt diff is saved as `prod_wt_ns3.patch`, with `NUptakeShare.h` alongside because that file is untracked in prod_wt.
+
+### 40.2 Tests and identity
+
+- 11 new NSTARVE unit cases in tests/unit/test_nuptake_share_nx.cpp cover conservation (pools + debt + flux), floors, pro-rata structural draw, debt repayment, eps=0 equivalence with `debitUptake`, and the growth flag.
+- NX filter: 31 cases and 794,840 assertions pass in both trees. Full suites show only the pre-existing failures (wt 8 assertions, prod 6).
+- Identity, new vs old binary, 20 yr:
+
+| Test | Files / vars | Result |
+|---|---|---|
+| mode 0, Toolik-prod | 21 / 103 | IDENTICAL |
+| mode 2, Toolik-prod | 21 / 103 | IDENTICAL |
+| mode 0, Hg Toolik | 107 / 284 | IDENTICAL |
+| mode 2, Hg Toolik | 107 / 284 | IDENTICAL |
+
+- TVC Warming and TVC NoWarming: mode 3 is identical to v3; only total_runtime differs.
+- HPC: mode 3 is near-identical to v3, with no give-ups and zero debt at the end. The 87-120 differing variables are at the 0.1-0.4% level: Warming VEGN end 24.56 vs 24.65 (−0.4%), uptake −0.1%, NETNMIN −0.2%, and NPP/GPP equal to 4 s.f. This is probably the 0.001 labile floor or the end-of-month floor binding in a few months.
+
+### 40.3 Results (new restart copies; NSTARVE ledger 0.0794 / 0.12 core-h)
+
+Give-ups:
+
+| Arm | Soil give-ups | Veg give-ups | Veg give-ups per PFT (Decid, Sedges, Grasses, Forbs, Lichens, Feather, Sphag) |
+|---|---|---|---|
+| Toolik-prod base sp200 | 220 | 11 | – |
+| Toolik-prod v3 | 7 | 6106 | 964, 586, 2206, 2202, 0, 0, 148 |
+| Toolik-prod mode 3 | 2 | 10 | 0, 10, 0, 0, 0, 0, 0 |
+| Hg S (sp) base / v3 / mode 3 | 570 / 0 / 1 | 2 / 2697 / 3 | mode 3: 0, 1, 1, 0, 0, 1, 0 |
+| Hg C (tr) base / v3 / mode 3 | 221 / 0 / 0 | 2 / 1049 / 1 | mode 3: 0, 0, 1, 0, 0, 0, 0 |
+| HPC W / NoW mode 3 | 0 / 0 | 0 / 0 | – |
+| TVC W / NoW mode 3 | 0 / 0 | 0 / 0 | – |
+
+N closure, yearly residual mean / max |·| (g N m⁻² yr⁻¹):
+
+| Arm | Base | v3 | Mode 3 uncorrected | Mode 3 debt-corrected |
+|---|---|---|---|---|
+| Toolik-prod sp200 | −8.1e-6 / 9.6e-5 | −1.8e-6 / 5.2e-5 | 5.3e-2 / 8.0e-2 | −2.9e-6 / 6.2e-5 |
+| Hg tr | 1.6e-6 / 1.8e-4 | −9.4e-6 / 2.5e-4 | 2.0e-2 / 3.1e-2 | −3.2e-6 / 3.1e-4 |
+| HPC W | −8.2e-6 / 1.2e-4 | −8.1e-6 / 6.2e-5 | (debt 0) | −9.0e-6 / 5.8e-5 |
+| TVC W | 2.6e-6 / 1.2e-4 | −2.2e-7 / 1.5e-4 | (debt 0) | −2.2e-7 / 1.5e-4 |
+
+Debt trajectory per PFT (g N m⁻²; fig 80). Toolik-prod sp200, values at year 50/100/150/200:
+
+| PFT | y50 | y100 | y150 | y200 | Slope (g/yr) |
+|---|---|---|---|---|---|
+| Decid | 0.55 | 1.13 | 1.73 | 2.34 | 0.012 |
+| Grasses | 0.91 | 1.91 | 2.95 | 3.94 | 0.020 |
+| Forbs | 1.03 | 2.14 | 3.29 | 4.36 | 0.022 |
+
+- Sedges stay at 0 (17 small repay years). Decid, Grasses and Forbs debt never decreased in any year.
+- Hg sp end: Decid 1.50, Grasses 1.42, Forbs 1.83 (about 0.007-0.009 g/yr each). Hg tr end: 1.97, 1.86, 2.40, plus Sedges 0.003.
+- Flagged PFTs: Decid, Grasses and Forbs in both Toolik models, at year 10-11.
+- Total borrowing is about 0.054 g/yr at Toolik-prod (≈30% of vascular+nonvascular uptake 0.184) and about 0.02 g/yr at Hg (≈20% of 0.096).
+
+C/N vs base and v3 (fig 82):
+
+| | Toolik-prod base / v3 / mode 3 | Hg base (off2) / v3 / mode 3 |
+|---|---|---|
+| NPP | 69.8 / 40.0 / 50.3 | 39.1 / 27.9 / 31.8 |
+| GPP | 141.1 / 97.2 / 105.7 | 78.7 / 58.8 / 62.4 |
+| N uptake (g/yr) | 0.592 / 0.177 / 0.184 | 0.334 / 0.097 / 0.096 |
+| AVLN | 0.406 / 0.610 / 0.622 | 0.092 / 0.062 / 0.069 |
+| VEGN end | 1.79 / 0.40 / 0.36 | n/a (VEGC 49.3 / 40.4 / 40.9) |
+| ORGN / SOC | 2529 / 2490 / 2501 | 117281 / 116486 / 116396 |
+| LAI | 0.894 / 1.584* / 0.589 | 0.355 / 0.758* / 0.272 |
+
+\* The v3 LAI gain is an artefact of frozen PFTs (§39); mode 3's LAI is the physical one.
+
+- Hg N drift is 0.40 %/century over the last 100 sp years (base 0.34), and the Hg cn gate passes.
+- HPC W: base / v3 / mode 3 NPP 180.2 / 189.5 / 189.5, uptake 1.93 / 1.62 / 1.62, AVLN 1.01 / 3.54 / 3.54, VEGN 35.6 / 24.7 / 24.6.
+- TVC W: mode 3 = v3 (NPP 190.5, base 192.6).
+
+### 40.4 Interpretation and recommendation
+
+- Mode 3 does what option A was meant to do numerically:
+  - no frozen PFTs (Toolik veg give-ups 6106 → 10, Hg 2697/1049 → 3/1, at or below base);
+  - exact N conservation once the debt is counted;
+  - mode 0/2 bit-identical;
+  - HPC/TVC ≈ v3.
+- But the design assumption that the debt is repaid within a season fails at Toolik. Decid, Grasses and Forbs sit at their floors and never generate N above them, so the debt grows linearly without bound.
+- In effect, mode 3 lends these PFTs about 30% (Toolik-prod) or 20% (Hg) of their N uptake from outside the system. Their NPP/LAI are propped up by that N, which is why the uncorrected closure is +0.05 g/yr. The flag catches this by year 10.
+- **Recommendation: no adoption at Toolik.**
+  - Mode 3 is a sound numerical safety net and a good diagnostic. With the debt counted it is the only shared-cap variant that keeps all PFTs alive and conserves N.
+  - The Toolik CMT06 vascular PFTs are structurally N-insolvent under a per-layer budget: demand 95 vs 37 g allocated over 200 yr.
+  - Next step: option B (feed the cut back as an N limit on the next month's growth, so demand falls instead of debt rising), and/or recalibrate the Toolik vascular C:N / N demand under the cap. A debt cap with mortality is the fallback.
+- At HPC/TVC, mode 3 and v3 are interchangeable (zero debt). If a shared cap is adopted there, mode 3 is the safer default because it cannot freeze a PFT. The adoption decision is Elchin's.
+
+### 40.5 Files
+
+- Scripts, in `docs_src/nextract/nstarve/ns3/`: apply_ns.py, test_add_ns.cpp, build_ns.sh, runNS.sh, run_case_ns.py, ledgerNS.py, an_ns.py, plot_ns.py.
+- Data in the same folder: an_ns.json, an_ns_hg.txt, an_ns_print.txt, ident_ns.txt.
+- Patch files: prod_wt_ns3.patch and prod_NUptakeShare.h.
+- Figures, in docs_src/figures_hg_t2/:
+  - hg_t2_fig80_nstarve_debt.png: debt per PFT, Toolik-prod and Hg, with flags;
+  - hg_t2_fig81_nstarve_giveups_closure.png: veg give-ups per PFT (v3 vs mode 3), and Toolik closure uncorrected vs debt-corrected;
+  - hg_t2_fig82_nstarve_vs_base.png: % change vs base for v3 and mode 3 at Toolik-prod, Hg, HPC W and TVC W.
+- Nothing was deleted. obj_pre37/ and obj_pre40/ are kept as untracked backups.

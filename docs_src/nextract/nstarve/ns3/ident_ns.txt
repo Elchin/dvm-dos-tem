@@ -1,0 +1,8 @@
+sites2/N2_T_NSI0new/output vs sites2/N2_T_NSI0old/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_T_NSI2new/output vs sites2/N2_T_NSI2old/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_nsi0new_S/output vs sites2/N2_nsi0old_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0
+sites2/N2_nsi2new_S/output vs sites2/N2_nsi2old_S/output: files 107 vars 284 differing 0 IDENTICAL
+TOTAL_DIFF 0

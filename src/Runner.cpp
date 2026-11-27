@@ -167,6 +167,15 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
               << " demand_gm2=" << Vegetation_Bgc::sc_demand_total
               << " allocated_gm2=" << Vegetation_Bgc::sc_alloc_total << std::endl;
   }
+  if (Vegetation_Bgc::n_uptake_shared_cap == 3) {   // NSTARVE, stderr only (per-PFT counts cumulative over the process)
+    std::cerr << "NSTARVE summary: stage=" << stage << " veg_giveups_pft=";
+    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_veg_blackhole_count_pft(ip); }
+    std::cerr << " ndebt_pft=";
+    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_ndebt_pft(ip); }
+    std::cerr << " flagged_pft=";
+    for (int ip = 0; ip < NUM_PFT; ip++) { std::cerr << (ip ? "," : "") << this->cohort.get_ndebt_flag_pft(ip); }
+    std::cerr << " flags_total=" << Vegetation_Bgc::ns_flag_count << std::endl;
+  }
   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
     const Integrator& si = this->cohort.get_solintegrator();
     std::cerr << "Soil integrator v5n summary (cumulative over the run): stage=" << stage

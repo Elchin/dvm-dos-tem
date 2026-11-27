@@ -89,6 +89,7 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   Integrator::soil_negpool_fix = modeldatapointer->soil_negpool_fix;   // Fix NP (v5q-negpool)
   Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
   Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
+  RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
 
   //On construction we assume historic climate, which will be
   // overwritten by projected climate later when necessary.
@@ -1572,7 +1573,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
         soilbgc.bnf_veg_delivered += vegbgc[ip].bnf_labn_in * vegintegrator[ip].monthFractionDone();
       }
       vegbgc[ip].afterIntegration();
-      if (Vegetation_Bgc::n_uptake_shared_cap != 2) {  // legacy / v1 order; v2 accumulates after the scaling below
+      if (Vegetation_Bgc::n_uptake_shared_cap < 2) {  // legacy / v1 order; v2 (and NSTARVE mode 3) accumulate after the scaling below
       bd[ip].veg_endOfMonth(currmind); // yearly data accumulation
 
       if(currmind==11) {
@@ -1583,11 +1584,14 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
       }
     }
   }
-  if (Vegetation_Bgc::n_uptake_shared_cap == 2) {
+  if (Vegetation_Bgc::n_uptake_shared_cap >= 2) {   // 2 = v2, 3 = v2 + NSTARVE
     // NEXTRACT2 (v2): per-layer budget 0.95 x month-start AVLN applied to the ACTUAL extraction of all PFTs
     // (nushare::scaleLayers); each PFT's uptake and vegetation N are reduced by what was removed from its
     // extraction (Vegetation_Bgc::applyUptakeCut). Then the monthly / yearly accumulation as in the legacy loop.
     if (md->get_nfeed()) {
+      if (Vegetation_Bgc::n_uptake_shared_cap == 3) {   // NSTARVE: repay N debts before the month's cut
+        for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) { vegbgc[ip].repayDebt(); } }
+      }
       const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
       double ex2[NUM_PFT * MAX_SOI_LAY], b2[MAX_SOI_LAY], cut2[NUM_PFT];
       double e0 = 0.0, e1 = 0.0;
@@ -1619,6 +1623,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
         if(currmind==11) {
           vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
           bd[ip].veg_endOfYear();
+          if (Vegetation_Bgc::n_uptake_shared_cap == 3) { vegbgc[ip].debtYearEnd(ip); }   // NSTARVE
         }
       }
     }
@@ -2430,6 +2435,10 @@ void Cohort::set_state_from_restartdata() {
 
   for(int ii=0; ii<NUM_PFT; ii++){
     vegbgc[ii].set_state_from_restartdata(this->restartdata);
+    if (RestartData::nstarve_sidecar) {   // NSTARVE
+      vegbgc[ii].ndebt = restartdata.ns_debt[ii]; vegbgc[ii].ndebt_lastyr = restartdata.ns_lastdebt[ii];
+      vegbgc[ii].ndebt_grow_years = restartdata.ns_grow[ii]; vegbgc[ii].ndebt_flagged = restartdata.ns_flag[ii];
+    }
     vegenv[ii].set_state_from_restartdata(this->restartdata);
   }
   set_fire_state_from_restartdata();   // fire-balance fixes (no-op when both switches are 0)
@@ -2468,6 +2477,12 @@ void Cohort::set_restartdata_from_state() {
 
   // clear the restartdata object
   restartdata.reinitValue();
+  if (RestartData::nstarve_sidecar) {   // NSTARVE
+    for (int ip = 0; ip < NUM_PFT; ip++) {
+      restartdata.ns_debt[ip] = vegbgc[ip].ndebt; restartdata.ns_lastdebt[ip] = vegbgc[ip].ndebt_lastyr;
+      restartdata.ns_grow[ip] = vegbgc[ip].ndebt_grow_years; restartdata.ns_flag[ip] = vegbgc[ip].ndebt_flagged;
+    }
+  }
   
   // atm
   restartdata.dsr                = edall->d_atms.dsr;

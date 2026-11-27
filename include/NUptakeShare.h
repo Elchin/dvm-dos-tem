@@ -169,5 +169,97 @@ inline void labnFloorConserving(float &labn, float &strn0) {
   }
 }
 
+// NSTARVE (n_uptake_shared_cap 3, WORK_NOTES 40, NSTARVE_design.md option A): the v2 post-hoc debit is bounded by
+// the N the PFT can give without pushing any pool below its floor (labile N >= eps = 0.001 g/m2, structural N of
+// part i >= c_i / (3 c2neven_i)); the unpaid rest becomes a per-PFT N debt (a negative vegetation-N pool, so N is
+// conserved exactly) that is repaid from N above the floors in later months before any new debit.
+const double NS_LABN_FLOOR = 0.001;
+inline double strnMinPart(const double c, const double c2n) { return (c > 0.0 && c2n > 0.0) ? c / (3.0 * c2n) : 0.0; }
+// Fluxes are reduced exactly as in debitUptake (the soil kept the whole cut). Pools: the same steps and the same
+// arithmetic as debitUptake as long as no floor binds (labile by the labile-uptake cut, structural pro rata of the
+// whole pool, any rest from labile), so mode 3 equals mode 2 bit for bit when no PFT is N-starved. If a floor would
+// bind: labile only down to eps, structural pro rata of the part above smin[i], rest from labile above eps, and the
+// unpaid rest is returned (>= 0, to be added to the debt); pooltaken + return value == cut.
+inline double debitBounded(const double cut, double &labn, double &lnup, double strn[], double snup[],
+                           const double smin[], const int n, const double eps, double &pooltaken) {
+  pooltaken = 0.0;
+  if (!(cut > 0.0)) { return 0.0; }
+  const double fl = fmin(cut, fmax(0.0, lnup));
+  lnup -= fl;
+  double rest = cut - fl, S = 0.0;
+  for (int i = 0; i < n; i++) { if (snup[i] > 0.0) { S += snup[i]; } }
+  if (rest > 0.0 && S > 0.0) {
+    const double g = (rest < S) ? rest / S : 1.0;
+    for (int i = 0; i < n; i++) { if (snup[i] > 0.0) { snup[i] -= snup[i] * g; } }
+  }
+  double a = fmin(fl, fmax(0.0, labn));
+  if (labn - a < eps) { a = fmax(0.0, fmin(fl, labn - eps)); }
+  labn -= a;
+  double r = cut - a, T = 0.0;
+  for (int i = 0; i < n; i++) { if (strn[i] > 0.0) { T += strn[i]; } }
+  if (r > 0.0 && T > 0.0) {
+    const double g = (r < T) ? r / T : 1.0;
+    bool ok = true;
+    for (int i = 0; i < n; i++) { if (strn[i] > 0.0 && strn[i] - strn[i] * g < smin[i]) { ok = false; } }
+    if (ok) {   // no floor binds: debitUptake arithmetic
+      for (int i = 0; i < n; i++) { if (strn[i] > 0.0) { strn[i] -= strn[i] * g; } }
+      r -= T * g;
+    } else {
+      double X = 0.0;
+      for (int i = 0; i < n; i++) { const double x = strn[i] - smin[i]; if (x > 0.0) { X += x; } }
+      if (r < X) {
+        const double h = r / X;
+        for (int i = 0; i < n; i++) { const double x = strn[i] - smin[i]; if (x > 0.0) { strn[i] -= x * h; } }
+        r = 0.0;
+      } else {
+        for (int i = 0; i < n; i++) { if (strn[i] - smin[i] > 0.0) { strn[i] = smin[i]; } }
+        r -= X;
+      }
+    }
+  }
+  if (r > 0.0) { const double b = fmin(r, fmax(0.0, labn - eps)); labn -= b; r -= b; }
+  if (r < 0.0) { r = 0.0; }
+  pooltaken = cut - r;
+  return r;
+}
+// Repay `debt` from labile N above eps, then structural N above smin[] pro rata. Returns the amount repaid.
+inline double repayDebt(double &debt, double &labn, double strn[], const double smin[], const int n, const double eps) {
+  if (!(debt > 0.0)) { return 0.0; }
+  const double a = fmin(debt, fmax(0.0, labn - eps));
+  labn -= a;
+  double r = debt - a, T = 0.0;
+  for (int i = 0; i < n; i++) { const double x = strn[i] - smin[i]; if (x > 0.0) { T += x; } }
+  if (r > 0.0 && T > 0.0) {
+    if (r < T) {
+      const double g = r / T;
+      for (int i = 0; i < n; i++) { const double x = strn[i] - smin[i]; if (x > 0.0) { strn[i] -= x * g; } }
+      r = 0.0;
+    } else {
+      for (int i = 0; i < n; i++) { if (strn[i] - smin[i] > 0.0) { strn[i] = smin[i]; } }
+      r -= T;
+    }
+  }
+  const double paid = debt - r;
+  debt = r;
+  return paid;
+}
+// End-of-month floors on the integration array (mode 3 only, replaces the legacy labile floor): a negative labile
+// or structural pool (forced integrator steps can leave one) is set to its floor and the N added goes into the
+// debt, so N is conserved exactly (the float value actually stored is booked).
+inline void labnFloorDebt(float &labn, double &debt) {
+  if (labn < 0) { const float f = (float)NS_LABN_FLOOR; debt += (double)f - (double)labn; labn = f; }
+}
+inline void strnFloorDebt(float &strn, double &debt) {
+  if (strn < 0) { debt -= (double)strn; strn = 0.0f; }
+}
+// Debt growth flag: called once a year; returns true the year the PFT becomes flagged (debt grew `nyears`
+// consecutive years). Flagging is diagnostic only (no cap).
+inline bool debtGrowthFlag(const double debt, double &lastdebt, int &growyears, int &flagged, const int nyears) {
+  if (debt > lastdebt + 1.0e-12) { ++growyears; } else { growyears = 0; }
+  lastdebt = debt;
+  if (growyears >= nyears && !flagged) { flagged = 1; return true; }
+  return false;
+}
+
 }  // namespace nushare
 #endif

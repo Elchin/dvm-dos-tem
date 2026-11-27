@@ -22,12 +22,18 @@
 #include <mpi.h>
 #endif
 
+#include <fstream>   // NSTARVE sidecar
 #include "../include/RestartData.h"
 #include "../include/TEMUtilityFunctions.h"
 
 #include "../include/TEMLogger.h"
 
 extern src::severity_logger< severity_level > glg;
+
+int RestartData::nstarve_sidecar = 0;   // NSTARVE
+static std::string nstarve_sidecar_name(const std::string &f, int r, int c) {
+  return f + ".nstarve_y" + std::to_string(r) + "_x" + std::to_string(c) + ".txt";
+}
 
 RestartData::RestartData() {
   reinitValue();
@@ -448,6 +454,13 @@ void RestartData::update_from_ncfile(const std::string& fname, const int rowidx,
   if (read_tk_state) { read_px_tk_vars(fname, rowidx, colidx); }   // RTS (thermokarst = 1 only)
   if (read_hg_state) { read_px_hg_vars(fname, rowidx, colidx); }   // Hg tracer (hg_tracer = 1 only)
 
+  if (nstarve_sidecar) {   // NSTARVE: debt state from the sidecar, zero if absent (restart from a non-mode-3 run)
+    for (int ip = 0; ip < NUM_PFT; ip++) { ns_debt[ip] = 0.0; ns_lastdebt[ip] = 0.0; ns_grow[ip] = 0; ns_flag[ip] = 0; }
+    std::ifstream in(nstarve_sidecar_name(fname, rowidx, colidx).c_str());
+    int ip; double d, l; int g, fl; int nread = 0;
+    while (in >> ip >> d >> l >> g >> fl) { if (ip >= 0 && ip < NUM_PFT) { ns_debt[ip] = d; ns_lastdebt[ip] = l; ns_grow[ip] = g; ns_flag[ip] = fl; ++nread; } }
+    std::cerr << "NSTARVE restart sidecar read: " << nread << " PFTs from " << nstarve_sidecar_name(fname, rowidx, colidx) << std::endl;
+  }
   BOOST_LOG_SEV(glg, debug) << "Done reading data from file into RestartData.";
 }
 
@@ -461,6 +474,11 @@ void RestartData::write_pixel_to_ncfile(const std::string& fname, const int rowi
   BOOST_LOG_SEV(glg, debug) << temutil::report_yx_pixel_dims2str(fname);
   BOOST_LOG_SEV(glg, debug) << temutil::report_on_netcdf_file(fname, "dsr");
 
+  if (nstarve_sidecar) {   // NSTARVE sidecar (17 significant digits)
+    std::ofstream out(nstarve_sidecar_name(fname, rowidx, colidx).c_str());
+    out.precision(17);
+    for (int ip = 0; ip < NUM_PFT; ip++) { out << ip << " " << ns_debt[ip] << " " << ns_lastdebt[ip] << " " << ns_grow[ip] << " " << ns_flag[ip] << "\n"; }
+  }
   write_px_vars(fname, rowidx, colidx);
 
   write_px_pft_vars(fname, rowidx, colidx);

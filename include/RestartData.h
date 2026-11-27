@@ -151,6 +151,11 @@ public :
 
   double vegc[NUM_PFT_PART][NUM_PFT]; // - 'vegs_bgc'
   double labn[NUM_PFT];
+  // NSTARVE (n_uptake_shared_cap 3 only): per-PFT N debt state, kept in a text sidecar next to the restart file
+  // (<restart>.nstarve_y<row>_x<col>.txt) so the NetCDF restart format is unchanged; absent sidecar -> zero debt.
+  static int nstarve_sidecar;
+  double ns_debt[NUM_PFT] = {0.0}, ns_lastdebt[NUM_PFT] = {0.0};
+  int ns_grow[NUM_PFT] = {0}, ns_flag[NUM_PFT] = {0};
   double strn[NUM_PFT_PART][NUM_PFT];
   double vegC2N[NUM_PFT_PART][NUM_PFT];
   double deadc[NUM_PFT];

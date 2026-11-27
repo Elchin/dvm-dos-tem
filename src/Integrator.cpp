@@ -751,6 +751,11 @@ NOTE:
 void Integrator::y2cstate_veg(float y[]) {
   if (Vegetation_Bgc::n_uptake_shared_cap == 2) {   // NEXTRACT2 fix: floor before the copy (N conserving), see NUptakeShare.h
     nushare::labnFloorConserving(y[I_LABN], y[I_STRN]);
+  } else if (Vegetation_Bgc::n_uptake_shared_cap == 3 && veg) {   // NSTARVE: floors into the N debt (conserving)
+    const double d0 = veg->ndebt;
+    nushare::labnFloorDebt(y[I_LABN], veg->ndebt);
+    for (int i = 0; i < NUM_PFT_PART; i++) { nushare::strnFloorDebt(y[I_STRN + i], veg->ndebt); }
+    veg->ndebt_borrow_yr += veg->ndebt - d0;
   }
   for (int i=0; i<NUM_PFT_PART; i++) {
     bd->m_vegs.c[i] = y[I_VEGC+i];
