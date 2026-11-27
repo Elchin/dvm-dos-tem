@@ -3755,3 +3755,32 @@ C/N vs base and v3 (fig 82):
   - hg_t2_fig81_nstarve_giveups_closure.png: veg give-ups per PFT (v3 vs mode 3), and Toolik closure uncorrected vs debt-corrected;
   - hg_t2_fig82_nstarve_vs_base.png: % change vs base for v3 and mode 3 at Toolik-prod, Hg, HPC W and TVC W.
 - Nothing was deleted. obj_pre37/ and obj_pre40/ are kept as untracked backups.
+
+## 41. NORG design: organic-N uptake from a labile organic-N pool (option d), default-off and paired with n_uptake_shared_cap=3; design only, no runs; the uptake-2.33 and organic-share gates together need net mineralisation ≥ 0.70, which NORG cannot provide, 2026-11-27
+
+**Request (Elchin, 8:17 AM ET):** draft the organic-N uptake (option d) design with Calibration-expert's gates; no runs, no physics code changes, local only.
+
+**Design:** /workspace/hg/nloss/NORG_design.md, repo copy `docs_src/nextract/norg/NORG_design.md`.
+
+**Summary:**
+- **Switch:** `model_settings.n_org_uptake` (0 = default off; 1 requires n_uptake_shared_cap=3 and n_extract_limiter=0). Parameters come from a new per-CMT file `cmt_norg.txt` (via `n_org_param_file`), not repo parameters/.
+- **LON (labile organic N):** derived, no new state: `LON_l = ORGN_l·(RAWC_l+SOMA_l)/SOC_l`. Read-only from existing restarts: Toolik-prod sp200 end 24.7 g N m⁻² (20.8 in organic layers); Hg tr end 10.1 (5.7).
+- **Rate:** a parallel Michaelis-Menten term like `getNuptake`, on LON/liq, with kn_org, a soil-T Q10 (q10_org 2), a frozen-layer gate and per-PFT access a_p.
+  - a_p: Sedges/Grasses 1.0 direct, Decid 0.8 via mycorrhizae, Forbs 0.3, non-vascular 0.
+  - Bound: Σ over PFTs ≤ φ_max·LON_l per layer per month (φ_max 0.10). ORGN can never go negative, so there is no new give-up mode.
+- **Fluxes:** explicit `nextract_org[l]`, debited from ORGN_l in `Soil_Bgc::deltastate` (after line 2794). New outputs NUPTAKEORG and NORGEXTRACT, plus a `NORG summary` line. The nbal `vegin` must subtract Σ nextract_org (Cohort.cpp:845-848).
+- **Mode 3 order** (Cohort.cpp:1587-1630): repay → mineral scaleLayers → organic scaleLayers (b_org = φ_max·LON) → **back-fill the mineral cut from organic headroom** → **organic repayment of the debt** (n_org_repay=1) → applyUptakeCut / debitBounded → debt.
+- **Mass balance:** N moves internally (ORGN → veg), so the closure form is unchanged. C is not moved in v1 (amino-acid C stays in the soil). Restart: nothing new.
+- **HPC/TVC:** bit-identical when off. When on, a CMT with no block or all a_p = 0 also takes the identical path. The recommendation is a CMT06 block only; TVC is high-risk if opted in (tiny mineral uptake, large organic stocks).
+- **Gates (fig 83):** at steady state, mineral uptake ≤ net min + 0.15 − 0.08. Total uptake 2.33 then needs a graminoid organic share of 93/83/70/56% at net min 0.2/0.42/0.70/1.0.
+  - So the 2.33 and ≤ 70% gates together need net min ≥ 0.70. Both Toolik models are at 0.03-0.17, and NORG lowers net min slightly through the layer C:N.
+  - The net-min gate therefore needs the NCYCLE levers in a CMT06 Stage B recalibration, or the 2.33 / share combination should be revisited with Calibration-expert.
+  - X3 fl0.03 stays the calibration of record. Adopting mode 3 + NORG would need a Stage B recalibration later (Elchin's call).
+- **Test plan (if approved):** T0 unit tests; T1 identity off (Toolik-prod, Hg); T2 HPC/TVC with a_p = 0 identical (+ optional HPC sensitivity); T3 Toolik-prod 7-run screen; T4 Hg 2 settings S + C; T5 fresh vs k2-restart agreement. About 0.15 core-h (0.16 with T2b); suggested cap 0.20.
+- **Choices for Elchin (design §10):** K1 LON definition; K2 access factors; K3 φ_max; K4 split rule (proportional vs mineral-first); K5 organic repayment; K6 gate conflict; K7 sites; K8 next approval.
+
+**Figure:** `hg_t2_fig83_norg_gate_feasibility.png`, made from existing data only (§40 outputs and read-only restart pools):
+- (a) graminoid organic share needed for 2.33 total uptake vs net mineralisation, with the gate bands and the four current model points;
+- (b) the LON turnover needed for 0.05-1.7 g N/yr of organic uptake at Toolik-prod and Hg, against φ_max.
+
+**Files:** `docs_src/nextract/norg/` holds NORG_design.md, plot_norg.py and lon_read.py. No runs (the NSTARVE ledger stays at 0.0794 / 0.12); no code or parameter changes; nothing deleted.
