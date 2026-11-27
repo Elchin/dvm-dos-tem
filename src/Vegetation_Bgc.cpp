@@ -62,6 +62,35 @@ int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
 double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
 int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
 int Vegetation_Bgc::veg_rm_n_release = 0;      // section 50, default off (legacy)
+int Vegetation_Bgc::n_cut_cn_neutral = 0;      // section 52, default off (legacy)
+bool Vegetation_Bgc::cnn_diag = false;
+double Vegetation_Bgc::cutCNNeutral(int sw, const double s0[], const double s1[], const double c2n[], double frg, int n,
+                                    double c[], double npp[], double gpp[], double rg[], double nneut[]) {   // see .h
+  if (sw != 1) { return 0.0; }
+  double tot = 0.0;
+  for (int i = 0; i < n; i++) {
+    nneut[i] = 0.0;
+    const double dn = s0[i] - s1[i];
+    if (!(dn > 0.0) || !(c2n[i] > 0.0)) { continue; }
+    double dc = dn * c2n[i];
+    if (dc > npp[i]) { dc = (npp[i] > 0.0) ? npp[i] : 0.0; }
+    if (dc > c[i]) { dc = (c[i] > 0.0) ? c[i] : 0.0; }
+    if (!(dc > 0.0)) { continue; }
+    double drg = frg * dc;
+    if (drg > rg[i]) { drg = (rg[i] > 0.0) ? rg[i] : 0.0; }
+    c[i] -= dc; npp[i] -= dc; rg[i] -= drg; gpp[i] -= dc + drg;
+    nneut[i] = dc / c2n[i]; tot += dc;
+  }
+  return tot;
+}
+void Vegetation_Bgc::cnnYearEnd(int ip) {   // section 52 yearly stderr line (switch on, or env CNN_DIAG)
+  const double cflux = bd->y_a2v.nppall - bd->y_v2soi.ltrfalcall - bd->y_v2soi.mossdeathc;
+  const double cres = cnn_have0 ? (bd->y_vegs.call - cnn_call0) - cflux : 0.0;
+  const double gres = bd->y_a2v.gppall - bd->y_v2a.rmall - bd->y_v2a.rgall - bd->y_a2v.nppall;
+  fprintf(stderr, "CNN y=%ld ip=%d strncut=%.9g nneut=%.9g crem=%.9g cres=%.9g gres=%.9g have0=%d\n", ndebt_year, ip,
+          cnn_strn_yr, cnn_nneut_yr, cnn_crem_yr, cres, gres, cnn_have0 ? 1 : 0);
+  cnn_call0 = bd->y_vegs.call; cnn_have0 = true; cnn_strn_yr = 0.0; cnn_nneut_yr = 0.0; cnn_crem_yr = 0.0;
+}
 double Vegetation_Bgc::rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
                                   double nresorb[], int n) {   // veg_rm_n_release, see Vegetation_Bgc.h
   if (sw != 1) { return 0.0; }
@@ -105,6 +134,9 @@ double Vegetation_Bgc::sharedCapDemand(double w[]) {
 
 void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegetation_Bgc.h / NUptakeShare.h
   if (!(cut > 0.0)) { return; }
+  const bool cnn = (n_cut_cn_neutral == 1 || cnn_diag);   // section 52
+  double cnn_s0[NUM_PFT_PART];
+  if (cnn) { for (int i = 0; i < NUM_PFT_PART; i++) { cnn_s0[i] = bd->m_vegs.strn[i]; } }
   if (n_uptake_shared_cap == 3) {   // NSTARVE: bounded debit, unpaid rest -> N debt
     double smin[NUM_PFT_PART], taken = 0.0;
     strnMin(smin);
@@ -112,6 +144,23 @@ void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegeta
     ndebt += r; ndebt_borrow_yr += r;
   } else {
   nushare::debitUptake(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, NUM_PFT_PART);
+  }
+  if (cnn) {   // section 52: n_cut_cn_neutral (diag accumulation also with the switch off under CNN_DIAG)
+    double nneut[NUM_PFT_PART] = {0.0};
+    for (int i = 0; i < NUM_PFT_PART; i++) { const double d = cnn_s0[i] - bd->m_vegs.strn[i]; if (d > 0.0) { cnn_strn_yr += d; } }
+    if (n_cut_cn_neutral == 1) {
+      const double crem = cutCNNeutral(1, cnn_s0, bd->m_vegs.strn, bgcpar.c2neven, calpar.frg, NUM_PFT_PART,
+                                       bd->m_vegs.c, bd->m_a2v.npp, bd->m_a2v.gpp, bd->m_v2a.rg, nneut);
+      if (crem > 0.0) {
+        cnn_crem_yr += crem;
+        bd->m_vegs.call = 0.; bd->m_a2v.nppall = 0.; bd->m_a2v.gppall = 0.; bd->m_v2a.rgall = 0.;
+        for (int i = 0; i < NUM_PFT_PART; i++) {
+          cnn_nneut_yr += nneut[i];
+          bd->m_vegs.call += bd->m_vegs.c[i]; bd->m_a2v.nppall += bd->m_a2v.npp[i];
+          bd->m_a2v.gppall += bd->m_a2v.gpp[i]; bd->m_v2a.rgall += bd->m_v2a.rg[i];
+        }
+      }
+    }
   }
   bd->m_vegs.strnall = 0.;
   bd->m_soi2v.snuptakeall = 0.;

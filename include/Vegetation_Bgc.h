@@ -52,6 +52,30 @@ public:
   // structural-N rate this month (snuptake + nmobil - ltrfaln - nresorb). Returns the total; sw != 1: no-op, 0.
   static double rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
                            double nresorb[], int n);
+  // n_cut_cn_neutral (section 52, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): under
+  // n_uptake_shared_cap >= 2 the per-layer budget is applied after the vegetation integration and each PFT's excess
+  // extraction is debited from its N pools (applyUptakeCut -> nushare::debitUptake / debitBounded): labile uptake
+  // first, then STRUCTURAL N pro rata, with no change to C. That leaves tissue N-poor (CMT06 Sphag leaf C:N 1.55 x
+  // demand, section 51). With 1, every structural-N amount dN_i the debit takes from part i also removes the growth
+  // C that N would have built, dC_i = dN_i x c2neven_i, capped at the part's positive NPP this month and at its C
+  // pool (so no pool or NPP goes negative). The removed C is booked as growth that did not happen, the same way the
+  // in-month N limitation does it (Vegetation_Bgc::deltanfeed, npp = innpp x reduction): npp_i -= dC_i, growth
+  // respiration rg_i -= min(rg_i, frg x dC_i), gpp_i -= dC_i + that rg reduction, C_i -= dC_i. So GPP - RM - RG = NPP
+  // and dC_veg = NPP - litterfall still hold, the C never enters the vegetation (less GPP), and N is unchanged
+  // (the debit itself is untouched). The labile-pool part of the debit and the NSTARVE debt repayment remove no C.
+  // Refs: none for this rule (model bookkeeping choice, section 51 diagnosis); the N-limited NPP reduction it mirrors
+  // is the TEM scheme (McGuire et al. 1992, doi:10.1029/92GB00219).
+  static int n_cut_cn_neutral;
+  static bool cnn_diag;   // env CNN_DIAG: yearly CNN stderr lines also with the switch off (diagnostic only)
+  // Pure helper (unit-tested): for sw == 1 and every part with s0[i] - s1[i] > 0 (structural N the cut removed)
+  // and c2n[i] > 0: dC = min((s0-s1) x c2n, max(0, npp), max(0, c)); c -= dC; npp -= dC; drg = min(max(0, rg),
+  // frg x dC); rg -= drg; gpp -= dC + drg; nneut[i] = dC / c2n (the N whose growth C was removed). Returns the
+  // total C removed; sw != 1: no-op, 0.
+  static double cutCNNeutral(int sw, const double s0[], const double s1[], const double c2n[], double frg, int n,
+                             double c[], double npp[], double gpp[], double rg[], double nneut[]);
+  double cnn_strn_yr = 0.0, cnn_nneut_yr = 0.0, cnn_crem_yr = 0.0, cnn_call0 = 0.0;   // section 52 diag
+  bool cnn_have0 = false;
+  void cnnYearEnd(int ip);
   static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
   static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
   bool sc_active = false;

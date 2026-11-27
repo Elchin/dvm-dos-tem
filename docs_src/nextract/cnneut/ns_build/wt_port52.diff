@@ -1,0 +1,172 @@
+diff --git a/include/ModelData.h b/include/ModelData.h
+index a7a4687a..154f0e7f 100644
+--- a/include/ModelData.h
++++ b/include/ModelData.h
+@@ -313,6 +313,20 @@ public:
+   // models (Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); the respiration-
+   // coupled rule itself has no published source.
+   int veg_rm_n_release = 0;   // 0 (default, legacy) or 1
++  // n_cut_cn_neutral (section 52, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): under
++  // n_uptake_shared_cap >= 2 the per-layer budget is applied after the vegetation integration and each PFT's excess
++  // extraction is debited from its N pools (applyUptakeCut -> nushare::debitUptake / debitBounded): labile uptake
++  // first, then STRUCTURAL N pro rata, with no change to C. That leaves tissue N-poor (CMT06 Sphag leaf C:N 1.55 x
++  // demand, section 51). With 1, every structural-N amount dN_i the debit takes from part i also removes the growth
++  // C that N would have built, dC_i = dN_i x c2neven_i, capped at the part's positive NPP this month and at its C
++  // pool (so no pool or NPP goes negative). The removed C is booked as growth that did not happen, the same way the
++  // in-month N limitation does it (Vegetation_Bgc::deltanfeed, npp = innpp x reduction): npp_i -= dC_i, growth
++  // respiration rg_i -= min(rg_i, frg x dC_i), gpp_i -= dC_i + that rg reduction, C_i -= dC_i. So GPP - RM - RG = NPP
++  // and dC_veg = NPP - litterfall still hold, the C never enters the vegetation (less GPP), and N is unchanged
++  // (the debit itself is untouched). The labile-pool part of the debit and the NSTARVE debt repayment remove no C.
++  // Refs: none for this rule (model bookkeeping choice, section 51 diagnosis); the N-limited NPP reduction it mirrors
++  // is the TEM scheme (McGuire et al. 1992, doi:10.1029/92GB00219).
++  int n_cut_cn_neutral = 0;   // 0 (default, legacy) or 1
+   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
+   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
+   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
+diff --git a/include/Vegetation_Bgc.h b/include/Vegetation_Bgc.h
+index 59e2401b..c4703aed 100644
+--- a/include/Vegetation_Bgc.h
++++ b/include/Vegetation_Bgc.h
+@@ -52,6 +52,30 @@ public:
+   // structural-N rate this month (snuptake + nmobil - ltrfaln - nresorb). Returns the total; sw != 1: no-op, 0.
+   static double rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
+                            double nresorb[], int n);
++  // n_cut_cn_neutral (section 52, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): under
++  // n_uptake_shared_cap >= 2 the per-layer budget is applied after the vegetation integration and each PFT's excess
++  // extraction is debited from its N pools (applyUptakeCut -> nushare::debitUptake / debitBounded): labile uptake
++  // first, then STRUCTURAL N pro rata, with no change to C. That leaves tissue N-poor (CMT06 Sphag leaf C:N 1.55 x
++  // demand, section 51). With 1, every structural-N amount dN_i the debit takes from part i also removes the growth
++  // C that N would have built, dC_i = dN_i x c2neven_i, capped at the part's positive NPP this month and at its C
++  // pool (so no pool or NPP goes negative). The removed C is booked as growth that did not happen, the same way the
++  // in-month N limitation does it (Vegetation_Bgc::deltanfeed, npp = innpp x reduction): npp_i -= dC_i, growth
++  // respiration rg_i -= min(rg_i, frg x dC_i), gpp_i -= dC_i + that rg reduction, C_i -= dC_i. So GPP - RM - RG = NPP
++  // and dC_veg = NPP - litterfall still hold, the C never enters the vegetation (less GPP), and N is unchanged
++  // (the debit itself is untouched). The labile-pool part of the debit and the NSTARVE debt repayment remove no C.
++  // Refs: none for this rule (model bookkeeping choice, section 51 diagnosis); the N-limited NPP reduction it mirrors
++  // is the TEM scheme (McGuire et al. 1992, doi:10.1029/92GB00219).
++  static int n_cut_cn_neutral;
++  static bool cnn_diag;   // env CNN_DIAG: yearly CNN stderr lines also with the switch off (diagnostic only)
++  // Pure helper (unit-tested): for sw == 1 and every part with s0[i] - s1[i] > 0 (structural N the cut removed)
++  // and c2n[i] > 0: dC = min((s0-s1) x c2n, max(0, npp), max(0, c)); c -= dC; npp -= dC; drg = min(max(0, rg),
++  // frg x dC); rg -= drg; gpp -= dC + drg; nneut[i] = dC / c2n (the N whose growth C was removed). Returns the
++  // total C removed; sw != 1: no-op, 0.
++  static double cutCNNeutral(int sw, const double s0[], const double s1[], const double c2n[], double frg, int n,
++                             double c[], double npp[], double gpp[], double rg[], double nneut[]);
++  double cnn_strn_yr = 0.0, cnn_nneut_yr = 0.0, cnn_crem_yr = 0.0, cnn_call0 = 0.0;   // section 52 diag
++  bool cnn_have0 = false;
++  void cnnYearEnd(int ip);
+   static long long sc_months, sc_bound_months;   // diagnostics (stderr summary only)
+   static double sc_demand_total, sc_alloc_total;  // diagnostics: sum of PFT demands / allocations (g/m2)
+   bool sc_active = false;
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index f0fe9832..119ed8e3 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -93,6 +93,8 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
+   RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
+   Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
+   Vegetation_Bgc::veg_rm_n_release = modeldatapointer->veg_rm_n_release;   // section 50 (default 0)
++  Vegetation_Bgc::n_cut_cn_neutral = modeldatapointer->n_cut_cn_neutral;   // section 52 (default 0)
++  Vegetation_Bgc::cnn_diag = (getenv("CNN_DIAG") != NULL);   // section 52 diag (stderr only)
+   Soil_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;         // NORG
+   if (modeldatapointer->n_org_uptake == 1) {   // NORG: this CMT's block (none or all a_p = 0: inactive, legacy path)
+     std::string nerr;
+@@ -1720,6 +1722,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
+           vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
+           bd[ip].veg_endOfYear();
+           if (Vegetation_Bgc::n_uptake_shared_cap == 3) { vegbgc[ip].debtYearEnd(ip); }   // NSTARVE
++          if (Vegetation_Bgc::n_cut_cn_neutral == 1 || Vegetation_Bgc::cnn_diag) { vegbgc[ip].cnnYearEnd(ip); }   // section 52
+           if (Vegetation_Bgc::n_org_uptake == 1 && norgp.have) {   // NORG yearly line (stderr)
+             fprintf(stderr, "NORG y=%ld ip=%d norg=%.6g bf=%.6g repay=%.6g uptake=%.6g ndebt=%.6g\n", vegbgc[ip].ndebt_year, ip,
+                     bd[ip].y_soi2v.norguptake, vegbgc[ip].norg_bf_yr, vegbgc[ip].norg_repay_yr,
+diff --git a/src/ModelData.cpp b/src/ModelData.cpp
+index b3ab9327..e7955f01 100644
+--- a/src/ModelData.cpp
++++ b/src/ModelData.cpp
+@@ -358,6 +358,12 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
+     std::cerr << "FATAL: model_settings veg_rm_n_release must be 0 or 1" << std::endl;
+     exit(EXIT_FAILURE);
+   }
++  // n_cut_cn_neutral (section 52), default 0 = off (legacy). See ModelData.h / Vegetation_Bgc.h.
++  n_cut_cn_neutral = controldata["model_settings"].get("n_cut_cn_neutral", 0).asInt();
++  if (n_cut_cn_neutral < 0 || n_cut_cn_neutral > 1) {
++    std::cerr << "FATAL: model_settings n_cut_cn_neutral must be 0 or 1" << std::endl;
++    exit(EXIT_FAILURE);
++  }
+   // v5n (G1, G2, diagnostics), default 0 = off (legacy). Refs: see Soil_Bgc.h / Integrator.h.
+   n_extract_limiter = controldata["model_settings"].get("n_extract_limiter", 0).asInt();
+   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();
+diff --git a/src/Vegetation_Bgc.cpp b/src/Vegetation_Bgc.cpp
+index 26c6ce6c..9e7393df 100644
+--- a/src/Vegetation_Bgc.cpp
++++ b/src/Vegetation_Bgc.cpp
+@@ -62,6 +62,35 @@ int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
+ double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
+ int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+ int Vegetation_Bgc::veg_rm_n_release = 0;      // section 50, default off (legacy)
++int Vegetation_Bgc::n_cut_cn_neutral = 0;      // section 52, default off (legacy)
++bool Vegetation_Bgc::cnn_diag = false;
++double Vegetation_Bgc::cutCNNeutral(int sw, const double s0[], const double s1[], const double c2n[], double frg, int n,
++                                    double c[], double npp[], double gpp[], double rg[], double nneut[]) {   // see .h
++  if (sw != 1) { return 0.0; }
++  double tot = 0.0;
++  for (int i = 0; i < n; i++) {
++    nneut[i] = 0.0;
++    const double dn = s0[i] - s1[i];
++    if (!(dn > 0.0) || !(c2n[i] > 0.0)) { continue; }
++    double dc = dn * c2n[i];
++    if (dc > npp[i]) { dc = (npp[i] > 0.0) ? npp[i] : 0.0; }
++    if (dc > c[i]) { dc = (c[i] > 0.0) ? c[i] : 0.0; }
++    if (!(dc > 0.0)) { continue; }
++    double drg = frg * dc;
++    if (drg > rg[i]) { drg = (rg[i] > 0.0) ? rg[i] : 0.0; }
++    c[i] -= dc; npp[i] -= dc; rg[i] -= drg; gpp[i] -= dc + drg;
++    nneut[i] = dc / c2n[i]; tot += dc;
++  }
++  return tot;
++}
++void Vegetation_Bgc::cnnYearEnd(int ip) {   // section 52 yearly stderr line (switch on, or env CNN_DIAG)
++  const double cflux = bd->y_a2v.nppall - bd->y_v2soi.ltrfalcall - bd->y_v2soi.mossdeathc;
++  const double cres = cnn_have0 ? (bd->y_vegs.call - cnn_call0) - cflux : 0.0;
++  const double gres = bd->y_a2v.gppall - bd->y_v2a.rmall - bd->y_v2a.rgall - bd->y_a2v.nppall;
++  fprintf(stderr, "CNN y=%ld ip=%d strncut=%.9g nneut=%.9g crem=%.9g cres=%.9g gres=%.9g have0=%d\n", ndebt_year, ip,
++          cnn_strn_yr, cnn_nneut_yr, cnn_crem_yr, cres, gres, cnn_have0 ? 1 : 0);
++  cnn_call0 = bd->y_vegs.call; cnn_have0 = true; cnn_strn_yr = 0.0; cnn_nneut_yr = 0.0; cnn_crem_yr = 0.0;
++}
+ double Vegetation_Bgc::rmNRelease(int sw, const double npp[], const double c[], const double strn[], const double nin[],
+                                   double nresorb[], int n) {   // veg_rm_n_release, see Vegetation_Bgc.h
+   if (sw != 1) { return 0.0; }
+@@ -105,6 +134,9 @@ double Vegetation_Bgc::sharedCapDemand(double w[]) {
+ 
+ void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegetation_Bgc.h / NUptakeShare.h
+   if (!(cut > 0.0)) { return; }
++  const bool cnn = (n_cut_cn_neutral == 1 || cnn_diag);   // section 52
++  double cnn_s0[NUM_PFT_PART];
++  if (cnn) { for (int i = 0; i < NUM_PFT_PART; i++) { cnn_s0[i] = bd->m_vegs.strn[i]; } }
+   if (n_uptake_shared_cap == 3) {   // NSTARVE: bounded debit, unpaid rest -> N debt
+     double smin[NUM_PFT_PART], taken = 0.0;
+     strnMin(smin);
+@@ -113,6 +145,23 @@ void Vegetation_Bgc::applyUptakeCut(double cut) {  // NEXTRACT2 (v2), see Vegeta
+   } else {
+   nushare::debitUptake(cut, bd->m_vegs.labn, bd->m_soi2v.lnuptake, bd->m_vegs.strn, bd->m_soi2v.snuptake, NUM_PFT_PART);
+   }
++  if (cnn) {   // section 52: n_cut_cn_neutral (diag accumulation also with the switch off under CNN_DIAG)
++    double nneut[NUM_PFT_PART] = {0.0};
++    for (int i = 0; i < NUM_PFT_PART; i++) { const double d = cnn_s0[i] - bd->m_vegs.strn[i]; if (d > 0.0) { cnn_strn_yr += d; } }
++    if (n_cut_cn_neutral == 1) {
++      const double crem = cutCNNeutral(1, cnn_s0, bd->m_vegs.strn, bgcpar.c2neven, calpar.frg, NUM_PFT_PART,
++                                       bd->m_vegs.c, bd->m_a2v.npp, bd->m_a2v.gpp, bd->m_v2a.rg, nneut);
++      if (crem > 0.0) {
++        cnn_crem_yr += crem;
++        bd->m_vegs.call = 0.; bd->m_a2v.nppall = 0.; bd->m_a2v.gppall = 0.; bd->m_v2a.rgall = 0.;
++        for (int i = 0; i < NUM_PFT_PART; i++) {
++          cnn_nneut_yr += nneut[i];
++          bd->m_vegs.call += bd->m_vegs.c[i]; bd->m_a2v.nppall += bd->m_a2v.npp[i];
++          bd->m_a2v.gppall += bd->m_a2v.gpp[i]; bd->m_v2a.rgall += bd->m_v2a.rg[i];
++        }
++      }
++    }
++  }
+   bd->m_vegs.strnall = 0.;
+   bd->m_soi2v.snuptakeall = 0.;
+   for (int i = 0; i < NUM_PFT_PART; i++) {

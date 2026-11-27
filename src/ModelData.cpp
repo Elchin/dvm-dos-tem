@@ -358,6 +358,12 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     std::cerr << "FATAL: model_settings veg_rm_n_release must be 0 or 1" << std::endl;
     exit(EXIT_FAILURE);
   }
+  // n_cut_cn_neutral (section 52), default 0 = off (legacy). See ModelData.h / Vegetation_Bgc.h.
+  n_cut_cn_neutral = controldata["model_settings"].get("n_cut_cn_neutral", 0).asInt();
+  if (n_cut_cn_neutral < 0 || n_cut_cn_neutral > 1) {
+    std::cerr << "FATAL: model_settings n_cut_cn_neutral must be 0 or 1" << std::endl;
+    exit(EXIT_FAILURE);
+  }
   // v5n (G1, G2, diagnostics), default 0 = off (legacy). Refs: see Soil_Bgc.h / Integrator.h.
   n_extract_limiter = controldata["model_settings"].get("n_extract_limiter", 0).asInt();
   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();

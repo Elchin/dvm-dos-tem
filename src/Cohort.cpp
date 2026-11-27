@@ -93,6 +93,8 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
   Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
   Vegetation_Bgc::veg_rm_n_release = modeldatapointer->veg_rm_n_release;   // section 50 (default 0)
+  Vegetation_Bgc::n_cut_cn_neutral = modeldatapointer->n_cut_cn_neutral;   // section 52 (default 0)
+  Vegetation_Bgc::cnn_diag = (getenv("CNN_DIAG") != NULL);   // section 52 diag (stderr only)
   Soil_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;         // NORG
   if (modeldatapointer->n_org_uptake == 1) {   // NORG: this CMT's block (none or all a_p = 0: inactive, legacy path)
     std::string nerr;
@@ -1720,6 +1722,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
           vegbgc[ip].adapt_c2n_ratio_with_co2(ed->y_l2a.eet, ed->y_l2a.pet, 0.0, ed->y_atms.co2);
           bd[ip].veg_endOfYear();
           if (Vegetation_Bgc::n_uptake_shared_cap == 3) { vegbgc[ip].debtYearEnd(ip); }   // NSTARVE
+          if (Vegetation_Bgc::n_cut_cn_neutral == 1 || Vegetation_Bgc::cnn_diag) { vegbgc[ip].cnnYearEnd(ip); }   // section 52
           if (Vegetation_Bgc::n_org_uptake == 1 && norgp.have) {   // NORG yearly line (stderr)
             fprintf(stderr, "NORG y=%ld ip=%d norg=%.6g bf=%.6g repay=%.6g uptake=%.6g ndebt=%.6g\n", vegbgc[ip].ndebt_year, ip,
                     bd[ip].y_soi2v.norguptake, vegbgc[ip].norg_bf_yr, vegbgc[ip].norg_repay_yr,

@@ -313,6 +313,20 @@ public:
   // models (Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); the respiration-
   // coupled rule itself has no published source.
   int veg_rm_n_release = 0;   // 0 (default, legacy) or 1
+  // n_cut_cn_neutral (section 52, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): under
+  // n_uptake_shared_cap >= 2 the per-layer budget is applied after the vegetation integration and each PFT's excess
+  // extraction is debited from its N pools (applyUptakeCut -> nushare::debitUptake / debitBounded): labile uptake
+  // first, then STRUCTURAL N pro rata, with no change to C. That leaves tissue N-poor (CMT06 Sphag leaf C:N 1.55 x
+  // demand, section 51). With 1, every structural-N amount dN_i the debit takes from part i also removes the growth
+  // C that N would have built, dC_i = dN_i x c2neven_i, capped at the part's positive NPP this month and at its C
+  // pool (so no pool or NPP goes negative). The removed C is booked as growth that did not happen, the same way the
+  // in-month N limitation does it (Vegetation_Bgc::deltanfeed, npp = innpp x reduction): npp_i -= dC_i, growth
+  // respiration rg_i -= min(rg_i, frg x dC_i), gpp_i -= dC_i + that rg reduction, C_i -= dC_i. So GPP - RM - RG = NPP
+  // and dC_veg = NPP - litterfall still hold, the C never enters the vegetation (less GPP), and N is unchanged
+  // (the debit itself is untouched). The labile-pool part of the debit and the NSTARVE debt repayment remove no C.
+  // Refs: none for this rule (model bookkeeping choice, section 51 diagnosis); the N-limited NPP reduction it mirrors
+  // is the TEM scheme (McGuire et al. 1992, doi:10.1029/92GB00219).
+  int n_cut_cn_neutral = 0;   // 0 (default, legacy) or 1
   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;

@@ -1,0 +1,3 @@
+2026-11-27 23:53 UTC | PHASE CNNEUT | CNNEUT switch-off identity Toolik-prod sp20 mode 0/3 (binP29CNN vs binP29VRN) | CNNEUT used 0.0011 / 0.02 | total 16.6858
+2026-11-27 23:54 UTC | PHASE CNNEUT | CNNEUT K3P2 pair sp200 section 50 B config, n_cut_cn_neutral 0 vs 1 (binP29CNN) | CNNEUT used 0.0142 / 0.02 | total 16.6989
+2026-11-27 23:54 UTC | PHASE CNNEUT | CNNEUT Hg S sp20 mode 0 identity (binNXCNN) | CNNEUT used 0.0164 / 0.02 | total 16.7011

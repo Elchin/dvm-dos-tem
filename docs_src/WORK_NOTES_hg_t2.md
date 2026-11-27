@@ -4688,3 +4688,130 @@ The C side closes: litter C implied by NPP − ΔC equals cfall·C0 to 0.1% (A 7
 **Files:** `docs_src/nextract/sphag/{ns_build/an51.py, ns_build/plot_s51.py, data/an51.json, data/an51.out, data/contrast_lichen_feather.txt}`; fig97. Box copies: /workspace/hg/nloss/data/sphag/an51.json, /workspace/hg/nloss/figs/hg_t2_fig97_sphag_cn_mechanism.png.
 
 ![fig97](figures_hg_t2/hg_t2_fig97_sphag_cn_mechanism.png)
+
+## §52 CNNEUT: `n_cut_cn_neutral`, a default-off switch that makes the post-hoc uptake cut C:N-neutral, with tests, switch-off identity and a full 200-year K3P2 pair on the §50 B config. Gate PASS; sphagnum leaf C:N/demand 1.53 → 0.999. Not adopted, 2026-11-27
+
+**Request (Elchin, 6:41 PM ET, widget t265s2118):** "Build a default-off C:N-neutral uptake-cut switch (reduce the month's growth with the cut) with tests and switch-off identity, then run one K3P2 pair on the §50 switch-1 config to year 200 with yearly per-part outputs, cap 0.02 core-h, local only".
+
+### 52.1 Code
+The same patch (`cnneut/ns_build/port_cnn.py`, applied on top of the §50 patch) went into prod_wt (uncommitted; diffs saved) and this branch. Five files, +96 lines.
+- **`ModelData.h/.cpp`**: `int n_cut_cn_neutral = 0`. The parser accepts 0/1; any other value is FATAL.
+- **`Vegetation_Bgc.h/.cpp`**:
+  - Pure helper `cutCNNeutral(sw, s0[], s1[], c2n[], frg, n, c[], npp[], gpp[], rg[], nneut[])`. For each part where the debit lowered structural N (dN = s0 − s1 > 0) and c2n > 0:
+    - dC = min(dN·c2neven, max(0, npp), max(0, C));
+    - C −= dC, npp −= dC, rg −= min(rg, frg·dC), gpp −= dC + that rg reduction;
+    - nneut = dC/c2neven.
+  - In `applyUptakeCut`, structural N is copied before `debitBounded`/`debitUptake` and the helper is applied afterwards (only when the switch is 1), then the C/NPP/GPP/RG sums are recomputed.
+  - **Where the removed C goes:** it is growth that didn't happen, booked the way the in-month N limitation does it (npp = innpp × reduction, with rg and gpp following). The C never enters the vegetation (GPP is lower), GPP − RM − RG = NPP and ΔC_veg = NPP − litterfall still hold, and N is untouched.
+  - The labile-pool part of the debit and the NSTARVE debt repayment remove no C.
+  - Diagnostic only: yearly `CNN` stderr lines (switch 1 or env `CNN_DIAG`) with the structural N cut, the N neutralised, the C removed, the vegetation C closure (cres) and GPP − RM − RG − NPP (gres).
+- **`Cohort.cpp`**: wires in the switch, the `CNN_DIAG` env read and the yearly line.
+- **References:** none for this rule; it is a model bookkeeping choice from §51. The NPP reduction it mirrors is the TEM N-limitation scheme (McGuire et al. 1992, doi:10.1029/92GB00219). This is stated in the code.
+
+### 52.2 Tests
+New file `tests/unit/test_cnn.cpp`, 7 cases, 79 assertions:
+1. Switch 0, 2 and −1 are no-ops (all arrays bit-identical).
+2. A cut on tissue at demand C:N leaves it at demand. This uses the real `debitBounded` on sphagnum-like July numbers, and also checks GPP − RM − RG = NPP.
+3. C and N conservation: ΔC_pool = ΔNPP, nneut·c2n = dC, N untouched, total = sum of parts.
+4. No negative C, NPP, RG or GPP: caps at positive NPP, at the C pool and at rg; negative-NPP parts are unchanged.
+5. No structural cut means no change.
+6. A cut absorbed by labile uptake removes no C.
+7. Parser: 0/1 accepted (default 0); 2 and −1 rejected.
+
+Results:
+- **prod_wt:** full suite 328/328 cases. The 6 failed assertions are the known "Failed as expected" ones. `-ts=cnn` 7/7 (79 assertions); `-ts=vrn` 6/6 (85).
+- **wt:** full suite 647/647, with the 8 expected failures. cnn 7/7 (79); vrn 6/6 (85).
+- Builds: binP29CNN (md5 31830e91…) and binNXCNN (9918ddd0…), `~/tem-dev/build.sh`, J=2.
+
+### 52.3 Switch-off identity (what ran)
+| check | comparison | result |
+|---|---|---|
+| Toolik-prod sp20 mode 0, level 0 | binP29CNN (new dir N2_T_CNNI0; config/spec/params same as N2_T_VRNI0) vs binP29VRN (§50 N2_T_VRNI0) | IDENTICAL (21 files / 103 vars) |
+| Toolik-prod sp20 mode 3, level 0 | binP29CNN (N2_T_CNNI3) vs binP29VRN (N2_T_VRNI3) | IDENTICAL (21 / 103) |
+| **wt Hg S sp20 mode 0** | binNXCNN (N2_cnni0_S, config = N2_ngi0new_S) vs §42 N2_ngi0new_S | 107 files / 284 vars bitwise; only run_status total_runtime differs. This also covers the §50 wt patch with its switch off |
+| full K3P2 config with `veg_rm_n_release 1`, years 0–127 | pair arm A (binP29CNN, `n_cut_cn_neutral 0`, CNN_DIAG on) vs §50 N2_T_VRN_B (binP29VRN) | 42 of 42 common yearly variables identical. Per-part VEGC/VEGNSTR/NPP/NRESORB (A yearly vs VRN_B December / 12-month sums) bitwise identical |
+
+### 52.4 K3P2 pair
+- New site dirs N2_T_CNN_A/B with new restart copies, identical to the §48/§50 start.
+- Parameters are the §50 VRN_B copy (cnevena 0), with norg the same as VRN_B.
+- The config differs from VRN_B only by `n_cut_cn_neutral`: 0 in A, 1 in B.
+- Yearly-only outputs: per-part VEGC, VEGNSTR, NPP, NRESORB, NUPTAKEST; per-PFT GPP, INNPP, RG, RM and uptake; no monthly file.
+- `CNN_DIAG=1` (stderr only) and no NSBAL_DIAG.
+- **Both runs finished 200 years** (EXIT 0; 24 s and 23 s against a 33 s limit).
+- A completes the §50 B run that was cut short.
+- Years 150–199 throughout. Demand C:N is read from each run's own restart-sp.nc. Give-ups come from the end-of-run summaries.
+
+**Gate: PASS**
+
+| criterion | A (cut as before) | B (cut C:N-neutral) | pass |
+|---|---|---|---|
+| sedge leaf C:N / demand, ±20% | 1.000 | 0.999 | yes |
+| sedge root C:N change, < 5% | 67.70 | 67.29 (−0.6%) | yes |
+| **sphagnum leaf C:N / demand** | **1.531** (117.1 vs 76.5) | **0.999** (76.4) | yes (within 20%) |
+| max \|annual N residual\| (years 1–199) | 6.7e-5 | 5.8e-5 | yes (≤ 1e-4) |
+| give-ups (veg, by PFT; soil safety net) | sedge 5; 0 | sedge 5; 0 | yes (no new) |
+| vegetation C closure \|cres\| max / \|GPP − RM − RG − NPP\| max (any PFT/year) | 1.2e-4 / 2.1e-5 | 8.9e-5 / 1.5e-5 | closes (float precision) |
+
+**Leaf C:N realised/demand, years 150–199:**
+
+| PFT | A | B |
+|---|---|---|
+| Decid | 0.999 | 0.999 |
+| Sedge | 1.000 | 0.999 |
+| Grass | 1.004 | 0.999 |
+| Forb | 1.003 | 0.999 |
+| Lichen | 1.000 | 0.999 |
+| Feather | 0.999 | 0.999 |
+| **Sphag** | **1.531** | **0.999** |
+
+Roots: sedge 1.007 → 1.001, grass 1.007 → 1.001, forb 1.006 → 0.999.
+
+**Key numbers (A → B):**
+
+| quantity | A | B | target / obs |
+|---|---|---|---|
+| total uptake / organic | 2.078 / 1.781 | 2.085 / 1.782 | — |
+| sedge uptake | 0.921 | 0.931 | 1.758 |
+| net N mineralisation | 0.156 | 0.162 | 0.43 |
+| NPP total / GPP total | 128.07 / 280.74 | 126.61 / 274.41 | — |
+| sedge NPP | 59.14 | 59.93 | 98.9 |
+| sphagnum NPP / GPP / INNPP | 6.13 / 12.83 / 18.45 | 4.52 / 9.47 / 19.88 | NPP 3.0 |
+| sphagnum leaf C / N / uptake | 5.82 / 0.0497 / 0.055 | 4.15 / 0.0543 / 0.059 | 23 / 0.012 / 0.012 |
+| sedge leaf C / root C | 90.1 / 298.2 | 85.6 / 301.7 | 37.1 / 161.28 |
+| sedge leaf N / root N | 1.553 / 4.404 | 1.476 / 4.484 | 0.740 / 2.776 |
+| graminoid organic share | 98.0% | 98.0% | — |
+| N debt | 0 | 0 | — |
+| structural N taken by the cut (all PFTs) | 47.7 mg N/yr | 49.9 mg N/yr | — |
+| **of which neutralised (growth C removed)** | — | **47.8 mg N/yr (96%)** | — |
+| **C removed** | — | **3.38 g C/yr**: sphag 2.75, sedge 0.32, grass 0.17, forb 0.14, decid 0.003, lichen 0.003 | — |
+
+**Reading**
+- **The switch removes the sphagnum anomaly found in §51.** The cut keeps taking about 36 mg N/yr from sphagnum, but now its growth C goes with it, so leaf C:N stays at demand.
+  - The cost is 26% less sphagnum NPP and 29% less sphagnum leaf C (4.15 g, against a target of 23). Its NPP was already above target (3.0), but its pools are far below.
+  - Everything else barely moves: total NPP −1.1%, GPP −2.3%, uptake +0.4%, net N min +4%.
+- **The 4% not neutralised** is structural N the debit takes pro rata from parts with no positive NPP that month, so the cap binds. For example, sedge: 6.4 mg cut, 4.8 neutralised.
+- **Sedge is unchanged.** It sits at demand in both runs (veg_rm_n_release 1); its pools are still 1.6–2.3× target and its NPP and uptake are 0.53–0.61× target.
+- **Net N mineralisation (0.16 against 0.43 observed) and the 98% organic share are still open.** This switch doesn't address them.
+
+### 52.5 Budget
+- CNNEUT used **0.0164 of the 0.02 core-h cap**: identity 2 × 2 s, pair 24 + 23 s, Hg identity 8 s. Runs 6:53–6:54 PM ET.
+- Three `PHASE CNNEUT` lines are in LEDGER.txt; ledger total 16.7011.
+
+### 52.6 Deviations and caveats
+- **Builds:** my first two build attempts called `make` without the conda toolchain and failed at the first compile, so no object or binary was written. Both trees were then built with `~/tem-dev/build.sh` (conda, J=2) as before. `obj` was copied to `obj_pre52` in both trees first (untracked).
+- **Diagnostics:** `CNN` stderr instrumentation and an env read (`CNN_DIAG`) were added. They have no effect on outputs; identity was run without the env var set.
+- **Output spec:** yearly RG/RM were added to the pair's output-spec copy, to check GPP − RM − RG = NPP.
+- **Scope of the rule:**
+  - It applies to both post-hoc modes (2: `debitUptake`; 3: `debitBounded`), because it acts on the structural-N change, not on the mode.
+  - NSTARVE debt repayment (`repayDebt`) still removes structural N without C. Debt was 0 throughout here.
+  - Removed C reduces GPP. That is a choice: the alternative, booking it as extra respiration, would change RA instead.
+- **Sphagnum setup:** sphagnum is still flagged vascular in CMT06 (§51). This switch fixes the symptom for any PFT whose uptake is structural, not the flag.
+- **Not adopted.** X3 fl0.03 is still the CMT06 calibration of record.
+
+**Files:**
+- `docs_src/nextract/cnneut/ns_build`: port_cnn.py, test_cnn.cpp, runCNN.sh, mk_cnn.py, ledgerCNN.py, an52.py, plot_s52.py, the prod_wt pre/after diffs and the wt port diff.
+- `docs_src/nextract/cnneut/data`: an52.json, an52.out, runCNN.out, ident_cnn.txt, the ledger lines, cnn_record.json, the unit-test tails.
+- Figures: fig98 (sphagnum/sedge leaf C:N over demand through the run, per-PFT ratios, sphagnum C and total NPP) and fig99 (cut vs neutralised N and C removed per PFT, column summary with the gate, sedge vs targets).
+
+![fig98](figures_hg_t2/hg_t2_fig98_cnneut_cn.png)
+![fig99](figures_hg_t2/hg_t2_fig99_cnneut_summary.png)

@@ -1,0 +1,40 @@
+start left 72s 23:53:41
+CNNI0 config/spec/params same as VRNI0
+CNNI3 config/spec/params same as VRNI3
+Toolik-prod sp20 mode 0 level 0, n_cut_cn_neutral absent (=0): binP29CNN vs binP29VRN (N2_T_VRNI0)
+sites2/N2_T_CNNI0/output vs sites2/N2_T_VRNI0/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 0, n_cut_cn_neutral absent (=0): binP29CNN vs binP29VRN (N2_T_VRNI3)
+sites2/N2_T_CNNI3/output vs sites2/N2_T_VRNI3/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+left 68s
+identity ok (run_status runtime excepted)
+CNN_A cmt_norg same as VRN_B
+CNN_A {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RM', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+CNN_B cmt_norg same as VRN_B
+CNN_B {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RM', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+A,B params = section 50 VRN_B (cnevena 0) copy
+201d200
+<     "n_cut_cn_neutral": 0,
+(A vs VRN_B config diff above: only n_cut_cn_neutral 0 expected)
+201c201
+<     "n_cut_cn_neutral": 0,
+---
+>     "n_cut_cn_neutral": 1,
+(A vs B config diff above)
+restart_in copies identical to the section 48/50 start
+0
+pair limit 33 s each, start 23:53:47
+Total Seconds: 24
+EXIT=0
+WALL=24
+Total Seconds: 23
+EXIT=0
+WALL=23
+used 0.0142 left 20s 23:54:14
+cnni0 config = ngi0new
+Hg S sp20 mode 0 (binNXCNN vs section 42 N2_ngi0new_S)
+sites2/N2_cnni0_S/output vs sites2/N2_ngi0new_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+used 0.0164 23:54:27
+CNNDONE

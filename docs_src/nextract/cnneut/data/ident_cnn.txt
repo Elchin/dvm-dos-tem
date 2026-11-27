@@ -1,0 +1,9 @@
+Toolik-prod sp20 mode 0 level 0, n_cut_cn_neutral absent (=0): binP29CNN vs binP29VRN (N2_T_VRNI0)
+sites2/N2_T_CNNI0/output vs sites2/N2_T_VRNI0/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Toolik-prod sp20 mode 3 level 0, n_cut_cn_neutral absent (=0): binP29CNN vs binP29VRN (N2_T_VRNI3)
+sites2/N2_T_CNNI3/output vs sites2/N2_T_VRNI3/output: files 21 vars 103 differing 0 IDENTICAL
+TOTAL_DIFF 0
+Hg S sp20 mode 0 (binNXCNN vs section 42 N2_ngi0new_S)
+sites2/N2_cnni0_S/output vs sites2/N2_ngi0new_S/output: files 107 vars 284 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1

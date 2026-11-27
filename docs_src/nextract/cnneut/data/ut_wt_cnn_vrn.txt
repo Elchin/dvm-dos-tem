@@ -1,0 +1,5 @@
+[doctest] test cases:  7 |  7 passed | 0 failed | 640 skipped
+[doctest] assertions: 79 | 79 passed | 0 failed |
+[doctest] Status: SUCCESS!
+[doctest] test cases:  6 |  6 passed | 0 failed | 641 skipped
+[doctest] assertions: 85 | 85 passed | 0 failed |
