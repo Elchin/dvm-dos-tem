@@ -4290,3 +4290,94 @@ So someone computed these numbers on purpose (a derived "whole-plant C:N" row), 
 These "1"/"0.25" values are small slopes, not C:N-sized.
 
 No parameters were changed and no runs were made.
+
+## §48 CNEVENA: one K3P2 pair, A = current CMT06 cnevena row (C:N-sized) vs B = CMT06 cnevena all 0 (in a parameter copy). Diagnostic only, not adopted, 2026-11-27
+
+**Request (Elchin, 4:04 PM ET, widget answer):** "Run one diagnostic K3P2 pair with CMT06 cnevena set to 0 on a parameter copy (repo parameters/ untouched), with per-PFT VEGC/VEGN by part on, to quantify demand C:N and uptake changes, cap 0.02 core-h, local only, not adopted".
+
+**Setup**
+- Two new site dirs, `N2_T_CNV_A` and `N2_T_CNV_B`, made with `mk_norg.py tlk` as new copies of NL_P01_S. Each gets a new restart copy.
+- Config is the same as §45 CS2_K3P2: mode 3 + NORG + `n_safetynet_conserve=2`, binary binP29CS2, sp200, `NSBAL_DIAG=1` with no detail.
+- Checks before the runs:
+  - cmt_norg is byte-identical to CS2_K3P2.
+  - A's params are identical to CS2's.
+  - The configs differ only in the dir name.
+  - The restart_in copies are identical to the CS2 start.
+- B's only edit is in its own copy: `params/cmt_bgcvegetation.txt` line 247 (the CMT06 cnevena row), 59.88086806 56.42476956 54.41223337 28.22 47.39 43.05 66.09 → all 0.0 (`cnv_record_B.json`).
+- The output spec is a site copy. It adds per-PFT, per-part VEGC, VEGNSTR, NPP, NUPTAKEST and NRESORB; per-PFT GPP, INNPP, RG, RM, NUPTAKELAB, NUPTAKEORG and INNUPTAKE; EET, PET and VEGNLAB; layered NETNMIN plus LAYERTYPE and LAYERDZ.
+- There is no demand C:N output. The exact c2neven at the end of each run is read from that run's own fresh `restart-sp.nc` (vegC2N), read-only.
+- A reproduces CS2_K3P2 exactly (max |Δ| 0 to 3e-14 in VEGC, NPP, NETNMIN, ORGN, AVLN, VEGNTOT and NUPTAKEORG), so the extra outputs change nothing.
+- Repo parameters/, ~/cal-cmt06 and the Calibration-expert kit were not touched.
+
+**Demand C:N code:** c2neven[part] = max(cnevenb[part] + cnevena·EET/PET, cnevenmin) · (1 + 0.000519·CO2).
+- The CO2 factor is 1.1575, derived exactly from B.
+- The EET/PET passed in is `ed->y_l2a`. That is `ed[0]`, the deciduous PFT's environment data, and it is used for every PFT. The ratio inverted from A's restart is 1.431 for all PFTs, while the cohort EET/PET output is 0.61.
+- So the §46 estimate of ~90–130 was low: A's sedge demand C:N is about 150–160.
+
+**Sedge (PFT 1), last 50 years** (demand C:N is the end-of-run c2neven):
+
+| quantity | A (current) | B (cnevena 0) | target |
+|---|---|---|---|
+| demand C:N leaf / root | 151.5 / 160.7 | 58.0 / 67.3 | 50.14 / 58.1 (×1.158 CO2 → 58.0 / 67.3) |
+| whole-plant demand C:N (NPP-weighted) | 159.6 | 65.3 | 56.4 (×1.158 = 65.3) |
+| realised C:N leaf / root (VEGC/VEGNSTR) | 32.3 / 161.1 | 12.7 / 64.7 | 50.14 / 58.1 |
+| leaf C / root C | 78.0 / 328.4 | 84.3 / 217.8 | 37.1 / 161.28 |
+| leaf N / root N (structural) | 2.413 / 2.039 | 6.633 / 3.368 | 0.740 / 2.776 |
+| allocation leaf / root (NPP share) | 0.112 / 0.888 | 0.191 / 0.809 | cpartl 0.187 / cpartr 0.813 |
+| N uptake ST+LAB / organic | 0.611 / 0.595 | 1.282 / 1.235 | 1.758 |
+| NPP / GPP / INNPP | 68.0 / 175.5 / 88.9 | 48.7 / 145.8 / 91.3 | NPP 98.9, INNPP 187 |
+| CUE (NPP/GPP) | 0.387 | 0.334 | — |
+
+**Other PFTs** (A → B, last 50 years):
+
+| PFT | uptake (target) | leaf C:N (target cnevenbl) | NPP (target) |
+|---|---|---|---|
+| Decid | 0.069 → 0.181 (0.041) | 164 → 58 (50.7) | 11.3 → 10.6 (5.9) |
+| Grass | 0.171 → 0.422 (0.382) | 149 → 56 (50.1) | 24.3 → 23.8 (21.5) |
+| Forb | 0.151 → 0.375 (0.089) | 83 → 33 (28.2) | 20.6 → 19.5 (5.3) |
+| Lichen | 0.032 → 0.080 (0.010) | 116 → 46 (47.4) | 4.0 → 4.0 (2.2) |
+| Feather | 0.073 → 0.178 (0.033) | 80 → 33 (43.1) | 6.0 → 6.0 (8.0) |
+| Sphag | 0.039 → 0.074 (0.012) | 210 → 92 (66.1) | 8.2 → 6.8 (3.0) |
+
+**Column, last 50 years:**
+
+| quantity | A | B |
+|---|---|---|
+| vascular uptake / organic uptake | 1.146 / 0.968 | 2.593 / 2.156 |
+| graminoid organic share (gate 30–70%) | 97.4% | 96.4% |
+| NPP / GPP / CUE | 142.3 / 294.1 / 0.484 | 119.4 / 258.8 / 0.461 |
+| VEGC / VEGNSTR | 442.2 / 4.77 | 336.7 / 10.75 |
+| net N min, column (obs 0.43) | 0.101 (4.2× low) | 0.269 (1.6× low) |
+| net N min, organic horizon (layer types 1+2) | 0.101 (dz 0.333 m) | 0.255 (dz 0.256 m) |
+| NLOST / NINPUT | 0.514 / 0.6 | 0.425 / 0.6 |
+| N debt (NSTARVE), end / last-50 mean | 0 / 0 | 0 / 0 |
+| veg give-ups / soil give-ups | 5 (sedge) / 0 | 5 (sedge) / 0 |
+| annual N residual: mean / max over the run | 2.4e-6 / 4.5e-5 | 9.6e-7 / 5.5e-5 |
+| AVLN end / ORGN end | 0.997 / 2485.03 | 0.834 / 2497.05 |
+
+**Drift over the last 50 years:**
+- A: VEGC −5.3%, NPP −5.0%, DEEPC +6.6%.
+- B: VEGC +3.7%, NPP −0.6%, NETNMIN +4.6%.
+- B starts from the eq restart built with the C:N-sized cnevena. Its first sp year, Jan–Nov, also uses A's c2neven from that restart.
+
+**Reading**
+- Zeroing cnevena brings demand C:N back to the target C:N times the CO2 factor (leaf 58, root 67).
+- Vascular uptake more than doubles: 1.15 → 2.59, and sedge 0.61 → 1.28 against a target of 1.76.
+- Net mineralisation rises 2.7×, to 0.27 (1.6× below the buried-bag 0.43). This is the largest single move toward the obs so far.
+- NPP falls 16% (sedge −28%). A lower demand C:N means a higher N requirement per unit of C (`nrequire = innpp/c2neven`), so the plants are more N-limited even though they take up more N.
+- Leaf C:N moves to roughly the target for most PFTs. Sedge leaf N overshoots (C:N 12.7, leaf N 9× the target) while sedge root N is 1.2× the target. Sedge leaf and root C are 2.3× and 1.4× the target. N partitioning between sedge leaf and root does not follow the per-part c2neven; this is a separate issue.
+- The organic share stays at about 96%.
+- CMT06 cnevena = 0 is the upstream-documented value (§47). This is a diagnostic, not adopted.
+
+**Budget:** CNEVENA used 0.0145 of the 0.02 core-h cap: two parallel runs of 26 s each at 4:07 PM ET. Ledger total 16.6653.
+
+**Deviations**
+- The first `runCNV.sh` stopped at the B edit after creating both site dirs. The regex expected `// cnevena`, but the copy has `//cnevena`. No run had started and B's params had not been changed.
+- `runCNV2.sh` fixed the regex and did the prep and checks, but skipped the pair because of my own 40 s per-run floor.
+- `runCNV3.sh` ran the pair with a 24 s floor.
+- Each run's own new restart-sp.nc was read (vegC2N) for analysis. No input restart was read, reused or overwritten.
+
+**Files:** `docs_src/nextract/cnevena/{ns_build,data}`; figures fig92 (sedge demand vs realised C:N, sedge pools vs targets, uptake per PFT) and fig93 (NPP per PFT, net mineralisation vs obs, N closure).
+
+![fig92](figures_hg_t2/hg_t2_fig92_cnevena_sedge_cn_uptake.png)
+![fig93](figures_hg_t2/hg_t2_fig93_cnevena_npp_netmin.png)

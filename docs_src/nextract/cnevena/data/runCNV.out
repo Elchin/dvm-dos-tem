@@ -1,0 +1,10 @@
+start left 72s
+CNV_A cmt_norg same as CS2_K3P2
+CNV_B cmt_norg same as CS2_K3P2
+CNV_A {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'INNUPTAKE', 'LAYERDEPTH', 'LAYERDZ', 'LAYERTYPE', 'NETNMIN', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RM', 'VEGC', 'VEGNLAB', 'VEGNSTR']}
+Traceback (most recent call last):
+  File "src/cnevena/mk_cnv.py", line 31, in <module>
+    if sys.argv[2] == "zero": ln, old = zero06(d); rec["cmt06_cnevena_zeroed"] = {"line": ln, "old": old}
+  File "src/cnevena/mk_cnv.py", line 29, in zero06
+    assert len(hit) == 1, hit; f.write_text("".join(L)); return hit[0]
+AssertionError: []

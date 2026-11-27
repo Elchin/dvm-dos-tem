@@ -1,0 +1,15 @@
+start left 72s
+CNV_B {'spec_rows_set': ['EET', 'GPP', 'INNPP', 'INNUPTAKE', 'LAYERDEPTH', 'LAYERDZ', 'LAYERTYPE', 'NETNMIN', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RM', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+== param copies A vs B
+diff sites2/N2_T_CNV_A/params/cmt_bgcvegetation.txt sites2/N2_T_CNV_B/params/cmt_bgcvegetation.txt
+247c247
+< 59.88086806	 56.42476956  54.41223337  28.22	     47.39	      43.05	       66.09        0.00         0.00         0.00        //cnevena:foreet/petadjusting(0.0fornone)
+---
+> 0.0          0.0          0.0          0.0          0.0          0.0          0.0          0.0          0.0          0.0          //cnevena:foreet/petadjusting(0.0fornone)
+== A params vs CS2_K3P2 params
+same
+== config A vs CS2
+same apart from dir
+A,B configs same apart from dir
+restart_in copies identical to CS2 start
+SKIP pair (left 72s)
