@@ -1,0 +1,39 @@
+31830e916203229e810dabbb0eeefb38  /home/ejafarov/tem-dev/hg_t2/bins/binP29CNN
+start left 108s 13:23:02
+MICB_B cmt_norg same as TFD_B
+MICB_B 247 {'line': 148, 'old': 2.9876472, 'new': 2.9876472, 'scale': 1.0}
+MICB_8 cmt_norg same as TFD_B
+MICB_8 247 {'line': 148, 'old': 2.9876472, 'new': 2.3901177600000003, 'scale': 0.8}
+MICB_65 cmt_norg same as TFD_B
+MICB_65 247 {'line': 148, 'old': 2.9876472, 'new': 1.94197068, 'scale': 0.65}
+== MICB_B params vs section 53 TFD_B params:
+== MICB_8 params vs section 53 TFD_B params:
+diff -r sites2/N2_T_MICB_8/params/cmt_calparbgc.txt sites2/N2_T_TFD_B/params/cmt_calparbgc.txt
+148c148
+< 2.39011776   //micbnup:parameterforsoilmicrobialimmobializationofN
+---
+> 2.9876472    //micbnup:parameterforsoilmicrobialimmobializationofN
+== MICB_65 params vs section 53 TFD_B params:
+diff -r sites2/N2_T_MICB_65/params/cmt_calparbgc.txt sites2/N2_T_TFD_B/params/cmt_calparbgc.txt
+148c148
+< 1.94197068   //micbnup:parameterforsoilmicrobialimmobializationofN
+---
+> 2.9876472    //micbnup:parameterforsoilmicrobialimmobializationofN
+MICB_8 config = MICB_B config
+MICB_65 config = MICB_B config
+MICB_B config = RHF_A config
+MICB_B restart_in copy identical to the section 48-54 start
+MICB_8 restart_in copy identical to the section 48-54 start
+MICB_65 restart_in copy identical to the section 48-54 start
+limit 35 s each, start 13:23:03
+NORG y=174 ip=6 norg=0 bf=0 repay=0 uptake=0.0515073 ndebt=0
+EXIT=124
+WALL=35
+NORG y=175 ip=6 norg=0 bf=0 repay=0 uptake=0.0682369 ndebt=0
+EXIT=124
+WALL=35
+NORG y=177 ip=6 norg=0 bf=0 repay=0 uptake=0.0911065 ndebt=0
+EXIT=124
+WALL=35
+used 0.0292 left 2s 13:23:41
+MICBDONE

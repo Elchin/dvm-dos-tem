@@ -1,0 +1,6 @@
+177 ip=5 strncut=0 nneut=0 crem=0 cres=-4.02331352e-07 gres=1.0356307e-06 have0=1
+NORG y=177 ip=5 norg=0 bf=0 repay=0 uptake=0.136789 ndebt=0
+NSTARVE y=177 ip=6 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=177 ip=6 strncut=0.0397206067 nneut=0.0397206067 crem=3.04177876 cres=-1.62835482e-06 gres=-6.55651093e-07 have0=1
+NORG y=177 ip=6 norg=0 bf=0 repay=0 uptake=0.0911065 ndebt=0
+EXIT=124

@@ -1,0 +1,1 @@
+2026-11-28 13:23 UTC | PHASE MICB | MICB K3P2 sp200 section 53 B config, CMT06 micbnup x1 (layered baseline rerun) / x0.8 / x0.65 (binP29CNN) | MICB used 0.0292 / 0.03 | total 16.7603

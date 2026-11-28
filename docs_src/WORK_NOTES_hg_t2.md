@@ -5121,3 +5121,55 @@ Request (Elchin via the Calibration-expert order, 2026-11-28, t268u): find publi
 **Files.** `docs_src/nextract/winterco2/ns_build`: an57.py, plot_s57.py; `data`: an57.json (model windows), an57_obs.json (the table above with provenance); fig108.
 
 ![fig108](figures_hg_t2/hg_t2_fig108_winter_co2_obs.png)
+
+## §58 MICB: single-lever micbnup ×0.8 and ×0.65 on the §53 B config (K3P2, coupled; PARTIAL runs, cap reached; not adopted)
+
+Request (Elchin via the Calibration-expert order, 2026-11-28, t268u): single-lever K3P2 runs on the §53 B config (cnevena-0 parameter copy, veg_rm_n_release 1, n_cut_cn_neutral 1, thawfrac_decomp 1, rh_frozen_mode 0), CMT06 micbnup ×0.8 and ×0.65 in a PARAMETER COPY, same restart as §53 B, to year 200, yearly + monthly outputs, cap 0.03 core-h (ledger phase MICB). Binary binP29CNN (md5 31830e91…, the §52/§54 binary). No code, input or production change; repo parameters/ not touched.
+
+**Runs (new site dirs, new copies of restart-eq.nc, byte-identical to the §48-§54 start; `src/micb/runMICB.sh`).**
+- N2_T_MICB_B: micbnup ×1, a baseline rerun with the new LAYER-RESOLVED monthly NETNMIN/NIMMOB output (config identical to N2_T_RHF_A = §53 B; checked by diff).
+- N2_T_MICB_8: CMT06 micbnup 2.9876472 → 2.39011776 (only change vs §53 B params, `diff -r` shows one line, cmt_calparbgc.txt line 148).
+- N2_T_MICB_65: 2.9876472 → 1.94197068 (one line).
+- Both values are inside the 34-CMT range (0.167-5.995) and far above its minimum (0.167); 1.94 is above the minimum by a factor 11.6.
+
+**Deviation (stop-and-report).** All three runs hit the 35 s wall limit I set (cap 0.03 core-h ÷ 3 runs − 1 s) and were killed by `timeout` (EXIT=124) at sp year 174 (MICB_B), 175 (MICB_8) and 177 (MICB_65) of 200. The §54 pair needed 29 s each; the layer-resolved monthly output and three parallel runs made these slower. Ledger: MICB used 0.0292 / 0.03 core-h (3 × 35 s; total 16.7603), 2 s left, so no completion run was possible and I stopped. Consequences: no year-200 values, no restart-sp.nc (no end-of-run layer snapshot, no C:N of layers 2-3), and the end-of-run summary lines (veg_giveups_pft, soil_safetynet_events) were never printed, so the give-up gate cannot be scored for these runs. Everything below is scored on sp years 124-173 (the last 50 years complete in all three), against §53 B (N2_T_RHF_A) over the same years; these baseline numbers differ slightly from the §53/§54 values for years 150-199 (net min 0.197 vs 0.202; NPP 130.1 vs 127.9; RH 144.2 vs 141.6).
+
+**Identity check.** MICB_B is bit-for-bit identical to §53 B (RHF_A) over its 174 years: NPP, VEGC, GPP, AVLN, NLOST, NINPUT, SOMPR, SOMCR, SOMA, SOMRAWC, NUPTAKEST, NUPTAKEORG, ORGN, DEADC, RHDWD (yearly) and RHSOM (monthly) all identical (np.array_equal); the sum of the layered NETNMIN equals the column NETNMIN within 1.4e-17 and NIMMOB within 0. So the layered output is a pure diagnostic and the scored differences are due to micbnup alone.
+
+**Scores (years 124-173 means; an58.py, an58.json).**
+
+| quantity | §53 B ×1 | micbnup ×0.8 | micbnup ×0.65 |
+|---|---|---|---|
+| net min, annual (g N m⁻² yr⁻¹) | 0.197 | **0.218 (+11%)** | **0.239 (+21%)** |
+| net min, Aug-Aug | 0.197 | 0.218 | 0.240 |
+| net min, May-Oct | 0.193 | 0.214 | 0.235 |
+| net min, organic horizon (layers 0-4), annual / Aug-Aug | 0.193 / 0.193 | 0.213 / 0.213 | 0.234 / 0.234 |
+| net min Nov-Apr | 0.004 | 0.004 | 0.004 |
+| NPP (g C m⁻² yr⁻¹) / sedge NPP | 130.07 / 62.51 | 130.96 / 62.75 (+0.7% / +0.4%) | 131.60 / 62.74 (+1.2% / +0.4%) |
+| Sphagnum NPP | 5.33 | 5.98 (+12%) | 6.62 (+24%) |
+| N uptake total / sedge / Sphagnum | 2.111 / 0.945 / 0.069 | 2.124 / 0.949 / 0.078 | 2.132 / 0.948 / 0.086 |
+| organic uptake (NORG) | 1.785 | 1.781 | 1.772 |
+| organic share, graminoids (gate 70-95%) | 97.5% | 97.1% | 96.8% |
+| AVLN (g N m⁻²) | 0.576 | 0.598 (+3.8%) | 0.618 (+7.3%) |
+| NLOST (fnloss) / NINPUT | 0.473 / 0.600 | 0.477 / 0.600 | 0.481 / 0.600 |
+| RH (RHSOM; Nov-Apr) | 144.2 (41.4) | 145.1 (41.7) | 145.6 (41.8) |
+| ORGN (g N) / SOC pools (g C) | 2488 / 115082 | 2487 / 115115 | 2486 / 115146 |
+| SOC drift (g C/yr, 50 yr) | -15.44 | -15.26 | -15.21 |
+| N residual max (50 yr) / C residual max | 4.9e-5 / 0.016 | 4.5e-5 / 0.015 | 5.3e-5 / 0.015 |
+| NORG ndebt max | 0 | 0 | 0 |
+| years complete (of 200) | 200 | 175 | 177 |
+
+Layer-resolved net min (g N m⁻² yr⁻¹, layer 1 = first fibric, 4 = first humic): layer 1 0.118 → 0.130 → 0.142; layer 4 0.059 → 0.067 → 0.075; layers 2 and 3 (the N-poor ones, §56) 0.005 / 0.011 → 0.005 / 0.012 → 0.005 / 0.012; layers ≥ 5 0.005. So about 95% of the (small) gain comes from layers 1 and 4; the N-poor layers 2-3 do not respond.
+
+**Comparison with the §55 first-order prediction (fixed states; an58pred.py re-evaluates the §55 layered and mean-field models at the two scales, thaw-season net min, base 0.202).** ×0.8: 0.32 (avln), 0.36 (mf_col), 0.38 (mf_pot), 0.44 (uni); ×0.65: 0.40, 0.47, 0.52, 0.55. Realised: 0.218 and 0.239, i.e. only 11% and 21% above the baseline instead of +60-120% and +100-170%. The realised elasticity d ln(net)/d ln(micbnup) is **−0.451** (×0.8) and −0.451 (×0.65), against −2.9 to −6.2 in §55: the first-order estimate over-states the lever by a factor 6-14, as the A→B natural experiment (§55, +30% predicted vs −10% realised) had already warned. Where the extra mineralised N goes (the gain +0.021 / +0.042 g N yr⁻¹): inorganic plant uptake +0.017 / +0.034 (80%; total uptake +0.013 / +0.021 because NORG uptake falls 0.004 / 0.012: inorganic uptake displaces organic uptake), NLOST +0.004 / +0.008 (19%), AVLN +0.022 / +0.042 g N (stock). The uptake gain goes mostly to Sphagnum (+0.009 / +0.017) and the sedge uptake barely moves (+0.004 / +0.003), so the vascular NPP stays flat (sedge +0.4%) and the extra N mainly feeds Sphagnum NPP (+12% / +24%) and AVLN-driven immobilisation (the AVLN rise raises imm = x/(kn2+x) and partly cancels the lower κ).
+
+**Gates.** Net min stays below the 0.3-0.9 band (0.218, 0.239; target ~0.42). Mass balance: N residual and C residual unchanged from §53 B (4.5-5.3e-5 and 0.015-0.016 g m⁻² over 50 years, over all complete years 4.9-5.3e-5 and 0.015-0.016); NORG debts 0; CNN diag growth/C residuals ≈ 0 (cres −0.0001..0.0003, gres 0). Organic share 97.5 → 97.1 → 96.8% (already above the 70-95% gate in §53 B, drifting only slightly toward it). Give-ups: not scorable (summary printed only at completion; §53 B has veg_giveups_pft sedge 5 at year 200); no warning/give-up lines were logged in the three partial logs. micbnup stays above the 34-CMT minimum. No new instability visible in years 0-174 (fig110: the three AVLN, NPP and SOC series track §53 B).
+
+**What it means.** micbnup alone is a weak lever in the coupled model: −20% and −35% give +11% and +21% net min; extrapolating the realised power law (elasticity −0.451 for ×0.8, −0.451 for ×0.65, −0.450 between the two) the target 0.42 would need micbnup ×0.19 (≈ 0.56, a 5-fold cut of the CMT06 calibrated value, an extrapolation far outside the two tested points; the value range exists among the 34 CMTs, but a quantity this far from the CMT06 calibration would need a re-tune of GPP/NPP), and most of the extra N would go to Sphagnum and leaching. Only micbnup has a realised coupled elasticity so far (−0.45); kn2, nmincnsoil, kdc (stocks only) and the seeded layers 2-3 test of §56 (first order 0.28-0.64 for +20-31 g N) are untested coupled.
+
+**Not done / needs Elchin.** The runs were not completed to year 200 (cap reached). Completing the two micbnup runs to year 200 without the layered output (about 30 s each, ≈ 0.017 core-h) or adding a seeded-layer test would need a new cap; the §56 layer test is a restart modification and the kn2 and equilibrium-rebuild items stay on hold as instructed.
+
+**Files.** `docs_src/nextract/micb/ns_build`: mk_micb.py, runMICB.sh, ledgerMICB.py, an58.py, an58pred.py, plot_s58.py; `data`: an58.json, an58pred.json, runMICB.out, ledger line, the three site param/spec records. Figures: fig109 (net min vs prediction, per-layer, relative changes, score table), fig110 (time series).
+
+![fig109](figures_hg_t2/hg_t2_fig109_micb_net_min.png)
+![fig110](figures_hg_t2/hg_t2_fig110_micb_series.png)
