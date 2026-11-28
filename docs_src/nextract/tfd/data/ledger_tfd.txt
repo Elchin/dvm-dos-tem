@@ -1,0 +1,1 @@
+2026-11-28 03:13 UTC | PHASE TFD | TFD K3P2 pair sp200 section 52 B config, thawfrac_decomp 0 vs 1 (binP29CNN) | TFD used 0.0139 / 0.02 | total 16.7150

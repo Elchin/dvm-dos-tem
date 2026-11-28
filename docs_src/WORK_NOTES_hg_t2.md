@@ -4815,3 +4815,95 @@ Roots: sedge 1.007 → 1.001, grass 1.007 → 1.001, forb 1.006 → 0.999.
 
 ![fig98](figures_hg_t2/hg_t2_fig98_cnneut_cn.png)
 ![fig99](figures_hg_t2/hg_t2_fig99_cnneut_summary.png)
+
+## §53 TFD: `thawfrac_decomp` diagnostic K3P2 pair (off vs on) on the §52 B config. Net N min 0.162 → 0.202 (+25%), still below the 0.3–0.9 band; the gain comes in the shoulder months, and winter stays about 0. Not adopted, 2026-11-27
+
+**Request (Elchin, 10:11 PM ET, widget t266s2136):** "Run the thawfrac_decomp diagnostic K3P2 pair (off vs on) on the §52 B config (cnevena 0 copy, both switches on), yearly outputs, to year 200, cap 0.02 core-h, local only, not adopted". Recommended by Calibration-expert (view only) as the first Stage B diagnostic.
+
+### 53.1 What `thawfrac_decomp` does (read-only)
+This is an existing option (v5q-thawfrac-decomp), so no code change was needed. The §52 binary binP29CNN was used.
+- **Config key:** `model_settings.thawfrac_decomp`, default 0 (legacy, bit-identical). Parsed in ModelData.cpp 313–320, where anything other than 0 or 1 is FATAL. Passed on in Cohort.cpp 337 (`soilbgc.thawfrac_decomp`). Documented in ModelData.h 270–278 and Soil_Bgc.h 132–156.
+- **Unit tests:** test_thawfrac_v5q.cpp and test_thawfrac_lmoist_v5q.cpp.
+- **Legacy (0):** `Soil_Bgc::deltac` (≈ line 811) treats a layer as wholly frozen when its monthly mean ts < 0, so rhmoist = rhmoistfrozen. `getNetmin` (≈ 1458) mineralises N only when `soilts > 0`. So net N min is 0 in any layer whose monthly mean ts ≤ 0, even when the layer is partly thawed.
+- **With 1:**
+  - f = 1 − frozenfrac (Stefan freeze/thaw fronts) per layer, from `thawFraction` (≈ 1590).
+  - E = f·rhmoist(sws/f)·Q10^(max(ts,0)/10) + (1−f)·rhmoistfrozen·Q10^(min(ts,0)/10), from `thawfracModifier` (≈ 1610–1625). This multiplies kd·C of every pool (deltac 827–839).
+  - Net N min runs with the thaw gate open on the thawed share f·E_th/E of the layer RH; the frozen part keeps the closed gate (917–921).
+  - At f = 0 and f = 1 it reproduces legacy. No calibrated parameter changes.
+- The refs in the code cover vertically resolved frozen-soil decomposition (Koven et al. 2013, Lawrence et al. 2019) and the fronts (Yi et al. 2009). The linear thawed-fraction blend has no published source.
+
+### 53.2 Pair
+- New site dirs N2_T_TFD_A/B with new restart copies, identical to the §48/§50/§52 start.
+- Parameters are the §52 CNN_B copy (cnevena 0), with norg the same.
+- The config differs from §52 CNN_B only by an explicit `thawfrac_decomp`: 0 in A (the key was absent, i.e. 0, in CNN_B) and 1 in B.
+- Outputs are the §52 yearly set plus yearly DEADC, DWDC, RHDWD, SOMRAWC, SOMA, SOMPR, SOMCR, and **monthly column NETNMIN**. NETNMIN is the only monthly variable: with y+m set dvmdostem writes only the monthly file, and the yearly value is the 12-month sum. Cheap: both runs took 25 s.
+- `CNN_DIAG=1` (stderr only). **Both finished 200 years** (EXIT 0, 25 s each against a 35 s limit).
+- Years 150–199; winter = Nov–Apr.
+
+**Identity: A = §52 B.** All 54 variables in 27 common yearly files are bitwise identical over 200 years. A's NETNMIN 12-month sums equal CNN_B's yearly NETNMIN exactly (max |diff| 0). All 1400 CNN stderr lines are identical.
+
+### 53.3 Results (years 150–199)
+| quantity | A (thawfrac_decomp 0) | B (thawfrac_decomp 1) | target / band |
+|---|---|---|---|
+| **net N min (annual)** | **0.162** | **0.202 (+25%)** | 0.42 (0.3–0.9) |
+| net N min Nov–Apr (share) | 0.28 mg (0.2%) | 3.84 mg (1.9%) | — |
+| monthly net N min May / Sep / Oct | 0 / 0.022 / 0.003 | 0.019 / 0.045 / 0.010 | — |
+| graminoid organic share | 98.0% | 97.5% | — |
+| uptake total / organic / sedge | 2.085 / 1.782 / 0.931 | 2.103 / 1.771 / 0.932 | sedge 1.758 |
+| NPP total / sedge / sphagnum | 126.61 / 59.93 / 4.52 | 127.87 / 59.99 / 5.49 | sedge 98.9, sphag 3.0 |
+| GPP total | 274.41 | 277.36 | — |
+| RH (RHSOM + RHDWD) | 140.24 | 141.61 | — |
+| soil C: SHLWC / DEEPC / MINEC | 3736 / 8178 / 102763 | 3722 / 8076 / 102911 | — |
+| soil C pools: raw / active / PR / CR (slow) | 765 / 351 / 19050 / 94511 | 756 / 348 / 19079 / 94525 | — |
+| total SOC | 114677 | 114708 | — |
+| AVLN (Dec) | 0.527 | 0.572 | — |
+| leaf C:N realised/demand, all 7 PFTs incl. sphagnum | 0.999 (all) | 0.999 (all) | — |
+| sedge / grass / forb root C:N realised/demand | 1.001 / 1.001 / 0.999 | 1.001 / 1.001 / 0.999 | — |
+| max \|annual N residual\| (years 1–199) | 5.8e-5 | 5.1e-5 | ≤ 1e-4 |
+| max \|annual ecosystem C residual\| (years 1–199) | 0.015 g C | 0.016 g C | — |
+| vegetation C closure (CNN cres) / GPP − RM − RG − NPP | 8.9e-5 / 1.5e-5 | 7.1e-5 / 1.8e-5 | — |
+| give-ups (veg by PFT; soil safety net) | sedge 5; 0 | sedge 5; 0 | no new |
+| N debt | 0 | 0 | — |
+| cut neutralised / C removed (§52 switch) | 47.8 mg N / 3.38 g C | 49.1 mg N / 3.47 g C | — |
+
+**Drift over years 150–199 (OLS slope per year):**
+
+| variable | A | B |
+|---|---|---|
+| total SOC | −14.7 g C | −14.0 g C |
+| MINEC | −19.6 | −18.6 |
+| DEEPC | +4.9 | +4.6 |
+| SOMCR | +4.0 | +4.1 |
+| VEGC | +0.34 | +0.27 |
+| NPP | +0.21 | +0.12 |
+| net N min | +6e-5 | +8e-5 |
+| ORGN | +0.14 | +0.13 |
+| AVLN | +0.0011 | +0.0008 |
+| sphagnum ratio | +1e-5 | +1e-5 |
+
+**Reading**
+- **The Calibration-expert's point holds for A:** net N min is exactly 0 in Jan–Apr, and Nov–Apr totals 0.28 mg N/yr.
+- **But the option adds little *winter* N min** (1.9% of the annual total). Winter layers are wholly frozen (f ≈ 0), and the blend reproduces legacy there.
+- **The gain is in the shoulder months, where layers are partly thawed but their mean ts is still ≤ 0:** May 0 → 0.019, Sep +0.023, Oct +0.007 g N/month. July falls slightly (−0.012), because decomposition moved earlier.
+- **Net effect:** +0.040 g N/yr (+25%) in net N min, a 9% higher AVLN, uptake +0.9%, and slightly more mineral and less organic uptake (organic share 98.0 → 97.5%). Sphagnum NPP rises 21%, since its uptake is mineral only. Everything else changes ≤ 1.1%.
+- **Net N min (0.20) is still a factor 2.1 below the 0.42 target and below the 0.3 band floor.** thawfrac_decomp alone doesn't close the gap.
+- **Soil C drifts the same way in both runs** (−14 g C/yr, about −0.012%/yr, mostly MINEC). This comes from the sp spin-up starting at the equilibrium restart, not from the option. It is the same in §52.
+- The ecosystem C residual (≤ 0.016 g C/yr, about 1e-4 of RH, equal in A and B) is a small unmonitored term or output rounding; I didn't investigate it.
+
+### 53.4 Budget
+TFD used **0.0139 of the 0.02 core-h cap** (pair 2 × 25 s; runs 10:13 PM ET). One `PHASE TFD` line is in LEDGER.txt; ledger total 16.7150.
+
+### 53.5 Deviations and caveats
+- **Output spec:** monthly column NETNMIN was added, so the yearly NETNMIN file isn't written and yearly values are 12-month sums (checked equal to CNN_B's yearly values). Soil C pool, DEADC, DWDC and RHDWD rows were added. Both are output-spec changes on the copy; the model is unchanged.
+- **Winter definition:** Nov–Apr is my choice; the monthly cycle is in fig100.
+- **Defaults:** `thawfrac_moist_mode` (sws/f) and `rh_frozen_mode` stayed at their defaults (0). The frozen part still uses rhmoistfrozen, so winter RH and net N min in frozen layers are unchanged by this option.
+- **Single site:** this is one point, Toolik-prod sp200, not equilibrated (SOC drift as above). Not adopted.
+- **Next (proposal, not done):** the remaining gap of ~0.2 g N/yr needs another lever. Candidates: `rh_frozen_mode 1` (unfrozen-water frozen respiration, which requires thawfrac_decomp 1), the N immobilisation parameters (NIMMOB 0.31–0.32 g N/yr), or nmincnsoil. Each would be its own diagnostic pair.
+
+**Files:**
+- `docs_src/nextract/tfd/ns_build`: mk_tfd.py, ledgerTFD.py, runTFD.sh, an53.py, plot_s53.py.
+- `docs_src/nextract/tfd/data`: an53.json, an53.out, runTFD.out, the ledger line, tfd_record.json.
+- Figures: fig100 (monthly net N min cycle, annual series vs band, AVLN and uptake) and fig101 (column summary, soil C pools, SOC/MINEC drift with residuals).
+
+![fig100](figures_hg_t2/hg_t2_fig100_tfd_netmin.png)
+![fig101](figures_hg_t2/hg_t2_fig101_tfd_summary.png)
