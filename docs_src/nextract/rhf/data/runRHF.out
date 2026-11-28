@@ -1,0 +1,26 @@
+31830e916203229e810dabbb0eeefb38  /home/ejafarov/tem-dev/hg_t2/bins/binP29CNN
+start left 72s 03:27:33
+RHF_A cmt_norg same as TFD_B
+RHF_A {'spec_rows_set': ['DEADC', 'DWDC', 'EET', 'GPP', 'INNPP', 'NETNMIN', 'NIMMOB', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RHDWD', 'RHSOM', 'RM', 'SOMA', 'SOMCR', 'SOMPR', 'SOMRAWC', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+RHF_B cmt_norg same as TFD_B
+RHF_B {'spec_rows_set': ['DEADC', 'DWDC', 'EET', 'GPP', 'INNPP', 'NETNMIN', 'NIMMOB', 'NPP', 'NRESORB', 'NUPTAKELAB', 'NUPTAKEORG', 'NUPTAKEST', 'PET', 'RG', 'RHDWD', 'RHSOM', 'RM', 'SOMA', 'SOMCR', 'SOMPR', 'SOMRAWC', 'VEGC', 'VEGNLAB', 'VEGNSTR'], 'cmt06_cnevena_zeroed': {'line': 247, 'old': ['59.88086806', '56.42476956', '54.41223337', '28.22', '47.39', '43.05', '66.09', '0.00', '0.00', '0.00']}}
+A,B params = section 53 TFD_B (cnevena 0) copy
+203d202
+<     "rh_frozen_mode": 0,
+(A vs TFD_B config diff above: only rh_frozen_mode 0 expected (key absent in TFD_B))
+203c203
+<     "rh_frozen_mode": 0,
+---
+>     "rh_frozen_mode": 1,
+(A vs B config diff above)
+restart_in copies identical to the section 48/50/52/53 start
+3
+pair limit 35 s each, start 03:27:34
+Total Seconds: 29
+EXIT=0
+WALL=29
+Total Seconds: 29
+EXIT=0
+WALL=29
+used 0.0161 left 14s 03:28:06
+RHFDONE

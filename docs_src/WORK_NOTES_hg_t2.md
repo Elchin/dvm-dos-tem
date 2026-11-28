@@ -4907,3 +4907,50 @@ TFD used **0.0139 of the 0.02 core-h cap** (pair 2 × 25 s; runs 10:13 PM ET). O
 
 ![fig100](figures_hg_t2/hg_t2_fig100_tfd_netmin.png)
 ![fig101](figures_hg_t2/hg_t2_fig101_tfd_summary.png)
+
+## §54 RHF: rh_frozen_mode 0 vs 1 on the §53 B config (K3P2 sp200, diagnostic, not adopted)
+
+Approved 2026-11-27 10:26 PM ET: one K3P2 pair on the §53 B config (cnevena-0 parameter copy, mode 3 + NORG + conserve 2, veg_rm_n_release 1, n_cut_cn_neutral 1, thawfrac_decomp 1), A rh_frozen_mode 0 vs B 1, yearly + monthly net min, to year 200, cap 0.02 core-h, local only. Binary binP29CNN (unchanged, no build).
+
+**Code (read-only check).** `rh_frozen_mode` is an existing option (ModelData.cpp 335-347, default 0 at 506; FATAL unless 0/1; 1 requires thawfrac_decomp = 1; passed on in Cohort.cpp 339). With 1, the frozen part of a layer above the permafrost table zt (max of the month's ALD, the year's running-max ALD and the previous year's ALD; Cohort.cpp 528-531) uses efr_al = phi(T)·rhmoist(s_tot)·Q10^(T/10) with T = min(ts, 0), phi the Schaefer & Jafarov (2016) power law ((0.1−T)/0.01)^b (b = −0.3 clay, −0.5 silt, −0.9 sand, −1.0 organic; organic fraction from their Eq. 6), s_tot = sws + iwc/poro, blended efr = (1−w_al)·efr_legacy + w_al·efr_al; below the table the legacy rhmoistfrozen (0.197 for CMT06)·Q10 applies (Soil_Bgc.cpp rhFrozenEfr 1690-1700, rhFrozenTableDepth 1660, thawfracModifier 1610). **The frozen-part RH keeps the closed N-mineralisation gate** (thaw share f·eth/E), so net N min does not follow frozen RH directly — only through pools and immobilisation. thawfrac_moist_mode only affects the thawed-part moisture (default 0, unchanged). Tests: tests/unit/test_rhfrozen_v5q.cpp (12 cases, including the closed-gate case). No code change was needed.
+
+**Runs.** Fresh N2_T_RHF_A/B from copies of the §48/50/52/53 restart_in (identical, not reused in place, nothing overwritten); config differs from §53 TFD_B only by `rh_frozen_mode`; parameter copy equals §53's. Yearly outputs plus monthly NETNMIN, RHSOM, NIMMOB. Both 200 years, 29 s each, EXIT=0. Ledger phase RHF: **0.0161 / 0.02 core-h** (2026-11-27 10:28 PM ET).
+
+**Identity A vs §53 TFD_B:** 33 common output files / 66 variables bitwise (incl. monthly NETNMIN), CNN stderr lines identical (1400); NIMMOB A 12-month sums = TFD_B yearly exactly; RHSOM A 12-month sums vs TFD_B yearly max |Δ| 5.7e-14 (summation order only). A reproduces §53 B.
+
+**Years 150-199 (g m⁻² yr⁻¹ unless noted)**
+
+| quantity | A (mode 0) | B (mode 1) | B vs A |
+|---|---|---|---|
+| net N min (target 0.42, band 0.3-0.9) | 0.202 | 0.184 | −9.2% |
+| net min Nov-Apr (share) | 3.84 mg (1.9%) | 5.44 mg (3.0%) | |
+| N immobilisation (NIMMOB) | 0.316 | 0.404 | +27.8% |
+| gross min est. (net + immob) | 0.518 | 0.587 | +13.3% |
+| uptake total / organic / sedge | 2.103 / 1.771 / 0.932 | 2.241 / 1.929 / 1.031 | +6.6 / +8.9 / +10.6% |
+| organic share (gram.) | 97.5% | 97.9% | |
+| NPP total / sedge / sphagnum | 127.87 / 59.99 / 5.49 | 138.11 / 67.63 / 4.10 | +8.0 / +12.7 / −25.3% |
+| GPP | 277.36 | 289.99 | +4.6% |
+| soil RH (RHSOM) | 141.61 | 139.74 | −1.3% |
+| winter RH Nov-Apr (share) | 40.15 (28.4%) | 10.76 (7.7%) | −73% |
+| SHLWC / DEEPC / MINEC (g C) | 3722 / 8076 / 102911 | 4318 / 8704 / 104069 | +596 / +628 / +1159 |
+| SOMRAWC / SOMA / SOMPR / SOMCR | 756 / 348 / 19079 / 94525 | 1430 / 547 / 20702 / 94412 | |
+| total SOC (g C) | 114708 | 117091 | +2382 |
+| drift SOC / MINEC (g C/yr) | −14.0 / −18.6 | −4.9 / −12.6 | |
+| AVLN | 0.572 | 0.629 | |
+| leaf C:N realised/demand (all PFTs) | 0.999 | 0.999 (sedge 0.9987) | |
+| max annual N residual | 5.1e-5 | 5.1e-5 | |
+| max C eco residual (g) | 0.016 | 0.016 | |
+| give-ups / debt | sedge 5 / 0 | sedge 5 / 0 | |
+
+Monthly net N min J-D, A: 0.0002 0.0001 0 0 0.0191 0.0435 0.0380 0.0430 0.0446 0.0101 0.0025 0.0010; B: 0.0003 0.0002 0.0001 0 0.0255 0.0132 0.0375 0.0405 0.0499 0.0115 0.0043 0.0006.
+
+**Reading.** At Toolik-prod the legacy rhmoistfrozen 0.197 is generous: replacing it by phi(T) (≈0.1 at 0 °C, ≈0.009 at −1 °C for organic soil) cuts winter RH by 73% (Nov-Apr share 28% → 8%). The C stays in the column (SOC +2.4 kg, mostly raw/active/slow pools near the surface) and is respired in summer (Jun-Aug RH up sharply), so annual RH is nearly unchanged and SOC drift is much smaller. Because frozen RH never mineralised N (closed gate), mode 1 does not remove winter N; instead the larger fresh-litter pool raises immobilisation (+28%), and net N min drops 9% (mainly June: 0.044 → 0.013). Net N min moves further below the 0.3-0.9 band. The vegetation gains (NPP +8%, sedge +13%, uptake +7%) come from organic uptake of the larger labile pools; sphagnum NPP falls 25%.
+
+**Deviations.** (1) RHSOM and NIMMOB were requested monthly in addition to NETNMIN; with y+m set dvmdostem writes only the monthly file, so their yearly values are 12-month sums (RHSOM identity therefore at 5.7e-14, not bitwise). (2) Gross mineralisation is not an output; it is estimated as NETNMIN + NIMMOB.
+
+**Caveats.** One site, one forcing (sp, constant climate), one 200-year spin from the shared restart; years 150-199 are not at equilibrium (SOC still drifting). The phi/rhmoist blend weight w_al depends on the table depth logic, not checked against observations. Diagnostic only, not adopted; X3 fl0.03 remains the CMT06 calibration of record.
+
+**Files.** `docs_src/nextract/rhf/ns_build`: mk_rhf.py, ledgerRHF.py, runRHF.sh, an54.py, plot_s54.py. `docs_src/nextract/rhf/data`: an54.json, an54.out, runRHF.out, the ledger line, rhf_record.json. Figures: fig102 (monthly soil RH, net N min, immobilisation) and fig103 (summary, soil C pools, SOC and net-min series).
+
+![fig102](figures_hg_t2/hg_t2_fig102_rhf_monthly.png)
+![fig103](figures_hg_t2/hg_t2_fig103_rhf_summary.png)
