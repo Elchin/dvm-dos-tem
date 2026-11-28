@@ -1,0 +1,1 @@
+2026-11-28 14:20 UTC | PHASE REMAP | K3P2 sp200 section 53 B config, layer_n_remap_fix 0 (A) vs 1 (B), same restart-eq, layered yearly SOM/ORGN/AVLN + layered monthly NETNMIN (binP29CNN) | REMAP used 0.0177 / 0.03 | total 16.7780

@@ -5264,3 +5264,67 @@ If N followed C in the January shift (the `layer_n_remap_fix 1` rule: N of the d
 ![fig111](figures_hg_t2/hg_t2_fig111_l23mech_geometry.png)
 ![fig112](figures_hg_t2/hg_t2_fig112_l23mech_budgets.png)
 ![fig113](figures_hg_t2/hg_t2_fig113_l23mech_stoich.png)
+
+## §60 REMAP: K3P2 pair on the §53 B config, `layer_n_remap_fix` 0 vs 1 from the same restart (coupled, 200 yr; not adopted)
+
+Request (Elchin, widget t268s2182): one K3P2 diagnostic pair on the §53 B config with `layer_n_remap_fix` 0 (arm A; must reproduce §53 B bit for bit) vs 1 (arm B), same restart, yearly plus layered outputs to year 200, cap 0.03 core-h (ledger phase REMAP), local only. Motivation: §59 found that in the legacy setting the January re-division moves C but not N (27.7 g C yr⁻¹ L1→L2 and 12.7 L2→L3 with no N in run A), which makes layers 2–3 N-poor. Not adopted; no repo, parameter or production change.
+
+### Setup
+- Sites `N2_T_REMAP_A` / `N2_T_REMAP_B` (new copies; mk_norg.py tlk as §58): model_settings `soil_giveup_diag 1, soil_negpool_fix 1, n_uptake_shared_cap 3, n_org_uptake 1, n_safetynet_conserve 2, veg_rm_n_release 1, n_cut_cn_neutral 1, thawfrac_decomp 1, rh_frozen_mode 0`, `layer_n_remap_fix` 0 (A) / 1 (B), `layer_bookkeep_fix` left at 0. Parameter copies with CMT06 cnevena 0 (as §48 B to §58); `diff -r params` vs N2_T_TFD_B is empty; `cmt_norg.txt` identical to TFD_B; micbnup unchanged (2.9876472).
+- Config diff A vs N2_T_RHF_A (= §53 B): only the added line `"layer_n_remap_fix": 0`; B vs A: only `"layer_n_remap_fix": 1`.
+- Same start for both: each site has its own copy of restart-eq.nc (cmp identical to the §48-§58 start, md5 b7d74b7425; the shared original is read-only and never reused for output). Binary binP29CNN (as §52-§58; it contains the layer_n_remap_fix code path), CNN_DIAG=1, `-p 0 -e 0 -s 200 -t 0 -n 0`.
+- Output spec (reduced to fit the cap, see deviations): yearly per-PFT/part VEGC, VEGNSTR, NPP, NRESORB, NUPTAKEST, GPP, INNPP, NUPTAKELAB, NUPTAKEORG, RG, RM etc. as §58; **layered yearly** SOMRAWC, SOMA, SOMPR, SOMCR, ORGN, AVLN; **layered monthly** NETNMIN only; column monthly RHSOM and NIMMOB.
+- Execution: a 3-yr smoke of arm B (1 s, output moved aside to `output_smoke3y`, nothing removed) checked the layered spec; then both arms ran in parallel in the background: 31 s and 32 s, 200 years each, EXIT 0, restart-sp written. **Cost 0.0177 / 0.03 core-h** (smoke 0.0002 included); ledger total 16.7780.
+
+### Identity check (arm A vs §53 B = N2_T_RHF_A) [EXACT]
+All 20 common yearly variables (NPP, VEGC, GPP, NLOST, NINPUT, NUPTAKEST/LAB/ORG, DEADC, DWDC, RHDWD, SHLWC, DEEPC, MINEC, VEGNSTR, VEGNTOT, INNPP, RG, RM, NRESORB) are bitwise equal over 200 years; RHSOM monthly and NIMMOB monthly bitwise equal; layer sums of ORGN, AVLN, SOMRAWC, SOMA, SOMPR, SOMCR equal the column outputs of RHF_A (max relative difference 3e-16); layered NETNMIN summed over layers equals the column NETNMIN (max abs 1.4e-17); **restart-sp.nc: 63 variables compared, 0 differ**. Arm A is §53 B. A and B differ from the first year (NPP, VEGC, uptake, NLOST, AVLN, ORGN all differ in year 0).
+
+### Results (years 150-199 means; A = remap_fix 0 = §53 B, B = remap_fix 1) [EXACT]
+| | A (= §53 B) | B | B vs A |
+|---|---|---|---|
+| **net min annual** (g N m⁻² yr⁻¹) | 0.202 | **0.253** | +25.0 % |
+| net min May-Oct / Aug-Aug / Nov-Apr | 0.198 / 0.203 / 0.004 | 0.248 / 0.253 / 0.005 | +25 % |
+| layered net min L1 / L2 / L3 / L4 / L5 | 0.121 / 0.005 / 0.011 / 0.061 / 0.002 | 0.032 / 0.053 / 0.065 / 0.099 / 0.002 | L1 -0.089, L2 +0.048, L3 +0.054, L4 +0.038 |
+| bulk C:N L1 / L2 / L3 / L4 / L5 | 31.4 / 258.5 / 177.6 / 59.2 / 63.9 | 62.8 / 63.8 / 63.9 / 41.6 / 56.5 | |
+| layer organic N L1 / L2 / L3 / L4 (g N m⁻²) | 34.8 / 4.8 / 7.8 / 136.4 | 17.4 / 19.4 / 21.9 / 195.5 | |
+| AVLN (g N m⁻²) | 0.572 | 0.626 | +9.4 % |
+| NLOST (leaching, g N m⁻² yr⁻¹) | 0.463 | 0.480 | +3.8 % |
+| NINPUT | 0.600 | 0.600 | 0 |
+| NPP total (g C m⁻² yr⁻¹) | 127.87 | 129.49 | +1.3 % |
+| NPP Sedge / Grass / Forb / Sphagnum | 59.99 / 23.02 / 18.89 / 5.49 | 60.21 / 24.00 / 19.68 / 5.05 | +0.4 / +4.3 / +4.1 / -8.0 % |
+| GPP | 277.4 | 284.9 | +2.7 % |
+| N uptake total (g N yr⁻¹) | 2.103 | 2.138 | +1.7 % |
+| uptake by PFT Decid / Sedge / Grass / Forb / Lichen / Feather / Sphag | 0.179 / 0.932 / 0.361 / 0.366 / 0.073 / 0.120 / 0.072 | 0.181 / 0.946 / 0.376 / 0.376 / 0.072 / 0.121 / 0.066 | Sphag -8.1 % |
+| organic share of vascular uptake | 0.975 | 0.960 | -1.5 pp (both above the 70-95 % gate; A already was) |
+| ORGN total (layer sum, g N) | 2491 | 2488 | -0.1 % |
+| SOC (g C) / drift (g C yr⁻¹) | 114708 / -14.00 | 114835 / -13.84 | +0.1 % |
+| RHSOM (g C yr⁻¹) | 141.6 | 144.0 | +1.7 % |
+| mass balance: C residual max / N residual max (window) | 0.013 / 5.1e-5 | 0.013 / 3.9e-5 | N residual over all 200 yr 5.1e-5 vs 6.0e-5 |
+| give-ups: veg per PFT / soil safety-net events / integrator | [0,5,0,0,0,0,0] / 0 / 5 | identical | no new give-ups |
+Net min is stationary in the window in both arms (drift +8e-5 / -5e-5 g N yr⁻²); NPP drift +0.12 vs +0.21 g C yr⁻²; the last sp year is lower than the window mean in both (0.176 vs 0.209).
+
+### What the fix does [EXACT, series]
+- **Instant homogenisation in the first January.** `redivideShlwLayers` combines the fibric layers (summing N) and splits them again with N following C, so the stack takes its mean C:N in one step: layers 1-3 are at C:N 64.8 / 63.9 / 63.9 in the year-0 output (N 16.9 / 19.5 / 17.0 g; eq restart: 24.9 / 5.4 / 23.2 g, total 53.5 g either way). The humic layers merge the same way (L4 21 → 35). So most of the B-A difference is a one-time redistribution of the N that the legacy eq state had left pinned to layer indices, not a slow dynamic effect.
+- **Afterwards the layers stay at the stack mean for 200 yr** (L2 63.9 → 64.2, L3 63.9 → 64.2, L1 64.8 → 63.1), because the C that is shifted down now carries N at the donor's C:N. In A, L3 keeps climbing 47 → 175 and L1 falls 44 → 32.
+- Net min rises over years 0-5 to about 0.24 and then sits at 0.24-0.28 (A 0.18-0.22); the one-time transient is visible in fig115c.
+- Stack N at year 200: A 47.2 g, B 58.3 g (fibric L1-L3); L4 N 139 vs 196 g. A layer-structure event around year 3-5 hits both arms (in A L4 C:N jumps 21 → 63 because N is index-bound; in B L4 N goes 70 → 202 g with the re-divided layers); total ORGN is unchanged (2491 vs 2488 g), so this is redistribution, not new N.
+- Net min mechanics: L1 loses N (35 → 17 g, C:N 32 → 63) and releases less (0.121 → 0.032); L2-L4 are much richer (C:N 258 → 64, 178 → 64, 59 → 42) and release more (+0.140 together). Net +0.051 g N yr⁻¹.
+
+### Comparison with the earlier estimates
+- **§59 counterfactual (L2 about 59, L3 about 126):** B gives **L2 64** (within 9 % of the estimate) and **L3 64** (half of the estimate). The §59 first-order estimate carried N down from L2 at L2's legacy C:N (254) and took the legacy N-loss rates; in B L2 is replenished from a C:N 64 donor and L3 inherits the stack mean, so L3 is much richer than that estimate. The direction (layers 2-3 become N-richer, L1 poorer) is confirmed.
+- **§56 first-order net min 0.36-0.64** (for adding +20-31 g N to layers 2-3): **not reached; B gives 0.253.** The fix moves N, it does not add it (ORGN total unchanged): the gain in L2-L4 (+0.14) is largely offset by the L1 loss (-0.089).
+- **Target** 0.42 (band 0.3-0.9): A 0.20 → B 0.25, still below the band.
+
+### Gates (B vs A)
+Mass balance closure unchanged (C 0.013, N 3.9e-5 in the window vs 5.1e-5); no new give-ups (veg [0,5,0,0,0,0,0], safety-net 0, integrator 5, identical to A = §53 B); leaching +3.8 % (0.463 → 0.480), AVLN +9.4 %, NPP +1.3 %, sedge +0.4 %, Sphagnum NPP -8 %, SOC +0.1 %, drift -13.8 vs -14.0 g C yr⁻¹. Organic share 0.960 (A 0.975), above the 70-95 % sanity gate in both (not a result of the fix).
+
+### Caveats
+(1) The eq restart was built with the legacy rule, so B inherits a stack-mean C:N of 64 that is set by the legacy total N; an equilibrium rebuilt with the fix could settle elsewhere (the fix also changes the eq stocks). B is therefore a one-restart "switch-on" test, not a new equilibrium. (2) Single deterministic pair; no replicates (not needed for bit-reproducible runs). (3) `layer_n_remap_fix 1` also applies to the humic re-division and to the new-layer formation path; L4/L5 changes (net min +0.038 in L4, C:N 59 → 42) are not separable from the fibric effect. (4) `layer_bookkeep_fix` was left 0 on purpose (the other conservation fixes are not part of this test). (5) Layered net min is monthly; layered NIMMOB was dropped to fit the cap (column NIMMOB is bitwise equal in A). (6) Last-year values are lower than the window mean in both arms (same in A and in §53 B), unrelated to the fix.
+
+**Deviations.** Output reduced as the order allowed (layered NIMMOB dropped; layered yearly SOM pools, ORGN and AVLN added; layered monthly NETNMIN only); a 3-year smoke of arm B before the full runs (0.0002 core-h; output kept in `output_smoke3y`); the two arms ran in parallel, in the background, 31-32 s each. No push, no parameter or code change, nothing removed.
+
+**Files.** `docs_src/nextract/remap/ns_build`: mk_remap.py, prepREMAP.sh, runREMAP.sh, ledgerREMAP.py, an60.py, fig60.py; `data`: an60.json, runREMAP.out, ledger line, site records (config.js, spec.csv, run.log tails of both arms). Figures: fig114 (layer C:N and N, series), fig115 (net min), fig116 (score summary).
+
+![fig114](figures_hg_t2/hg_t2_fig114_remap_cn.png)
+![fig115](figures_hg_t2/hg_t2_fig115_remap_netmin.png)
+![fig116](figures_hg_t2/hg_t2_fig116_remap_scores.png)

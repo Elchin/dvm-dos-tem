@@ -1,0 +1,40 @@
+CNN y=199 ip=3 strncut=0 nneut=0 crem=0 cres=1.0316619e-06 gres=9.49949026e-07 have0=1
+NORG y=199 ip=3 norg=0.324286 bf=0.0252647 repay=0 uptake=0.365724 ndebt=0
+NSTARVE y=199 ip=4 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=199 ip=4 strncut=0 nneut=0 crem=0 cres=1.50874257e-07 gres=-1.39698386e-07 have0=1
+NORG y=199 ip=4 norg=0 bf=0 repay=0 uptake=0.0719049 ndebt=0
+NSTARVE y=199 ip=5 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=199 ip=5 strncut=0 nneut=0 crem=0 cres=-4.76837158e-07 gres=2.38418579e-07 have0=1
+NORG y=199 ip=5 norg=0 bf=0 repay=0 uptake=0.124751 ndebt=0
+NSTARVE y=199 ip=6 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=199 ip=6 strncut=0.0489956783 nneut=0.0489956783 crem=3.74701945 cres=1.6928539e-06 gres=6.55185431e-07 have0=1
+NORG y=199 ip=6 norg=0 bf=0 repay=0 uptake=0.0681996 ndebt=0
+NSTARVE y=200 ip=0 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=0 strncut=0 nneut=0 crem=0 cres=-1.68642146e-07 gres=1.86264515e-09 have0=1
+NORG y=200 ip=0 norg=0.15818 bf=0.00458725 repay=0 uptake=0.169599 ndebt=0
+NSTARVE y=200 ip=1 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=1 strncut=0 nneut=0 crem=0 cres=-2.35252082e-05 gres=-3.33786011e-06 have0=1
+NORG y=200 ip=1 norg=0.626889 bf=0.017702 repay=0 uptake=0.659294 ndebt=0
+NSTARVE y=200 ip=2 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=2 strncut=0.000547418466 nneut=0.000547418466 crem=0.0366385112 cres=-5.80239295e-07 gres=5.27128584e-07 have0=1
+NORG y=200 ip=2 norg=0.290118 bf=0.00760851 repay=0 uptake=0.304124 ndebt=0
+NSTARVE y=200 ip=3 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=3 strncut=0 nneut=0 crem=0 cres=1.01633066e-06 gres=7.7765435e-08 have0=1
+NORG y=200 ip=3 norg=0.305541 bf=0.0236929 repay=0 uptake=0.353946 ndebt=0
+NSTARVE y=200 ip=4 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=4 strncut=0 nneut=0 crem=0 cres=-1.40629709e-07 gres=1.75088644e-07 have0=1
+NORG y=200 ip=4 norg=0 bf=0 repay=0 uptake=0.0659658 ndebt=0
+NSTARVE y=200 ip=5 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=5 strncut=0 nneut=0 crem=0 cres=1.01700425e-06 gres=3.27825546e-07 have0=1
+NORG y=200 ip=5 norg=0 bf=0 repay=0 uptake=0.116488 ndebt=0
+NSTARVE y=200 ip=6 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=200 ip=6 strncut=0.0534053115 nneut=0.0534053115 crem=4.08486471 cres=-1.18459333e-06 gres=9.49949024e-07 have0=1
+NORG y=200 ip=6 norg=0 bf=0 repay=0 uptake=0.0702247 ndebt=0
+Integrator safety net summary: stage=sp-run cell(y,x)=(0,0) soil_safetynet_events=0 veg_integrator_giveups=5
+NEXTRACT shared-cap summary: mode=3 stage=sp-run months=2400 bound_months=608 demand_gm2=109.64 allocated_gm2=73.526
+NSTARVE summary: stage=sp-run veg_giveups_pft=0,5,0,0,0,0,0,0,0,0 ndebt_pft=0,0,0,0,0,0,0,0,0,0 flagged_pft=0,0,0,0,0,0,0,0,0,0 flags_total=0
+NORG summary: stage=sp-run norg_pft=34.0759,183.232,72.5818,66.0874,0,0,0,0,0,0 backfill_tot=16.0253 repay_tot=0 orgcut_tot=0 soil_guard=0
+Soil integrator v5n summary (cumulative over the run): stage=sp-run retries=0 retry_failures=0 forced_months=0 rkf45_calls=9799
+cell 0, 0 complete.
+Total Seconds: 31
+EXIT=0
