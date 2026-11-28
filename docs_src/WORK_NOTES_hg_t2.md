@@ -5033,3 +5033,47 @@ Ranking (by |elasticity| and by the size of the change needed): micbnup ≈ kn2 
 
 ![fig104](figures_hg_t2/hg_t2_fig104_nmdiag_mechanism.png)
 ![fig105](figures_hg_t2/hg_t2_fig105_nmdiag_levers.png)
+
+## §56 L23DIAG: what feeds the N-poor layers 2-3 (read-only, 0 core-h, existing outputs; not adopted)
+
+Request (Elchin via the Calibration-expert order, 2026-11-28, t268u): diagnose what feeds layers 2-3 (C:N 175-254 in the §53/§54 runs): litter inputs by PFT/part, layer type, whether they are a leftover of the equilibrium restart, and whether an equilibrium rebuild would plausibly fix them. Read-only: no model runs (ledger phase L23DIAG, 0.0000 / 0 core-h). Sources: restart-eq.nc (the restart_in of every N2_T run, md5 identical), the year-200 restart-sp.nc of N2_T_RHF_A/B (= §53 B and §54 B), yearly NPP, and the code rules. Run labels: A = N2_T_RHF_A (the §53 B configuration, rh_frozen_mode 0), B = N2_T_RHF_B (rh_frozen_mode 1); both from the same restart-eq.nc. Litter by PFT and part is reconstructed from yearly NPP (litterfall ≈ NPP at the near-steady state; vegetation C drift < 0.3 g C/yr), so it is an estimate, not an output.
+
+**Layer types.** L0 = moss (0.01 m, no soil C), L1-L3 = fibric (type 1; 0.02, 0.04, 0.057 m), L4 = humic (type 2; 0.16 m), L5+ = mineral. Layers 2 and 3 are thin fibric layers (restart_in: L4 was also type 2 with dz 0.047; peat accretion has since moved the layer boundaries, so layer-by-layer differences between the eq restart and the end state include material shifted across boundaries).
+
+**Litter routing (Soil_Bgc.cpp 1693-1706, Cohort.cpp 2506-2527, getSoilFineRootFrac_Monthly 2108-2146).** All above-ground litter (leaf + stem of the vascular PFTs, Sphagnum is flagged vascular in CMT06) plus the death of the nonvascular moss PFTs (Lichen, Feather moss) goes to the first fibric layer (L1). Root litter goes to every non-moss layer by the root fraction (10 root layers of 0.1 m, interpolated onto the soil layers). Layers 2 and 3 therefore receive root litter only.
+
+| run A, years 150-199 (g C m⁻² yr⁻¹) | L1 | L2 | L3 | L4 | L5 |
+|---|---|---|---|---|---|
+| litter C in (estimate) | 59.4 | 8.7 | 14.9 | 36.0 | 4.4 |
+| of which above-ground vascular + Sphagnum | 45.1 (Decid 10.5, Sedge 12.2, Grass 8.1, Forb 8.8, Sphag 5.5) | 0 | 0 | 0 | 0 |
+| of which moss death (Lichen 4.0, Feather 6.0) | 10.0 | 0 | 0 | 0 | 0 |
+| of which root litter (Sedge / Grass / Forb) | 4.4 (2.9/0.9/0.6) | 8.7 (5.7/1.8/1.2) | 14.9 (9.8/3.1/2.1) | 36.0 (23.6/7.4/5.0) | 4.4 |
+| share of the root litter | 6% | 12% | 20% | 49% | 6% |
+| litter C:N (prvltrfcnA) | 52 | 72 | 72 | 72 | 72 |
+| litter N in (g N/yr) | 1.14 | 0.12 | 0.21 | 0.50 | 0.06 |
+| layer C / N (g) and C:N | 1093 / 34.4, 32 | 1238 / 4.87, 254 | 1389 / 7.93, 175 | 8206 / 139, 59 | 5999 / 94, 64 |
+| slow pools (sompr + somcr) share of C | 78% | 81% | 81% | 97% | 99% |
+| C residence (C / litter C) | 18 yr | 142 yr | 93 yr | 228 yr | 1354 yr |
+| N turnover (N / litter N) | 30 yr | 40 yr | 38 yr | 280 yr | 1536 yr |
+
+Root litter is 73 g C/yr (A) or 86 (B): Sedge 66%, Grass 21%, Forb 14% (Decid has no root NPP in these runs; any woody litter, the Decid above-ground 10.5 g C, is above-ground and lands in L1). B: L3 gets 29 g C/yr (34% of the root litter, dz 0.084) and has C:N 155. So layers 2-3 are fed by a small N-poor root litter (C:N 72, 0.12 and 0.21 g N/yr), 5-15 times less litter C than L1, and carry 4.9 and 7.9 g N against 1238 and 1389 g C, 81% of it in the slow pools. The organic-N uptake (NORG) draws from a labile organic-N pool LON = ORGN × (RAWC + SOMA)/ΣC (NOrgUptake.h): L2 holds 6% and L3 11% of the LON of layers 1-5 at the end state, which at 1.77 g N/yr organic uptake is of the same size as their litter N input (about 0.1 g N/yr). A closed layer budget cannot be built from the saved outputs (no layer fluxes, layer boundaries move).
+
+**Leftover of the equilibrium restart?** Partly for L2, no for L3.
+- **L2 (fibric, 0.04 m)**: C:N 232 (C 1243, N 5.4) already in restart_in, 254/263 now. The initial ORGN is proportional to C (Soil_Bgc.cpp 1946-1951, uniform C:N 84), so 232 is not an initial condition: it developed in the equilibrium build (older code, no NORG) and the §53/§54 spin leaves it essentially where it was (C 1243 → 1238; N 5.4 → 4.9), consistent with an N turnover of 40 yr.
+- **L3 (fibric)**: C:N 46.9 in restart_in (C 1090, N 23.2); 175 (A) / 155 (B) after 200 sp years (C +27%/+81%, N 23.2 → 7.9/12.8). It is created during the sp run, together with the boundary shift (dz 0.044 → 0.057/0.084).
+- **Across the 61 end-of-sp restarts of the N2_T family** (an56.json): runs of 20-50 sp years (31 runs): L2 229-239, L3 58-81; 80-200 yr without NORG (9 runs): L2 262-381, L3 84-124; 80-200 yr with organic uptake (21 runs): L2 252-678, L3 155-381. Among the 200-yr NORG runs: older configurations NG_R/K3/A5 644-673 / 359-377, NG_K3P2 and CNV_A 338 / 228-232, and the §52-§54 chain CNN_A 262/174, TFD_B 254/175, RHF_A 254/175, RHF_B 263/155, CNV_B 252/186. So the N-poor state grows with the length of the spin and with organic uptake, and the veg_rm_n_release / n_cut_cn_neutral / thawfrac_decomp changes reduced it (L2 338 → 254, L3 228 → 175).
+
+**Would an equilibrium rebuild plausibly fix it?** Probably not by itself (not tested; rebuild not authorised).
+1. The pattern appeared in the eq build itself and every later spin pushed it further (80-200 yr without NORG 262-381, with NORG up to 678), so a rebuild with the current code (which has NORG and the later fixes) would most likely reproduce a similar or more N-poor state, because the N turnover of the two layers (30-40 yr) is shorter than any spin: they re-equilibrate to the current flux balance (root-only litter, organic uptake), not to the old restart.
+2. What a rebuild would equilibrate is the slow pools, which carry 81% of the C of L2-L3 (residence 90-140 yr for the litter C, longer for sompr/somcr); that fixes drift (the SOC drift of -14 g C/yr in A), not the N supply structure.
+3. The N gap is small: raising L2 and L3 to C:N 60 needs +31 g N (+36 g in B), 1.2% of the 2491 g ORGN, but the first-order effect on net min is large (below).
+What would change the layers is a change in the flux balance (litter routing, organic-uptake weighting) or a seeded restart; a short coupled run from a restart copy with L2/L3 ORGN set to C:N 60 would test the first-order estimate (about 0.008 core-h; needs Elchin's approval, not done).
+
+**First-order value of the N-poor layers (offline, fixed states; layered model of §55, fig107).** If layers 2 and 3 had C:N 60 (A: +31 g N) the May-Oct net min would be 0.36-0.64 (variants `avln`/`uni`) instead of 0.198; at C:N 80 (+20 g N) 0.28-0.57; B: 0.53-0.97 (C:N 60), 0.36-0.83 (80). The curve is steep because a layer switches branch at C:N ≈ 1/(κ·imm); magnitudes are uncertain by a factor 2-3, but the N-poor layers 2-3 are, with micbnup/kn2, a first-order control of the net min and cost about 0.15-0.45 g N/yr of it.
+
+**Caveats.** Litter by PFT/part is reconstructed from NPP (not saved as outputs); the layer snapshot is the December year-200 state; layer boundaries move (dz 0.047 → 0.16 for L4), so L3-L4 eq-vs-end comparisons are approximate; the LON share of a layer is evaluated at the end state; the 61-run comparison mixes run lengths and settings (listed in an56.json); diagnostic only, not adopted; X3 fl0.03 remains the CMT06 calibration of record.
+
+**Files.** `docs_src/nextract/l23diag/ns_build`: an56.py, plot_s56.py, ledgerPH.py; `docs_src/nextract/l23diag/data`: an56.json, an56.out, the ledger line. Figures: fig106 (layer C:N eq vs end, litter routing by source, run-family C:N), fig107 (first-order counterfactual and N gap).
+
+![fig106](figures_hg_t2/hg_t2_fig106_l23_inputs.png)
+![fig107](figures_hg_t2/hg_t2_fig107_l23_counterfactual.png)

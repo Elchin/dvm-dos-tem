@@ -1,0 +1,89 @@
+===== A litter totals root 72.85 above-vasc 45.06 moss-death 9.96 g C/yr first litter layer 1
+ eq rows [(1, 1, 0.02, 1081, 24.9, 43), (2, 1, 0.04, 1243, 5.4, 232), (3, 1, 0.044, 1090, 23.2, 47), (4, 2, 0.047, 2442, 114.5, 21), (5, 2, 0.093, 4686, 91.6, 51)]
+ L1 type 1 dz 0.020 C 1093 N 34.40 C:N 32 slow 0.78 | Cin 59.39 Nin 1.137 ltrCN 52 rtfrac 0.060 | C resid 18 yr N turn 30 yr | LON share 0.52
+    by source {'root Sedge': 2.87, 'root Grass': 0.9, 'root Forb': 0.61, 'above Decid': 10.52, 'above Sedge': 12.2, 'above Grass': 8.07, 'above Forb': 8.79, 'above Sphag': 5.49, 'moss death Lichen': 3.97, 'moss death Feather': 5.98}
+ L2 type 1 dz 0.040 C 1238 N 4.87 C:N 254 slow 0.81 | Cin 8.74 Nin 0.121 ltrCN 72 rtfrac 0.120 | C resid 142 yr N turn 40 yr | LON share 0.06
+    by source {'root Sedge': 5.74, 'root Grass': 1.79, 'root Forb': 1.21}
+ L3 type 1 dz 0.057 C 1389 N 7.93 C:N 175 slow 0.81 | Cin 14.93 Nin 0.207 ltrCN 72 rtfrac 0.205 | C resid 93 yr N turn 38 yr | LON share 0.11
+    by source {'root Sedge': 9.8, 'root Grass': 3.06, 'root Forb': 2.07}
+ L4 type 2 dz 0.161 C 8206 N 139.46 C:N 59 slow 0.97 | Cin 35.95 Nin 0.498 ltrCN 72 rtfrac 0.493 | C resid 228 yr N turn 280 yr | LON share 0.25
+    by source {'root Sedge': 23.58, 'root Grass': 7.38, 'root Forb': 4.99}
+ L5 type 3 dz 0.100 C 5999 N 94.29 C:N 64 slow 0.99 | Cin 4.43 Nin 0.061 ltrCN 72 rtfrac 0.061 | C resid 1354 yr N turn 1536 yr | LON share 0.06
+    by source {'root Sedge': 2.91, 'root Grass': 0.91, 'root Forb': 0.61}
+ counterfactual {'uni_cn40': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.846, 'added_N_g': 52.869}, 'uni_cn50': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.71, 'added_N_g': 39.735}, 'uni_cn60': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.638, 'added_N_g': 30.978}, 'uni_cn80': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.571, 'added_N_g': 20.033}, 'uni_cn100': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.543, 'added_N_g': 13.466}, 'uni_cn150': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.501, 'added_N_g': 4.71}, 'avln_cn40': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.582, 'added_N_g': 52.869}, 'avln_cn50': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.437, 'added_N_g': 39.735}, 'avln_cn60': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.359, 'added_N_g': 30.978}, 'avln_cn80': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.281, 'added_N_g': 20.033}, 'avln_cn100': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.246, 'added_N_g': 13.466}, 'avln_cn150': {'net_thaw_base': 0.198, 'net_thaw_cf': 0.211, 'added_N_g': 4.71}}
+===== B litter totals root 85.65 above-vasc 42.29 moss-death 10.17 g C/yr first litter layer 1
+ eq rows [(1, 1, 0.02, 1081, 24.9, 43), (2, 1, 0.04, 1243, 5.4, 232), (3, 1, 0.044, 1090, 23.2, 47), (4, 2, 0.047, 2442, 114.5, 21), (5, 2, 0.093, 4686, 91.6, 51)]
+ L1 type 1 dz 0.020 C 1093 N 32.85 C:N 33 slow 0.68 | Cin 57.60 Nin 1.096 ltrCN 53 rtfrac 0.060 | C resid 19 yr N turn 30 yr | LON share 0.47
+    by source {'root Sedge': 3.48, 'root Grass': 0.99, 'root Forb': 0.67, 'above Decid': 10.76, 'above Sedge': 9.69, 'above Grass': 8.99, 'above Forb': 8.75, 'above Sphag': 4.1, 'moss death Lichen': 4.13, 'moss death Feather': 6.04}
+ L2 type 1 dz 0.040 C 1239 N 4.71 C:N 263 slow 0.70 | Cin 10.28 Nin 0.144 ltrCN 71 rtfrac 0.120 | C resid 121 yr N turn 33 yr | LON share 0.06
+    by source {'root Sedge': 6.95, 'root Grass': 1.98, 'root Forb': 1.35}
+ L3 type 1 dz 0.084 C 1976 N 12.79 C:N 155 slow 0.70 | Cin 28.96 Nin 0.405 ltrCN 71 rtfrac 0.338 | C resid 68 yr N turn 32 yr | LON share 0.17
+    by source {'root Sedge': 19.59, 'root Grass': 5.57, 'root Forb': 3.8}
+ L4 type 2 dz 0.176 C 8942 N 149.09 C:N 60 slow 0.97 | Cin 33.55 Nin 0.470 ltrCN 71 rtfrac 0.392 | C resid 267 yr N turn 317 yr | LON share 0.18
+    by source {'root Sedge': 22.7, 'root Grass': 6.45, 'root Forb': 4.4}
+ L5 type 3 dz 0.100 C 6499 N 87.84 C:N 74 slow 0.97 | Cin 4.28 Nin 0.060 ltrCN 71 rtfrac 0.050 | C resid 1518 yr N turn 1465 yr | LON share 0.11
+    by source {'root Sedge': 2.9, 'root Grass': 0.82, 'root Forb': 0.56}
+ counterfactual {'uni_cn40': {'net_thaw_base': 0.178, 'net_thaw_cf': 1.399, 'added_N_g': 62.876}, 'uni_cn50': {'net_thaw_base': 0.178, 'net_thaw_cf': 1.116, 'added_N_g': 46.801}, 'uni_cn60': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.969, 'added_N_g': 36.084}, 'uni_cn80': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.831, 'added_N_g': 22.689}, 'uni_cn100': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.773, 'added_N_g': 14.651}, 'uni_cn150': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.684, 'added_N_g': 3.935}, 'avln_cn40': {'net_thaw_base': 0.178, 'net_thaw_cf': 1.042, 'added_N_g': 62.876}, 'avln_cn50': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.711, 'added_N_g': 46.801}, 'avln_cn60': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.533, 'added_N_g': 36.084}, 'avln_cn80': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.356, 'added_N_g': 22.689}, 'avln_cn100': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.275, 'added_N_g': 14.651}, 'avln_cn150': {'net_thaw_base': 0.178, 'net_thaw_cf': 0.197, 'added_N_g': 3.935}}
+runs 61
+N2_T_V2G2 200 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [32, 287, 124, 60]
+N2_T_V2 200 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [32, 287, 124, 60]
+N2_T_DIAG 20 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [40, 235, 62, 62]
+N2_T_DIAG2 20 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [40, 235, 62, 62]
+N2_T_DIAG0 20 norg 0 cap 0 vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_DIAG3 20 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [40, 235, 62, 62]
+N2_T_ID3new 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_ID3old 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_V3 200 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [31, 298, 104, 59]
+N2_T_V3G2 200 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [32, 289, 103, 59]
+N2_T_D4V3 200 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [31, 298, 104, 59]
+N2_T_D4V2 50 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [37, 239, 81, 61]
+N2_T_NSI0new 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_NSI0old 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_NSI2new 20 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [40, 237, 58, 61]
+N2_T_NSI2old 20 norg 0 cap 2 vrn 0 tfd 0 CN L1-4 [40, 237, 58, 61]
+N2_T_NS3 200 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [37, 381, 84, 59]
+N2_T_NGI3new 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_NGI0old 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_NGI0new 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_NGI3old 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_NG_R 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [27, 673, 377, 65]
+N2_T_NG_K3 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [28, 644, 361, 67]
+N2_T_NG_A5K3 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [30, 503, 286, 68]
+N2_T_NG_A5 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [27, 656, 359, 64]
+N2_T_NG_RP0 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [27, 673, 377, 65]
+N2_T_NG_P05 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [29, 536, 295, 66]
+N2_T_NG_K3P2 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 228, 73]
+N2_T_NG_S120 120 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [31, 262, 112, 60]
+N2_T_NG_S200 200 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [37, 381, 84, 59]
+N2_T_NG_R120 120 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [28, 490, 236, 65]
+N2_T_NG_S80 80 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [37, 381, 84, 59]
+N2_T_NG_R80 80 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [27, 678, 381, 65]
+N2_T_VL_K3P2d 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 228, 73]
+N2_T_VLI0 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_VLI3 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_VL_K3P2f 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 228, 73]
+N2_T_VLD0 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_VLD3 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_VL2_K3P2 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 228, 73]
+N2_T_VL2I3 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_VL2I0 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_CS2_K3P2 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 232, 73]
+N2_T_CS2I3O 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_CS2I0O 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 229, 62, 61]
+N2_T_CS2I0N 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 229, 62, 61]
+N2_T_CS2I3N 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_CS2I0L1 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 231, 64, 62]
+N2_T_CS2I3L1 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_CNV_A 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [35, 338, 232, 73]
+N2_T_CNV_B 200 norg 1 cap 3 vrn 0 tfd 0 CN L1-4 [18, 252, 186, 23]
+N2_T_VRNI3 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_VRNI0 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 229, 62, 61]
+N2_T_CNNI0 20 norg 0 cap None vrn 0 tfd 0 CN L1-4 [35, 229, 62, 61]
+N2_T_CNNI3 20 norg 0 cap 3 vrn 0 tfd 0 CN L1-4 [39, 234, 65, 62]
+N2_T_CNN_B 200 norg 1 cap 3 vrn 1 tfd 0 CN L1-4 [32, 256, 174, 60]
+N2_T_CNN_A 200 norg 1 cap 3 vrn 1 tfd 0 CN L1-4 [33, 262, 174, 60]
+N2_T_TFD_A 200 norg 1 cap 3 vrn 1 tfd 0 CN L1-4 [32, 256, 174, 60]
+N2_T_TFD_B 200 norg 1 cap 3 vrn 1 tfd 1 CN L1-4 [32, 254, 175, 59]
+N2_T_RHF_A 200 norg 1 cap 3 vrn 1 tfd 1 CN L1-4 [32, 254, 175, 59]
+N2_T_RHF_B 200 norg 1 cap 3 vrn 1 tfd 1 CN L1-4 [33, 263, 155, 60]
+restart_in md5 groups {'b7d74b7425': ['N2_T_CNNI0', 'N2_T_CNNI3', 'N2_T_CNN_A', '...']}
