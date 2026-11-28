@@ -1,0 +1,1 @@
+2026-11-28 14:13 UTC | PHASE L23MECH | s59 read-only mechanism of N-poor layers 2-3 (code trace + existing outputs/restarts, no runs) | L23MECH used 0.0000 / 0.0 | total 16.7603

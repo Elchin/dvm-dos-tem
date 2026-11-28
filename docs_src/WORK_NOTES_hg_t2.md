@@ -5173,3 +5173,94 @@ Layer-resolved net min (g N m⁻² yr⁻¹, layer 1 = first fibric, 4 = first hu
 
 ![fig109](figures_hg_t2/hg_t2_fig109_micb_net_min.png)
 ![fig110](figures_hg_t2/hg_t2_fig110_micb_series.png)
+
+## §59 L23MECH: why root-litter-fed layers 2-3 become N-poor (read-only, 0 core-h, code + existing outputs/restarts; not adopted)
+
+Request (Elchin, widget t268s2176): diagnose why layers 2-3 (root litter C:N 72) end at bulk C:N 175-254 and layer 3 climbs 47 -> 175, covering (a) C/N partitioning into raw/soma/sompr/somcr, (b) decomposition-driven N release, (c) organic-N uptake and AVLN immobilisation, (d) transfer terms; close the budget; flag bookkeeping candidates vs intended physics. No model runs, no code or parameter change (ledger phase L23MECH, 0.0000 / 0 core-h). Tags: **[EXACT]** read from a restart or output, **[DERIVED]** algebra on exact data (assumptions stated), **[OFFLINE]** a model of a code rule, not a run. Layer index: idx0 moss, L1-L3 = fibric idx1-3 (type 1), L4 = first humic. Runs: A = N2_T_RHF_A (§53 B config, mode 0), B = N2_T_RHF_B (mode 1), eq = shared restart-eq (md5 b7d74b7425); layered monthly NETNMIN/NIMMOB = N2_T_MICB_B, years 124-173 (bit-identical baseline rerun of A).
+
+### Answer in one paragraph
+**Layers 2-3 are N-poor mainly because of how the January layer re-division handles N in the legacy setting (`layer_n_remap_fix = 0`, the default in all these runs), not because decomposition pulls N out.** Every January `Ground::redivideShlwLayers` re-imposes the thickness-C profile on the fibric stack (0.02 m / 0.04 m / remainder): L1 and L2 get the C that the Yi-type curve C(T) = a·(100 T)^b·10⁴ g C m⁻² (coefshlwa 0.0652, coefshlwb 0.708 for CMT06; T in m) assigns to their fixed thicknesses, L3 takes the rest. The C that does not fit is pushed down the stack as C only, and the soil N (one bulk ORGN per layer, held in `bd->m_sois.orgn` by layer index) is not moved with it (Soil_Bgc.h:75-78; Ground.h 189-215 documents this as the legacy behaviour that `layer_n_remap_fix 1` corrects). The snapshots show it directly: L1 and L2 Dec C sit within 1-3 % of the profile, and the offsets are the annual shift, **27.7 g C m⁻² yr⁻¹ into L2 and 12.7 g C yr⁻¹ into L3 in run A (15.7 and 5.4 at eq; 27.8 and 13.9 in B), carrying zero N**. L2's own root litter supplies only 8.7 g C and 0.121 g N per year, so **76 % of the C entering L2 (46 % for L3) arrives N-free**. The C:N of all C and N entering L2 is (8.7 + 27.7)/0.121 = **301** (eq 202, B 264) against an observed 254 (eq 232, B 263); for L3 it is 133 (eq 98, B 106) against an observed 175 (eq 47, B 155). The N that is there leaves through organic-N uptake (about equal to the litter N input in both layers), burial at bulk C:N and a small net mineralisation. Respiration itself *lowers* C:N in these layers (see b).
+
+### Code trace (all read-only; line numbers in this worktree)
+| Item | Where | What it does |
+|---|---|---|
+| Litter routing | Soil_Bgc.cpp `prepareIntegration` 1640-1822 | all above-ground and moss litter to L1 rawc; L2-L3 get only root litter by `rtlfalfrac` (C:N 72); litter N = C/ltrfcn |
+| Pools | `deltastate` 2516-2760 | four C pools per layer, ONE ORGN per layer ("C/N same for all SOM components"): rawc input = litter; each pool loses rh(1+somtoco2), rhsum·somtoco2·{fsoma,fsompr,fsomcr} goes to soma/sompr/somcr; there is no per-pool N |
+| C loss | `deltac` 2258-2379 | rh_pool = k_pool·pool·rhmoist·rhq10 with kd scaled by the litterfall C:N history `(ltr/lcclnc)^-0.784` (updateKdyrly4all 2986) |
+| N release | `deltan` 2379-2516, `getNimmob`/`getNetmin` 2948-2986 | nimmob = x/(kn2+x), x = avln·k/liq; net = rh(a - kap·imm)·w, w = a·tcn (a>kap·imm) else 1/(a·tcn); gate soilts > 0 (frozen layers release nothing); kap = micbnup·decay = 1.420 |
+| Layer N budget | `deltastate` N block (after the legacy-burial branch) | `del_orgn = ltrfln - netnmin + del_orgn(burial) - rtnextract_org(NORG)` (and `- (rtnextract - rx)` only with the extraction limiter); AVLN = ninput + netnmin - ndrain - rtnextract |
+| NORG | include/NOrgUptake.h 18-100 | LON_l = ORGN_l·(raw+soma)/ΣC, per-layer bound φ·LON, thawed layers only, PFT shares a_p·froot (CMT06: Decid 0.8, Sedge 1, Grass 1, Forb 0.3) |
+| Burial (deep_carbon 1) | `deepCarbonTransfer` 3262-3392 | positive increments of fibric layer pools move to the humic horizon (s2df rawc 0.5, soma/sompr/somcr 1), N moves at the layer's bulk C:N (`n_som_move_fix 1`); receivers by thickness |
+| Layer re-division | Cohort.cpp `updateMonthly_DIMgrd` ~2005-2050, January only (currmind 0, dsl on in sp); Ground.cpp `redivideShlwLayers` 1381-1535, `splitOneSoilLayer` 1773-1935, `getOslCarbon5Thickness` 2688-2730; Organic.cpp `ShlwThickScheme` 10-60 (T 0.10-0.15 m -> 0.02, 0.04, T-0.06) | fibric layers combined, thickness from total C (`thicknessFromCarbon`), re-split with the C profile for the lower pieces; legacy: `assignCarbonLayer2BdMonthly` writes the C back, `assignNitrogen*` runs only for `layer_n_remap_fix 1`, so bd N stays at the old layer index |
+| Not present | grep | no cryoturbation or mixing term in src; moss mode 0 in these runs (`updateMossThickness` does nothing); moss C is not converted to fibric |
+
+### (a) Partitioning of root litter C and N [EXACT restart]
+Root litter enters rawc only; rawc then splits into soma/sompr/somcr through the respiration products (fsoma/fsompr/fsomcr). L2/L3 pool shares are identical in both (same inputs): eq rawc 11 %, soma 1 %, sompr 42 %, somcr 46 %; end A rawc 14 %, soma 5 %, sompr 39 %, somcr 42 % (slow pools 81 %, B 70 %). N is **not** assigned per pool: the layer holds one ORGN, so N cannot "follow C into the slow pools"; every pool shares the layer's bulk C:N. In steady operation the N that arrives with litter (C:N 72) is therefore diluted only by C that enters without N.
+
+### (b) Decomposition-driven N release [EXACT outputs, DERIVED stoichiometry]
+Layered net mineralisation (MICB_B yr 124-173, g N m⁻² yr⁻¹): L1 0.118, **L2 +0.0046, L3 +0.0111**, L4 0.059; the sign is positive in every thawed month (negative months 0-1 %). Immobilisation is negligible in L2-L3: summed monthly NIMMOB 0.0013 and 0.0024 per year (L1 0.058), so kap·imm is 7 % (L2) and 4 % (L3) of a = N/C (50 % in L1). Because w = a·tcn < 1 when C:N exceeds nmincnsoil (29.7), the N released per C respired is far below the stored N:C: L2 4.7e-4 vs 4.1e-3 g N/g C (ratio 0.11), L3 5.2e-3 vs 1.35e-2 (0.38), L1 0.40. So **respiration drives C:N down, not up**: d ln(C:N)/dt from respiration alone is about -0.7 % yr⁻¹ (L1), -0.7 % (L2), -0.6 % (L3) [OFFLINE, RH_l from the §55 potential model below]. The negative-branch handling is not engaged in L2-L3 (it was in the §55 offline allocation, which therefore must be treated as superseded for the layer split; its column-level numbers are unaffected). The winter RH floor (Nov-Apr 41 g C yr⁻¹ in the column) and any frozen-layer RH release C without N because of the soilts > 0 gate; that also lowers C:N.
+
+RH_l: the net-min inversion rh = net/(w(a - kap·imm)) is ill-conditioned for layers whose a changes by a factor of 3 over the run (thawed RH L1/L2/L3: 0.5/9.5/0.9 g C with eq a, 25/10.5/2.2 with mid a, 15/11.6/13.7 with end a), so I use the §55 potential model scaled to the thawed column RH instead (thaw RH net of the Jan-Mar floor = 64.9 g C yr⁻¹): **L1 13.2, L2 9.7, L3 11.1, L4 11.4**. Check against the exact layered net min: predicted/measured thawed net min L2 0.0041/0.0046, L3 0.0097/0.0111, L4 0.056/0.058 (within 13 %); L1 0.22 vs 0.118 (1.9x too high, so L1 RH is probably about half). RH_l above are thaw-season-net-of-floor only; the all-year value could be up to 2.2x higher (annual column RH 144 g C), which I carry as the upper bound.
+
+### (c) Organic-N uptake and AVLN [EXACT column, OFFLINE split]
+NUPTAKEORG (A, yr 150-199): 1.77 g N yr⁻¹ (Sedge 0.91, Grass 0.35, Forb 0.34, Decid 0.17). Splitting it per layer with the pftCap rule (weights LON_l · a_p·froot, all layers assumed thawed in the uptake months) gives L1 0.98, **L2 0.12, L3 0.20**, L4 0.47. In L2 and L3 the draw is about equal to the litter N input (0.121 and 0.207 g N yr⁻¹): the organic uptake takes essentially all of the N the roots deliver. AVLN in these layers is tiny (0.002 and 0.005 g N m⁻² at yr 200; L1 0.054), net-mineralised N goes straight to root extraction (root fraction 0.1 and 0.05 in L2/L3) and does not accumulate; AVLN immobilisation does not contribute (b).
+
+### (d) Transfer terms
+1. **January re-division (dominant).** C-only shift of 27.7 (L1 to L2) and 12.7 (L2 to L3) g C yr⁻¹ in A; all four C pools move in proportion to the layer's pool mix; N does not move (legacy). In `layer_n_remap_fix 1` the same shift would carry 0.87 g N yr⁻¹ into L2 (at L1's C:N 32; 7x L2's litter N) and 0.05 into L3 (at L2's C:N 254) [OFFLINE].
+2. **Burial to the humic horizon (`deep_carbon 1`).** C and N leave together at the layer bulk C:N (consistent by construction). Budget residual of the C budget below: burial C 2-14 g C yr⁻¹ (L2) and 3-17 (L3) depending on whether RH is thaw-only or all-year; burial N 0.01-0.06 and 0.02-0.09 g N yr⁻¹ [DERIVED/OFFLINE ranges]. Burial removes N in proportion to the N pool, so it is a self-limiting sink: as C:N rises it drains less N.
+3. No cryoturbation or moss-to-fibric transfer in these runs.
+
+### Budget closure (run A, annual terms; Dec snapshot read as the pre-January state of a repeating cycle)
+In-year change of a layer's own C = Dec C - January profile C: L1 +27.7, L2 -15.1, L3 -12.7 g C yr⁻¹ [DERIVED from the snapshot; supported by: stack thickness T from C reproduces the restart dz to 0.0001 m, and the three offsets sum to 0].
+
+| g C yr⁻¹ | L1 | L2 | L3 |
+|---|---|---|---|
+| litter in [EXACT, §56] | 59.4 | 8.7 | 14.9 |
+| shifted in from above (N-free) | 0 | 27.7 | 12.7 |
+| shifted out below (N-free) | 27.7 | 12.7 | 0 |
+| in-year own change (litter - RH - burial) | +27.7 | -15.1 | -12.7 |
+| RH thaw-only (potential model) / all-year upper bound | 13.2 / 29.4 | 9.7 / 21.6 | 11.1 / 24.6 |
+| burial C, residual | 2-18 | 2-14 | 3-17 |
+
+| g N yr⁻¹ | L1 | L2 | L3 |
+|---|---|---|---|
+| litter N in [EXACT] | 1.137 | 0.121 | 0.207 |
+| organic-N uptake [OFFLINE split] | 0.98 | 0.12 | 0.20 |
+| burial N (bulk C:N, range) | 0.07-0.58 | 0.01-0.06 | 0.02-0.09 |
+| net mineralisation [EXACT] | 0.118 | 0.005 | 0.011 |
+| sum of losses vs litter N | 1.2-1.7 vs 1.14 | 0.14-0.19 vs 0.12 | 0.23-0.31 vs 0.21 |
+| N pool eq -> end (g N), change per yr | 24.9 -> 34.4 (+0.047) | 5.4 -> 4.9 (-0.002) | 23.2 -> 7.9 (-0.077) |
+| N that would follow the shifted C if `layer_n_remap_fix` were 1 | -0.87 (leaves) | +0.87 / -0.05 | +0.05 |
+
+Residual of the N budget (observed pool change minus (litter in - losses), range over the burial uncertainty): **L2 +0.01 to +0.06, L3 -0.06 to +0.02**, L1 +0.08 to +0.59 g N yr⁻¹. So the L2/L3 N budgets close to about +/- 0.06 g N yr⁻¹ (offline NORG split and burial range), small against the 0.87 g N yr⁻¹ that the C shift would carry. L3's losses exceed its litter N by 0.02-0.10 g N yr⁻¹, which is the observed drawdown (-0.077 g N yr⁻¹ mean, 23.2 -> 7.9 g N over 200 yr). L1 does not close well because its organic-uptake split and RH are the least certain terms (the potential-model RH is 1.9x high in L1 on the net-min check).
+
+**What accounts for the C:N climb.**
+- *L2 (72 input to 254):* its C is pinned by geometry (1238-1253 g C, about the same at eq and end), the N is not (5.4 -> 4.9 g). C:N = pinned C / N, and N is whatever litter N minus the losses leaves. The C:N of everything entering is 301 (A), 264 (B), 202 (eq); the observed 254/263/232 sit just below it (net respiration and N-only sinks are comparable and slow; L2 N turnover about 30 yr from the sink rates above, vs the 200 yr of the run). N-poor-ness is set by the **76 % N-free C inflow**; the litter C:N of 72 alone would give 72.
+- *L3 (47 to 175):* at eq the effective input C:N was 98 (F23 5.4 g C yr⁻¹); with accretion of the stack (L3 C 1090 -> 1389 g, +1.5 g C yr⁻¹ N-free by the profile) F23 grows to 12.7, the effective input goes to 133, and N at idx 3 falls from 23.2 to 7.9 g because organic uptake plus burial plus net min (about 0.30 g N yr⁻¹ at the end) exceeds the litter N (0.207). The observed 175 is above the legacy input stoichiometry (133) because the N-only sinks keep drawing the pool down; B (T 0.144 m) shows the same: input 106, observed 155.
+- *L1 (43 to 32):* L1 keeps all its litter N (C passes down without it): N 24.9 -> 34.4 g while its C is pinned at 1065 + the in-year gain.
+- *L4 (21 to 59):* L4 gained a net 5764 g C and 25 g N in 200 yr (net incoming C:N about 230), consistent with the same index-bound N plus burial N at the stack-level bulk C:N of about 67 (mid estimate). The deep layers use the same legacy re-division (`redivideDeepLayers`), so the same mechanism likely applies there; not quantified here.
+
+### Bookkeeping candidates vs intended physics (nothing changed)
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Legacy `layer_n_remap_fix 0`: bd N stays at layer index while C is re-profiled each January (Ground.h 189-215, Soil_Bgc.h 75-78, Cohort.cpp ~2020-2045) | **Likely bookkeeping bug**, documented in the code comments and already fixed behind a switch that is off in all these runs; main driver of the N-poor L2-L3 (and of N-rich L1) |
+| 2 | Legacy `usl->avln =+lsl->avln` typo in `combineTwoSoilLayersL2U` and legacy N-to-lower-piece in `splitOneSoilLayer`, `redivideDeepLayers` | act on the Layer struct only; in legacy the bd arrays are authoritative, so no effect on these runs (they would matter once N is carried) |
+| 3 | Burial at bulk C:N with `n_som_move_fix 1` | intended (documented N-moves-with-C), but it takes N from N-poor donors at their bulk ratio: self-limiting, not a driver of the starting C:N |
+| 4 | Respiration releases N slower than C when C:N > nmincnsoil (w = a·tcn) | intended physics; lowers C:N |
+| 5 | NORG LON weighting and per-layer split (raw+soma share of ORGN) | design choice (no published source, per the header); the draw in L2/L3 about equals the litter N input [OFFLINE]; sensitive to the root fractions |
+| 6 | Frozen-layer RH floor (rh_frozen_mode) with the soilts > 0 gate on N | C-only loss in winter, lowers C:N; layer share unknown |
+| 7 | Stack-thickness thresholds in `ShlwThickScheme` (0.10, 0.15 m ...) | with a legacy N, a threshold crossing changes dz of L1/L2 and shifts N-free C; B (T = 0.144 m) is 6 mm below the 0.15 m threshold [note, not tested] |
+
+### Counterfactual (OFFLINE, first-order, not a run)
+If N followed C in the January shift (the `layer_n_remap_fix 1` rule: N of the donor times C moved / C of the donor), N supplied to L2 would be 0.87 + 0.12 g N yr⁻¹ instead of 0.12. A linear steady state at fixed (geometry-set) C, with the loss rate k = (net min + NORG + burial N)/N from the legacy state (0.037 yr⁻¹) gives L2 C:N about 59 (vs 254) and L3 about 126 (vs 175). Treat as the direction and rough size; it ignores the change of the loss terms themselves, the two layers' coupled adjustment and the eq state (which was built with the legacy rule). Testing it needs `layer_n_remap_fix 1` (a code-path switch that changes stocks) and probably an equilibrium rebuild: **not done, Elchin's decision** (it is a physics/bookkeeping change, outside this brief).
+
+### Caveats
+(1) The per-layer RH is a model (§55 potential, scaled to column thaw RH) validated on net min (L2-L4 within 13 %, L1 1.9x high); the net-min inversion is not used because it is ill-conditioned. (2) The restart is read as the December state before the next January reset; evidence: L1 Dec C is not at the profile (1093 vs 1065) and T from C equals the restart dz. A repeating annual cycle is assumed. (3) NORG split per layer, burial and the frozen/winter RH share are OFFLINE and carry the stated ranges. (4) The budget is run A; B only for the geometry and stoichiometry table. (5) The eq restart has no prvltrfcnA copy in a separate file: eq potentials reuse A's litterfall C:N history (used only for the eq RH comparison). (6) The layered NETNMIN/NIMMOB exist only for the first 174 years of the MICB_B rerun. (7) Layer indices: idx0 is the moss layer (net min 0, no soil C).
+
+**Deviations.** None from the brief: no runs, no file edits outside docs/scratch, no push, ledger 0.0000 / 0.0. Net-min inversion replaced by the potential model for RH_l (reason in caveat 1). The §55 layer allocation (negative-branch immobilisation in L2) is contradicted by the exact layered output and should be treated as superseded.
+
+**Files.** `docs_src/nextract/l23mech/ns_build`: an59.py, fig59.py; `data`: an59.json, ledger line. Figures: fig111 (geometry: layer C vs profile, N-free shift, C:N), fig112 (C and N budgets L1-L3), fig113 (effective input C:N, release stoichiometry, layered net min).
+
+![fig111](figures_hg_t2/hg_t2_fig111_l23mech_geometry.png)
+![fig112](figures_hg_t2/hg_t2_fig112_l23mech_budgets.png)
+![fig113](figures_hg_t2/hg_t2_fig113_l23mech_stoich.png)
