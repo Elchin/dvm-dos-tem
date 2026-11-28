@@ -1,0 +1,70 @@
+===== A uni base 0.2021 vs measured 0.2021 flags ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+ G_m [0.066 0.12  0.467 0.465 0.234 0.1  ] I_m [0.046 0.077 0.429 0.422 0.189 0.089] G_thaw 1.451 I_thaw 1.253 I/G 0.86 mean imm 0.0044
+ thaw layers k [3, 5, 8, 17, 19, 13] depth [0.07 0.29 0.59 2.99 4.49 1.59] NIMMOB pred [0.007 0.014 0.034 0.079 0.08  0.057] meas [0.003 0.014 0.036 0.077 0.086 0.057]
+ n_immobilising_layers [1.0, 1.0, 2.0, 2.0, 2.0, 2.0] rh floor 6.15
+ elasticity {'nmincnsoil': 4.15, 'micbnup': -6.2, 'propftos(decay)': -2.55, 'kn2': 6.17, 'kdc_all': 0.98, 'litter_cn': -0.63, 'lcclnc': 0.63, 'avln_stock(state)': -6.17, 'soil_N:C(state)': 11.33, 'kdc_raw': 0.6, 'kdc_soma': 0.06, 'kdc_sompr': 0.33, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 1.284, 'micbnup': 0.818, 'propftos(decay)': 0.574, 'kn2': 1.223, 'kdc_all': 2.099, 'litter_cn': 0.338, 'lcclnc': 2.962, 'avln_stock(state)': 0.818, 'soil_N:C(state)': 1.096, 'kdc_raw': 2.803, 'kdc_soma': 20.542, 'kdc_sompr': 4.313, 'kdc_somcr': None} ['no root in 1e-2..1e2 (max net 0.253, min 0.202)']
+ limits kn2->inf 0.722 micbnup->0 0.722 pool share {'raw': 0.638, 'soma': 0.093, 'sompr': 0.267, 'somcr': 0.002} litter-layer share 0.82
+===== A avln base 0.2021 vs measured 0.2021 flags ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+ G_m [0.023 0.114 0.235 0.244 0.128 0.051] I_m [0.004 0.07  0.196 0.201 0.083 0.041] G_thaw 0.793 I_thaw 0.595 I/G 0.75 mean imm 0.0027
+ thaw layers k [6, 3, 17, 19, 19, 19] depth [0.39 0.07 2.99 4.49 4.49 4.49] NIMMOB pred [0.005 0.014 0.036 0.037 0.029 0.036] meas [0.003 0.014 0.036 0.077 0.086 0.057]
+ n_immobilising_layers [0.0, 0.0, 1.0, 1.0, 1.0, 1.0] rh floor 6.15
+ elasticity {'nmincnsoil': 2.1, 'micbnup': -2.94, 'propftos(decay)': -1.21, 'kn2': 2.87, 'kdc_all': 0.98, 'litter_cn': -0.39, 'lcclnc': 0.39, 'avln_stock(state)': -2.87, 'soil_N:C(state)': 6.03, 'kdc_raw': 0.24, 'kdc_soma': 0.09, 'kdc_sompr': 0.65, 'kdc_somcr': 0.01}
+ required {'nmincnsoil': 1.567, 'micbnup': 0.617, 'propftos(decay)': 0.134, 'kn2': 1.637, 'kdc_all': 2.099, 'litter_cn': 0.232, 'lcclnc': 4.31, 'avln_stock(state)': 0.611, 'soil_N:C(state)': 1.178, 'kdc_raw': 5.545, 'kdc_soma': 12.691, 'kdc_sompr': 2.67, 'kdc_somcr': None} ['no root in 1e-2..1e2 (max net 0.326, min 0.201)']
+ limits kn2->inf 0.749 micbnup->0 0.749 pool share {'raw': 0.638, 'soma': 0.093, 'sompr': 0.267, 'somcr': 0.002} litter-layer share 0.82
+ org share {'total_now': 0.84206389896249, 'total_inorg_uptake': 0.3321370441840181, 'uptake': 2.1029836877202333, 'total_after': {'0.3': 0.8109843237397598, '0.5': 0.7902646069246064, '1.0': 0.738465314886723}, 'gram_now': 0.9745192779476751, 'gram_den': 1.8171489098354165, 'gram_inorg_uptake': 0.04630226629920142, 'gram_after': {'0.3': 0.9385509325022844, '0.5': 0.9145720355386906, '1.0': 0.8546247931297061}, 'gram_eps1_net_min_needed_for_80pct': 0.5192613832856307, 'delta_net': 0.21786613238225125}
+===== B uni base 0.1836 vs measured 0.1836 flags ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+ G_m [0.071 0.497 0.837 0.805 0.246 0.098] I_m [0.046 0.484 0.8   0.765 0.196 0.087] G_thaw 2.555 I_thaw 2.377 I/G 0.93 mean imm 0.0044
+ thaw layers k [3, 6, 8, 18, 19, 18] depth [0.07 0.43 0.63 3.53 4.53 3.53] NIMMOB pred [0.006 0.024 0.034 0.084 0.081 0.078] meas [0.004 0.024 0.034 0.082 0.104 0.076]
+ n_immobilising_layers [1.0, 2.0, 2.0, 2.0, 1.0, 2.0] rh floor 1.48
+ elasticity {'nmincnsoil': 6.93, 'micbnup': -12.95, 'propftos(decay)': -5.32, 'kn2': 12.89, 'kdc_all': 0.97, 'litter_cn': -0.53, 'lcclnc': 0.53, 'avln_stock(state)': -12.89, 'soil_N:C(state)': 20.85, 'kdc_raw': 0.51, 'kdc_soma': 0.03, 'kdc_sompr': 0.42, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 1.2, 'micbnup': 0.875, 'propftos(decay)': 0.702, 'kn2': 1.144, 'kdc_all': 2.327, 'litter_cn': 0.256, 'lcclnc': 3.914, 'avln_stock(state)': 0.874, 'soil_N:C(state)': 1.065, 'kdc_raw': 3.502, 'kdc_soma': 38.357, 'kdc_sompr': 4.082, 'kdc_somcr': None} ['no root in 1e-2..1e2 (max net 0.242, min 0.183)']
+ limits kn2->inf 1.072 micbnup->0 1.072 pool share {'raw': 0.734, 'soma': 0.087, 'sompr': 0.178, 'somcr': 0.001} litter-layer share 0.88
+===== B avln base 0.1836 vs measured 0.1836 flags ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+ G_m [0.036 0.218 0.373 0.375 0.182 0.046] I_m [0.01  0.204 0.336 0.334 0.132 0.034] G_thaw 1.229 I_thaw 1.051 I/G 0.86 mean imm 0.0033
+ thaw layers k [3, 5, 9, 19, 19, 19] depth [0.07 0.33 0.73 4.53 4.53 4.53] NIMMOB pred [0.006 0.026 0.033 0.039 0.032 0.033] meas [0.004 0.024 0.034 0.082 0.104 0.076]
+ n_immobilising_layers [0.0, 1.0, 1.0, 1.0, 1.0, 1.0] rh floor 1.48
+ elasticity {'nmincnsoil': 3.36, 'micbnup': -5.72, 'propftos(decay)': -2.35, 'kn2': 5.57, 'kdc_all': 0.97, 'litter_cn': -0.39, 'lcclnc': 0.39, 'avln_stock(state)': -5.57, 'soil_N:C(state)': 10.05, 'kdc_raw': 0.24, 'kdc_soma': 0.07, 'kdc_sompr': 0.65, 'kdc_somcr': 0.01}
+ required {'nmincnsoil': 1.429, 'micbnup': 0.768, 'propftos(decay)': 0.46, 'kn2': 1.311, 'kdc_all': 2.327, 'litter_cn': 0.197, 'lcclnc': 5.065, 'avln_stock(state)': 0.763, 'soil_N:C(state)': 1.132, 'kdc_raw': 6.282, 'kdc_soma': 19.931, 'kdc_sompr': 2.971, 'kdc_somcr': None} ['no root in 1e-2..1e2 (max net 0.277, min 0.183)']
+ limits kn2->inf 1.076 micbnup->0 1.076 pool share {'raw': 0.734, 'soma': 0.087, 'sompr': 0.178, 'somcr': 0.001} litter-layer share 0.88
+ org share {'total_now': 0.860743314482217, 'total_inorg_uptake': 0.31207185799947434, 'uptake': 2.2409829505788643, 'total_after': {'0.3': 0.8290919371394734, '0.5': 0.8079910189109776, '1.0': 0.7552387233397381}, 'gram_now': 0.9788371330304538, 'gram_den': 1.970614954714205, 'gram_inorg_uptake': 0.04170386213481492, 'gram_after': {'0.3': 0.9428431927542249, '0.5': 0.9188472325700723, '1.0': 0.8588573321096906}, 'gram_eps1_net_min_needed_for_80pct': 0.5359851388499369, 'delta_net': 0.23643398995808912}
+A->B thawed net: A 0.1983 fixed-state prediction 0.2586 realised 0.1781; RH thawed A 101.5 B 129.0
+===== A mf_pot s1 0.0164 s2 3.64e-04 G_thaw 1.099 I_thaw 0.901 I/G 0.82 limit(kn2->inf) 1.103
+ elasticity {'nmincnsoil': 0.98, 'micbnup': -4.46, 'propftos(decay)': -1.83, 'kn2': 4.4, 'kdc_all': 0.98, 'litter_cn': -0.63, 'lcclnc': 0.63, 'avln_stock(state)': -4.4, 'soil_N:C(state)': 6.42, 'kdc_raw': 0.63, 'kdc_soma': 0.09, 'kdc_sompr': 0.26, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 2.099, 'micbnup': 0.758, 'propftos(decay)': 0.439, 'kn2': 1.323, 'kdc_all': 2.099, 'litter_cn': 0.339, 'lcclnc': 2.951, 'avln_stock(state)': 0.756, 'soil_N:C(state)': 1.149, 'kdc_raw': 2.722, 'kdc_soma': 12.855, 'kdc_sompr': 5.114, 'kdc_somcr': None}
+===== A mf_col s1 0.0180 s2 3.23e-04 G_thaw 0.975 I_thaw 0.777 I/G 0.80 limit(kn2->inf) 0.979
+ elasticity {'nmincnsoil': 0.98, 'micbnup': -3.84, 'propftos(decay)': -1.58, 'kn2': 3.81, 'kdc_all': 0.98, 'litter_cn': -0.63, 'lcclnc': 0.63, 'avln_stock(state)': -3.81, 'soil_N:C(state)': 5.81, 'kdc_raw': 0.63, 'kdc_soma': 0.09, 'kdc_sompr': 0.26, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 2.099, 'micbnup': 0.72, 'propftos(decay)': 0.354, 'kn2': 1.394, 'kdc_all': 2.099, 'litter_cn': 0.339, 'lcclnc': 2.951, 'avln_stock(state)': 0.718, 'soil_N:C(state)': 1.163, 'kdc_raw': 2.722, 'kdc_soma': 12.855, 'kdc_sompr': 5.114, 'kdc_somcr': None}
+===== B mf_pot s1 0.0147 s2 2.96e-04 G_thaw 1.136 I_thaw 0.958 I/G 0.84 limit(kn2->inf) 1.141
+ elasticity {'nmincnsoil': 0.97, 'micbnup': -5.22, 'propftos(decay)': -2.14, 'kn2': 5.15, 'kdc_all': 0.97, 'litter_cn': -0.67, 'lcclnc': 0.67, 'avln_stock(state)': -5.15, 'soil_N:C(state)': 7.16, 'kdc_raw': 0.71, 'kdc_soma': 0.08, 'kdc_sompr': 0.17, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 2.327, 'micbnup': 0.753, 'propftos(decay)': 0.428, 'kn2': 1.332, 'kdc_all': 2.327, 'litter_cn': 0.308, 'lcclnc': 3.243, 'avln_stock(state)': 0.751, 'soil_N:C(state)': 1.158, 'kdc_raw': 2.809, 'kdc_soma': 16.318, 'kdc_sompr': 8.452, 'kdc_somcr': None}
+===== B mf_col s1 0.0176 s2 3.08e-04 G_thaw 1.182 I_thaw 1.004 I/G 0.85 limit(kn2->inf) 1.188
+ elasticity {'nmincnsoil': 0.97, 'micbnup': -5.47, 'propftos(decay)': -2.25, 'kn2': 5.41, 'kdc_all': 0.97, 'litter_cn': -0.67, 'lcclnc': 0.67, 'avln_stock(state)': -5.41, 'soil_N:C(state)': 7.41, 'kdc_raw': 0.71, 'kdc_soma': 0.08, 'kdc_sompr': 0.17, 'kdc_somcr': 0.0}
+ required {'nmincnsoil': 2.327, 'micbnup': 0.765, 'propftos(decay)': 0.453, 'kn2': 1.311, 'kdc_all': 2.327, 'litter_cn': 0.308, 'lcclnc': 3.243, 'avln_stock(state)': 0.763, 'soil_N:C(state)': 1.153, 'kdc_raw': 2.809, 'kdc_soma': 16.318, 'kdc_sompr': 8.452, 'kdc_somcr': None}
+SUMMARY (elasticity range over mf_pot, mf_col, uni, avln | required-scale range)
+A micbnup          e [-6.20, -2.94] req [0.617, 0.818] noroot 0
+A kn2              e [2.87, 6.17] req [1.223, 1.637] noroot 0
+A nmincnsoil       e [0.98, 4.15] req [1.284, 2.099] noroot 0
+A propftos(decay)  e [-2.55, -1.21] req [0.134, 0.574] noroot 0
+A kdc_all          e [0.98, 0.98] req [2.099, 2.099] noroot 0
+A kdc_sompr        e [0.26, 0.65] req [2.670, 5.114] noroot 0
+A kdc_raw          e [0.24, 0.63] req [2.722, 5.545] noroot 0
+A litter_cn        e [-0.63, -0.39] req [0.232, 0.339] noroot 0
+A lcclnc           e [0.39, 0.63] req [2.951, 4.310] noroot 0
+A kdc_soma         e [0.06, 0.09] req [12.691, 20.542] noroot 0
+A kdc_somcr        e [0.00, 0.01] req None noroot 4
+A avln_stock(state) e [-6.17, -2.87] req [0.611, 0.818] noroot 0
+A soil_N:C(state)  e [5.81, 11.33] req [1.096, 1.178] noroot 0
+B micbnup          e [-12.95, -5.22] req [0.753, 0.875] noroot 0
+B kn2              e [5.15, 12.89] req [1.144, 1.332] noroot 0
+B nmincnsoil       e [0.97, 6.93] req [1.200, 2.327] noroot 0
+B propftos(decay)  e [-5.32, -2.14] req [0.428, 0.702] noroot 0
+B kdc_all          e [0.97, 0.97] req [2.327, 2.327] noroot 0
+B kdc_sompr        e [0.17, 0.65] req [2.971, 8.452] noroot 0
+B kdc_raw          e [0.24, 0.71] req [2.809, 6.282] noroot 0
+B litter_cn        e [-0.67, -0.39] req [0.197, 0.308] noroot 0
+B lcclnc           e [0.39, 0.67] req [3.243, 5.065] noroot 0
+B kdc_soma         e [0.03, 0.08] req [16.318, 38.357] noroot 0
+B kdc_somcr        e [0.00, 0.01] req None noroot 4
+B avln_stock(state) e [-12.89, -5.15] req [0.751, 0.874] noroot 0
+B soil_N:C(state)  e [7.16, 20.85] req [1.065, 1.158] noroot 0

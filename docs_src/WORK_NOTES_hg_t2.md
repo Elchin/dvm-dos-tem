@@ -4954,3 +4954,82 @@ Monthly net N min J-D, A: 0.0002 0.0001 0 0 0.0191 0.0435 0.0380 0.0430 0.0446 0
 
 ![fig102](figures_hg_t2/hg_t2_fig102_rhf_monthly.png)
 ![fig103](figures_hg_t2/hg_t2_fig103_rhf_summary.png)
+
+## §55 NMDIAG: what controls N immobilisation vs gross mineralisation (read-only, 0 core-h, offline first-order, not adopted)
+
+Approved 2026-11-28 (widget t266s2151): diagnose from code and existing §53/§54 outputs what controls immobilisation vs gross mineralisation, and rank nmincnsoil, kn2, micbnup, kdc, litter C:N by their effect on net min. **No model runs** (ledger phase NMDIAG, 0.0000 / 0 core-h). Everything below that is a number for a parameter change is an **offline first-order estimate** (code equations, saved monthly column outputs years 150-199 and the December year-200 layer snapshot in restart-sp.nc; states held fixed, no feedback), not a model run.
+
+### 0. Correction to §54
+The §54 table rows "N immobilisation (NIMMOB) 0.316 / 0.404" and "gross min est. (net + immob) 0.518 / 0.587" are **not N fluxes**. `NIMMOB` is the month-mean (integration time 1) of the dimensionless fraction `imm_l = x/(kn2+x)` summed over layers (Soil_Bgc.cpp 2397-2401 sets `del_soi2soi.nimmob[il]` = the fraction; Integrator.cpp 956 integrates it as a state, 832 reads it back; BgcData.cpp 413 sums layers; Runner.cpp 4709-4725 writes it). Adding it to NETNMIN (g N) was dimensionally wrong. The §54 conclusions about net min and winter RH are unaffected; the "immobilisation +28 %" statement should read "the immobilisation fraction rises 28 %" (a statement about the controller, not a flux). Gross and immobilisation *terms* are derived properly below.
+
+### 1. Equations and call chain (wt feat/hg-nextract, src/Soil_Bgc.cpp unless noted)
+Per RK substep (Integrator.cpp 867-870: `ssl->deltac(); ssl->deltan(); ssl->deltastate();`):
+
+1. **Decomposition rate per layer and pool** (`deltac`, 2258-2339): `rh_p,l = kd_p,l · C_p,l · rhmoist_l · rhq10_l` for raw, soma, sompr, somcr (2296-2321); with `thawfrac_decomp 1` the product rhmoist·rhq10 is the thawed-fraction modifier E (2284-2297, §53) and `tfd_thawshare` is set (3149).
+2. **kd and the litter C:N** (`updateKdyrly4all` 2986-3036, called at 330, 959, 1718): per layer, `ltrfalcn` = mean of the previous 12 monthly litter C:N values `prvltrfcnque` (BgcData.cpp 530-538, pushed from `m_soid.ltrfcn` = litter C / litter N of the month, Soil_Bgc.cpp 1710); `kd_p,l = kdc_p · (ltrfalcn/lcclnc)^(-0.784)` (`getKdyrly` 3038-3043) for layers that receive litter, else kd = kdc. kdc come from `calpar.kdcrawc/soma/sompr/somcr` (2022-2025).
+3. **Immobilisation fraction** (`deltan` 2379, `getNimmob` 2948-2962): `x = AVLN_l · knmoist_l / liq_l`, `imm_l = x/(kn2 + x)`, `knmoist = sws^3` (1773, `getKnsoilmoist` 3045). `kn2` = `bgcpar.kn2` (2057). It is a fraction of 0-1 driven by the AVLN *stock* and liquid water, not by microbial N demand.
+4. **Net mineralisation per layer** (`deltan` 2387-2413, `getNetmin` 2965-2980): with `rhsum = Σ_p rh_p,l` (times `tfd_thawshare` when thawfrac_decomp 1, 2402-2407, gate open) and `a = ORGN_l/ΣC_l`:
+   `net_l = rhsum · (a − micbnup·decay·imm_l) · w_l`, `w_l = a·nmincnsoil` if the bracket ≥ 0, else `w_l = 1/(a·nmincnsoil)`.
+   `decay = 0.26299 + 1.14757·propftos − 0.42956·propftos²` (2073-2075) = 0.4753 for propftos 0.2; `micbnup` = `calpar.micbnup` (2021); `nmincnsoil` = `bgcpar.nmincnsoil` (2060). So κ = micbnup·decay = 2.9876·0.4753 = **1.420**. Written as gross and immobilisation terms (exact in both branches): `G_l = rhsum·w_l·a`, `I_l = rhsum·w_l·κ·imm_l`, `net_l = G_l − I_l`.
+5. **Column sum and budget**: `totnetnmin = Σ_l net_l` (2413); only if the inorganic budget would go negative it is rescaled (2440-2475, `rescaleNetNmin` 50-62, default legacy). `deltastate`: ORGN −= net (2812), AVLN += net (2876-2883); net is zeroed and kept organic in layers without roots depending on `n_rootless_fix` (2884-2889).
+6. **nmincnsoil elsewhere**: only in `baseline` mode (`orgneven = ΣC/nmincnsoil`, 2497-2504); the resulting `orgninput/orgnlost` are *not* applied to the pools (organic N input is only the fire term, 2816; Cohort.cpp 862-864 comment), so in these runs nmincnsoil acts only as the multiplier in step 4.
+
+Consequences of the equations: (i) mineralisation is proportional to **a²** (N:C of the decomposing layer, squared) times nmincnsoil; (ii) immobilisation is proportional to κ·a·imm, with imm set by AVLN; (iii) a layer is a net immobiliser when imm > a/κ, i.e. when its C:N exceeds 1/(κ·imm) (about 50-90 for the mean-field imm of 0.008-0.014, about 140-230 for the layered estimate imm ≈ 0.003-0.005); (iv) the negative branch is weighted 1/(a·nmincnsoil) against a·nmincnsoil: ×17 larger at C:N 254, so a few thin N-poor layers dominate the immobilising side; (v) net min is the small difference of two nearly equal terms.
+
+### 2. Decomposition of the existing outputs (years 150-199)
+Method (offline): per-layer pools, ORGN, AVLN and litter C:N from the December year-200 restart of N2_T_RHF_A/B (the only layer-resolved state saved; liquid water is 0 there, so thaw and moisture are not available); potential rates `kd·C` (env-neutral) scaled to the measured monthly RHSOM (minus the frozen floor); the level of imm calibrated each month so that the modelled net min equals the measured NETNMIN. Four structural variants (spread = structural uncertainty): `mf_pot` and `mf_col` (one effective layer, positive branch, N:C from potential-weighted layers or column mean), `uni` (layered, uniform imm over the first k layers, k chosen to reproduce NIMMOB), `avln` (layered, imm ∝ AVLN/dz of the snapshot). Winter (Nov-Apr, 1.9 % of net min) is kept as measured.
+
+| thawed season May-Oct, g N m⁻² yr⁻¹ | A (mode 0) | B (mode 1) |
+|---|---|---|
+| measured net min (May-Oct) | 0.198 | 0.178 |
+| gross term G (4 variants) | 0.79-1.45 (mf 0.98-1.10) | 1.14-2.56 (mf 1.14-1.18) |
+| immobilisation term I | 0.60-1.25 (mf 0.78-0.90) | 0.96-2.38 (mf 0.96-1.00) |
+| I/G | 0.75-0.86 | 0.84-0.93 |
+| G/net | about 4-7 | about 6-14 |
+
+- **Net min is a 7-25 % residue of gross**: immobilisation takes 75-93 % of the gross term in June-October (monthly G, I in an55.json: mean-field A July G 0.28 → net 0.038).
+- **By pool** (layered `uni`, A): G raw 81 %, soma 9 %, sompr 10 %, somcr 0.1 %; I raw 84 %, soma 10 %, sompr 6 %. RH potential shares (env-neutral): A raw 64 %, soma 9 %, sompr 27 %, somcr 0.2 %; B 73 / 9 / 18 / 0.1 %. Raw litter dominates both terms; somcr is irrelevant to net min although it is 82 % of the C. (G in negative-branch layers is the algebraic term of the formula, not physical mineralisation.)
+- **By depth** (A): 70 % of the potential RH is in layers 0-4 (organic), 30 % below. Layer net min (layered `uni`, May-Oct): layer 1 (C:N 32) +0.37, layer 2 (C:N 254) −0.25, layer 3 (C:N 175) −0.07, layer 4 (C:N 59) +0.07, deeper layers (C:N 41-83) +0.01-0.02 each: the thin 2-3 layers hold 32 % of the potential RH and immobilise about as much N as the top layer mineralises. B: +0.51, −0.50, −0.05, +0.08.
+- **Why B has lower net min with 27 % more RH**: May-Oct RH 101.5 → 129.0 g C (+27 %), but raw C piles up in the N-poor layers (potential-weighted a² −19 %, G rises only +3-20 %), AVLN +10 % (0.572 → 0.629) and the immobilisation fraction rises 28 %. A fixed-state prediction (net ∝ RH) gives May-Oct net 0.198 → 0.259 (+30 %); the run gives 0.178 (−10 %): the first-order sign is overturned by the states (fig105 right).
+- The §53 comparison (thawfrac_decomp 0 → 1: RH +1 %, net min +25 %) is a pure gate effect (`thawshare`), consistent with net ∝ gated rh.
+
+### 3. Offline first-order elasticities and required changes (years 150-199)
+Elasticity = d ln(net min)/d ln(param) at fixed states; ranges are the min-max of the four structural variants (fig105 left). Required scale = single-lever factor that gives net min 0.42 (target; band 0.3-0.9) with all states held fixed (fig105 middle). Plausible range = the 34 CMTs in the repository parameter set (read-only copy): kn2 0.0042 in all 34; nmincnsoil 11.3-30.3 (CMT06 29.73); micbnup 0.17-6.0 (CMT06 2.99); lcclnc 16.7-115 (CMT06 41.3); propftos 0-0.2.
+
+| rank | lever (CMT06 value) | elasticity A | elasticity B | scale for net min 0.42, A | B | plausibility / side effects |
+|---|---|---|---|---|---|---|
+| 1 | micbnup (2.99) | −2.9 to −6.2 | −5.2 to −13 | ×0.62-0.82 (1.8-2.4) | ×0.75-0.88 (2.3-2.6) | inside the 34-CMT range; also lowers immobilisation of every layer, so mineral N and organic uptake share shift |
+| 2 | kn2 (0.0042) | +2.9 to +6.2 | +5.2 to +13 | ×1.22-1.64 (0.0051-0.0069) | ×1.14-1.33 | identical in all 34 CMTs (no calibration precedent); mirror image of micbnup (|e| equal, as I ∝ κ·imm and imm = x/(kn2+x) with x ≪ kn2) |
+| 3 | nmincnsoil (29.73) | +1.0 to +4.2 | +1.0 to +6.9 | ×1.28-2.10 (38-62) | ×1.20-2.33 (36-69) | above the maximum of all 34 CMTs (30.3); the low end of the range needs the heterogeneous-layer structure |
+| 4 | propftos → decay (0.2) | −1.2 to −2.6 | −2.1 to −5.3 | ×0.13-0.57 (0.03-0.11) | ×0.43-0.70 | in range, but propftos has a physical meaning elsewhere (only the CMTs with 0 or 0.2 exist) |
+| 5 | kdc, all pools | +0.98 | +0.97 | ×2.1 | ×2.3 | RH ×2.1-2.3 (141 → 295-325 g C/yr): not plausible |
+| 6 | kdc_sompr (8.7e-4) | +0.26 to +0.65 | +0.17 to +0.65 | ×2.7-5.1 | ×3.0-8.5 | RH +85-130 % |
+| 7 | kdc_raw (0.0586) | +0.24 to +0.63 | +0.24 to +0.71 | ×2.7-5.5 | ×2.8-6.3 | RH +110-300 % |
+| 8 | litter C:N (via kd only) | −0.39 to −0.63 | −0.39 to −0.67 | ×0.23-0.34 (litterfall C:N 52-72 → 12-25) | ×0.20-0.31 | implausible tissue C:N; also changes the demand C:N (cnevenb) and the soil N:C (see §4) |
+| 8 | lcclnc (41.3) | +0.39 to +0.63 | +0.39 to +0.67 | ×2.9-4.3 (122-178) | ×3.2-5.1 | above the maximum of the 34 CMTs (115) |
+| 10 | kdc_soma (0.018) | +0.06 to +0.09 | +0.03 to +0.08 | ×13-21 | ×16-38 | no |
+| 11 | kdc_somcr (1.3e-6) | ≈0 | ≈0 | no root | no root | irrelevant |
+
+State levers (not parameters, for orientation): AVLN stock −2.9 to −6.2 (A), −5.2 to −13 (B): a 18-39 % lower AVLN (A) gives 0.42; soil N:C **+5.8 to +11** (A), +7 to +21 (B): a 10-18 % higher soil N:C (C:N 46 → about 39-42) gives 0.42.
+
+Ranking (by |elasticity| and by the size of the change needed): micbnup ≈ kn2 (strongest, equal and opposite) > nmincnsoil > propftos/decay > kdc_all (exactly ≈ 1, but would double RH) > kdc_sompr ≈ kdc_raw > litter C:N / lcclnc (via kd, 0.4-0.7) > kdc_soma > kdc_somcr. A 10-35 % change in micbnup, kn2 or nmincnsoil does what a 2× change in decomposition rates would do, because net min is the small difference G − I.
+
+**Organic uptake share.** With extra net min Δ = 0.42 − 0.202 = 0.218 g N/yr (A; 0.236 for B) added to the inorganic supply at fixed uptake, graminoid organic share (the ~98 % number) falls from 97.5 % to 93.9 / 91.5 / 85.5 % if 30 / 50 / 100 % of Δ is taken up by graminoids (B: 97.9 → 94.3 / 91.9 / 85.9 %), because graminoid inorganic uptake is only 0.046 g N/yr (of 1.82). The 50-80 % gate would need net min ≥ 0.52 (A) or 0.54 (B) even if all the extra were taken by graminoids. On the total-uptake basis (84 % now) 0.42 gives 74-81 %. So reaching 0.42 by any lever moves the organic share only part of the way to the gate; micbnup/kn2/nmincnsoil act on the N supply and therefore move it (as modelled by `ε` above), kdc/litter levers also change RH and NPP.
+
+### 4. Feedbacks the offline estimate misses
+- **AVLN is the controller of imm** (imm ≈ x/kn2, x ∝ AVLN): the elasticity of net min to the AVLN stock is −3 to −13, so any change in G (kdc, nmincnsoil, soil N:C) is largely absorbed by AVLN rising (until I ≈ G − net), and plant uptake (inorganic share, NORG back-fill) and leaching (NLOST 0.27 g N/yr A) then set the new net min. The A→B pair shows it: fixed-state prediction +30 %, realised −10 %.
+- **Pool adjustment and drift**: kd up draws down raw and sompr over decades (SOC drift −14 g C/yr A, −5 B at years 150-199: not at equilibrium); litter C:N changes the soil N:C (elasticity +6 to +21) with a delay: a *lower* litter C:N raises both kd (first-order, +0.4 to +0.7) and a (state, large), so the long-run effect of litter C:N on net min is likely stronger than the first-order number and has the opposite sign convention to the lcclnc entry.
+- **Plant competition and demand**: higher net min lowers NORG back-fill and raises inorganic uptake, which lowers AVLN again; changing micbnup/kn2 also changes the C:N-neutral cut and N stress of sedge and sphagnum; cnevenb sets both litter C:N and demand.
+- **Environment**: the thaw depth, liquid water (sws³, 1/liq) and temperature determine which layers carry rh and imm; the monthly variation of imm and the layer set cannot be recovered from column outputs.
+
+### 5. Deviations and caveats
+- No model runs; no physics, input, parameter or production change; parameter files read only.
+- Only the December year-200 layer snapshot exists (liquid water 0, avln mostly in the moss layer 0, bottom layer with C:N 0.8 excluded): the layered variants use it as a structural proxy for the whole year. The NIMMOB-constrained thaw-layer search returns 17-19 layers in Aug-Oct (3-4.5 m), because getNimmob does not depend on the frozen state while net min does (thawshare); so the layered `uni` and `avln` variants are the least constrained and the spread in magnitudes (a factor 2-3) is structural, not statistical. The signs, the I/G ≥ 0.75, and the order micbnup ≈ kn2 > nmincnsoil > decay > kdc_all > litter C:N hold in all four variants; the winter gating (thawshare) is not modelled (Nov-Apr kept as measured).
+- Gross min in negative-branch layers is the algebraic term of the formula; the model has no separate gross-mineralisation output.
+- The 34-CMT range is a plausibility proxy from this repository's parameter file, not a literature range.
+- Diagnostic only, not adopted; X3 fl0.03 remains the CMT06 calibration of record.
+
+**Files.** `docs_src/nextract/nmdiag/ns_build`: an55.py, plot_s55.py, ledgerNMD.py. `docs_src/nextract/nmdiag/data`: an55.json, an55.out, the ledger line. Figures: fig104 (layer N:C vs immobilisation threshold with potential RH by pool; monthly gross vs immobilisation terms; net min by layer) and fig105 (elasticity ranking, required change vs plausible range, A→B feedback check).
+
+![fig104](figures_hg_t2/hg_t2_fig104_nmdiag_mechanism.png)
+![fig105](figures_hg_t2/hg_t2_fig105_nmdiag_levers.png)
