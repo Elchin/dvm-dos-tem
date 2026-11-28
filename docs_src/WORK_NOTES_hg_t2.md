@@ -5077,3 +5077,47 @@ What would change the layers is a change in the flux balance (litter routing, or
 
 ![fig106](figures_hg_t2/hg_t2_fig106_l23_inputs.png)
 ![fig107](figures_hg_t2/hg_t2_fig107_l23_counterfactual.png)
+
+## §57 WINCO2: published winter CO2 efflux at Imnavait / Toolik vs the model's cold-season RH (web only, 0 core-h; not adopted)
+
+Request (Elchin via the Calibration-expert order, 2026-11-28, t268u): find published cold-season CO2 efflux at Imnavait Creek / Toolik, convert it to g C m⁻² per cold season, compare with the model soil winter RH (rh_frozen_mode 0 ≈ 40, mode 1 ≈ 11 g C yr⁻¹), and keep the ecosystem vs soil respiration distinction. Public, no-login sources only (ledger phase WINCO2, 0.0000 / 0 core-h). Wiley and the Oechel full text refused my fetches (HTTP 403 / timeout), so several numbers come from abstracts or from a secondary citation; every number below is tagged with where I read it. Where a number could not be read from a source I opened, I did not use it. (Two search-engine summaries, a tussock Sep-May ER of 105-119 g C for Euskirchen 2012 and a winter value of 12.9 g C for Oechel 2014, appeared only in the search synthesis and were not confirmed in a page I opened: not used.)
+
+**Model side (an57.py, N2_T_RHF_A = rh_frozen_mode 0, N2_T_RHF_B = mode 1; RHSOM monthly, years 150-199 of sp200, same runs as §54; RHDWD excluded, it is only available yearly).**
+
+| window (days) | mode 0 | mode 1 |
+|---|---|---|
+| Nov-Apr (181; the §54 winter) | 40.2 ± 7.4 | 10.8 ± 3.0 |
+| Oct-Apr (212; Natali 2019 winter) | 50.6 ± 9.6 | 16.8 ± 5.4 |
+| Oct-May (243; snow-covered season) | 58.9 ± 10.2 | 20.7 ± 6.0 |
+| Sep-May (273; Euskirchen 2012 cold season) | 76.0 ± 11.8 | 40.3 ± 8.8 |
+| Dec-Mar (deep winter) | 25.5 | 6.4 |
+| annual RHSOM | 141.6 | 139.7 |
+
+**Published numbers (g C m⁻² per cold season; conversion 12.011/44.01 = 0.273 g C per g CO2).**
+
+| source | site / method | window | value | what it measures | read from |
+|---|---|---|---|---|---|
+| Fahnestock et al. 1998 JGR 103:29023, https://doi.org/10.1029/98JD00805 | Toolik region, 9 communities, CO2 diffusion through snow, Mar-May 1996 | snow cover 235 d, scaled from Mar-Apr rates | 1.3-10.9 | soil CO2 efflux (roots + microbes), "conservative" | abstract + text |
+| Fahnestock et al. 1999 GBC 13:775, https://doi.org/10.1029/1999GB900006 | Toolik region, 1996-97 non-growing seasons, snow diffusion | 240-243 d, Nov-May interpolated | acidic tussock 76.8 g CO2 = **21.0**; wet sedge 12.2; dry heath 9.5; riparian 12.8; snow-drift Cassiope 26.4; nonacidic tussock 2.1; dwarf shrub 0.6; mean of all 45.1 g CO2 = 12.3 (range 2.0-96.7 g CO2 = 0.5-26.4 g C) | soil CO2 efflux | abstract + Table 1 text |
+| Sullivan, Welker, Arens, Sveinbjörnsson 2008 JGR, https://doi.org/10.1029/2008JG000715 | Toolik Lake tussock tundra, continuous snow-diffusion record, 2006-07 | snow-covered season | **24** (boreal Anchorage forest 75) | soil CO2 efflux; "very low rates late December to mid-April", exponential in shallow soil temperature | abstract |
+| Schimel et al. 2006 AAAR 38:249, https://doi.org/10.1657/1523-0430(2006)38[249:CPOCIA]2.0.CO;2 | Alaskan tussock / moss / wet meadow tundra, laboratory subzero respiration + C stocks + temperatures (a model) | winter | ≈120 moist tundra, 60 wet meadow; "overestimated in situ cold-season fluxes by as much as 2-3×" (so the implied in-situ flux is about 40-120 for moist tundra, my arithmetic); most production early winter before soils freeze through; two-thirds from deep mineral soil | microbial CO2 production (not an efflux) | abstract |
+| Euskirchen et al. 2012 Ecosphere 3:art4, https://doi.org/10.1890/ES11-00202.1 (Imnavait, eddy covariance, 85%-complete cold seasons) | dry heath and wet sedge ecosystem respiration | Sep-May | heath **98-113**, wet sedge **132-137** (tussock: not retrieved) | ecosystem respiration (ER) incl. plant respiration; includes September and May shoulder months | secondary: Grogan 2012 AAAR 44:446, p. 453 (queensu.ca PDF) |
+| Euskirchen et al. 2017 Ecosphere 8, author manuscript https://par.nsf.gov/servlets/purl/10051388 | Imnavait: tussock source 30 ± 17 g C over 2013-14 (15 g C yr⁻¹ in 2013, 7 in 2014); wet sedge 668 ± 83 and heath 158 ± 53 g C over 2008-2015 | annual NEE | no cold-season-only number in the text | net ecosystem exchange, losses "due to CO2 loss during the cold seasons" (Sep-Dec zero curtain, 1.34 g C per extra zero-curtain day for wet sedge, 0.65 for heath) | full text |
+| Oechel et al. 2014 JGR-B 119:323, https://doi.org/10.1002/2013JG002431 | Atqasuk tussock tundra (not Toolik, 100 km south of Barrow) eddy covariance | non-summer seasons (net-radiation definition) | **37.9** (summer -24.3, annual +13.6) | net ecosystem exchange, non-summer | abstract (AmeriFlux page) |
+| Commane et al. 2017 PNAS 114:5361, https://doi.org/10.1073/pnas.1618567114 | North Slope, aircraft + tower inversion | Oct-Dec land flux 0.24 µmol m⁻² s⁻¹ (1975-89) → 0.43 (2004-15) | 0.24 and 0.43 µmol m⁻² s⁻¹ = 22.7 and 41.1 g C over 92 d (my conversion) | net regional land flux, includes plant respiration | text; conversion mine |
+| Natali et al. 2019 NCC 9:852, https://doi.org/10.1038/s41558-019-0592-8 (PMC8781060) | >100 sites, ~1000 site-months, machine-learning upscaling | Oct-Apr | permafrost domain 1662 Tg C (± 813) = 98 ± 48 g C m⁻² (÷ 16.95 × 10⁶ km², my division); RECCAP tundra + northern boreal region 64; earlier in-situ RECCAP estimate 24-41 | soil CO2 flux from chambers and EC at the winter sites | text |
+
+**Comparison, model soil RH vs published.**
+1. Toolik soil CO2 efflux through snow (tussock, Fahnestock 1999 21.0, Sullivan 2008 24, across all communities 0.5-26): this is the closest published quantity to the model (soil + roots, tussock, Toolik, 240-243 d). The model's mode 1 (Oct-May 21 g C; Nov-Apr 11) falls on it, mode 0 (Oct-May 59; Nov-Apr 40) is 2.4-2.8 times higher (the highest Toolik community was 26). Because the measured flux also contains root respiration, soil RH would be at most these values, so these data favour mode 1, with the caveats below.
+2. Imnavait eddy-covariance respiration (heath 98-113, wet sedge 132-137 Sep-May; tussock number not retrieved) is above both modes (mode 0 Sep-May 76, mode 1 40). It is ecosystem respiration (plants, moss, shoulder months with growing-season-tail and early-spring respiration), so it is an upper bound for soil RH, not a target, and EC winter data have large gap-filling and u* uncertainty (about 50% coverage in the first two cold seasons). The Atqasuk tussock non-summer NEE (37.9) and the Commane Oct-Dec flux (23-41 g C in 3 months; model Oct-Dec: 26.1 in mode 0, 11.1 in mode 1) bracket mode 0 and are also ecosystem-level.
+3. Pan-Arctic soil-flux synthesis (Natali Oct-Apr 64 for the tundra + northern boreal region, 24-41 earlier in-situ): model Oct-Apr is 50.6 (mode 0) and 16.8 (mode 1); the in-situ range 24-41 lies between the two, Natali's 64 is above both.
+
+**Ecosystem vs soil respiration.** The model quantity is heterotrophic soil respiration (RHSOM, microbes only, 142 g C yr⁻¹ ≈ the 141.6 of the §53 B baseline). Snow-diffusion/chamber data are soil efflux = RH + root (and moss-basal) respiration, so soil RH ≤ efflux. Eddy-covariance ER and NEE include the above-ground plant and moss respiration (CMT06 evergreen shrubs, moss, Sphagnum can respire in shoulder months) and storage-flux effects. A published 'RH only' winter number does not exist at these sites.
+
+**Verdict for the decision rule 'keep mode 0 unless Imnavait/Toolik winter CO2 favours ~11 over ~40'.** Not decisive: the direct Toolik tussock soil-efflux data (21-24 g C per snow-covered season, 0.5-26 across communities) are closer to mode 1 (11-21); the ecosystem-scale Imnavait EC (98-137 Sep-May) and regional (64 Oct-Apr) numbers are higher than either mode and, if anything, closer to mode 0. Reasons for caution on the soil-efflux numbers: all come from the same group/method (snow diffusion, 1996-2007), Grogan 2012 calls the Fahnestock 1998 values 'extremely low' compared with other studies, the diffusion method can under-estimate (storage, pressure pumping), and Schimel 2006 shows production exceeding efflux by 2-3 times (CO2 produced but not effluxed in winter, to be released at thaw). So the obs support a range 11-60 rather than 11 or 40. Mode 0 should stay the default per the rule; a tie-breaker would be the tussock cold-season ER of Euskirchen 2012 (Table 2) and the 2013-2014 tussock record of Euskirchen 2017, whose tables I could not open, and the Imnavait winter data in AmeriFlux (US-ICt, free but with registration, not used: no login).
+
+**Caveats.** Windows and definitions differ by study; the conversion assumes pure CO2-C; the model windows are calendar months; the model has no snow-covered-season definition (the cold-season share also depends on the thaw date); numbers tagged 'secondary' were read from a citing paper, not from the original; the Euskirchen 2012 tussock number and the Oechel 2014 winter-only number remain unverified and are not used; the user's computer was offline during this work, so the web access was the box's own network (public pages only).
+
+**Files.** `docs_src/nextract/winterco2/ns_build`: an57.py, plot_s57.py; `data`: an57.json (model windows), an57_obs.json (the table above with provenance); fig108.
+
+![fig108](figures_hg_t2/hg_t2_fig108_winter_co2_obs.png)
