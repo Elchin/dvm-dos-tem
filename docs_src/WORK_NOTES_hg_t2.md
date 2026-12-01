@@ -5445,3 +5445,85 @@ Stage 1 two builds: 144 s each (EXIT=0) = 0.0800 core-h; stage 2 two sp200: 32 s
 
 ![fig118](figures_hg_t2/hg_t2_fig118_rebuild_eq.png)
 ![fig119](figures_hg_t2/hg_t2_fig119_rebuild_scores.png)
+
+## §63 NBUDGET: N budget accounting of the §62 F1 / F0 sp200 outputs, closure, and an audit of the Calibration-expert's inferred numbers (read-only, 0 core-h, local only; not adopted)
+
+Request (Elchin, widget answer 2026-11-30 21:2x ET): "Do the zero-cost N budget accounting on the §62 F1 and F0 sp200 outputs (inputs by source, losses by path, uptake by PFT inorganic/organic, litterfall N, net min, dORGN/dt), check closure and the Calibration-expert's inferred numbers, 0 core-h, local only". No model run, no config or restart change. Ledger phase NBUDGET, 0.0000 core-h. Window sp years 150-199 (also eq 900-999 in `an63.json`). Tags: [OUT] read from an output variable, [CFG] config/parameter, [DER] budget algebra on outputs.
+
+### 1. Code trace: what each term is
+| term | where it is computed | in this config |
+|---|---|---|
+| **NINPUT** = `m_a2soi.avlninput` | `Soil_Bgc.cpp:1805` `avlninput = bnf_soil_month` (`Bnf.h`, scheme 3 CONST + `bnf_asym`); added to AVLN of layer `tk_ninput_layer` = 0 (the live moss layer) every month (`Soil_Bgc.cpp:2845-2847`, `tk_ninput_layer` default 0); written by `Runner.cpp:4749/4753` | `bnf_scheme 3`, `bnf_const 0.0` (symbiotic/scheme part **0**), `bnf_asym 0.6` (free-living, moss-associated; constant, no moisture/temperature modulation) → **0.600**; `bnf_to_plant` off (BNF_VEG 0). First model year of a run gets 0 (no previous-year memory in `Bnf.h`), so the 200-yr mean is 0.597 |
+| N deposition | **no pathway exists** (`cal-cmt06/NOTES_N_inputs.md`: no ndep forcing/parameter; the "deposition" comments in `Integrator.cpp:299` mean `avlninput`) | 0 |
+| fire N | `orgninput` (`Soil_Bgc.cpp:1824`) to ORGN layer 0 | `fire 0` → 0 |
+| **NLOST** | `Runner.cpp:4813` = `m_soi2l.avlnlost` (+ `orgnlost` only if `n_don_leach 1`); `avlnlost = dzAVLN/totdzliq · fnloss · qdrain + AVLN0/liq0 · fnloss · qover`, capped by the available pool (`Soil_Bgc.cpp:2438-2480`); with `n_leach_fix 1` the pools lose exactly the booked amount, layer by layer (`leachLayers`, `Soil_Bgc.cpp:2805`, applied at 2857) | `n_leach_fix 1`, `n_leach_curn_fix 1`, **`fnloss` 0.01 (CMT06 block, line 144 of `cmt_bgcsoil.txt`)**, `n_don_leach` off, no gaseous path in the code (no denitrification/N2O/NH3 anywhere). **Single loss path: leaching (drainage + overland).** The code keeps the drainage/overland split (`leach_drain`, `leach_over`) but writes only the sum, so the split is not available from any output |
+| **AVLN** pool | `del_avln = ninput + netnmin − ndrain − rx` per layer (`Soil_Bgc.cpp:2876-2883`); `rx` = the inorganic part of the extraction (`n_extract_limiter` off, so `rx = rtnextract`) | |
+| **ORGN** pool | `del_orgn = ltrfln − netnmin + (layer transfers, sum 0) − rtnextract_org` (`Soil_Bgc.cpp:2812-2818`) | `layer_n_remap_fix` F1 1 / F0 0 only moves N between layers |
+| **Uptake** | plants take `innuptake = inup_min + inup_org` (`Vegetation_Bgc.cpp:736`); `NUPTAKEST + NUPTAKELAB` = total soil → plant (inorganic + organic), `NUPTAKEORG` = the organic part (`Vegetation_Bgc.cpp:1057-1070`, NORG back-fill and repay inside it); inorganic = total − organic (non-vascular PFTs have no organic access: `act[ip]` requires `nonvascular == 0`, `Cohort.cpp:1617`) | `n_org_uptake 1`, `n_uptake_shared_cap 3` |
+| **Litterfall N** | `ltrfaln` (vascular, after resorption) + `mossdeathn` (non-vascular) → `ltrfln` per layer (`Vegetation_Bgc.cpp:747-775`) | **not an output**; derived twice below |
+| **Net min** | `NETNMIN` (monthly, layered; sum of layers) | |
+| Veg N | `d(strn+labn) = snuptake + lnuptake − ltrfaln` (`nresorb`/`nmobil` are internal transfers) (`Vegetation_Bgc.cpp:979`) | |
+
+### 2. Budget table (g N m⁻² yr⁻¹; sp years 150-199; eq 900-999 right-hand columns)
+| term | F1 sp | F0 sp | F1 eq | F0 eq | tag |
+|---|---|---|---|---|---|
+| **INPUT** free-living BNF (bnf_asym) = NINPUT | 0.600 | 0.600 | 0.600 | 0.600 | OUT/CFG |
+| symbiotic BNF / deposition / fire N | 0 / 0 / 0 | 0 / 0 / 0 | 0 | 0 | CFG, code |
+| **LOSS** leaching = NLOST (77 % / 75 % of NINPUT; 57.5 % / 57.1 % of the AVLN inflow NINPUT+net min) | 0.461 | 0.451 | 0.471 | 0.464 | OUT |
+| DON, gaseous, fire | 0 | 0 | 0 | 0 | code |
+| net N mineralisation (NETNMIN) | 0.202 | 0.189 | 0.200 | 0.191 | OUT |
+| **uptake total** (NUPTAKEST 1.373 + NUPTAKELAB 0.737 in F1) | 2.110 | 2.128 | 2.180 | 2.181 | OUT |
+| – organic (NORG, NUPTAKEORG) | 1.777 | 1.798 | 1.851 | 1.855 | OUT |
+| – **inorganic** (from AVLN) | **0.333** | **0.329** | 0.329 | 0.326 | DER |
+| organic share of uptake: all PFTs / vascular / sedge+grass | 0.842 / 0.951 / 0.965 | 0.845 / 0.957 / 0.970 | 0.849 / 0.952 / 0.966 | 0.850 / 0.957 / 0.970 | DER |
+| **litterfall N** (veg side: uptake − dVEGN/dt) | 2.120 | 2.136 | 2.183 | 2.187 | DER |
+| litterfall N (soil side: dORGN/dt + net min + organic uptake) | 2.119 | 2.136 | 2.183 | 2.187 | DER |
+| N resorbed internally (NRESORB, not a soil flux) | 1.061 | 1.062 | - | - | OUT |
+| dORGN/dt (OLS over the window) | +0.124 | +0.133 | +0.129 | +0.135 | OUT |
+| dVEGN/dt / dAVLN/dt | +0.006 / +0.0007 | +0.008 / 0.000 | 0.000 / +0.0001 | +0.0003 / +0.0001 | OUT |
+| d(store)/dt vs NINPUT−NLOST | 0.131 vs 0.139 | 0.141 vs 0.149 | 0.129 vs 0.129 | 0.136 vs 0.136 | OUT |
+| pools: ORGN / AVLN / VEGN (structural + labile) | 2360 / 0.617 / 7.73 (6.56 + 1.17) | 2368 / 0.614 / 7.77 | | | OUT |
+- Per PFT (F1 sp; F0 within 0.01): total uptake Decid 0.181, Sedge 0.911, Grass 0.402, Forb 0.373, Lichen 0.072, Feather 0.120, Sphagnum 0.049; **organic** 0.173 / 0.878 / 0.390 / 0.337 / 0 / 0 / 0; **inorganic** 0.009 / 0.033 / 0.013 / 0.036 / 0.072 / 0.120 / 0.049; litterfall N (uptake − d structural N) 0.181 / 0.918 / 0.405 / 0.373 / 0.072 / 0.120 / 0.049. Organic share by PFT: Decid 0.96, Sedge 0.96, Grass 0.97, Forb 0.90, non-vascular 0.
+- **Inorganic uptake is mostly the non-vascular PFTs** (0.242 of 0.333 = 73 %: lichen + feather moss + Sphagnum, which have no organic access); vascular inorganic uptake is only 0.091 (4.9 % of vascular uptake). Calibration target uptake by PFT (an46 `nup`: 0.041 / 1.758 / 0.382 / 0.089 / 0.010 / 0.033 / 0.012, total 2.32) vs model: Sedge 0.91 (−48 %), Decid 0.18 and Forb 0.37 (×4.4 and ×4.2 high), non-vascular 0.24 vs 0.055 (×4.4).
+- AVLN flows: in = NINPUT 0.600 + net min 0.202 = 0.802; out = inorganic uptake 0.333 (41.5 %) + leaching 0.461 (57.5 %) = 0.794 (F0: 0.789 vs 0.780); the 0.008 difference is the 25-yr AVLN oscillation phase at the window ends (endpoint dAVLN 0.0085, OLS slope 0.0007), not a leak. Mean AVLN residence 0.77 yr, leach rate 0.75 yr⁻¹.
+- ORGN flows: in = litterfall N 2.12; out = organic uptake 1.777 + net min 0.202 = 1.979; stored +0.124-0.140. **Organic uptake is 8.8× (F1) / 9.5× (F0) net min**: the plants live off ORGN directly, not off mineralisation.
+- **Biggest input: free-living BNF 0.600 (100 % of external input). Biggest loss: leaching 0.461 (100 % of external loss). Biggest internal flows: litterfall N 2.12 and organic uptake 1.78.**
+
+### 3. Closure (yearly, years 150-199; residual = d(state) − sum of fluxes)
+| budget | F1 max \|res\| / mean | F0 | eq F1 / F0 (900-999) |
+|---|---|---|---|
+| **AVLN**: dAVLN = NINPUT + NETNMIN − (UST+ULAB−UORG) − NLOST | 9e-8 / −6e-10 | 7e-8 / −7e-9 | <1e-7 / <1e-7 |
+| **ORGN** with veg-side litterfall: dORGN = L − NETNMIN − UORG | 6.6e-5 / −6e-6 | 6.3e-5 / −4e-6 | 8e-5 / 7e-5 |
+| **veg + ORGN + AVLN + DEADN + DWDN** = NINPUT − NLOST | 6.6e-5 / −6e-6 (3e-5 of NINPUT) | 6.3e-5 / −4e-6 | 8.4e-5 / 7.2e-5 |
+| litterfall N, soil side − veg side | −1e-5 (max yearly 7e-5) | 0 (6e-5) | 1e-5 / 0 |
+- All three close to ≤ 8.4e-5 g N yr⁻¹ (< 0.015 % of NINPUT), inside the 1e-4 gate of §61/§62; the AVLN budget closes to 1e-7, which also confirms that inorganic extraction = total uptake − NUPTAKEORG exactly. The ORGN and whole-system residuals are the same quantity (litterfall N is derived from the same uptake and veg-N outputs), so there are two independent checks (AVLN; whole system), not three. The 6e-5 (not 1e-7) residual appears only when ORGN is involved; its source (state clamps / integrator tolerance on ORGN) was not traced.
+- No missing flow: **no mass is hidden in a gaseous, DON or deposition term** because none exists in the code or the config; NLOST output = leaching, nothing else.
+
+### 4. The Calibration-expert's inferred numbers
+| inferred | budget value | verdict |
+|---|---|---|
+| NINPUT ~0.59 | **0.600** (0.597 averaged over all 200 years: the first sp year gets 0 BNF; eq 0.599) | **holds** (rounding of the mean). It is 100 % free-living (`bnf_asym` 0.6); symbiotic 0 |
+| NLOST 0.46 | **0.461 F1 / 0.451 F0** (eq 0.471 / 0.464) | **holds** |
+| inorganic uptake ~0.07 (2.1 × 3.5 %) | **0.333 F1 / 0.329 F0** (vascular 0.091, non-vascular 0.242) | **corrected, ×4.7 too low.** 3.5 % is the inorganic share of **sedge + grass only**; applying it to all 2.1 ignores that lichen/feather moss/Sphagnum (11.5 % of uptake) take only inorganic N, and Forb is 10 % inorganic. Ecosystem inorganic share is 15.8 % (F0 15.5 %) |
+| organic share 0.965 | sedge+grass 0.965 (F0 0.970); vascular 0.951; **all PFTs 0.842 (F0 0.845)** | **holds only for sedge + grass**; the ecosystem number is 0.84 (the 0.965 is the figure `an60` calls org_share_gram, computed over ip 1-2 only) |
+- Consequence: the AVLN pool is not a minor path. Of the 0.80 entering AVLN, 0.33 goes to plants (almost all of it to mosses and lichens) and 0.46 is leached.
+
+### 5. Against the Toolik observations in the repo notes (`cal-cmt06/NOTES_N_inputs.md` §4; not re-verified, no new lookup)
+- Observed: BNF **0.080-0.131** (Hobara et al. 2006, Imnavait, mostly free-living/moss cyanobacteria), deposition ~0.025-0.03, **total input 0.10-0.20** (central 0.15; Shaver et al. 2014); losses "small and episodic" (strong retention, Yano et al. 2010); plant N requirement 0.4-4.5 (mostly recycled). The v5q production precedent had BNF 0.05-0.13, NLOST 0.07-0.14, flat N stocks.
+- **Model NINPUT 0.600 = 4.0-6.0× the observed total input and 4.6-7.5× the observed BNF**; the model has **no deposition** (0.03 missing) and **no symbiotic fixation** (all 0.6 is the free-living constant, delivered to the moss-layer AVLN). **NLOST 0.46 is 2.3-4.6× the observed total input**, a leaching rate of 0.75 yr⁻¹ of AVLN with `fnloss` 0.01. Observed ecosystem losses cannot be that large with 0.1-0.2 input.
+- The 0.60 − 0.46 = 0.14 surplus is stored as ORGN (+0.124 F1 / +0.133 F0 g N yr⁻¹ ≈ 21-22 % of the input; organic N has no loss path) and the 2360 g pool therefore grows 5.6 %/1000 yr.
+- **Offline first-order what-if (not a run)**, net min 0.202 and inorganic uptake 0.333 held, leaching linear in AVLN: NINPUT 0.15 gives AVLN* 0.026 and NLOST* 0.019 (AVLN supply 0.35 vs 0.333 demand: the non-vascular PFTs would starve); NINPUT 0.30 gives AVLN* 0.227, NLOST* 0.169. At observed-scale inputs the present uptake structure (inorganic 0.33, 73 % of it non-vascular) cannot be sustained without feedback changes; this is a statement about the budget, not a prediction.
+
+### 6. Fibric C:N vs measured Toolik organic-horizon C:N
+**No measured Toolik organic-horizon (or any soil) C:N is in the repo docs, notes, `obs_toolik/` or the calibration targets** (`obs_toolik` holds soil T, ALD, snow only; I did not open anything outside the repo/notes and did no web lookup). The nearest repo references: the CMT06 parameter `nmincnsoil` = 29.73 (the C:N below which net min is released; a model constant, not a measurement); litter C:N input 72 (root litter, §59); calibration-target tissue C:N sedge leaf 50 (37.1 g C / 0.74 g N) and root 58 (161.3 / 2.78). Model fibric C:N: F1 66 / 68 / 68 (L1-3; spread 1.03), F0 28 / 229 / 162; humic L4 52 (F1) vs 31 (F0). So F1 fibric C:N sits at the litter C:N (72) by construction, 2.2× `nmincnsoil`; whether 66-68 is realistic for a Toolik wet-sedge organic horizon cannot be checked from the repo.
+
+### 7. Deviations and open points
+- Litterfall N, the drainage/overland split and gross mineralisation are not outputs; litterfall N is derived (two sides agree to 7e-5), the split is not recoverable, NIMMOB is a fraction (not used). Per-PFT litterfall uses structural N only (the labile pool is a column total, its change is < 0.01).
+- The whole-system residual 6.6e-5 g N yr⁻¹ is left untraced (below the gate).
+- The Toolik values are those recorded in `NOTES_N_inputs.md` §4; I did not re-read the cited papers. No change, adoption, push or run.
+
+### 8. Files
+`docs_src/nextract/nbudget/ns_build`: an63.py, fig63.py; `data`: an63.json, an63.out, ledger_line.txt. Figures (also in /workspace/hg/nloss/figs/): `hg_t2_fig120_nbudget_diagram.png` (budget diagram, F1 with F0 in brackets), `hg_t2_fig121_nbudget_checks.png` (uptake by PFT organic/inorganic vs targets, expert vs budget numbers, model input/loss vs Toolik observations).
+
+![fig120](figures_hg_t2/hg_t2_fig120_nbudget_diagram.png)
+![fig121](figures_hg_t2/hg_t2_fig121_nbudget_checks.png)
