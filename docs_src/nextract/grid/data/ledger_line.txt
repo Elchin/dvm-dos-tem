@@ -1,0 +1,8 @@
+2026-12-01 02:48 UTC | PHASE GRIDPLAN | s64 offline plan of the 6-arm core grid + follow-ups: verified bnf_asym/fnloss/nmax/cneven/NORG a_p/micbnup/nonvasculartype names+lines, coupled fnloss 0.0027/0.0041/0.0068 for bnf_asym 0.10/0.15/0.25, arm specs, proposed caps core 0.42 and core+follow-ups 0.70 core-h; 0 core-h, no runs | GRIDPLAN used 0.0000 / 0.0 | total 16.8758
+2026-12-01 02:58 UTC | PHASE GRID | stage 1a: builds pr100+eq1000 B5-B8 (moss ON, NORG scale 1.0/0.6/0.35/0.20), bnf_asym 0.15 fnloss 0.0041, 4 parallel, wall 214/215/218/209 s (controller killed by mistake, timeouts suspended, time files from Total Seconds) | GRID used 0.2378 / 0.55 | total 17.1136
+2026-12-01 03:00 UTC | PHASE GRID | stage 2: sp200 scoring B5,6,7,8 from copies of the new restart-eq (section 60 output spec, binP29CNN) | GRID used 0.2934 / 0.55 | total 17.1692
+2026-12-01 03:00 UTC | PHASE GRID | stage 2a: sp200 B5S-B8S from copies of the new restart-eq (4 parallel, 50 s each) | GRID used 0.2934 / 0.55 | total 17.1692
+2026-12-01 03:04 UTC | PHASE GRID | stage 1b: builds pr100+eq1000 B1,2,4 (moss OFF), bnf_asym 0.15 fnloss 0.0041, restart_from empty (binP29CNN) | GRID used 0.4747 / 0.55 | total 17.3505
+2026-12-01 03:05 UTC | PHASE GRID | stage 2: sp200 scoring B1,2,4 from copies of the new restart-eq (section 60 output spec, binP29CNN) | GRID used 0.5167 / 0.55 | total 17.3925
+2026-12-01 03:07 UTC | PHASE GRID | stage 3: analysis (an65: eq convergence, sp150-199 scoring, budget) and figures 123-124, 0 core-h; B3 not run (cap) | GRID used 0.5167 / 0.55 | total 17.3925
+2026-12-01 03:08 UTC | PHASE GRID | s65 final: 7 of 8 arms (B3 dropped by cap pre-check); scores/convergence in WORK_NOTES s65 | GRID used 0.5167 / 0.55 | total 17.3925
