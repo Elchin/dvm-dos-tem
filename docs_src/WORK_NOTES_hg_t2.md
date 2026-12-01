@@ -6970,3 +6970,11 @@ Result as pre-registered: **all six arms fail L2, including the two arms that ne
 - The CSV type-code comment said 1 = moss; corrected to 0 moss, 1 fibric, 2 humic, 3 mineral.
 - Tolerance and gate were rescored after the definitions were written (md5 above); the layer-gate fail for all arms is reported as it came out.
 - WALL in the ledger has 1 s granularity.
+
+## §81 X3ALD, WINTERMIN, TRBAG, SPINCONV (Elchin approved, widget t299s2481; local only, nothing adopted)
+Full notes, tables and code lines: `docs_src/nextract/regs81/sec81.md` (data and scripts beside it); figures 157-159 in `docs_src/figures_hg_t2/`.
+* X3ALD: union binR80b from a copy of X3's end-of-SP restart reproduces X3 fl0.03 bit-identically in tr years 0-9 (ALD 0.5598 m, JJA T5 4.346 C; 16 files byte-identical over 70 yr). The end-of-eq path costs ~0.017 core-h (over the 0.01 cap), not run. Used 0.0073/0.01.
+* WINTERMIN (code only): C decomposition continues in frozen soil (rhmoistfrozen 0.197, Soil_Bgc.cpp ~2049, 2272-2294), but `getNetmin` (~2993, ts>0 gate) and the thawshare gate in `deltan` (~2398-2416) zero all N fluxes in frozen layers; knmoist (sws^3) gates immobilisation only; `rh_frozen_mode` exists (default 0) but changes only the C rate, so no existing switch opens winter N. 52-58 % of annual RHSOM has no N counterpart. The anomalous term is the missing frozen-season gross mineralisation (thaw-season immob/gross 0.64-0.86 is plausible).
+* TRBAG (Shaver years, net_raw scored): A arms L1-5 0.062-0.178 vs 0.42/0.43 (0.15-0.41), humic 0.009-0.041. B arms are positive in the tr windows except isolated years: CORRECTS the §80 statement, which described the sp y21-39 transient. Budget limit conserves N (ORGN->AVLN transfer, `n_safetynet_conserve` 2) but is not decomposition flux; limit-generated amounts reported separately and not scored. Used 0.0592/0.10.
+* SPINCONV (eq +500 yr via default-off env switch TEM_EQ_FROM_RESTART in TEM.cpp, restart copies): MINEC drift %/100 yr F1 2.231 -> 0.934, INITA 2.231 -> 0.985, B6 3.621 -> 1.710; total soil C 2.04 -> 0.86, 2.04 -> 0.90, 3.34 -> 1.60; L2 gate still FAILS (F1 soil N 0.548). Measured tau 576/612/681 yr: about +310/+360/+790 yr more needed. Used 0.0939/0.12.
+* Slips: X3 window (first analysis), an81s0 sign crash, two zero-byte figure files from a failed oversized transfer moved to `_aside`.

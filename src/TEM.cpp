@@ -186,7 +186,7 @@ int main(int argc, char* argv[]){
     assert( (args->get_pr_yrs() == 0) && 
       "Cannot run PR years when restarting from a previous run!");
 
-    assert ( (args->get_eq_yrs() == 0) && 
+    assert ( (args->get_eq_yrs() == 0 || getenv("TEM_EQ_FROM_RESTART") != NULL) &&   // TEM_EQ_FROM_RESTART (section 81, default off)
       "Cannot run EQ years when restarting from a previous run!");
   }
 
@@ -698,7 +698,7 @@ void advance_model(const int rowidx, const int colidx,
     BOOST_LOG_SEV(glg, monitor) << "Equilibrium Initial Year Count: " << modeldata.eq_yrs;
 
     //assert( (modeldata.restart_from.length() < 1) && "You can't restart an equilibrium run!");
-    assert( modeldata.restart_from.empty()  && 
+    assert( (modeldata.restart_from.empty() || getenv("TEM_EQ_FROM_RESTART") != NULL) &&   // TEM_EQ_FROM_RESTART (section 81, default off)
       "You can't restart an eq run. Either turn off eq years, or set restart_from to an empty string!");
     
     if (runner.calcontroller_ptr) {
@@ -713,6 +713,13 @@ void advance_model(const int rowidx, const int colidx,
     runner.cohort.md->set_dsbmodule(runner.cohort.md->eq_dsb); // = fire_on_EQ (model_settings.fire gate, ModelData)
     runner.cohort.md->set_dslmodule(runner.cohort.md->eq_dsl);
     runner.cohort.md->set_dynamic_lai_module(runner.cohort.md->eq_dyn_lai);
+
+    if (!modeldata.restart_from.empty() && getenv("TEM_EQ_FROM_RESTART") != NULL) {   // SPINCONV (section 81, default off): continue the eq stage from a restart file, loaded as the sp stage does
+      BOOST_LOG_SEV(glg, info) << "TEM_EQ_FROM_RESTART: continuing the eq stage from " << modeldata.restart_from;
+      runner.cohort.restartdata.update_from_ncfile(modeldata.restart_from, rowidx, colidx);
+      runner.cohort.restartdata.verify_logical_values();
+      runner.cohort.set_state_from_restartdata();
+    }
 
     // This variable ensures that OpenMP threads do not modify
     // the shared modeldata.eq_yrs value.

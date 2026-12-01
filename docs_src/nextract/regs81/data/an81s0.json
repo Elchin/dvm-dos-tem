@@ -1,0 +1,404 @@
+{
+ "F1_A": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -7.152,
+    "soilC": -6.683,
+    "soilN": 0.491
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.292,
+    "soilC": -5.851,
+    "soilN": 0.495
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.522,
+    "soilC": -5.118,
+    "soilN": 0.501
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.791,
+    "soilC": -4.423,
+    "soilN": 0.499
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.154,
+    "soilC": -3.823,
+    "soilN": 0.495
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.564,
+    "soilC": -3.274,
+    "soilN": 0.508
+   },
+   {
+    "first_yr": 701,
+    "last_yr": 800,
+    "MINEC": -3.041,
+    "soilC": -2.783,
+    "soilN": 0.513
+   },
+   {
+    "first_yr": 801,
+    "last_yr": 900,
+    "MINEC": -2.583,
+    "soilC": -2.359,
+    "soilN": 0.517
+   },
+   {
+    "first_yr": 901,
+    "last_yr": 1000,
+    "MINEC": -2.231,
+    "soilC": -2.038,
+    "soilN": 0.497
+   }
+  ],
+  "tau_yr": 656.3016019432674,
+  "fitted_last_block_drift": 2.2364645161692813,
+  "predicted_after_500": 1.0439915766684846,
+  "extension_for_0p5_yr": 983.1683216195821,
+  "MINEC_mean": 107734.63997005463,
+  "MINEC_first": 174497.33712594025,
+  "MINEC_last": 106547.35566818714
+ },
+ "INITA_A": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -6.962,
+    "soilC": -6.509,
+    "soilN": 0.133
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.151,
+    "soilC": -5.723,
+    "soilN": 0.134
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.438,
+    "soilC": -5.042,
+    "soilN": 0.131
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.74,
+    "soilC": -4.375,
+    "soilN": 0.129
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.112,
+    "soilC": -3.779,
+    "soilN": 0.13
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.569,
+    "soilC": -3.278,
+    "soilN": 0.128
+   },
+   {
+    "first_yr": 701,
+    "last_yr": 800,
+    "MINEC": -3.066,
+    "soilC": -2.805,
+    "soilN": 0.128
+   },
+   {
+    "first_yr": 801,
+    "last_yr": 900,
+    "MINEC": -2.634,
+    "soilC": -2.413,
+    "soilN": 0.126
+   },
+   {
+    "first_yr": 901,
+    "last_yr": 1000,
+    "MINEC": -2.231,
+    "soilC": -2.038,
+    "soilN": 0.124
+   }
+  ],
+  "tau_yr": 676.085649713946,
+  "fitted_last_block_drift": 2.2642986422157825,
+  "predicted_after_500": 1.0808132770368175,
+  "extension_for_0p5_yr": 1021.1680415003134,
+  "MINEC_mean": 108569.8456416738,
+  "MINEC_first": 174447.96110601723,
+  "MINEC_last": 107434.49058377743
+ },
+ "B6_A": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -7.118,
+    "soilC": -6.657,
+    "soilN": 0.096
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.293,
+    "soilC": -5.844,
+    "soilN": 0.086
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.502,
+    "soilC": -5.101,
+    "soilN": 0.095
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.812,
+    "soilC": -4.446,
+    "soilN": 0.094
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.174,
+    "soilC": -3.843,
+    "soilN": 0.102
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.621,
+    "soilC": -3.343,
+    "soilN": 0.104
+   }
+  ],
+  "tau_yr": 715.6545136444317,
+  "fitted_last_block_drift": 3.6268482930910224,
+  "predicted_after_500": 1.8034525120404274,
+  "extension_for_0p5_yr": 1418.077443335461,
+  "MINEC_mean": 117300.63874234319,
+  "MINEC_first": 174503.88286755048,
+  "MINEC_last": 115285.29008555412
+ },
+ "F1_B": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -7.152,
+    "soilC": -6.69,
+    "soilN": 0.519
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.292,
+    "soilC": -5.854,
+    "soilN": 0.54
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.521,
+    "soilC": -5.116,
+    "soilN": 0.552
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.799,
+    "soilC": -4.434,
+    "soilN": 0.549
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.143,
+    "soilC": -3.812,
+    "soilN": 0.555
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.562,
+    "soilC": -3.272,
+    "soilN": 0.547
+   },
+   {
+    "first_yr": 701,
+    "last_yr": 800,
+    "MINEC": -3.045,
+    "soilC": -2.786,
+    "soilN": 0.551
+   },
+   {
+    "first_yr": 801,
+    "last_yr": 900,
+    "MINEC": -2.593,
+    "soilC": -2.375,
+    "soilN": 0.572
+   },
+   {
+    "first_yr": 901,
+    "last_yr": 1000,
+    "MINEC": -2.204,
+    "soilC": -2.017,
+    "soilN": 0.561
+   }
+  ],
+  "tau_yr": 652.0789296561852,
+  "fitted_last_block_drift": 2.227077138974785,
+  "predicted_after_500": 1.034493240970468,
+  "extension_for_0p5_yr": 974.0997665660603,
+  "MINEC_mean": 107733.89106308103,
+  "MINEC_first": 174445.2198067028,
+  "MINEC_last": 106557.02223300934
+ },
+ "INITA_B": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -7.007,
+    "soilC": -6.541,
+    "soilN": 0.151
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.212,
+    "soilC": -5.775,
+    "soilN": 0.138
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.488,
+    "soilC": -5.086,
+    "soilN": 0.14
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.791,
+    "soilC": -4.421,
+    "soilN": 0.137
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.153,
+    "soilC": -3.828,
+    "soilN": 0.13
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.563,
+    "soilC": -3.275,
+    "soilN": 0.133
+   },
+   {
+    "first_yr": 701,
+    "last_yr": 800,
+    "MINEC": -3.062,
+    "soilC": -2.802,
+    "soilN": 0.13
+   },
+   {
+    "first_yr": 801,
+    "last_yr": 900,
+    "MINEC": -2.61,
+    "soilC": -2.387,
+    "soilN": 0.138
+   },
+   {
+    "first_yr": 901,
+    "last_yr": 1000,
+    "MINEC": -2.218,
+    "soilC": -2.022,
+    "soilN": 0.131
+   }
+  ],
+  "tau_yr": 660.7802871877806,
+  "fitted_last_block_drift": 2.244923591109417,
+  "predicted_after_500": 1.0533655424291233,
+  "extension_for_0p5_yr": 992.372169446169,
+  "MINEC_mean": 108256.1199960041,
+  "MINEC_first": 174434.78962302022,
+  "MINEC_last": 107123.27461659908
+ },
+ "B6_B": {
+  "blocks": [
+   {
+    "first_yr": 101,
+    "last_yr": 200,
+    "MINEC": -7.142,
+    "soilC": -6.68,
+    "soilN": 0.105
+   },
+   {
+    "first_yr": 201,
+    "last_yr": 300,
+    "MINEC": -6.298,
+    "soilC": -5.859,
+    "soilN": 0.108
+   },
+   {
+    "first_yr": 301,
+    "last_yr": 400,
+    "MINEC": -5.521,
+    "soilC": -5.126,
+    "soilN": 0.11
+   },
+   {
+    "first_yr": 401,
+    "last_yr": 500,
+    "MINEC": -4.828,
+    "soilC": -4.465,
+    "soilN": 0.104
+   },
+   {
+    "first_yr": 501,
+    "last_yr": 600,
+    "MINEC": -4.207,
+    "soilC": -3.892,
+    "soilN": 0.112
+   },
+   {
+    "first_yr": 601,
+    "last_yr": 700,
+    "MINEC": -3.638,
+    "soilC": -3.356,
+    "soilN": 0.104
+   }
+  ],
+  "tau_yr": 719.9127227227779,
+  "fitted_last_block_drift": 3.6489345014733257,
+  "predicted_after_500": 1.8219485740715053,
+  "extension_for_0p5_yr": 1430.8858486770994,
+  "MINEC_mean": 117189.74399377346,
+  "MINEC_first": 174503.95500355214,
+  "MINEC_last": 115172.28840529919
+ }
+}

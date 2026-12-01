@@ -1,0 +1,290 @@
+{
+ "F1_A": {
+  "ext_years": 500,
+  "before": {
+   "years": [
+    901,
+    1000
+   ],
+   "MINEC_drift": -2.230798309761131,
+   "soilC_drift_abs": 2.038042824255056,
+   "soilN_drift_abs": 0.4966369784133907,
+   "soilN_drift_signed": 0.4966369784133907,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 0,
+   "counts": [
+    19
+   ],
+   "MINEC_mean": 107734.63997005463
+  },
+  "after": {
+   "years": [
+    1401,
+    1500
+   ],
+   "MINEC_drift": -0.933649965396515,
+   "soilC_drift_abs": 0.8550861020331612,
+   "soilN_drift_abs": 0.5477210881526924,
+   "soilN_drift_signed": 0.5477210881526924,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 0,
+   "counts": [
+    19
+   ],
+   "MINEC_mean": 100024.63461582184
+  },
+  "ext_blocks": [
+   {
+    "years": [
+     1001,
+     1100
+    ],
+    "MINEC_drift": -1.862,
+    "soilC": -1.696,
+    "soilN": 0.522
+   },
+   {
+    "years": [
+     1101,
+     1200
+    ],
+    "MINEC_drift": -1.58,
+    "soilC": -1.444,
+    "soilN": 0.528
+   },
+   {
+    "years": [
+     1201,
+     1300
+    ],
+    "MINEC_drift": -1.306,
+    "soilC": -1.192,
+    "soilN": 0.542
+   },
+   {
+    "years": [
+     1301,
+     1400
+    ],
+    "MINEC_drift": -1.102,
+    "soilC": -1.014,
+    "soilN": 0.547
+   },
+   {
+    "years": [
+     1401,
+     1500
+    ],
+    "MINEC_drift": -0.934,
+    "soilC": -0.855,
+    "soilN": 0.548
+   }
+  ],
+  "continuity": {
+   "MINEC_first_ext_over_last_orig": -0.00015145326049614827,
+   "MINEC_step_last_orig": -17.92363679409027,
+   "MINEC_step_first_ext": -16.13694441318512,
+   "ORGN_rel_jump": -7.654345880425684e-05
+  },
+  "predicted_after_500_MINEC": 1.0439915766684846,
+  "tau_yr": 656.3016019432674,
+  "extension_needed_for_0p5_yr": 983.1683216195821
+ },
+ "INITA_A": {
+  "ext_years": 500,
+  "before": {
+   "years": [
+    901,
+    1000
+   ],
+   "MINEC_drift": -2.2314457276688104,
+   "soilC_drift_abs": 2.0382141446353987,
+   "soilN_drift_abs": 0.12430452315807507,
+   "soilN_drift_signed": 0.12430452315807507,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 8,
+   "counts": [
+    19,
+    21
+   ],
+   "MINEC_mean": 108569.8456416738
+  },
+  "after": {
+   "years": [
+    1401,
+    1500
+   ],
+   "MINEC_drift": -0.9854174038089973,
+   "soilC_drift_abs": 0.8998214418564383,
+   "soilN_drift_abs": 0.12895859071774368,
+   "soilN_drift_signed": 0.12895859071774368,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 2,
+   "counts": [
+    19,
+    21
+   ],
+   "MINEC_mean": 100671.8933107984
+  },
+  "ext_blocks": [
+   {
+    "years": [
+     1001,
+     1100
+    ],
+    "MINEC_drift": -1.875,
+    "soilC": -1.709,
+    "soilN": 0.13
+   },
+   {
+    "years": [
+     1101,
+     1200
+    ],
+    "MINEC_drift": -1.603,
+    "soilC": -1.47,
+    "soilN": 0.124
+   },
+   {
+    "years": [
+     1201,
+     1300
+    ],
+    "MINEC_drift": -1.354,
+    "soilC": -1.242,
+    "soilN": 0.128
+   },
+   {
+    "years": [
+     1301,
+     1400
+    ],
+    "MINEC_drift": -1.158,
+    "soilC": -1.051,
+    "soilN": 0.125
+   },
+   {
+    "years": [
+     1401,
+     1500
+    ],
+    "MINEC_drift": -0.985,
+    "soilC": -0.9,
+    "soilN": 0.129
+   }
+  ],
+  "continuity": {
+   "MINEC_first_ext_over_last_orig": -0.00011178565123293183,
+   "MINEC_step_last_orig": -10.941681981086731,
+   "MINEC_step_first_ext": -12.009634494781494,
+   "ORGN_rel_jump": 1.6965514755717948e-05
+  },
+  "predicted_after_500_MINEC": 1.0808132770368175,
+  "tau_yr": 676.085649713946,
+  "extension_needed_for_0p5_yr": 1021.1680415003134
+ },
+ "B6_A": {
+  "ext_years": 500,
+  "before": {
+   "years": [
+    601,
+    700
+   ],
+   "MINEC_drift": -3.6207305736603623,
+   "soilC_drift_abs": 3.343378694880082,
+   "soilN_drift_abs": 0.10358101459947745,
+   "soilN_drift_signed": 0.10358101459947745,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 5,
+   "counts": [
+    19,
+    21
+   ],
+   "MINEC_mean": 117300.63874234319
+  },
+  "after": {
+   "years": [
+    1101,
+    1200
+   ],
+   "MINEC_drift": -1.7103457204529826,
+   "soilC_drift_abs": 1.6044882605420958,
+   "soilN_drift_abs": 0.11456854534468427,
+   "soilN_drift_signed": 0.11456854534468427,
+   "L1": true,
+   "L2": false,
+   "gate": "FAIL",
+   "switches": 0,
+   "counts": [
+    19
+   ],
+   "MINEC_mean": 103220.25745756745
+  },
+  "ext_blocks": [
+   {
+    "years": [
+     701,
+     800
+    ],
+    "MINEC_drift": -3.137,
+    "soilC": -2.889,
+    "soilN": 0.097
+   },
+   {
+    "years": [
+     801,
+     900
+    ],
+    "MINEC_drift": -2.688,
+    "soilC": -2.471,
+    "soilN": 0.107
+   },
+   {
+    "years": [
+     901,
+     1000
+    ],
+    "MINEC_drift": -2.319,
+    "soilC": -2.143,
+    "soilN": 0.107
+   },
+   {
+    "years": [
+     1001,
+     1100
+    ],
+    "MINEC_drift": -1.991,
+    "soilC": -1.852,
+    "soilN": 0.114
+   },
+   {
+    "years": [
+     1101,
+     1200
+    ],
+    "MINEC_drift": -1.71,
+    "soilC": -1.604,
+    "soilN": 0.115
+   }
+  ],
+  "continuity": {
+   "MINEC_first_ext_over_last_orig": -0.00032893067803396736,
+   "MINEC_step_last_orig": -36.3332861661911,
+   "MINEC_step_first_ext": -37.92086863517761,
+   "ORGN_rel_jump": 8.712170609825876e-06
+  },
+  "predicted_after_500_MINEC": 1.8034525120404274,
+  "tau_yr": 715.6545136444317,
+  "extension_needed_for_0p5_yr": 1418.077443335461
+ }
+}

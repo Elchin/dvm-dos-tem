@@ -1,0 +1,80 @@
+{
+ "F1": {
+  "L1_5": {
+   "gross_plain": 0.8116392515980745,
+   "rh_thawed_share": 64.25257343253425,
+   "NC_gross_over_rh": 0.012632011579276316,
+   "NC_gross_eff_over_rh": 0.005367789336772819
+  },
+  "all_layers": {
+   "gross_plain": 0.8505515484838743,
+   "rh_thawed_share": 67.60007882345087,
+   "NC_gross_over_rh": 0.012582108827198776,
+   "NC_gross_eff_over_rh": 0.005392485398472981
+  },
+  "humic": {
+   "gross_plain": 0.42428202879894733,
+   "rh_thawed_share": 33.56499674221053,
+   "NC_gross_over_rh": 0.012640609860848891,
+   "NC_gross_eff_over_rh": 0.00541080823507916
+  },
+  "RHSOM_annual_gC": 142.25943090664234,
+  "rh_seen_by_N_gC": 67.60007882345087,
+  "frozen_respired_C_gC": 74.65935208319146,
+  "RHSOM_Nov_to_Apr_gC_calendar": 42.2380415292746,
+  "illustration_N_if_frozen_C_carried_thawed_NC_gNm2_all_layers_upper_bound": 0.9393720928788647,
+  "illustration_net_if_same_immob_fraction": 0.3331929747849123
+ },
+ "INITA": {
+  "L1_5": {
+   "gross_plain": 1.4032360871120462,
+   "rh_thawed_share": 63.058021777279514,
+   "NC_gross_over_rh": 0.022253094016622756,
+   "NC_gross_eff_over_rh": 0.015726228753189322
+  },
+  "all_layers": {
+   "gross_plain": 1.636982818556369,
+   "rh_thawed_share": 71.64567833972,
+   "NC_gross_over_rh": 0.022848312089311797,
+   "NC_gross_eff_over_rh": 0.01640806781986415
+  },
+  "humic": {
+   "gross_plain": 0.758467787294737,
+   "rh_thawed_share": 31.180754313157887,
+   "NC_gross_over_rh": 0.024324869747447804,
+   "NC_gross_eff_over_rh": 0.018241938134186488
+  },
+  "RHSOM_annual_gC": 151.17395008478732,
+  "rh_seen_by_N_gC": 71.64567833972,
+  "frozen_respired_C_gC": 79.52827174506731,
+  "RHSOM_Nov_to_Apr_gC_calendar": 45.66013389907877,
+  "illustration_N_if_frozen_C_carried_thawed_NC_gNm2_all_layers_upper_bound": 1.8170867727548954,
+  "illustration_net_if_same_immob_fraction": 0.35768609923668115
+ },
+ "B6": {
+  "L1_5": {
+   "gross_plain": 0.6707970017486297,
+   "rh_thawed_share": 62.388354018075596,
+   "NC_gross_over_rh": 0.010751958635649877,
+   "NC_gross_eff_over_rh": 0.004138200550464849
+  },
+  "all_layers": {
+   "gross_plain": 0.684867626460794,
+   "rh_thawed_share": 63.53736528454734,
+   "NC_gross_over_rh": 0.010778974283772478,
+   "NC_gross_eff_over_rh": 0.004235344983640061
+  },
+  "humic": {
+   "gross_plain": 0.36426561527368423,
+   "rh_thawed_share": 33.37813422315789,
+   "NC_gross_over_rh": 0.010913300690754463,
+   "NC_gross_eff_over_rh": 0.0042538468605377985
+  },
+  "RHSOM_annual_gC": 149.28831393794528,
+  "rh_seen_by_N_gC": 63.53736528454734,
+  "frozen_respired_C_gC": 85.75094865339793,
+  "RHSOM_Nov_to_Apr_gC_calendar": 47.52997153005143,
+  "illustration_N_if_frozen_C_carried_thawed_NC_gNm2_all_layers_upper_bound": 0.9243072703440705,
+  "illustration_net_if_same_immob_fraction": 0.32770813426089396
+ }
+}
