@@ -22,6 +22,15 @@
 extern src::severity_logger< severity_level > glg;
 
 #include "../include/Integrator.h"
+#include "../include/RoundDiag.h"   // M1RND (section 75): default-off float32 rounding accumulator (TEM_ROUNDDIAG)
+#include <algorithm>
+namespace {
+struct RoundDiagHolder {   // summary written at exit, only when TEM_ROUNDDIAG is set
+  rounddiag::Acc acc;
+  ~RoundDiagHolder() { if (rounddiag::on()) { rounddiag::flush(acc); } }
+};
+RoundDiagHolder g_rounddiag;
+}
 #include "../include/NUptakeShare.h"   // NEXTRACT2 fix
 
 float Integrator::a1  =   0.115740741;
@@ -247,6 +256,13 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
 
   // initialize the state from 'bd';
   c2ystate_soi(y);
+  const bool rd_on = rounddiag::on();   // M1RND: read-only, no model state is touched
+  const int rd_nsl = std::min(numsl, (int)MAX_SOI_LAY);
+  if (rd_on) {
+    g_rounddiag.acc.add(rounddiag::START, rounddiag::ORGN, bd->m_sois.orgn, &y[I_L_ORGN], rd_nsl);
+    g_rounddiag.acc.add(rounddiag::START, rounddiag::AVLN, bd->m_sois.avln, &y[I_L_AVLN], rd_nsl);
+    g_rounddiag.acc.add(rounddiag::START, rounddiag::WDEBRISN, &bd->m_sois.wdebrisn, &y[I_WDEBRISN], 1);
+  }
   if (nsb_diag) { nsb_yc2y = nsbSoilY(); }   // VEGLEAK2 diag
   // Fix NP (v5q-negpool, F2): no soil month may start with a negative N pool
   // (it would lock adapt() at t0 = 0); removed N is booked as debt. Refs: Integrator.h.
@@ -287,6 +303,15 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   }
   if (blackhol) {
     applySoilSafetyNet();
+  }
+  if (rd_on) {   // M1RND: END term, only for a month kept in double (n_safetynet_conserve 2) without a safety-net event
+    const bool rd_ok = (n_safetynet_conserve == 2) && !blackhol && !safetynet_fired;
+    if (rd_ok) {
+      g_rounddiag.acc.add(rounddiag::END, rounddiag::ORGN, &ystate_d[I_L_ORGN], &y[I_L_ORGN], rd_nsl);
+      g_rounddiag.acc.add(rounddiag::END, rounddiag::AVLN, &ystate_d[I_L_AVLN], &y[I_L_AVLN], rd_nsl);
+      g_rounddiag.acc.add(rounddiag::END, rounddiag::WDEBRISN, &ystate_d[I_WDEBRISN], &y[I_WDEBRISN], 1);
+    }
+    g_rounddiag.acc.endMonth(!rd_ok);
   }
   if (nsb_diag) { nsb_y1 = nsbSoilY(); }   // VEGLEAK2 diag
   report_array(y);

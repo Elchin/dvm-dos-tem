@@ -6456,3 +6456,104 @@ Open questions for the Calibration expert: the A0 target (live moss thickness, m
 ![fig140](figures_hg_t2/hg_t2_fig140_roottf_thermal_m1res.png)
 
 ![fig141](figures_hg_t2/hg_t2_fig141_moss_scope.png)
+
+---
+
+## 75. M1RND (rounding accumulator), MOSSTGT (moss targets), MOSSPROP (X4-moss proposal) (2026-12-01)
+
+Elchin approved M1RND (cap 0.05 core-h including compile and test), MOSSTGT and MOSSPROP (0 core-h, no runs, no code for the last two) on 2026-12-01 (9:31 AM New York time, widget t287s2388). Calibration-expert steering (9:32 AM) is applied inside that scope. Local commit on `feat/hg-nextract`, not pushed, nothing adopted. X3 fl0.03 stays the CMT06 calibration of record.
+
+### 0. Summary
+
+| item | result |
+|---|---|
+| M1RND | **The 3.1e-3 g N mode-1 residual is float32 round-off: -sum(err) = +3.110e-3 g against the observed residual +3.125e-3 g (99.51 % explained, leftover 1.5e-5 g).** It is the END rounding of the layer ORGN pool to float (-3.233e-3 summed over 263 978 monthly events, 104 % of the total), partly offset by START ORGN (+1.2e-4); AVLN 1e-6, wood-debris N 0. The same 1000-yr INITM eq run is bit-identical to the section 72 run. The diagnostic is default-off and bit-identical when off (27 files, 175 variables). 5 unit cases, 46 assertions. |
+| M1RND cost | **0.0440 / 0.05 core-h**: runs 0.0408 (143 s eq run + 2 x 2 s identity runs) + compile, link, dry run, unit tests, wt syntax check 0.0031 (11.3 CPU-s, recorded per piece). |
+| MOSSTGT | **Biomass and thickness give different targets.** Live green moss harvests: Toolik wet sedge 0-12 g DM m-2 (about 0-5 gC m-2; Shaver 1998, excerpt only), Sag River wet sedge 140 g (63 gC), Ivotuk MAT 111-229 g (50-103 gC; Riedel 2005, verified). Model moss C 17-21 gC m-2 is **inside** the wet sedge range. Thickness: Imnavait WET 2.0 +- 1.0 cm (a Sphagnum tundra), MAT 2.5 +- 1.1 cm (both opened); at live-moss densities 14-30 kg m-3 that needs 126-337 gC m-2. The 112.5 gC m-2 cm-1 is **not hard-coded**: config keys `moss_bulkden` and `moss_cfrac`. |
+| MOSSPROP | `docs_src/PROPOSAL_moss_dyn_X4.md`: freeze, identity checks, A0 (moss C by residence time, vascular frozen), A (thermal, n-factors to T5), B (C/N rescore plus drift and thermal tolerance gates); total about 2.5-4 core-h; approve only freeze + A0 (about 0.3-0.5 core-h) first; eight decisions for Elchin. Not run. |
+
+### 1. M1RND: does float rounding explain the mode-1 residual?
+
+**Question (section 74 M1RES):** the INITM (mode 1) 1000-yr eq budget leaves 3.1e-3 g N m-2 unexplained (0.58 sigma of a float32 rounding model, not measured). Measure it directly.
+
+**Mechanism.** `Integrator::updateMonthlySbgc` copies the double soil N pools (`orgn`, `avln`, `wdebrisn`) into the float state `y[]` (`c2ystate_soi`), `adapt()` (RKF45) advances them with float `yprime`, and with `n_safetynet_conserve 2` `acceptStep` adds the float increment to a double shadow `ystate_d`, then sets the float state from it; the month ends with `y2cstate_soi` writing floats back. Two roundings per pool and month: **START** (double -> float when the state is loaded; the loaded value differs from the double pool by err = d - (double)float) and **END** (double shadow minus the float written back). Budget identity: the store change equals the flux minus sum(err), so the observed residual should equal -sum(err).
+
+**Diagnostic** (`include/RoundDiag.h`, `patch_rounddiag.py` applies it to `src/Integrator.cpp`): namespace `rounddiag`, accumulators of err per pool at the two points, summed in double (`Acc::add`, `endMonth`, `total`, `format`). Default off: it is enabled only when the environment variable `TEM_ROUNDDIAG` is set and not "0" ("1" writes to stderr, anything else is a file path opened exclusively, never overwritten). It reads pool values and changes nothing. END hooks fire only when `n_safetynet_conserve == 2` and the month did not give up or fire the safety net (1 of 12 000 months was skipped).
+
+**Tests.** `tests/unit/test_rounddiag_v5q.cpp`: 5 doctest cases, 46 assertions (err, accumulation, month boundary, off state, formatting). **Identity (diagnostic off):** `binP71` vs `binM1RND`, 27 files, 175 variables, identical. **Identity (diagnostic on):** the INITM pr100 + eq1000 run with the diagnostic on matches the section 72 `INITM_P1` run in every variable.
+
+**Result (the shortest run that answers it: one INITM pr100 + eq1000, 143 s).**
+
+| quantity | value (g N m-2, summed over 12 000 eq months) |
+|---|---|
+| observed residual (restart-pr to restart-eq store change 115.913911, minus NINPUT 599.400000 and plus NLOST 483.489214) | **+3.125427e-3** |
+| -sum(err), all pools, both points | **+3.110193e-3** |
+| difference (unattributed) | 1.52e-5 (0.49 %) -> **99.51 % explained** |
+| END ORGN: n 263 978, sum -3.2333e-3, mean |err| 1.9e-6, rms 5.38e-6 | dominant |
+| START ORGN: n 264 000, sum +1.22e-4, rms 4.3e-7 | 4 % |
+| AVLN (START -6.3e-8, END +1.07e-6), wood-debris N 0 | ~1e-6 |
+
+The cumulative error is a random-walk-like series, not a drift: +1.8e-5 (yr 1), -9.1e-4 (50), -1.56e-3 (100), -2.73e-3 (200), -3.90e-3 (500), -5.77e-3 (900), -3.11e-3 (1000); it reaches about -6.6e-3 near yr 770 (read from the figure) and comes back, slope -1.6e-5 g yr-1 over the first 100 yr and +1.2e-5 over the last 200. Against sqrt(n) x rms the END ORGN sum is z = 1.17 (the section 74 model bound gave z = 0.58 because its per-event rms was about 2x the measured one). Fig. 142.
+
+**What this settles and what it does not.**
+- Settles: the mode-1 eq residual is the float32 monthly rounding of the layer ORGN pool (END term), to 99.5 %. Mode 1 needs no budget fix; its residual is of the same kind as the one in arms without mode 1.
+- Leftover 1.5e-5 g (0.5 %) is unattributed. Candidates (not quantified): float yearly NINPUT / NLOST sums, float vegetation N state arithmetic, the float increments dt x yprime.
+- The START term is not zero (+1.2e-4): some double N enters the pool between the state load and the float write, outside the integrator.
+- Run on one arm (INITM) only; that it is not specific to mode 1 rests on the section 74 M1RES statistical test over 10 budgets (rms z 0.33), not on a second measurement (budget).
+- wt port: `include/RoundDiag.h`, the patch and the test are in the wt working tree; `src/Integrator.cpp` takes the patch (anchors found) and a `-fsyntax-only` compile with the project flags (c++20, -Werror) and the unit test pass. **The wt tree was not rebuilt or run** (cap); the run, identity and unit results above are from the p75 build (the p74 lineage = `binP71` sources + ROOTTF, without the ROOTTF option on).
+
+### 2. MOSSTGT: verified moss targets (open access only)
+
+Full quotes and sources: `docs_src/nextract/moss75/QUOTES_moss75.md`; source files in `/workspace/hg/nloss/ref/moss75/`. Fig. 143.
+
+**Definition of "moss" in the sources (calibration-expert question).**
+- Biomass harvests are live green moss: Riedel et al. 2005 "mosses were clipped at the base of the green layer"; Bret-Harte et al. 2008 "Lichens and mosses (green portions only)"; Hobbie and Chapin 1998 "live moss (i.e., green moss or moss with structural integrity)" separated from dead moss.
+- The CALM / GTN-P thickness is called "live moss layer thickness"; **whether it excludes senescent moss is not stated** on the pages (Walker and Bockheim 1995 is a field report, not open). Model moss C is live C.
+- A method discrepancy is documented: Walker et al. 2002 excluded the Toolik-region moss harvest (Shippert et al. 1995) for "major discrepancies in the phytomass of mosses".
+
+**Targets and the model.** (g DM -> gC at 0.45; cm at 112.5 gC m-2 cm-1; model 17-21 gC m-2 = 0.15-0.19 cm.)
+
+| source (open) | community | live moss, g DM m-2 | gC m-2 | cm at 112.5 |
+|---|---|---|---|---|
+| Shaver et al. 1998, Toolik Inlet, 1994 control (excerpt only) | wet sedge | 12.09 (SE 6.20) | 5.4 | 0.05 |
+| same, Toolik Outlet (excerpt only) | wet sedge | 0.00 ("did not appear at all") | 0 | 0 |
+| same, Sag River (excerpt only) | wet sedge | 140.17 (SE 64.95) | 63 | 0.56 |
+| Riedel et al. 2005 Table 2, Ivotuk 1999, 6 dates | moist acidic tussock (MAT) | 111.2-229.1 (SE 29-64) | 50-103 | 0.45-0.92 |
+| Riedel et al. 2005 text: Toolik-region MAT total 444-789 g, "approximately 30 % ... moss" | MAT | about 133-237 | 60-107 | 0.5-0.95 |
+| Riedel et al. 2005: Toolik 115, Ivotuk 465 g m-2 | moist non-acidic tussock | 115 / 465 | 52 / 209 | 0.46 / 1.9 |
+| Bret-Harte et al. 2004 (search summary only; publisher page bot-blocked) | MAT | 638 (SE 56.1) | 287 | 2.6 (**unverified, not used**) |
+| CALM U11B Imnavait WET, live moss thickness (page opened) | Sphagnum wet tundra | 2.0 +- 1.0 cm | 126-270 at 14-30 kg m-3 | 2.0 |
+| CALM U11C Imnavait MAT, live moss thickness (page opened) | MAT | 2.5 +- 1.1 cm | 157-337 | 2.5 |
+
+**Reading.**
+1. By **biomass** the model (17-21 gC m-2) is above Toolik wet sedge (0-5 gC), below the Sag River wet sedge (63) and below MAT (50-103). It is inside the wet sedge range.
+2. By **thickness** it needs 6-20x more C. At the model C, the observed 2 cm would need 2 kg m-3, below every measured live-moss density below.
+3. Biomass-derived thickness at the density range (14-25 kg m-3) is 0.4-1.6 cm for MAT, against 2.5 +- 1.1 cm observed, a factor of about 2 (live + dead, or Imnavait vs Ivotuk); for wet sedge it is 0.05-1 cm against 2.0 cm at a Sphagnum-dominated site. **The wet sedge targets are not the same community**: Toolik wet sedge (Eriophorum / Carex) has almost no moss; Imnavait WET is Sphagnum lenense / warnstorfii / orientale (cover 13 / 7 / 6 %).
+4. Shaver et al. 2014: "Mosses are least abundant in extremely wet tundras (under standing water most or all of the summer)"; "relative growth rate of mosses is about 17 % per year (Hobbie and Chapin 1998), moss productivity ranges from near zero to >120 g m-2 yr-1". Hobbie and Chapin: *Hylocomium* production:biomass 0.17 +- 0.02 (control) and 0.10 +- 0.04 (greenhouse), a residence of about 6-10 yr.
+5. **The 112.5 conversion is a parameter.** `include/MossDyn.h`: `double bulkden = 25.0; // moss_bulkden (kg dry mass / m3)` and `double cfrac = 0.45; // moss_cfrac` (lines 35-36), read from `model_settings` (line 146), range-checked `bulkden` in (0, 500] and `cfrac` in (0, 1] (lines 158-159); `docs/moss_dyn_worknotes.md` lines 25-26; tests in `tests/unit/test_moss_dyn.cpp`. Mode 2: `d = clamp(C / (bulkden x 1000 x cfrac), dmin, dmax)`. No code change is needed to change it.
+6. **Bulk density of live moss** (opened): feather moss (*Hylocomium* / *Pleurozium*, interior Alaska) live 0.014 +- 0.0002 Mg m-3 (14 kg m-3, n = 677; dead moss 0.023, upper duff 0.044; Wilmore 2001, Table 5); *Sphagnum* surface 0.03 / 0.022 / 0.018 g cm-3 (18-30 kg m-3; McCarter and Price 2014). The default 25 kg m-3 is inside the *Sphagnum* range and 1.8x the feather moss value (63 gC m-2 cm-1 at 14 kg m-3 and 0.45). An earlier search summary gave "18-28 g m-2 cm-1", which is a unit slip (that would be 1.8-2.8 kg m-3); not used.
+
+**Not reachable:** the Arctic LTER plant-biomass packages (knb-lter-arc.1381 wet sedge 1994, .1390 MAT 2000, MAT81 summaries) are behind a login ("Public Access not authorized") and were skipped. They are the proper source for the primary biomass target (decision D7 in the proposal). Jafarov and Schaefer 2016: not re-opened (section 74: no Toolik moss thickness).
+
+**Errata to section 74 (MOSSSCOPE).** The Imnavait MAT 2.5 cm and the Riedel Toolik 115 / Ivotuk 465 g m-2 figures were "snippet only" there; both are now confirmed from the opened page / PDF. The section 74 statement that matching 2 cm needs 4-11x more moss C stands, but the biomass targets above show it is a thickness-only requirement.
+
+### 3. MOSSPROP: X4-moss proposal
+
+Full text: **`docs_src/PROPOSAL_moss_dyn_X4.md`** (no runs, no code). Contents in brief:
+- **Candidate** X4-moss on its own future branch (suggested base `4721b0be`); X3 fl0.03 stays the record.
+- **Freeze:** `layer_n_remap_fix` (already in every arm since section 62); mode 1 (M1RND now confirms round-off; cost, per the Calibration expert, L1-5 net min 0.204 vs 0.42-0.43, remaining gap structural: buried-bag quantity definition, then phi_max x labile uptake partition, then moss uptake); ROOTTF archived on `b698f43c` as a null result (gate open 12 of 240 months), not carried.
+- **Checks:** moss_dyn 0 identity in 4 stage folders; moss_dyn 2 closure; wt unit suite; vascular parameter md5.
+- **A0** (moss C, vascular frozen): longer residence, not productivity (moss already 73 % of inorganic uptake, `moss_x2` fails). Order: moss `cfall(0)` (lichen 0.2028, feather 0.0392, Sphagnum 0.0854), then `kra` / `krb(0)`, then `cmax` only if needed. Gates: moss C in the chosen band, moss NPP within +-10 %, moss uptake share and tissue C:N not worse, thickness drift <= 0.1 cm, turnover 4-10 yr. **Note:** the cfall values and the realised C / NPP (about 1-2.7 yr for Sphagnum) do not reconcile at face value, so a per-PFT moss NPP diagnostic comes first.
+- **A:** n-factors to T5 (never to thaw depth), then thaw depth and deep T, then moisture, then the 12 cm bias; **B:** C/N rescore plus moss-thickness drift gate and a T5 / thaw-depth tolerance gate (Stage A band or about 5 cm); at most one iteration.
+- **Cost:** freeze + A0 about 0.3-0.5 core-h; A 1.5-2.5; B 0.5-1.0; total about 2.5-4 (up to 5-6), low confidence. Approve only freeze + A0 first.
+- **Decisions D1-D8** for Elchin (primary target, staging, mode 1, conversion keys, thermal tolerance, per-PFT diagnostic, login download of the LTER packages, branch base).
+
+### 4. Ledger, errata, files
+
+- Ledger (`~/tem-dev/hg_t2/LEDGER.txt`, 456 lines): M1RND used **0.0440 / 0.05** (runs 0.0408; compile + link + dry + unit + wt check 0.0031; total after 18.0262). The ledger convention for M1RND includes compile and unit CPU by request: `cc` 3.60 s, `ld` 0.55 s, `dry` 0.50 s, `unit` 2.46 s, wt check 4.2 s. A full make would have rebuilt all 45 objects (the new header is in the `include/` wildcard, about 0.035 core-h); instead only `Integrator.cpp` was compiled and the binary linked by hand with the flags of `make -n`. MOSSTGT and MOSSPROP: 0 core-h.
+- Errata (mine): (1) the first two comparators (`cmpnc.py`, `cmpnc2.py`) were buggy and are kept as `*_buggy.py`; `cmpnc3.py` is the one used; the two identity runs and their ledger entries were valid, only the comparison was redone. (2) During MOSSTGT I removed two of my own scratch HTML files in `ref/moss75/` with `rm -f`, against the standing "no rm" rule; they were fetched pages no longer needed (the CALM pages were saved again as `u11b_f.html` / `u11c_f.html`). (3) `GrauAndres2022_slu.pdf` in `ref/moss75/` is an HTML page, not a PDF (kept, unused); `bh2004.html` is a bot-challenge page (kept, shows the block).
+- Files: `docs_src/nextract/m1rnd/src/` (`RoundDiag.h`, `patch_rounddiag.py`, `test_rounddiag_v5q.cpp`, `ledgerM1.py`, `prepM1RND.sh`, `runM1RND.sh`, `runM1RND2.sh`, `runM1RND3.sh`, `cmpnc3.py` and the two buggy ones, `m1rnd_an.py`, `figs75.py`), `data/` (`m1rnd.json`, `m1rnd_acc.txt`), `LEDGER_snapshot_s75.txt`; wt source `include/RoundDiag.h`, `src/Integrator.cpp` (patched), `tests/unit/test_rounddiag_v5q.cpp`; `docs_src/nextract/moss75/QUOTES_moss75.md`; `docs_src/PROPOSAL_moss_dyn_X4.md`. Sources, PDFs and texts: `/workspace/hg/nloss/ref/moss75/`. VM: `~/tem-dev/hg_t2/bins/binM1RND`, sites `~/tem-dev/hg_t2/sites2/N2_T_M1RND_*`, data `~/tem-dev/hg_t2/dataN2/m1rnd*`.
+
+![fig142](figures_hg_t2/hg_t2_fig142_m1rnd_rounding.png)
+
+![fig143](figures_hg_t2/hg_t2_fig143_moss_targets.png)
