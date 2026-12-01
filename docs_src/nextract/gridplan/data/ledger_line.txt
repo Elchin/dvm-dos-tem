@@ -1,0 +1,1 @@
+2026-12-01 02:48 UTC | PHASE GRIDPLAN | s64 offline plan of the 6-arm core grid + follow-ups: verified bnf_asym/fnloss/nmax/cneven/NORG a_p/micbnup/nonvasculartype names+lines, coupled fnloss 0.0027/0.0041/0.0068 for bnf_asym 0.10/0.15/0.25, arm specs, proposed caps core 0.42 and core+follow-ups 0.70 core-h; 0 core-h, no runs | GRIDPLAN used 0.0000 / 0.0 | total 16.8758

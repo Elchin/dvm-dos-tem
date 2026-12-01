@@ -1,0 +1,13 @@
+c cases {'F1_sp': 74.7, 'F1_eq': 80.4, 'F0_sp': 73.4, 'F0_eq': 79.4} central 77.0 range 70.4 83.4
+NIN 0.1 fnloss 0.00271 range 0.00192 0.00423 AVLN if fnloss stays 0.01: 0.130
+NIN 0.15 fnloss 0.00406 range 0.00288 0.00634 AVLN if fnloss stays 0.01: 0.195
+NIN 0.25 fnloss 0.00677 range 0.00480 0.01057 AVLN if fnloss stays 0.01: 0.325
+m1.0_L1.0 Uinorg 0.3326 vasc_in 0.0909 moss_in 0.2417 orgshare 0.842 vasc_tot 1.868 moss x tgt [7.24, 3.64, 4.1] dORGN 0.131 NLOST*(.15) 0.019 fnloss(.15) 0.00052 AVLN*@closed 0.062
+m1.0_L0.6 Uinorg 0.3873 vasc_in 0.1456 moss_in 0.2417 orgshare 0.816 vasc_tot 1.868 moss x tgt [7.24, 3.64, 4.1] dORGN 0.185 NLOST*(.15) -0.035 fnloss(.15) 0.00000 AVLN*@closed -0.113
+m1.0_L0.35 Uinorg 0.4755 vasc_in 0.2338 moss_in 0.2417 orgshare 0.775 vasc_tot 1.868 moss x tgt [7.24, 3.64, 4.1] dORGN 0.273 NLOST*(.15) -0.123 fnloss(.15) 0.00000 AVLN*@closed -0.395
+m0.3_L1.0 Uinorg 0.1634 vasc_in 0.0909 moss_in 0.0725 orgshare 0.916 vasc_tot 1.868 moss x tgt [2.17, 1.09, 1.23] dORGN -0.039 NLOST*(.15) 0.189 fnloss(.15) 0.00510 AVLN*@closed 0.603
+m0.3_L0.6 Uinorg 0.2181 vasc_in 0.1456 moss_in 0.0725 orgshare 0.888 vasc_tot 1.868 moss x tgt [2.17, 1.09, 1.23] dORGN 0.016 NLOST*(.15) 0.134 fnloss(.15) 0.00362 AVLN*@closed 0.428
+m0.3_L0.35 Uinorg 0.3063 vasc_in 0.2338 moss_in 0.0725 orgshare 0.842 vasc_tot 1.868 moss x tgt [2.17, 1.09, 1.23] dORGN 0.104 NLOST*(.15) 0.046 fnloss(.15) 0.00124 AVLN*@closed 0.146
+m for target [0.138, 0.275, 0.244] ORGN tau yr 11684 ORGN* for NET .42 4907
+cost core-h lo/c/hi: core [0.255, 0.293, 0.408] follow [0.17, 0.196, 0.272] both [0.425, 0.489, 0.681]
+NORG scale for NET=Uinorg=0.42 with moss at target: 0.202
