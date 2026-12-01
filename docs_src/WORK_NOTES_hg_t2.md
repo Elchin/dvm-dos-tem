@@ -6304,3 +6304,155 @@ So the 1000-yr double-precision balance closes to 0.3-3 ppm of the store change,
 `docs_src/nextract/pooltrace/`: `cf73.py` (same-state formula check on the B6 diag CSV), `th73.py`, `th73b.py` (organic / moss thickness, NPP, VEGC), `nl73.py` (N fluxes by arm), `nr73b.py` (double-precision restart budget), `fg73.py`, `fg73b.py`, `mkfig73.py` (figure; `data/fg73.json`). Literature texts and sources: `/workspace/hg/nloss/ref/` (`shaver2014_toolik_chapter.*`, `keuper2017_gcb*`, `litchk73_sources.md`). Figure 139 in `figures_hg_t2/`, copy in `/workspace/hg/nloss/figs/`. Commit local only on `feat/hg-nextract`; not pushed, not adopted.
 
 ![fig139](figures_hg_t2/hg_t2_fig139_layers_roots_thawfront_mode1.png)
+
+---
+
+## 74. ROOTTF (roots-to-thaw-front access, default off), WARMTR, M1RES, MOSSSCOPE (2026-12-01)
+
+Elchin approved ROOTTF (cap 0.30 core-h), WARMTR, M1RES and MOSSSCOPE (0 core-h, no runs, no code) on 2026-12-01 (8:42 AM New York time). Calibration-expert steering (8:43 AM) is applied inside that scope.
+Local commit on `feat/hg-nextract`, not pushed, nothing adopted. X3 fl0.03 stays the CMT06 calibration of record.
+
+### 0. Summary
+
+| item | result |
+|---|---|
+| ROOTTF built | default-off `roottf_access` (0 = off). Re-partition of graminoid inorganic N uptake toward thaw-front layers; demand unchanged; no root C moves. Identity: 4/4 stage folders identical to binP71 (option absent and `roottf_access` 0). Unit: 7 new cases, wt suite 659/659 cases (8 failed assertions = the expected count of earlier wt logs). |
+| ROOTTF effect | **insensitive** in net min, C:N, uptake partition and temperature. The stranded unrooted AVLN pool (sp 150-199) falls from 1.98 g to 1.79 / 1.17 / 0.92 g for a = 0.01 / 0.05 / 0.20 but is **not cleared**; only 0.0016 (a=0.05) / 0.0048 (a=0.2) g N m-2 yr-1 of the 0.60 inorganic extraction passes the gate, because the pool layer (L9) has liquid water of at least 1 kg m-2 in only 12 of 240 months (mean liquid 1.37 kg m-2). Mode 1 alone clears the pool (0.012 g); mode 1 + ROOTTF is the same as mode 1. |
+| a fixed at | **0.05**, not tuned, **unconstrained** (qualitative support only: Keuper 2012 abstract, Keuper 2017 thaw-front 15N uptake by *R. chamaemorus* and *E. vaginatum*; the quantity "fraction of root-equivalent access" is not measured in either). Scored on pool clearing, not on net min. |
+| thermal drift of ROOTTF | at most 0.031 K (0.3-0.7 m, annual/Aug/Oct/Dec) and 0.002 m in ALD against the same arm without it. |
+| WARMTR | the INITA column is warmer at 0.3-0.7 m because INITA has about 1.7 cm more O horizon (more N, NPP +12.6 %, VEGC +14.4 %, litter C). Dose-response over four arms. Snow, LAI and EET are not the cause. Confidence: sign and ordering high; the size of the 1 K Dec-31 snapshot is a phase-sensitive amplification (see 2). |
+| M1RES | the 3.1e-3 g N of the mode-1 eq budget is 0.58 sigma of the float32 monthly-rounding bound (state `y[]` is float, one rounding per pool and month). All 10 budgets lie inside it (rms z 0.33). Consistent with round-off, not proven by a direct measurement; the direct test (accumulator) is proposed, about 0.01 core-h, not run. Mode 1 stays a candidate until that is done. |
+| MOSSSCOPE | `moss_dyn 2` with CMT06's moss C (17-21 gC m-2) gives **0.15-0.19 cm**, thinner than today's fixed 1 cm; observed live moss at Imnavait is about 2 cm. Getting 2 cm needs about 4-11 times more moss C (or an out-of-range bulk density). That changes thermal, moss-N and gate behaviour, so a full A0-A-B recalibration is needed; estimated 2.5-4 core-h, not run. |
+| core-h | ROOTTF **0.2650 / 0.30** (ledger convention: model runs only). Compile and unit tests (p74 and wt) are not in the ledger; about 0.2 core-h by their wall times. Items 2-4: 0. Ledger total 17.9822. |
+
+### 1. ROOTTF
+
+**Design (as PLANR in section 73).** Uptake access only. `Vegetation_Bgc::getNuptake` distributes a PFT's uptake over layers with weights `fracnuptake` (rooted layers: frootfrac x AVLN x liquid). With `roottf_access = a` > 0, the layers selected by `roottfGate` get the weight a x AVLN x liq (the form of a rooted layer with frootfrac replaced by a) **before normalisation**, in the same sum. The PFT's demand is computed from the root zone as before, so the total uptake is unchanged; only its distribution moves toward the thaw front. N is conserved by construction (the layer extraction sums to the uptake; unit test). No root C, root fraction or demand is touched (unit test).
+
+| setting | default | meaning |
+|---|---|---|
+| `roottf_access` | 0 (off) | a in (0, 1]; > 0 needs `n_rootless_fix 2` (a rootless layer must accept the extraction in `Soil_Bgc::deltastate`) |
+| `roottf_pft_mask` | 6 | bit ip = PFT ip may use the access (6 = PFT 1 and 2, the graminoids; N inorganic only) |
+| `roottf_fthaw_min` | 0.05 | gate: minimum thawed fraction of the layer |
+| `roottf_liq_min` | 1 | gate: minimum liquid water of the layer, kg m-2 |
+
+Gate (state based): layers below the deepest rooted layer of the PFT, with fthaw >= 0.05 and liq >= 1 kg m-2, and at most one layer above the deepest such layer (the thaw-front layer and the thawed layer above it). Invalid values are FATAL. A per-layer uptake diagnostic (`nextract_rtf`, `fthaw` columns of the DIAGP0 CSV, with `diag_layer_nstate 1`) records what went through the gate.
+
+Code: `include/ModelData.h`, `src/ModelData.cpp`, `include/Vegetation_Bgc.h`, `src/Vegetation_Bgc.cpp`, `src/Cohort.cpp` (statics, CSV columns); `tests/unit/test_roottf_v5q.cpp`. Binary `binROOTTF` (md5 a3e3b8d7ae4dc4207a629812889b6366) from the calibration expert's baseline (binP71 sources + this patch).
+
+**Tests.** (a) 7 doctest cases (defaults and both constructors, parsing and FATAL cases, off = bit-identical getNuptake, gate selection, weights and caps, N conservation, root C and demand untouched), the six cases selected by name run 194 assertions, all pass, and the seventh (defaults) is in the full suite; first p74 run 340 cases with 1 failing case that was a wrong expectation in my own test (fixed); p74 340/340; wt full suite **659/659** cases (4,811,923 of 4,811,931 assertions pass; the 8 are the expected failing assertions, same count as earlier wt logs). (b) Identity (`runIDENT74.sh`): pr, eq, sp and tr stage folders of a TVC regression site vs binP71, every variable of every file identical (except `total_runtime`), with the option absent and with `roottf_access` 0.0: 4/4. `closure.py` on `regr74/C0`: pass, water residual -0.05 % of P, C max annual 3.0e-3, N max annual 1.2e-4 gN m-2 yr-1.
+
+**Arms** (all on fresh site dirs `sites2/N2_T_RTF_*`, restart copies only, 4 cores at most): F1 (reference binary, F1 params), INITA (= F1 + INITA + (b), no mode 1), M1 (INITA + `nimmob_thawshare` 1), A05 / M05 (INITA / M1 with a = 0.05), A01 / A20 (INITA with a = 0.01 / 0.20; the insensitivity sweep). pr100 + eq1000 + sp200, scored as in section 72 (`an74a/b/c.py`).
+
+**Table (section 72 layout).** net min = net N mineralisation in g N m-2 yr-1, Aug-Aug annual mean in sp; "O horizon" = layers 1-5 as requested (the "0.404" of section 73 is the layers 1-7 figure, about equal to the whole-soil number here); AVLN in sp 150-199 means, g N m-2.
+
+| | F1 | INITA | M1 (mode 1) | A05 | M05 | A01 | A20 |
+|---|---|---|---|---|---|---|---|
+| ROOTTF a | - | 0 | 0 | 0.05 | 0.05 | 0.01 | 0.20 |
+| deep C:N (eq end, layers 4-5) | 53.2 | 26.3 | 24.6 | 26.1 | 24.6 | 26.2 | 25.9 |
+| shallow C:N (eq end, layers 1-3) | 72.0 | 39.5 | 39.2 | 39.3 | 39.2 | 39.5 | 39.0 |
+| net min, O horizon (layers 1-5) | 0.144 | 0.265 | 0.204 | 0.267 | 0.204 | 0.267 | 0.269 |
+| net min, whole soil | 0.202 | 0.406 | 0.252 | 0.416 | 0.252 | 0.409 | 0.425 |
+| AVLN total | 0.617 | 2.793 | 0.635 | 1.986 | 0.632 | 2.604 | 1.735 |
+| AVLN moss layer 0 | 0.476 | 0.507 | 0.495 | 0.508 | 0.495 | 0.507 | 0.509 |
+| AVLN rooted soil | 0.099 | 0.307 | 0.128 | 0.310 | 0.126 | 0.310 | 0.308 |
+| AVLN unrooted | 0.042 | 1.979 | 0.012 | 1.168 | 0.012 | 1.788 | 0.918 |
+| uptake, inorganic / organic (g N m-2 yr-1) | 0.333 / 1.777 | 0.502 / 1.843 | 0.375 / 1.956 | 0.511 / 1.829 | 0.376 / 1.955 | 0.506 / 1.844 | 0.518 / 1.825 |
+| organic share of uptake (ecosystem / graminoid) | 0.842 / 0.965 | 0.786 / 0.927 | 0.839 / 0.965 | 0.782 / 0.923 | 0.839 / 0.965 | 0.785 / 0.926 | 0.779 / 0.920 |
+| NPP / GPP | 128.9 / 289.3 | 145.2 / 308.5 | 145.6 / 304.2 | 144.9 / 309.2 | 145.6 / 304.2 | 145.5 / 308.7 | 145.1 / 309.4 |
+| ORGN slope, sp (dORGN/dt) | 0.124 | 0.104 | 0.128 | 0.101 | 0.127 | 0.106 | 0.099 |
+| NINPUT - NLOST, sp | 0.139 | 0.103 | 0.133 | 0.101 | 0.133 | 0.103 | 0.100 |
+| ORGN slope, eq | 0.130 | 0.071 | 0.121 | 0.071 | 0.121 | 0.071 | 0.071 |
+| layer gate (layer count, last 100 eq yr) | no switch (last 140) | no switch (234) | no switch (216) | no switch (234) | no switch (216) | no switch (234) | no switch (234) |
+| N closure, eq max annual (float32 output; gate 1e-4) | 9e-5 | 2.9e-4 | 2.6e-4 | 2.7e-4 | 3.2e-4 | 2.5e-4 | 2.4e-4 |
+| sp gates failed | net_min, moss_x2, inputs, closure_ORGN, closure_inout | moss_x2, AVLN_pm30, inputs, closure_ORGN, closure_inout | net_min, moss_x2, AVLN_pm30, inputs, closure_ORGN, closure_inout | as INITA | as M1 | as INITA | as INITA |
+| ALD, mean sp 150-199 (m) | 0.794 | 0.751 | - | 0.753 | 0.755 | - | - |
+| T 0.3-0.7 m, annual / Aug / Dec (C) | -3.078 / 0.590 / -4.252 | -3.049 / 0.441 / -4.101 | - | -3.057 / 0.442 / -4.132 | -3.066 / 0.464 / -4.150 | - | - |
+
+Reading:
+1. **Net min and C:N do not respond.** a = 0.05 changes whole-soil net min 0.406 -> 0.416 (+2 %), a = 0.2 to 0.425 (+4 %); O horizon 0.265 -> 0.267 / 0.269; deep C:N 26.3 -> 26.1 / 25.9 (-0.2 / -0.4). The uptake partition moves by 1 % (inorganic 0.502 -> 0.511). ORGN slope 0.104 -> 0.101 / 0.099 (all arms close to NINPUT - NLOST in sp). The layer gate holds (no switch in the last 100 yr) and the layer count stays 15.
+2. **The pool is reduced, not cleared.** Unrooted AVLN 1.98 -> 1.79 / 1.17 / 0.92 g (a = 0.01 / 0.05 / 0.20), against 0.012 g for mode 1 and 0.042 g for F1. Rooted AVLN and moss-layer AVLN are unchanged. Why so little: the per-layer diagnostic (pr100 + eq40, years 20-39; `pl74.py`; the gate is state based, so a = 0.05 and 0.2 open it in the same months) shows the gate open in 12 of 240 months in the pool layer (L9, 0.7 m top, 1.14 g AVLN, mean liquid water 1.37 kg m-2, near the 1 kg m-2 threshold) and in 40 months in L8 (the layer above, 13.8 kg m-2 liquid but only 0.02 g AVLN, so it has little to give). Through the gate: 0.0016 (a = 0.05) and 0.0048 (a = 0.2) g N m-2 yr-1, of 0.60 inorganic extraction in total (0.3 % and 0.8 %). The pool layer keeps mineralising (section 72), so the pool settles at a lower level instead of vanishing. The effect saturates with a (-41 % at 0.05, -54 % at 0.2): the limit is the gate (liquid water at the front), not the weight.
+3. **Mode 1 + ROOTTF = mode 1.** M05 equals M1 in every row (pool 0.012 g, net min 0.252): mode 1 already removes the pool, so ROOTTF has nothing to act on.
+4. **Thermal drift.** ROOTTF against the same arm without it: ALD +0.002 m, T 0.3-0.7 m annual -0.008 K, Aug +0.001 K, Dec -0.031 K (A05 - INITA). The O horizon, NPP and GPP do not move. Mode 1 against INITA (M05 - INITA): ALD +0.005 m, Dec -0.049 K, Aug +0.024 K (that is mode 1, not ROOTTF).
+
+**Recommendation (within the steering).** a is insensitive for the calibration targets, so it is fixed at 0.05 and marked unconstrained (not tuned). ROOTTF is a labelled, default-off option; it does not replace mode 1 as the way to remove the stranded pool, and it is not needed if mode 1 is adopted. If INITA is kept without mode 1, ROOTTF a = 0.05 lowers the pool by 41 % at no cost in other rows; that is a partial remedy only. Nothing is adopted.
+
+### 2. WARMTR: why the INITA column is about 1 C warmer at 0.3-0.7 m than F1
+
+**What was measured.** The "about 1 C" is the Dec-31 snapshot of the eq restart (T of layers with mid-depth 0.3-0.7 m, `wt74a.py`): F1 -1.41, B6 -1.41, INIT_P1 -1.06, INITM -0.60, INITA -0.37 C (+0.00 / +0.35 / +0.81 / +1.04 K vs F1). The O horizon thickness of the same restarts is 30.7 / 30.7 / 31.1 / 32.2 / 32.4 cm. The four arms are ordered by the same dose (initsoln, nimmob mode), so temperature and O horizon thickness rise together; B6 (no initsoln) has neither.
+
+**Sp means (years 150-199, `td74.py`, `wt74b.py`).** INITA - F1: T 0.3-0.7 m annual +0.03 K, Aug -0.15 K, Oct +0.05 K, Dec +0.15 K; ALD 0.751 vs 0.794 m (-4.3 cm). Decaying with time: +0.18 K annual in sp year 0, +0.03 K by years 150-199 (td74b: first blocks).
+
+**Causal chain (most likely).**
+1. INITA starts the soil C:N at 24 instead of 53-83, so more N is available: NPP +12.6 % (145.2 vs 128.9), GPP +6.6 %, VEGC +14.4 % (479 vs 419 gC m-2), SHLWC +57 and DEEPC +665 gC m-2 in sp.
+2. More litter C into the organic layers: the O horizon is about 1.7 cm thicker (layer thickness follows C through `carbonFromThickness`).
+3. A thicker organic layer has more thermal resistance and heat capacity: the summer column is cooler (Aug -0.15 K), the winter column warmer (Dec +0.15 K), the ALD shallower (-4 cm), and the annual mean about equal (+0.03 K). This is the expected sign for summer, as the expert notes.
+4. The Dec-31 eq snapshot sits at 0.3-0.7 m in the zero-curtain plateau (T between -1.4 and 0 C), where a small change in freeze-up timing gives a large temperature difference; the +1 K is a phase-sensitive amplification of the same-sign winter effect, not a +1 K climate shift. The roughly 7x gap between +1.04 K (snapshot) and +0.15 K (sp December mean) is the sign that it is a snapshot.
+
+**What was excluded.** (a) Snow: sp mean snow thickness identical (0.393 m both arms); the Dec-31 snapshot has +0.9 cm (0.429 vs 0.437 m), a day value. (b) Canopy / LAI: LAI is 6 % lower in INITA (1.146 vs 1.221), which goes against canopy snow trapping or shading as the cause of a warmer column; EET +0.55 mm (+0.5 %), PET equal. (c) Thermal properties of the changed organic layers: SoilLayer thermal properties do not read ORGN, AVLN or C:N (only thickness, horizon type, water and ice; `SoilLayer.cpp`, `Ground.cpp` grep, the enthalpy solver itself not re-read); the frozen/unfrozen organic k (0.51 / 0.27 W m-1 K-1, `org_tc_scheme 1`) is the same in both arms, so a thicker O horizon acts through thickness only. The steering suggested +10.6 % VEGC; these files give +14.4 % in sp 150-199 (INITM +13.4 %, INIT_P1 +6.0 %), so the window or definition differs; the argument does not depend on it.
+
+**Confidence.** The sign and the dose ordering: high (four arms, monotone; B6 as null). The chain O horizon -> thermal damping: medium-high (it explains summer -0.15 K, winter +0.15 K and ALD -4 cm in the right directions, with snow and LAI excluded), but **no counterfactual was run** (for example a one-year thermal-only run with F1's O horizon and INITA's state, about 0.01 core-h, would test it). The size of the 1 K is not a physical offset.
+
+### 3. M1RES: the 3.1e-3 g N residual of the mode-1 (INITM) eq budget
+
+**Finding.** It is float32 round-off of the soil N pools, not a mode-1 leak. The integrator state `y[]` is `float` (RKF45); `n_safetynet_conserve 2` keeps a double accumulator but rounds to float **once per pool and month**. A pool near 1000 g (the layer ORGN of INITA/INITM, 1018 g max) has a float ulp of 6.1e-5, so each rounding is up to 3e-5 g, and the 1000-yr eq run has 12,000 months x the layer pools.
+
+**Test (`m1res74.py`, `m1res74b.py`, 0 core-h, from existing restarts).** Expected rms of the sum of n independent roundings = sqrt(n_months x sum_l ulp(x_l)^2 / 12), with x_l the layer ORGN and AVLN of the two bracketing restarts. Observed: restart store change (double) minus sum(NINPUT - NLOST):
+
+| budget | residual (g N) | expected rms | z |
+|---|---|---|---|
+| F1 eq / sp | +2.5e-4 / -1.6e-4 | 2.0e-3 / 9.1e-4 | +0.12 / -0.17 |
+| INITA eq / sp | -5.6e-4 / +1.3e-3 | 5.4e-3 / 2.4e-3 | -0.10 / +0.53 |
+| **INITM eq** / sp | **+3.1e-3** / +1.8e-5 | 5.4e-3 / 2.6e-3 | **+0.58** / +0.01 |
+| INIT_P1 eq / sp | -1.3e-3 / -2.7e-4 | 2.7e-3 / 1.2e-3 | -0.49 / -0.22 |
+| B6 eq / sp | -1.7e-4 / +3.6e-4 | 2.0e-3 / 9.1e-4 | -0.08 / +0.40 |
+
+All 10 budgets are within 0.6 sigma (rms z 0.33); the INITM eq value is the largest but is no outlier, and INITM sp (200 yr from the same state) closes to 1.8e-5. Per year 3e-6 g N, about 3 ppm of the store change (115.9 g). The residual has the same size and either sign in F1, INITA and B6, which have no mode 1.
+
+**Limits.** z of rms 0.33 (below 1) means the bound is conservative; the model assumes independent roundings (a systematic bias per month is not excluded by this alone). This is a consistency test, not a measurement. **Direct test (proposed, not run, about 0.01 core-h plus a compile):** add a diagnostic accumulator in the safety-net rounding (the sum of double-minus-float per pool and month) and run INITM eq 1000 yr from the same pr100 restart; the sum should reproduce -3.1e-3 within the rounding scatter. Until then, mode 1 stays a candidate with the residual "explained, not closed".
+
+### 4. MOSSSCOPE: a thicker, dynamic moss layer (`moss_dyn`) instead of the fixed 1 cm
+
+Scoping only: no code, no runs. Source: `include/MossDyn.h`, `src/Cohort.cpp` (`mossTargetThick`, `updateMossThickness`), `src/Ground.cpp` (`setMossThickness`), `docs/moss_dyn_worknotes.md`.
+
+**What `moss_dyn` does.**
+- Mode 0 (default): one live-moss layer, hard-coded 0.01 m; holds no C; bit-identical. Mode 1: prescribed regrowth after fire / RTS, d = dmax t / (t + t_half), no carbon (dmax 4 cm upland / 6 cm lowland from the DOS-TEM regrowth curve, Jafarov et al. 2013, Yi et al. 2009; it ignores moss C). **Mode 2: carbon-coupled**, d = clamp(C_moss / (moss_bulkden x moss_cfrac x 1000), moss_min_thick, dmax); C_moss = live C (leaf, stem, root) of the nonvascular PFTs with cover; defaults bulk density 25 kg m-3, C fraction 0.45, i.e. **112.5 gC m-2 = 1 cm**.
+- Growth is the moss PFTs' own NPP; litter goes to the first non-moss (fibric) layer; removal is the existing fire / RTS bookkeeping. **No new carbon pool or flux**, so C closure is unchanged by construction (tested at float round-off in the moss work notes, T mode 2 max abs r 7.3e-4 gC m-2 month-1). Thickness is updated each January and after a disturbance, so it lags moss C by up to a year; the layer is never thinner than 0.1 cm.
+- Insulation: thickness enters the layer stack (`setMossThickness`), so thermal resistance (dz / k, k from the moss conductivity scheme: `moss_tc_scheme` 2 here, Johansen/Farouki form), heat capacity and water capacity scale with it; the moss water scheme (`moss_water_scheme` 1) holds liquid and ice in the layer (new moss is dry); ALD is measured from the top of the moss layer, so a thicker moss adds its own thickness to ALD.
+- Moss N: the nonvascular PFTs take N from the moss and fibric layers (`n_nonvasc_extract 1`, layers with type <= 1); the moss gate `moss_x2` (the moss ratio as scored in section 72; lichen / feather moss / Sphagnum 7.2 / 3.6 / 8.5 in INITA, failing in every arm) concerns that uptake. Moss N demand depends on the moss PFTs' C and NPP, so raising moss C changes it and the moss-layer AVLN (L0, 0.41-0.51 g N m-2 in these runs); this was not tested. ROOTTF does not touch the moss PFTs.
+
+**What thickness it gives at Toolik.**
+- Present CMT06 / X3 / INITA state: moss PFT C is **17.0 (F1), 20.8 (INITA), 19.9 (INITM), 21.0 gC m-2 (A05)** at the eq end (lichens 1.4, feather moss 12.8, Sphagnum 2.9-6.9; `ms74.py`). Under mode 2 defaults that is **0.15, 0.18, 0.18, 0.19 cm**, thinner than the fixed 1 cm and only 0.05-0.09 cm above the 0.1 cm floor. No existing CMT06 output with `moss_dyn` 2 was found.
+- The only existing Toolik `moss_dyn 2` output is the moss work-notes test (CMT05 Toolik MAT, uncalibrated, moss PFT C 110-160 gC m-2): 1.2-1.4 cm before the slump. That is CMT05 with other moss parameters, not the X3 calibration.
+- Observed: Imnavait Creek WET (U11B): live moss 2.0 +- 1.0 cm, organic layer 34 +- 1.7 cm (Walker and Bockheim 1995 via the GTN-P / CALM page, opened). Imnavait MAT (U11C): 2.5 +- 1.1 cm (search snippet only). Riedel et al. 2005: Toolik moss biomass 115 g m-2 vs 465 at Ivotuk (snippet only; the C conversion 0.45 is assumed, about 52 gC m-2). Jafarov and Schaefer 2016 (dynamic SOL): no Toolik moss thickness. The Toolik site itself has no moss thickness verified from open text here. Fig. 141.
+- Reaching about 2 cm with mode 2 needs 225 gC m-2 at the default density (about 11x the present 17-21), or 90 gC m-2 at 10 kg m-3 (O'Donnell et al. 2009 lower bound; about 4-5x); matching 2 cm with the present C would need about 1 kg m-3, below the literature range. So A0 mostly means more moss C.
+
+**What would need redoing (X3 stays the record).**
+- Thermal Stage A: the T5 fit, summer and winter n-factors, thaw depth (the ~12 cm bias), deep T and moisture were fitted with a 1 cm moss; a thicker or varying moss shifts summer / winter surface T and ALD (including the moss thickness itself in ALD).
+- N Stage B: C and N targets (NPP, VEGC, net min, ORGN slope, C:N, the layer gate) were scored with moss C 17-21 gC m-2. More moss C changes moss NPP, litter, moss N demand and the moss gate `moss_x2`, and with a changing thickness the layer count and the layer gate can move.
+- Moss C parameters of CMT06 (growth, turnover, litter) are new fitted quantities (A0).
+
+**X3 fl0.03 as the record.** Unchanged. X4-moss is a candidate on its own branch; adoption only through the Calibration expert and Elchin; nothing here is run.
+
+**Staged plan (steering), core-h estimates, not run.** Unit costs from this ledger: one arm pr100 + eq1000 + sp200 = 0.049-0.052 core-h (INITA 0.0492, INITPROBE 0.0483); GRID, 8 arms, 0.517 core-h (about 0.065 per arm with repeats); TOOLIK_C (section 29 screen on X3 copies) 0.766 core-h. The core-h of the original X3 calibration is **not** in this ledger (grep for X3 returns the section 29 and later references only; the run used the earlier binary `dvmdostem_v4_43c28e8f`), so "comparable to the X3 effort" cannot be quantified here. Estimates are low-confidence.
+
+| stage | content | core-h (not run) |
+|---|---|---|
+| 0 | freeze code first: `layer_n_remap_fix`, mode 1 (if kept), ROOTTF; then `moss_dyn` 0 identity vs the frozen binary (4 stage folders) and a `moss_dyn` 2 regression and closure run; compile + unit about 0.2 extra, uncounted by convention | 0.05-0.1 |
+| A0 | fit moss C (growth, turnover, litter) of PFTs 4-6 to observed moss thickness (about 2 cm) and biomass; vascular C frozen at X3; pr100 + eq (moss C equilibrates in decades; shorter eq than 1000 yr), about 20-25 arms; verified Toolik / Imnavait wet-sedge sources first (Jafarov and Schaefer 2016 relevant) | 0.25-0.4 |
+| A | full thermal rerun: n-factors to summer / winter T5, never to thaw depth; then thaw depth / deep T; then moisture; recheck the ~12 cm thaw bias; needs tr 1901+ per arm | 1.5-2.5 |
+| B | full C/N rescore (NPP, VEGC, net min, C:N, ORGN slope, gates) plus a moss-thickness drift gate (eq end vs eq - 100 yr, and A0 vs after A); at most one A0-A-B iteration | 0.5-1.0 (one pass), +50 % for the iteration |
+| total | | about 2.5-4 core-h one pass, up to 5-6 with the iteration |
+
+Open questions for the Calibration expert: the A0 target (live moss thickness, moss C per cm, or both); whether bulk density (10-50 kg m-3) is a calibration parameter or fixed; whether a thicker moss should change the moss-layer water scheme at the same time (`moss_water_scheme` 1 is on in the Toolik config).
+
+### 5. Ledger, errata, files
+
+- Ledger (`~/tem-dev/hg_t2/LEDGER.txt`, 447+ lines; stage lines appended by the run scripts; final lines for ROOTTF, WARMTR, M1RES, MOSSSCOPE): ROOTTF used 0.2650 / 0.30, total 17.9822. Not in the ledger by convention: compile and unit tests (p74 build and two unit runs, the wt build and unit run, about 0.2 core-h by wall time). A first per-layer diagnostic attempt (`runPL74.sh`) aborted at once (the eq stage cannot start from a restart, TEM.cpp:188); its three 1 s time files are counted. Redone as `runPQ74.sh` (pr100 + eq40 on fresh copies).
+- F1 and INITA sp re-runs for the thermal check (`runTD74.sh`) differ from the original sp restarts by one header byte (`total_runtime` only; every variable of 37 files identical).
+- Errata: the section 73 sentence that mode 2 double-counts `thawshare` repeats the section 71 wording (carried over, not re-derived here). The 0.404 "O horizon" in section 73 is the layers 1-7 figure; in this section the O horizon is layers 1-5 as requested, and the whole-soil figure is given beside it.
+- Files: `docs_src/nextract/roottf/src/` (`patch_roottf.py`, `test_roottf_v5q.cpp`, run scripts `runIDENT74.sh`, `runRTF.sh`, `runTD74.sh`, `runPQ74.sh`, `runPL74.sh`, analysis `an74a/b/c.py`, `td74.py`, `td74b.py`, `pl74.py`, `wt74a/b.py`, `m1res74.py`, `m1res74b.py`, `ms74.py`, `mkfig74.py`, `arms74.py`, `ledgerRTF.py`), `data/` (results as JSON and text), `LEDGER_snapshot_s74.txt`. VM: `~/tem-dev/hg_t2/bins/binROOTTF`, sites `~/tem-dev/hg_t2/sites2/N2_T_RTF_*`, `regr74/`, data `~/tem-dev/hg_t2/dataN2/*74*.json`.
+
+![fig140](figures_hg_t2/hg_t2_fig140_roottf_thermal_m1res.png)
+
+![fig141](figures_hg_t2/hg_t2_fig141_moss_scope.png)

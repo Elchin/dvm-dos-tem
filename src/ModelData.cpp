@@ -567,6 +567,41 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
   }
+  {  // ROOTTF (section 74): uptake access of graminoid PFTs to unrooted layers at the thaw front (default off)
+    const Json::Value ms = controldata["model_settings"];
+    roottf_access = 0.0; roottf_pft_mask = 6; roottf_fthaw_min = 0.05; roottf_liq_min = 1.0;
+    if (ms.isMember("roottf_access")) {
+      const Json::Value v = ms["roottf_access"];
+      if (!v.isNumeric() || !(v.asDouble() >= 0.0 && v.asDouble() <= 1.0)) {
+        std::cerr << "FATAL: model_settings.roottf_access must be a number in [0, 1] (0 = off)" << std::endl; exit(EXIT_FAILURE);
+      }
+      roottf_access = v.asDouble();
+    }
+    if (ms.isMember("roottf_pft_mask")) {
+      const Json::Value v = ms["roottf_pft_mask"];
+      if (!v.isInt() || v.asInt() < 0 || v.asInt() > 1023) {
+        std::cerr << "FATAL: model_settings.roottf_pft_mask must be an integer bit mask in [0, 1023] (bit ip = PFT ip)" << std::endl; exit(EXIT_FAILURE);
+      }
+      roottf_pft_mask = v.asInt();
+    }
+    if (ms.isMember("roottf_fthaw_min")) {
+      const Json::Value v = ms["roottf_fthaw_min"];
+      if (!v.isNumeric() || !(v.asDouble() > 0.0 && v.asDouble() <= 1.0)) {
+        std::cerr << "FATAL: model_settings.roottf_fthaw_min must be a number in (0, 1]" << std::endl; exit(EXIT_FAILURE);
+      }
+      roottf_fthaw_min = v.asDouble();
+    }
+    if (ms.isMember("roottf_liq_min")) {
+      const Json::Value v = ms["roottf_liq_min"];
+      if (!v.isNumeric() || !(v.asDouble() >= 0.0)) {
+        std::cerr << "FATAL: model_settings.roottf_liq_min must be a number >= 0 (kg m-2)" << std::endl; exit(EXIT_FAILURE);
+      }
+      roottf_liq_min = v.asDouble();
+    }
+    if (roottf_access > 0.0 && n_rootless_fix != 2) {
+      std::cerr << "FATAL: model_settings.roottf_access > 0 requires n_rootless_fix 2 (a rootless layer must accept the extraction)" << std::endl; exit(EXIT_FAILURE);
+    }
+  }
   // v5q-rh-frozen: rh_frozen_mode (0 = legacy, default; 1 = unfrozen-water frozen-part RH above the
   // permafrost table; 1 needs thawfrac_decomp = 1). Refs: see Soil_Bgc.h.
   {
@@ -975,6 +1010,7 @@ ModelData::ModelData():force_cmt(-1) {
   thawfrac_decomp = 0; // v5q-thawfrac-decomp (legacy)
   thawfrac_moist_mode = 0; // v5q-thawfrac-lmoist (sws/f)
   nimmob_thawshare = 0; // NIMMOB_THAWSHARE (legacy)
+  roottf_access = 0.0; roottf_pft_mask = 6; roottf_fthaw_min = 0.05; roottf_liq_min = 1.0;   // ROOTTF (off)
   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)

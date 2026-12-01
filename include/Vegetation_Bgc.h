@@ -36,6 +36,16 @@ public:
   // deltanfeed then uses sc_cap instead of the PFT's own 0.95 x AVLN cap and keeps the total soil uptake rate
   // (snuptake + lnuptake) <= sc_cap, and afterIntegration splits the extraction by sc_frac.
   static int n_uptake_shared_cap;
+  // ROOTTF (section 74), see ModelData.h: access a > 0 gives PFTs in roottf_pft_mask a layer weight a x AVLN x liq (the form of a
+  // rooted layer with frootfrac replaced by a) in the distribution fracnuptake of getNuptake, for the layers selected by roottfGate.
+  // The PFT's demand is unchanged (root-zone sums over rooted layers only) and the weights are normalised together with the rooted
+  // ones, so the sum of the layer extraction is still the uptake: a re-partition, no new N. 0 = off (code path not entered).
+  static double roottf_access, roottf_fthaw_min, roottf_liq_min;
+  static int roottf_pft_mask;
+  bool rtf_gate[MAX_SOI_LAY] = {false};   // layers that had the access in the last getNuptake (diagnostic)
+  // state-based gate: layers below the deepest rooted layer of this PFT, with thawed fraction >= roottf_fthaw_min and liquid water
+  // >= roottf_liq_min, and at most one layer above the deepest such layer (the thaw-front layer and the thawed layer above it).
+  void roottfGate(bool gate[]) const;
   // veg_rm_n_release (section 50, WORK_NOTES_hg_t2; default 0 = off, legacy, bit-identical): when maintenance
   // respiration exceeds a part's GPP share (Vegetation_Bgc::delta, rm_wholePFT > gpp_all: npp[i] = gpp*cpart[i] - rm[i]
   // < 0) the legacy code removes that C from the part (deltastate: dC = npp - ltrfalc) but moves no N, so the part's

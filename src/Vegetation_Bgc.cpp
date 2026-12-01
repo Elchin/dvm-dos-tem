@@ -61,6 +61,8 @@ long long Vegetation_Bgc::ns_flag_count = 0;   // NSTARVE diagnostics
 int Vegetation_Bgc::n_org_uptake = 0;   // NORG, default off
 double Vegetation_Bgc::norg_bf_tot = 0.0, Vegetation_Bgc::norg_repay_tot = 0.0, Vegetation_Bgc::norg_cut_tot = 0.0;
 int Vegetation_Bgc::n_uptake_shared_cap = 0;   // NEXTRACT (c), default off (legacy)
+double Vegetation_Bgc::roottf_access = 0.0, Vegetation_Bgc::roottf_fthaw_min = 0.05, Vegetation_Bgc::roottf_liq_min = 1.0;   // ROOTTF (off)
+int Vegetation_Bgc::roottf_pft_mask = 6;
 int Vegetation_Bgc::veg_rm_n_release = 0;      // section 50, default off (legacy)
 int Vegetation_Bgc::n_cut_cn_neutral = 0;      // section 52, default off (legacy)
 bool Vegetation_Bgc::cnn_diag = false;
@@ -1369,6 +1371,23 @@ double Vegetation_Bgc::getNuptake(const double & foliage, const double & raq10,
     sumrootavln +=fracnuptake[il];
   }
 
+  // ROOTTF (section 74): access of this PFT to unrooted layers at the thaw front. Layer weight a x AVLN x liq (as a rooted layer,
+  // frootfrac -> a); demand above is unchanged; normalised below with the rooted weights (sum of nextract = uptake, N conserved).
+  // Refs: thaw-front root presence and uptake: Keuper et al. 2017, doi:10.1111/gcb.13804 (Rubus chamaemorus roots at the thaw front;
+  // 15N uptake there by R. chamaemorus and Eriophorum vaginatum, end of season to spring). The value of a, the gate and the
+  // PFT choice: no published source, unconstrained.
+  if (roottf_access > 0.0) {
+    bool g[MAX_SOI_LAY];
+    roottfGate(g);
+    for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) {
+      rtf_gate[il] = g[il];
+      if (g[il] && bd->m_sois.avln[il] > 0.0 && ed->m_sois.liq[il] > 0.0) {
+        fracnuptake[il] = roottf_access * bd->m_sois.avln[il] * ed->m_sois.liq[il];
+        sumrootavln += fracnuptake[il];
+      }
+    }
+  }
+
   if (sumrootavln > 0.0) {
     for(int il=0; il<cd->m_soil.numsl; il++) {
       fracnuptake[il] /= sumrootavln;
@@ -1376,6 +1395,26 @@ double Vegetation_Bgc::getNuptake(const double & foliage, const double & raq10,
   }
 
   return nuptake;
+}
+
+void Vegetation_Bgc::roottfGate(bool gate[]) const {   // ROOTTF (section 74), see Vegetation_Bgc.h
+  const int nl = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;
+  for (int il = 0; il < MAX_SOI_LAY; il++) { gate[il] = false; }
+  if (!(roottf_access > 0.0) || cd->m_veg.nonvascular[ipft] != 0 || ipft < 0 || ipft > 9 || !((roottf_pft_mask >> ipft) & 1)) { return; }
+  int lastroot = -1;
+  for (int il = 0; il < nl; il++) { if (cd->m_soil.frootfrac[il][ipft] > 0.0) { lastroot = il; } }
+  if (lastroot < 0) { return; }
+  bool ok[MAX_SOI_LAY];
+  int front = -1;
+  for (int il = 0; il < nl; il++) {
+    ok[il] = false;
+    if (il <= lastroot || cd->m_soil.type[il] <= 0) { continue; }
+    const double f = Soil_Bgc::thawFraction(ed->m_sois.frozenfrac[il], ed->m_sois.ts[il]);
+    ok[il] = (f >= roottf_fthaw_min) && (ed->m_sois.liq[il] >= roottf_liq_min);
+    if (ok[il]) { front = il; }
+  }
+  if (front < 0) { return; }
+  for (int il = front - 1; il <= front; il++) { if (il > lastroot && ok[il]) { gate[il] = true; } }
 }
 
 void Vegetation_Bgc::setCohortLookup(CohortLookup* chtlup) {

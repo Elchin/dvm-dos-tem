@@ -340,6 +340,16 @@ public:
   // thawed share tfd_thawshare (literal, double counts the thawed share in the flux; for comparison only).
   // Integers 0/1/2 only, else FATAL; 1 and 2 need thawfrac_decomp = 1.
   int nimmob_thawshare;
+  // ROOTTF (section 74): model_settings.roottf_access (0 = off, default, bit-identical; a in (0, 1] = N-uptake access of the
+  // selected PFTs to unrooted layers at the thaw front, as an equivalent root fraction in the layer weight of
+  // Vegetation_Bgc::getNuptake, see there). roottf_pft_mask: bit ip set = PFT ip may use the access (default 6 = PFT 1, 2 =
+  // sedges, grasses of CMT05/06). roottf_fthaw_min: minimum thawed fraction of the layer (default 0.05); roottf_liq_min:
+  // minimum liquid water of the layer, kg m-2 (default 1). roottf_access > 0 requires n_rootless_fix 2 (a rootless layer must
+  // accept the extraction in Soil_Bgc::deltastate, else N is created); invalid values are FATAL.
+  double roottf_access;
+  int roottf_pft_mask;
+  double roottf_fthaw_min;
+  double roottf_liq_min;
   // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
   // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
   int n_uptake_shared_cap;

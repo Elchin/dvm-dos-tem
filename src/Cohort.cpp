@@ -90,6 +90,10 @@ Cohort::Cohort(int y, int x, ModelData* modeldatapointer):
   Integrator::soil_giveup_diag = modeldatapointer->soil_giveup_diag;   // v5n diagnostics
   Integrator::soil_negpool_fix = modeldatapointer->soil_negpool_fix;   // Fix NP (v5q-negpool)
   Vegetation_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;  // NEXTRACT (c)
+  Vegetation_Bgc::roottf_access = modeldatapointer->roottf_access;               // ROOTTF (0 = off)
+  Vegetation_Bgc::roottf_pft_mask = modeldatapointer->roottf_pft_mask;
+  Vegetation_Bgc::roottf_fthaw_min = modeldatapointer->roottf_fthaw_min;
+  Vegetation_Bgc::roottf_liq_min = modeldatapointer->roottf_liq_min;
   Soil_Bgc::n_uptake_shared_cap = modeldatapointer->n_uptake_shared_cap;        // NEXTRACT (c)
   RestartData::nstarve_sidecar = (modeldatapointer->n_uptake_shared_cap == 3) ? 1 : 0;   // NSTARVE debt in a restart sidecar
   Vegetation_Bgc::n_org_uptake = modeldatapointer->n_org_uptake;   // NORG
@@ -3611,14 +3615,14 @@ void Cohort::diagLayerNstate(const int & yrcnt, const int & currmind, const std:
   if (!fo.is_open()) {
     fo.open((boost::filesystem::path(md->output_dir) / "diag_layer_nstate.csv").string().c_str(), std::ios::app);
     fo << "yr,m,il,type,z,dz,numsl,mossthick,ts,liq,ice,sws,froot,knmoist,thawshare,rh_raw,rh_soma,rh_sompr,rh_somcr,rawc,soma,sompr,somcr,orgn,avln,"
-          "netnmin,nimmob,term1_orgn_over_c,term2_micb_nimmob_decay,decay,micbnup,nmincnsoil,kdrawc,kdsoma,kdsompr,kdsomcr,ltrfcn_q_mean,ltrfcn_q_n,nextract,nextract_org\n";
+          "netnmin,nimmob,term1_orgn_over_c,term2_micb_nimmob_decay,decay,micbnup,nmincnsoil,kdrawc,kdsoma,kdsompr,kdsomcr,ltrfcn_q_mean,ltrfcn_q_n,nextract,nextract_org,nextract_rtf,fthaw\n";
   }
   const int nl = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
   for (int il = 0; il < nl; il++) {
-    double fr = 0.0, nex = 0.0, nexo = 0.0;
+    double fr = 0.0, nex = 0.0, nexo = 0.0, nexr = 0.0;
     for (int ip = 0; ip < NUM_PFT; ip++) {
       fr += cd.m_soil.frootfrac[il][ip];
-      if (cd.m_veg.vegcov[ip] > 0.) { nex += bd[ip].m_soi2v.nextract[il]; nexo += bd[ip].m_soi2v.nextract_org[il]; }
+      if (cd.m_veg.vegcov[ip] > 0.) { nex += bd[ip].m_soi2v.nextract[il]; nexo += bd[ip].m_soi2v.nextract_org[il]; if (vegbgc[ip].rtf_gate[il]) { nexr += bd[ip].m_soi2v.nextract[il]; } }
     }
     const double c = bdall->m_sois.rawc[il] + bdall->m_sois.soma[il] + bdall->m_sois.sompr[il] + bdall->m_sois.somcr[il];
     const double t1 = (c > 0.0) ? bdall->m_sois.orgn[il] / c : 0.0;
@@ -3626,13 +3630,13 @@ void Cohort::diagLayerNstate(const int & yrcnt, const int & currmind, const std:
     double qm = 0.0; const int qn = (int)bdall->prvltrfcnque[il].size();
     for (int i = 0; i < qn; i++) { qm += bdall->prvltrfcnque[il][i] / qn; }
     char b[1500];
-    snprintf(b, sizeof(b), "%d,%d,%d,%d,%.5f,%.5f,%d,%.5f,%.5f,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%d,%.9g,%.9g\n",
+    snprintf(b, sizeof(b), "%d,%d,%d,%d,%.5f,%.5f,%d,%.5f,%.5f,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%d,%.9g,%.9g,%.9g,%.6g\n",
              yrcnt, currmind, il, cd.m_soil.type[il], cd.m_soil.z[il], cd.m_soil.dz[il], cd.m_soil.numsl, cd.m_soil.mossthick,
              edall->m_sois.ts[il], edall->m_sois.liq[il], edall->m_sois.ice[il], edall->m_soid.sws[il], fr, bdall->m_soid.knmoist[il],
              soilbgc.tfd_thawshare[il], bdall->m_soi2a.rhrawc[il], bdall->m_soi2a.rhsoma[il], bdall->m_soi2a.rhsompr[il], bdall->m_soi2a.rhsomcr[il],
              bdall->m_sois.rawc[il], bdall->m_sois.soma[il], bdall->m_sois.sompr[il], bdall->m_sois.somcr[il], bdall->m_sois.orgn[il], bdall->m_sois.avln[il],
              bdall->m_soi2soi.netnmin[il], bdall->m_soi2soi.nimmob[il], t1, t2, soilbgc.diag_decay(), soilbgc.calpar.micbnup, soilbgc.bgcpar.nmincnsoil,
-             soilbgc.bgcpar.kdrawc[il], soilbgc.bgcpar.kdsoma[il], soilbgc.bgcpar.kdsompr[il], soilbgc.bgcpar.kdsomcr[il], qm, qn, nex, nexo);
+             soilbgc.bgcpar.kdrawc[il], soilbgc.bgcpar.kdsoma[il], soilbgc.bgcpar.kdsompr[il], soilbgc.bgcpar.kdsomcr[il], qm, qn, nex, nexo, nexr, Soil_Bgc::thawFraction(edall->m_sois.frozenfrac[il], edall->m_sois.ts[il]));
     fo << b;
   }
   fo.flush();
