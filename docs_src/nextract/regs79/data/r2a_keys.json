@@ -1,0 +1,447 @@
+{
+ "new_in_wt": {
+  "Dmax": {
+   "default": [
+    "p.Dmax"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "Dmin": {
+   "default": [
+    "p.Dmin"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "ch4_conserve": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "ch4_daily": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "deadroot_n_route_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "deep_carbon": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "default_class": {
+   "default": [
+    "\"\""
+   ],
+   "in_case_config": "<absent>"
+  },
+  "diag": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "dwd_n_leak_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "energy_diag": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "eq_co2_mode": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "eq_nunlim_years": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "fbotmax": {
+   "default": [
+    "p.fbotmax"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "fire": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "fire_c_bookkeep_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "fire_n_redep_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "frozen_layer_liq_cap": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "geothermal_flux": {
+   "default": [
+    "0.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "geothermal_flux_file": {
+   "default": [
+    "\"\""
+   ],
+   "in_case_config": "<absent>"
+  },
+  "geothermal_flux_mode": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "interception_scheme": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "k_dh": {
+   "default": [
+    "p.k_dh"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "keep_expelled_water": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "monthly2daily_mean_preserving": {
+   "default": [
+    "false"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "moss_dyn": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "moss_tc_scheme": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "moss_water_scheme": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "n_don_leach": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "n_don_sol": {
+   "default": [
+    "0.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "reco_ch4ox_output": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rhmoistfrozen_override": {
+   "default": [
+    "Json::Value("
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_botref": {
+   "default": [
+    "p.rho_botref"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_bulkobs": {
+   "default": [
+    "p.rho_bulkobs"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_topref": {
+   "default": [
+    "p.rho_topref"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_dt_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_ksat_harmonic": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_lowsat_deriv_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_mass_guard": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_mass_tol_mm": {
+   "default": [
+    "1.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_sat_deriv_fix": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "runon_energy_mode": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "sigma_bulkobs": {
+   "default": [
+    "p.sigma_bulkobs"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_class_file": {
+   "default": [
+    "\"\""
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_class_override": {
+   "default": [
+    "\"\""
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_class_wind": {
+   "default": [
+    "-1.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_diag": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_empty_cleanup": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_enth_trace": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_scheme": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_thermal_closure": {
+   "default": [
+    "false"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snowmelt_heat_cap": {
+   "default": [
+    "false"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_face_mode": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_nl_solver": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_sfcc": {
+   "default": [
+    "1"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_solver": {
+   "default": [
+    "0",
+    "0), v_sfcc = ms.get(\"thermal_sfcc\", 1), v_face = ms.get(\"the"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_substeps": {
+   "default": [
+    "sub_dflt"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermokarst": {
+   "default": [
+    "0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "wind": {
+   "default": [
+    "p.wind"
+   ],
+   "in_case_config": "<absent>"
+  }
+ },
+ "default_differs": {},
+ "new_in_wt_nonlegacy_looking_default_and_absent_from_case": {
+  "Dmax": {
+   "default": [
+    "p.Dmax"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "Dmin": {
+   "default": [
+    "p.Dmin"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "fbotmax": {
+   "default": [
+    "p.fbotmax"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "k_dh": {
+   "default": [
+    "p.k_dh"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rhmoistfrozen_override": {
+   "default": [
+    "Json::Value("
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_botref": {
+   "default": [
+    "p.rho_botref"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_bulkobs": {
+   "default": [
+    "p.rho_bulkobs"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "rho_topref": {
+   "default": [
+    "p.rho_topref"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "richards_mass_tol_mm": {
+   "default": [
+    "1.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "sigma_bulkobs": {
+   "default": [
+    "p.sigma_bulkobs"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "snow_class_wind": {
+   "default": [
+    "-1.0"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_sfcc": {
+   "default": [
+    "1"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_solver": {
+   "default": [
+    "0",
+    "0), v_sfcc = ms.get(\"thermal_sfcc\", 1), v_face = ms.get(\"the"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "thermal_substeps": {
+   "default": [
+    "sub_dflt"
+   ],
+   "in_case_config": "<absent>"
+  },
+  "wind": {
+   "default": [
+    "p.wind"
+   ],
+   "in_case_config": "<absent>"
+  }
+ }
+}

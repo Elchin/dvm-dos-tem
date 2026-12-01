@@ -1,0 +1,44 @@
+== N2_T_R79_BA
+ closure N eq 0.00031723028077979 cum 0.0038699338497773434 | C eq {'C_max_abs': 0.012788986789274759, 'C_mean': 6.982195202865282e-05, 'verdict': 'pass'} | water {'pr': {'years': 100, 'max_abs_pctP': 0.002935904322148841}, 'eq': {'years': 700, 'max_abs_pctP': 0.0002478510478570057}} | energy {'days': 292000, 'max_abs_res': 0.0010806832, 'max_unattr': 0.0, 'fallbacks': 0.0} | layers eq {'layer_count_min': 19, 'layer_count_max': 21, 'switches_all': 76, 'switches_last100': 5, 'final_count': 19}
+ gate eq {'NPP': 124.5954, 'GPP': 267.3846, 'NETNMIN': 0.0825, 'NIMMOB': 0.1711, 'NUPTAKEORG': 1.786, 'NUPTAKEST': 1.515, 'NUPTAKELAB': 0.3743, 'NINPUT': 0.15, 'NLOST': 0.129, 'VEGC': 404.836, 'VEGNTOT': 6.8106, 'ORGN': 2218.8336, 'AVLN': 0.2195, 'DEADN': 0.0, 'DEADC': 0.0, 'DWDC': 0.0, 'LAI': 1.0234, 'SOC': 128244.7974, 'org_share': 0.9453, 'soil_CN': 57.7983, 'ORGN_slope_last200_gN_per_yr': 0.023, 'MOSSDZ_cm': 1.0}
+ netnmin L1-5 Aug-Aug {'mean_Aug2Aug_L1_5': 0.08144738600187847, 'layertype_L1_5': [0, 1, 1, 2, 3], 'by_layer': [0.0, 0.017556283848681794, 0.02967011711249749, 0.03331483479452818, 0.0009061502461710121]}
+ pool layer {'layer_at_end': 0, 'depth_top_m': 0.0, 'share': 0.6984704539311362, 'AVLN_layer_win': 0.15328166430646722, 'AVLN_total_win': 0.21945332611245946}
+ deep max layer by year {50: (8, 0.66, 0.03, 0.259), 100: (8, 0.66, 0.03, 0.242), 200: (8, 0.66, 0.036, 0.241), 300: (8, 0.66, 0.029, 0.227), 400: (8, 0.66, 0.018, 0.209), 500: (8, 0.66, 0.03, 0.234), 586: (8, 0.66, 0.034, 0.251), 700: (8, 0.66, 0.029, 0.22)}
+== N2_T_R79_BB
+ closure N eq 0.0003427035922868582 cum -0.0017888798297376646 | C eq {'C_max_abs': 0.009680132303373057, 'C_mean': 5.874081164431032e-05, 'verdict': 'pass'} | water {'pr': {'years': 100, 'max_abs_pctP': 0.002935904322148841}, 'eq': {'years': 700, 'max_abs_pctP': 0.00022774245311486016}} | energy {'days': 292000, 'max_abs_res': 0.001194158103, 'max_unattr': 0.0, 'fallbacks': 0.0} | layers eq {'layer_count_min': 19, 'layer_count_max': 21, 'switches_all': 44, 'switches_last100': 0, 'final_count': 19}
+ gate eq {'NPP': 122.3526, 'GPP': 263.3765, 'NETNMIN': 0.0587, 'NIMMOB': 10.474, 'NUPTAKEORG': 1.7881, 'NUPTAKEST': 1.5033, 'NUPTAKELAB': 0.366, 'NINPUT': 0.15, 'NLOST': 0.1273, 'VEGC': 401.8444, 'VEGNTOT': 6.751, 'ORGN': 2219.9881, 'AVLN': 0.1718, 'DEADN': 0.0, 'DEADC': 0.0, 'DWDC': 0.0, 'LAI': 1.0101, 'SOC': 128093.1763, 'org_share': 0.9565, 'soil_CN': 57.6999, 'ORGN_slope_last200_gN_per_yr': 0.0238, 'MOSSDZ_cm': 1.0}
+ netnmin L1-5 Aug-Aug {'mean_Aug2Aug_L1_5': 0.05848817301456406, 'layertype_L1_5': [0, 1, 1, 2, 3], 'by_layer': [0.0, 0.01286645501121794, 0.029687457419273377, 0.015618036100325602, 0.00031622448374715294]}
+ pool layer {'layer_at_end': 0, 'depth_top_m': 0.0, 'share': 0.8756429472771864, 'AVLN_layer_win': 0.150393784798757, 'AVLN_total_win': 0.1717524080635912}
+ deep max layer by year {50: (8, 0.66, 0.003, 0.176), 100: (10, 0.66, 0.003, 0.199), 200: (8, 0.66, 0.004, 0.176), 300: (8, 0.66, 0.003, 0.171), 400: (8, 0.66, 0.005, 0.165), 500: (8, 0.66, 0.004, 0.171), 586: (8, 0.66, 0.005, 0.172), 700: (8, 0.66, 0.004, 0.172)}
+{
+"therm_eq": {
+"T005_JJA": {
+"d": -0.017965763534236956,
+"verdict": "pass"
+},
+"T005_DJF": {
+"d": -0.022965427123254223,
+"verdict": "pass"
+},
+"T005_ann": {
+"d": -0.013671444890109852,
+"verdict": "pass"
+},
+"T050_ann": {
+"d": -0.010861196296591213,
+"verdict": "pass"
+},
+"T100_ann": {
+"d": -0.01030650761752927,
+"verdict": "pass"
+},
+"ALD_cm": {
+"d": -0.6596921750587681,
+"verdict": "pass"
+}
+}
+}
+
+real	0m16.709s
+user	0m12.237s
+sys	0m5.724s

@@ -1,0 +1,96 @@
+== N2_T_R79_IA
+ closure N eq 0.0012019206566037388 cum 0.004845380356314877 | C eq {'C_max_abs': 0.011713353895004275, 'C_mean': -0.00020960982083438525, 'verdict': 'pass'} | water {'pr': {'years': 100, 'max_abs_pctP': 0.002935904322148841}, 'eq': {'years': 1000, 'max_abs_pctP': 0.00027630569427125216}, 'sp': {'years': 200, 'max_abs_pctP': 0.0011024215061152917}} | energy {'days': 474500, 'max_abs_res': 0.001293485984, 'max_unattr': 0.0, 'fallbacks': 0.0} | layers eq {'layer_count_min': 19, 'layer_count_max': 21, 'switches_all': 132, 'switches_last100': 8, 'final_count': 19}
+ gate eq {'NPP': 135.3462, 'GPP': 288.0004, 'NETNMIN': 0.2308, 'NIMMOB': 0.9968, 'NUPTAKEORG': 1.8455, 'NUPTAKEST': 1.3581, 'NUPTAKELAB': 0.8129, 'NINPUT': 0.6, 'NLOST': 0.5038, 'VEGC': 430.3194, 'VEGNTOT': 7.9655, 'ORGN': 7689.3373, 'AVLN': 0.7944, 'DEADN': 0.0, 'DEADC': 0.0, 'DWDC': 0.0, 'LAI': 1.0755, 'SOC': 119592.1104, 'org_share': 0.85, 'soil_CN': 15.553, 'ORGN_slope_last200_gN_per_yr': 0.0967, 'MOSSDZ_cm': 1.0}
+ netnmin L1-5 Aug-Aug {'mean_Aug2Aug_L1_5': 0.2235754062390323, 'layertype_L1_5': [0, 1, 1, 2, 3], 'by_layer': [0.0, 0.04627504378864118, 0.0777897890327931, 0.09650872677777461, 0.0030018466398233127]}
+ pool layer {'layer_at_end': 0, 'depth_top_m': 0.0, 'share': 0.409708754480531, 'AVLN_layer_win': 0.3254639045758681, 'AVLN_total_win': 0.7943786922213151}
+ deep max layer by year {50: (10, 0.66, 0.131, 0.679), 100: (10, 0.66, 0.172, 0.723), 200: (8, 0.66, 0.133, 0.704), 300: (10, 0.66, 0.176, 0.663), 400: (8, 0.66, 0.178, 0.679), 500: (8, 0.66, 0.235, 0.775), 586: (10, 0.66, 0.178, 0.66), 700: (8, 0.66, 0.273, 0.789), 900: (8, 0.66, 0.219, 0.698), 999: (8, 0.66, 0.267, 0.841)}
+== N2_T_R79_IB
+ closure N eq 0.001045412552775682 cum 5.011755412454022e-05 | C eq {'C_max_abs': 0.013534897282823977, 'C_mean': 1.783263825046959e-05, 'verdict': 'pass'} | water {'pr': {'years': 100, 'max_abs_pctP': 0.002935904322148841}, 'eq': {'years': 1000, 'max_abs_pctP': 0.0002564737952549408}, 'sp': {'years': 200, 'max_abs_pctP': 0.0007317621152847176}} | energy {'days': 474500, 'max_abs_res': 0.001228182577, 'max_unattr': 0.0, 'fallbacks': 0.0} | layers eq {'layer_count_min': 19, 'layer_count_max': 21, 'switches_all': 76, 'switches_last100': 2, 'final_count': 19}
+ gate eq {'NPP': 134.1919, 'GPP': 281.5779, 'NETNMIN': 0.1368, 'NIMMOB': 25.9004, 'NUPTAKEORG': 1.9199, 'NUPTAKEST': 1.3981, 'NUPTAKELAB': 0.7568, 'NINPUT': 0.6, 'NLOST': 0.5015, 'VEGC': 434.6964, 'VEGNTOT': 7.9506, 'ORGN': 7695.4503, 'AVLN': 0.3982, 'DEADN': 0.0, 'DEADC': 0.0, 'DWDC': 0.0, 'LAI': 1.0228, 'SOC': 119230.9202, 'org_share': 0.891, 'soil_CN': 15.4937, 'ORGN_slope_last200_gN_per_yr': 0.1021, 'MOSSDZ_cm': 1.0}
+ netnmin L1-5 Aug-Aug {'mean_Aug2Aug_L1_5': 0.1360462945151, 'layertype_L1_5': [0, 1, 1, 2, 3], 'by_layer': [0.0, 0.029373135076685236, 0.07400180018040108, 0.03172204348392728, 0.0009493157740864371]}
+ pool layer {'layer_at_end': 0, 'depth_top_m': 0.0, 'share': 0.8088244113712578, 'AVLN_layer_win': 0.32211367244070227, 'AVLN_total_win': 0.3982491971212886}
+ deep max layer by year {50: (10, 0.66, 0.019, 0.422), 100: (10, 0.66, 0.014, 0.378), 200: (8, 0.66, 0.018, 0.397), 300: (8, 0.66, 0.013, 0.387), 400: (8, 0.66, 0.018, 0.419), 500: (8, 0.66, 0.024, 0.403), 586: (8, 0.66, 0.013, 0.416), 700: (8, 0.66, 0.019, 0.401), 900: (8, 0.66, 0.022, 0.375), 999: (8, 0.66, 0.022, 0.423)}
+{
+"therm_eq": {
+"T005_JJA": {
+"d": -0.049022040864842076,
+"verdict": "pass"
+},
+"T005_DJF": {
+"d": -0.06209843978133378,
+"verdict": "pass"
+},
+"T005_ann": {
+"d": -0.036031963976074,
+"verdict": "pass"
+},
+"T050_ann": {
+"d": -0.030338146800757304,
+"verdict": "pass"
+},
+"T100_ann": {
+"d": -0.029425595919958525,
+"verdict": "pass"
+},
+"ALD_cm": {
+"d": -2.3481419108798307,
+"verdict": "REVIEW"
+}
+},
+"therm_sp_21_40": {
+"T005_JJA": {
+"d": 0.023736981259554035,
+"verdict": "pass"
+},
+"T005_DJF": {
+"d": -0.09692337397877804,
+"verdict": "pass"
+},
+"T005_ann": {
+"d": -0.034407314506657016,
+"verdict": "pass"
+},
+"T050_ann": {
+"d": -0.0380329159798678,
+"verdict": "pass"
+},
+"T100_ann": {
+"d": -0.03387948342215763,
+"verdict": "pass"
+},
+"ALD_cm": {
+"d": 0.9330355738606633,
+"verdict": "pass"
+}
+},
+"therm_sp_late": {
+"T005_JJA": {
+"d": -0.006445602917542814,
+"verdict": "pass"
+},
+"T005_DJF": {
+"d": 0.053686398684963166,
+"verdict": "pass"
+},
+"T005_ann": {
+"d": 0.023356077417822974,
+"verdict": "pass"
+},
+"T050_ann": {
+"d": 0.023498789801567277,
+"verdict": "pass"
+},
+"T100_ann": {
+"d": 0.02164849789154122,
+"verdict": "pass"
+},
+"ALD_cm": {
+"d": -0.05855238984132649,
+"verdict": "pass"
+}
+}
+}
+
+real	0m30.927s
+user	0m19.929s
+sys	0m10.282s

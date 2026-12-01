@@ -36,3 +36,6 @@ Recommended approval: **stage 1 cap 0.60 core-h now, stage 2 cap 0.40 on release
 
 ## 3. Order and stop rules
 R0 -> R1 (stop on any new failure) -> R2 TVC lineage identity (stop and report on a difference) -> R2 CMT06 chain -> R4 arms -> R3/R5/R6 scoring -> stage 1 report. Nothing is adopted by passing; adoption stays a decision for Elchin.
+
+## Amendment (§79, Elchin widget t295s2453): C closure tolerance
+R3 gate "C: max annual |resid| <= 0.01 gC m-2 yr-1" is replaced by **<= 0.015 gC m-2 yr-1** (float32-aware: the soil C stock is about 1.2e5 gC, float32 ulp 0.0078; X3 itself shows 0.0119 and 0.0111). All other R3 tolerances unchanged (N per-year <= 1e-3 stays; note ORGN above 4,096 g has a float32 ulp of 4.9e-4, see §79 section 3). The harness default `closure.py --ctol 0.5` is unchanged. §78 rescored with it: pass (max 0.01310).
