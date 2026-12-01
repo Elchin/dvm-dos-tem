@@ -235,3 +235,20 @@ unittest: $(SOURCES)
 	$(MAKE) -C tests/unit CC="$(CC)" INCLUDES="$(INCLUDES)" LIBDIR="$(LIBDIR)" run
 
 .PHONY: unittest
+
+# RTS tests (ported from rts-deepc 7b5b3031 / rts-regrow 7c9fd634; used by
+# .github/workflows/rts-tests.yml). rts-unit-test builds and runs the
+# standalone C++ RTS unit tests (tests/rts/test_rts_units.cpp) against the
+# model objects (all except obj/TEM.o); rts-test then runs the pytest suite
+# in tests/rts. Override the interpreter with RTS_PYTHON=..., and extra
+# pytest arguments with RTS_PYTEST_ARGS=...
+RTS_PYTHON ?= python3
+RTS_PYTEST_ARGS ?=
+rts-unit-test: dvm
+	$(CC) -std=c++20 -g -DBOOST_ALL_DYN_LINK -Iinclude $(INCLUDES) -o tests/rts/test_rts_units tests/rts/test_rts_units.cpp $(addprefix obj/, $(OBJECTS)) $(LIBDIR) $(LIBS) $(MPILFLAGS) $(OMPLFLAGS)
+	./tests/rts/test_rts_units
+
+rts-test: rts-unit-test
+	$(RTS_PYTHON) -m pytest -v tests/rts $(RTS_PYTEST_ARGS)
+
+.PHONY: rts-unit-test rts-test

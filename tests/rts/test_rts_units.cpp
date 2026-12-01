@@ -242,6 +242,9 @@ static void test_burial_conserves_c_and_n() {
   cd.m_soil.deepthick = 0.10;
   sb.bgcpar.som2co2 = 0.5; sb.bgcpar.fsoma = 0.3; sb.bgcpar.fsompr = 0.5; sb.bgcpar.fsomcr = 0.2;
   sb.set_nfeed(1); sb.set_avlnflg(0); sb.set_baseline(0);
+  // This branch keeps the legacy burial by default; the deep_carbon_v2 scheme
+  // tested here is selected with model_settings.deep_carbon = 1.
+  sb.deep_carbon = 1;
   sb.d2wdebrisc = 0.; sb.d2wdebrisn = 0.; sb.totdzliq = 0.; sb.del_soi2l.avlnlost = 0.;
   sb.tmp_sois.wdebrisc = 0.; sb.tmp_sois.wdebrisn = 0.; sb.del_soi2a.rhwdeb = 0.;
   bd.m_a2soi.avlninput = 0.; bd.m_a2soi.orgninput = 0.;

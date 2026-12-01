@@ -411,6 +411,42 @@ double Integrator::clampLayerN(float & avln, float & orgn) {
 }
 
 /** Fix NP (v5q-negpool, F2): zero negative entries, return the removed deficit. */
+// Ported from rts-deepc 02d691cb (via rts-regrow 7c9fd634) for the RTS unit tests.
+// Static helper only: not called on this branch, where negative soil N is handled
+// by soil_negpool_fix (F2, healNegative/payNDebt). Outputs unchanged.
+double Integrator::cover_negative_orgn(double orgn[], const double rootfrac[], int n) {
+  double deficit = 0.0;
+  for (int il = 0; il < n; il++) {
+    if (orgn[il] < 0.0) { deficit -= orgn[il]; orgn[il] = 0.0; }
+  }
+  if (deficit <= 0.0) { return 0.0; }
+  const double need = deficit;
+  for (int tier = 0; tier < 2 && deficit > 0.0; tier++) {
+    double avail = 0.0;
+    for (int il = 0; il < n; il++) {
+      if (orgn[il] > 0.0 && (tier == 1 || rootfrac[il] > 0.0)) { avail += orgn[il]; }
+    }
+    if (avail <= 0.0) { continue; }
+    const double f = fmin(deficit / avail, 1.0);
+    for (int il = 0; il < n; il++) {
+      if (orgn[il] > 0.0 && (tier == 1 || rootfrac[il] > 0.0)) {
+        const double take = f * orgn[il];
+        orgn[il] -= take; deficit -= take;
+      }
+    }
+    if (f >= 1.0) { deficit = fmax(deficit, 0.0); }
+  }
+  if (deficit > 1.e-12) {
+    // nothing left to cover it: put the remainder back (N is not created)
+    for (int il = 0; il < n; il++) {
+      if (rootfrac[il] > 0.0) { orgn[il] -= deficit; deficit = 0.0; break; }
+    }
+    if (deficit > 0.0 && n > 0) { orgn[0] -= deficit; }
+    return need - deficit;
+  }
+  return need;
+}
+
 double Integrator::healNegative(float pool[], const int n) {
   double d = 0.0;
   for (int i = 0; i < n; i++) {

@@ -126,6 +126,20 @@ public:
   
   std::vector<float> monthly2daily(const std::vector<float>& mly_vals);
 
+  // Mean-preserving monthly->daily interpolation (Killworth 1996, JPO 26:136),
+  // ported from rts-deepc 5f387b4c as static helpers for the RTS unit tests.
+  // Not used by the model on this branch (no switch; outputs unchanged).
+  // m36: 36 monthly means (Jan..Dec of prev, target, next year; 365-day
+  // calendar). Returns 365 daily values for the target (middle) year whose
+  // monthly means equal m36[12..23]. nonneg: clip negatives and rescale the
+  // month so its mean is preserved (radiation, vapor pressure).
+  static std::vector<float> monthly2daily_mp(const std::vector<float>& m36, bool nonneg);
+  // Build the 36-month window for year `year` of a monthly series; series
+  // ends are padded by repeating the first/last year.
+  static std::vector<float> mp_window(const std::vector<float>& data, int year);
+  // 36-month window for a 12-month climatology (periodic).
+  static std::vector<float> mp_window_clim(const std::vector<float>& clim12);
+
   void prepare_eq_daily_driving_data(int iy, const std::string& stage);
   void prepare_daily_driving_data(int, const std::string&);
 

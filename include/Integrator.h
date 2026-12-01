@@ -196,6 +196,12 @@ public :
   static double clampLayerN(float & avln, float & orgn);
   // F2 helper: sets negative entries of pool[0..n) to 0, returns removed deficit (>= 0).
   static double healNegative(float pool[], const int n);
+  // Cover negative layer ORGN from other layers' positive ORGN: first root-zone
+  // layers (rootfrac>0), then any layer, in proportion to their ORGN. Column N is
+  // conserved; a remainder is left negative only if the column has no positive
+  // ORGN to cover it. Returns the amount moved (g N/m2). Ported from rts-deepc
+  // 02d691cb for the RTS unit tests; not called by the model on this branch.
+  static double cover_negative_orgn(double orgn[], const double rootfrac[], int n);
   int retry_count;          // G2: soil months retried with the limiter
   int retry_fail_count;     // G2: retries that still gave up
   bool retry_fired;         // G2: set by the last updateMonthlySbgc()
