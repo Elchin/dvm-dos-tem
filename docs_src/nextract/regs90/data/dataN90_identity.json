@@ -1,0 +1,181 @@
+{
+ "binaries": {
+  "binR87": "05b10e157420e70eec2decb5629c7091",
+  "binR90": "c98430c0fb0bc9bb9b4d9fc3bbcb181a"
+ },
+ "runs": {
+  "I0": {
+   "extra": {},
+   "exit": "EXIT=0",
+   "files": {
+    "ALD_yearly_eq.nc": "9dc3b4ca72098a70889577c6fac38113",
+    "AVLN_yearly_eq.nc": "61e3340f85e23d6df5c31392cce33b93",
+    "DEADN_yearly_eq.nc": "a70340dd07cdba541c6ed8a9965c7829",
+    "DEEPC_yearly_eq.nc": "73c9e581f57833a2c4015571d89f3133",
+    "DONLOST_yearly_eq.nc": "509e50c879be89a4b6ba05994467bd49",
+    "DWDN_yearly_eq.nc": "457ecc523bf097f223b86f0d0461309f",
+    "GPP_monthly_eq.nc": "6b177337e7592b43ea66de119b81e3fe",
+    "LAI_yearly_eq.nc": "a439adc79529ac5e7ecf2560e0bcc39d",
+    "LAYERDZ_yearly_eq.nc": "a8ab54fec5b344842af8af9397797c76",
+    "LAYERTYPE_yearly_eq.nc": "d14060ccbb1248a661522ee2aaa8a22b",
+    "MINEC_yearly_eq.nc": "60362800131e81b5b867af3c5dd81fce",
+    "NINPUT_yearly_eq.nc": "dab65c767284f14e9ab408e254a53816",
+    "NLOST_yearly_eq.nc": "d254f4fdb0ff39175ed2dc4f0b49f79a",
+    "NPP_monthly_eq.nc": "9badcf50f6b56043fad110dbc62f9ea0",
+    "ORGN_yearly_eq.nc": "feb0a137b091ae8c217de30344388a6f",
+    "SHLWC_yearly_eq.nc": "ebb97cd8da783ce73ea20ddeadf9dd5e",
+    "VEGC_monthly_eq.nc": "6345cf9ae6500cc2a0989b6a67cdfc22",
+    "VEGNTOT_yearly_eq.nc": "7599dd44bc26170b0534804e282d9444",
+    "bageq_layer.csv": "a0a622b079d188f5c5463c847c96fd19",
+    "config_record.js": "d0a15334ea49c2c8b61502ab31955952",
+    "energy_daily.csv": "97d91bcb0ed534c135255cac4ce1c554",
+    "moss_daily.csv": "eecfc8ffc4f1369883ae62752c635115",
+    "restart-eq.nc": "76a6316a9a379d296f183d29b0512f59",
+    "restart-eq.nc.nstarve_y0_x0.txt": "0252af4e3b305bd756c0bf2f49839aeb",
+    "run_status.nc": "cba165221e904b79f0ec1bb303035346",
+    "water_daily.csv": "635716059c33dbad95e01c3d1bcee6ee"
+   }
+  },
+  "I1": {
+   "extra": {},
+   "exit": "EXIT=0",
+   "files": {
+    "ALD_yearly_eq.nc": "9dc3b4ca72098a70889577c6fac38113",
+    "AVLN_yearly_eq.nc": "61e3340f85e23d6df5c31392cce33b93",
+    "DEADN_yearly_eq.nc": "a70340dd07cdba541c6ed8a9965c7829",
+    "DEEPC_yearly_eq.nc": "73c9e581f57833a2c4015571d89f3133",
+    "DONLOST_yearly_eq.nc": "509e50c879be89a4b6ba05994467bd49",
+    "DWDN_yearly_eq.nc": "457ecc523bf097f223b86f0d0461309f",
+    "GPP_monthly_eq.nc": "6b177337e7592b43ea66de119b81e3fe",
+    "LAI_yearly_eq.nc": "a439adc79529ac5e7ecf2560e0bcc39d",
+    "LAYERDZ_yearly_eq.nc": "a8ab54fec5b344842af8af9397797c76",
+    "LAYERTYPE_yearly_eq.nc": "d14060ccbb1248a661522ee2aaa8a22b",
+    "MINEC_yearly_eq.nc": "60362800131e81b5b867af3c5dd81fce",
+    "NINPUT_yearly_eq.nc": "dab65c767284f14e9ab408e254a53816",
+    "NLOST_yearly_eq.nc": "d254f4fdb0ff39175ed2dc4f0b49f79a",
+    "NPP_monthly_eq.nc": "9badcf50f6b56043fad110dbc62f9ea0",
+    "ORGN_yearly_eq.nc": "feb0a137b091ae8c217de30344388a6f",
+    "SHLWC_yearly_eq.nc": "ebb97cd8da783ce73ea20ddeadf9dd5e",
+    "VEGC_monthly_eq.nc": "6345cf9ae6500cc2a0989b6a67cdfc22",
+    "VEGNTOT_yearly_eq.nc": "7599dd44bc26170b0534804e282d9444",
+    "bageq_layer.csv": "a0a622b079d188f5c5463c847c96fd19",
+    "config_record.js": "ce448f8fe86e918f84813b61ca0998f6",
+    "energy_daily.csv": "97d91bcb0ed534c135255cac4ce1c554",
+    "moss_daily.csv": "eecfc8ffc4f1369883ae62752c635115",
+    "restart-eq.nc": "76a6316a9a379d296f183d29b0512f59",
+    "restart-eq.nc.nstarve_y0_x0.txt": "0252af4e3b305bd756c0bf2f49839aeb",
+    "run_status.nc": "35025ff659f2432e353d52ccc2642bfe",
+    "water_daily.csv": "635716059c33dbad95e01c3d1bcee6ee"
+   }
+  },
+  "I2": {
+   "extra": {
+    "fnloss_over_factor": 1.0,
+    "fnloss_drain_factor": 1.0,
+    "n_avln_perc": 0,
+    "n_avln_pool": 0
+   },
+   "exit": "EXIT=0",
+   "files": {
+    "ALD_yearly_eq.nc": "9dc3b4ca72098a70889577c6fac38113",
+    "AVLN_yearly_eq.nc": "61e3340f85e23d6df5c31392cce33b93",
+    "DEADN_yearly_eq.nc": "a70340dd07cdba541c6ed8a9965c7829",
+    "DEEPC_yearly_eq.nc": "73c9e581f57833a2c4015571d89f3133",
+    "DONLOST_yearly_eq.nc": "509e50c879be89a4b6ba05994467bd49",
+    "DWDN_yearly_eq.nc": "457ecc523bf097f223b86f0d0461309f",
+    "GPP_monthly_eq.nc": "6b177337e7592b43ea66de119b81e3fe",
+    "LAI_yearly_eq.nc": "a439adc79529ac5e7ecf2560e0bcc39d",
+    "LAYERDZ_yearly_eq.nc": "a8ab54fec5b344842af8af9397797c76",
+    "LAYERTYPE_yearly_eq.nc": "d14060ccbb1248a661522ee2aaa8a22b",
+    "MINEC_yearly_eq.nc": "60362800131e81b5b867af3c5dd81fce",
+    "NINPUT_yearly_eq.nc": "dab65c767284f14e9ab408e254a53816",
+    "NLOST_yearly_eq.nc": "d254f4fdb0ff39175ed2dc4f0b49f79a",
+    "NPP_monthly_eq.nc": "9badcf50f6b56043fad110dbc62f9ea0",
+    "ORGN_yearly_eq.nc": "feb0a137b091ae8c217de30344388a6f",
+    "SHLWC_yearly_eq.nc": "ebb97cd8da783ce73ea20ddeadf9dd5e",
+    "VEGC_monthly_eq.nc": "6345cf9ae6500cc2a0989b6a67cdfc22",
+    "VEGNTOT_yearly_eq.nc": "7599dd44bc26170b0534804e282d9444",
+    "bageq_layer.csv": "a0a622b079d188f5c5463c847c96fd19",
+    "config_record.js": "a4b95e19ad54436ee1cef46b3f4d141b",
+    "energy_daily.csv": "97d91bcb0ed534c135255cac4ce1c554",
+    "moss_daily.csv": "eecfc8ffc4f1369883ae62752c635115",
+    "restart-eq.nc": "76a6316a9a379d296f183d29b0512f59",
+    "restart-eq.nc.nstarve_y0_x0.txt": "0252af4e3b305bd756c0bf2f49839aeb",
+    "run_status.nc": "cba165221e904b79f0ec1bb303035346",
+    "water_daily.csv": "635716059c33dbad95e01c3d1bcee6ee"
+   }
+  },
+  "I3": {
+   "extra": {
+    "n_avln_perc": 1,
+    "avln_perc_r": 0.0
+   },
+   "exit": "EXIT=0",
+   "files": {
+    "ALD_yearly_eq.nc": "9dc3b4ca72098a70889577c6fac38113",
+    "AVLN_yearly_eq.nc": "61e3340f85e23d6df5c31392cce33b93",
+    "DEADN_yearly_eq.nc": "a70340dd07cdba541c6ed8a9965c7829",
+    "DEEPC_yearly_eq.nc": "73c9e581f57833a2c4015571d89f3133",
+    "DONLOST_yearly_eq.nc": "509e50c879be89a4b6ba05994467bd49",
+    "DWDN_yearly_eq.nc": "457ecc523bf097f223b86f0d0461309f",
+    "GPP_monthly_eq.nc": "6b177337e7592b43ea66de119b81e3fe",
+    "LAI_yearly_eq.nc": "a439adc79529ac5e7ecf2560e0bcc39d",
+    "LAYERDZ_yearly_eq.nc": "a8ab54fec5b344842af8af9397797c76",
+    "LAYERTYPE_yearly_eq.nc": "d14060ccbb1248a661522ee2aaa8a22b",
+    "MINEC_yearly_eq.nc": "60362800131e81b5b867af3c5dd81fce",
+    "NINPUT_yearly_eq.nc": "dab65c767284f14e9ab408e254a53816",
+    "NLOST_yearly_eq.nc": "d254f4fdb0ff39175ed2dc4f0b49f79a",
+    "NPP_monthly_eq.nc": "9badcf50f6b56043fad110dbc62f9ea0",
+    "ORGN_yearly_eq.nc": "feb0a137b091ae8c217de30344388a6f",
+    "SHLWC_yearly_eq.nc": "ebb97cd8da783ce73ea20ddeadf9dd5e",
+    "VEGC_monthly_eq.nc": "6345cf9ae6500cc2a0989b6a67cdfc22",
+    "VEGNTOT_yearly_eq.nc": "7599dd44bc26170b0534804e282d9444",
+    "bageq_layer.csv": "a0a622b079d188f5c5463c847c96fd19",
+    "config_record.js": "d14038f31fe7fff7127fca6a4ead65e8",
+    "energy_daily.csv": "97d91bcb0ed534c135255cac4ce1c554",
+    "moss_daily.csv": "eecfc8ffc4f1369883ae62752c635115",
+    "restart-eq.nc": "76a6316a9a379d296f183d29b0512f59",
+    "restart-eq.nc.nstarve_y0_x0.txt": "0252af4e3b305bd756c0bf2f49839aeb",
+    "run_status.nc": "35025ff659f2432e353d52ccc2642bfe",
+    "water_daily.csv": "635716059c33dbad95e01c3d1bcee6ee"
+   }
+  }
+ },
+ "compare_vs_I0": {
+  "I1": {
+   "n_compared": 25,
+   "differ": [
+    "run_status.nc"
+   ],
+   "note": "run_status.nc differs only in total_runtime (elapsed seconds, 15 vs 16)"
+  },
+  "I2": {
+   "n_compared": 25,
+   "differ": [],
+   "note": ""
+  },
+  "I3": {
+   "n_compared": 25,
+   "differ": [
+    "run_status.nc"
+   ],
+   "note": "run_status.nc differs only in total_runtime (elapsed seconds, 15 vs 16)"
+  }
+ },
+ "unit_s90": [
+  "[doctest] doctest version is \"2.4.11\"",
+  "[doctest] run with \"--help\" for options",
+  "[doctest] test cases:   9 |   9 passed | 0 failed | 664 skipped",
+  "[doctest] assertions: 253 | 253 passed | 0 failed |",
+  "[doctest] Status: SUCCESS!"
+ ],
+ "unit_regression": [
+  "[doctest] doctest version is \"2.4.11\"",
+  "[doctest] run with \"--help\" for options",
+  "[doctest] test cases:   104 |   102 passed | 2 failed | 586 skipped",
+  "[doctest] assertions: 23039 | 23037 passed | 2 failed |",
+  "[doctest] Status: FAILURE!"
+ ],
+ "unit_regression_suites": "bnf_v5q,co2_nlost,cnn,fixes_v5k,fixes_v5n,root_n,layern_v5q,leach_v5q,leachcurn_v5q,rescale_mode_s85,restart_carry,winter_nmin_s83,avln_perc_pool_s90,bnf_restart_warn (bnf_v5q: 2 file-path failures when run from b90/, 14/14 pass from tests/unit/ as designed)",
+ "ledger": "N2_T_R90_W_cc_ModelData 5.41 s\nN2_T_R90_W_cc_Soil_Bgc 4.85 s\nN2_T_R90_W_cc_test 5.70 s\nN2_T_R90_W_cc_test_t2 5.72 s\nN2_T_R90_W_cc_test_t3 5.72 s\nN2_T_R90_W_cmp 0.22 s\nN2_T_R90_W_link_bin 0.72 s\nN2_T_R90_W_link_regr_r1 1.33 s\nN2_T_R90_W_link_unit 1.34 s\nN2_T_R90_W_link_unit_t2 1.31 s\nN2_T_R90_W_link_unit_t3 1.32 s\nN2_T_R90_W_misc_unbooked 4.02 s\nN2_T_R90_W_prep 0.19 s\nN2_T_R90_W_prepsites 0.15 s\nN2_T_R90_W_runI0 15.41 s\nN2_T_R90_W_runI1 15.43 s\nN2_T_R90_W_runI2 15.39 s\nN2_T_R90_W_runI3 15.47 s\nN2_T_R90_W_run_regr_r1 0.39 s\nN2_T_R90_W_run_unit 0.14 s\nN2_T_R90_W_run_unit_t2 0.12 s\nN2_T_R90_W_run_unit_t3 0.13 s\n0.0279 core-h (100.5 s, 22 entries; cap 0.05)\n"
+}

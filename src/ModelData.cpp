@@ -9,6 +9,9 @@
 #include "../include/BagEq.h"   // BAGEQ (section 80)
 #include "../include/WinterNmin.h"   // WINTERN (section 83)
 #include "../include/RescaleMode.h"   // RESC (section 85)
+#include "../include/FnlossSplit.h"
+#include "../include/AvlnPerc.h"
+#include "../include/AvlnPool.h"
 #include "../include/timeconst.h"
 
 #include "../include/TEMLogger.h"
@@ -634,6 +637,13 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   {  // RESC (section 85): n_rescale_mode (0 = legacy column-wide rescale, default; 1 = per-layer own-AVLN immobilisation limit), see include/RescaleMode.h
     const std::string rerr = resc::parse(controldata["model_settings"], resc::mode);
     if (!rerr.empty()) { std::cerr << rerr << std::endl; exit(EXIT_FAILURE); }
+  }
+  {  // FNSPLIT / AVLNPERC / AVLNPOOL (section 90): default 1.0 / off / off; see include/FnlossSplit.h, AvlnPerc.h, AvlnPool.h
+    std::string err = fnls::parse(controldata["model_settings"], fnls::over, fnls::drain);
+    if (err.empty()) { err = avlnperc::parse(controldata["model_settings"], avlnperc::mode, avlnperc::r, avlnperc::qmode, avlnperc::maxdepth); }
+    if (err.empty()) { err = avlnpool::parse(controldata["model_settings"], resc::mode, avlnpool::mode, avlnpool::maxdepth); }
+    if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
+    if (fnls::over != 1.0 || fnls::drain != 1.0) { std::cerr << fnls::report(fnls::over, fnls::drain) << std::endl; }   // T4: both factors reported
   }
   // v5q-gpp-fleaf: gpp_fleaf_mode (0 = legacy, default; 1 = GPP x fleaf, all PFTs; 2 = non-woody PFTs only).
   // Refs: Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219; see ModelData.h.

@@ -34,6 +34,10 @@
 #include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
 #include "../include/WinterNmin.h"   // WINTERN (section 83): default-off frozen-layer N mineralisation
 #include "../include/RescaleMode.h"   // RESC (section 85): default-off per-layer immobilisation limit
+#include "../include/FnlossSplit.h"   // FNSPLIT (section 90, T4): fnloss overland / drainage factors (default 1 = legacy)
+#include "../include/AvlnPerc.h"      // AVLNPERC (section 90, T1): AVLN advection between layers (default off)
+#include "../include/AvlnPool.h"      // AVLNPOOL (section 90, T2): pooled organic-horizon immobilisation limit (default off)
+static_assert(avlnpool::NX >= MAX_SOI_LAY, "avlnpool::NX must cover MAX_SOI_LAY");
 
 #include <iostream>
 
@@ -2396,6 +2400,7 @@ void Soil_Bgc::deltan() {
     totnetnmin = 0.0;
     // WINTERN (section 83): permafrost table for the seasonally frozen layer weight (winter_nmin 2), see include/WinterNmin.h
     const double winn_zt = (winn::mode == 2) ? rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr) : 0.0;
+    double pool_ge[MAX_SOI_LAY] = {0.0}, pool_ie[MAX_SOI_LAY] = {0.0};   // AVLNPOOL (section 90): thawed-part gross / immobilisation by layer
     double winn_fz[MAX_SOI_LAY] = {0.0};   // frozen-part net N by layer: added after the AVLN-budget check/rescale below (it is a within-layer ORGN->AVLN transfer)
 
     for(int i=0; i<cd->m_soil.numsl; i++) {
@@ -2462,6 +2467,14 @@ void Soil_Bgc::deltan() {
         bageq::cur[bageq::NET_RAW][i] = del_soi2soi.netnmin[i] + winn_fz[i]; bageq::cur[bageq::RH_USED][i] = rh_u + fz_rh;
       }
 
+      if (avlnpool::mode == 1) {   // AVLNPOOL (section 90, T2): gross / immobilisation split of the thawed-part net (same inputs as getNetmin)
+        const bool tf = (thawfrac_decomp == 1);
+        const double rh_u = tf ? rhsum * tfd_thawshare[i] : rhsum;
+        const double ts_u = tf ? ((tfd_thawshare[i] > 0.0) ? 1.0 : ed->m_sois.ts[i]) : ed->m_sois.ts[i];
+        double gp, ip;
+        bageq::split(nimmob, totc, tmp_sois.orgn[i], rh_u, bgcpar.nmincnsoil, decay, calpar.micbnup, ts_u, gp, ip, pool_ge[i], pool_ie[i]);
+      }
+
       totnetnmin += del_soi2soi.netnmin[i];
     }
 
@@ -2486,7 +2499,22 @@ void Soil_Bgc::deltan() {
     }
 
     dg_nscale = 1.0; dg_totnetnmin_raw = totnetnmin; dg_totnextract = totnextract; dg_totdzavln = totdzavln; // v5n diag only
-    if (resc::mode == 1) {   // RESC (section 85): immobilising layers limited by their own AVLN; the column-wide rescale below is skipped
+    if (resc::mode == 1 && avlnpool::mode == 1) {   // AVLNPOOL (section 90, T2): pooled limit over the thawed organic horizon (see include/AvlnPool.h)
+      const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
+      bool unf[MAX_SOI_LAY], inp[MAX_SOI_LAY]; double zt[MAX_SOI_LAY];
+      for (int i = 0; i < nsl; i++) { unf[i] = (ed->m_sois.ts[i] > 0.0) || (thawfrac_decomp == 1 && tfd_thawshare[i] > 0.0); zt[i] = cd->m_soil.z[i]; }
+      const int np = avlnpool::poolMask(nsl, cd->m_soil.type, unf, zt, avlnpool::maxdepth, inp);
+      double pI = 0.0, pG = 0.0, pA = 0.0;
+      for (int i = 0; i < nsl; i++) {
+        if (inp[i]) { pI += std::max(0.0, pool_ie[i]); pG += std::max(0.0, pool_ge[i]); pA += std::max(0.0, tmp_sois.avln[i]); }
+        else if (del_soi2soi.netnmin[i] < 0.0) { del_soi2soi.netnmin[i] = -limitedExtraction(-del_soi2soi.netnmin[i], tmp_sois.avln[i], n_extract_tau); }   // outside the pool: mode-1 own-AVLN limit
+      }
+      const double pD = pI - pG;   // net demand of the pool on AVLN
+      const double pS = (np > 0 && pD > 0.0) ? pD - limitedExtraction(pD, pA, n_extract_tau) : 0.0;   // shortfall
+      avlnpool::share(nsl, inp, pool_ie, tmp_sois.avln, pS, del_soi2soi.netnmin, avlnpool::xfer);
+      totnetnmin = 0.0;
+      for (int i = 0; i < cd->m_soil.numsl; i++) { totnetnmin += del_soi2soi.netnmin[i]; }
+    } else if (resc::mode == 1) {   // RESC (section 85): immobilising layers limited by their own AVLN; the column-wide rescale below is skipped
       totnetnmin = limitImmobilisation(del_soi2soi.netnmin, tmp_sois.avln, cd->m_soil.numsl, n_extract_tau);
     }
     if (this->avlnflg == 1) { // open-N (inorganic) swithed on - note here ONLY 'lost' considered, while 'input' shall be from outside if any
@@ -2498,14 +2526,14 @@ void Soil_Bgc::deltan() {
         const double dzavln = (n_leach_curn_fix == 1)
             ? drainZoneAvln(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, tmp_sois.avln, ed->m_sois.draindepth)
             : totdzavln;
-        del_soi2l.avlnlost = dzavln / totdzliq * bgcpar.fnloss
+        del_soi2l.avlnlost = dzavln / totdzliq * bgcpar.fnloss * fnls::drain   // FNSPLIT (section 90): x 1.0 by default (exact)
                              * ed->m_soi2l.qdrain;
       }
       const double raw_drain = del_soi2l.avlnlost;   // v5q-ndrain (n_leach_fix 1 split only)
 
       if(ed->m_sois.liq[0]>0) { // N loss with surface runoff water
         del_soi2l.avlnlost += tmp_sois.avln[0] / ed->m_sois.liq[0]
-                              * bgcpar.fnloss * ed->m_soi2l.qover;
+                              * bgcpar.fnloss * fnls::over * ed->m_soi2l.qover;   // FNSPLIT (section 90): x 1.0 by default (exact)
       }
       const double raw_over = del_soi2l.avlnlost - raw_drain;
 
@@ -2866,6 +2894,14 @@ void Soil_Bgc::deltastate() {
       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
     }
+    double perc_d[MAX_SOI_LAY] = {0.0};   // AVLNPERC (section 90, T1): AVLN advection with infiltration water (see include/AvlnPerc.h)
+    if (avlnperc::mode == 1) {
+      const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
+      bool unf[MAX_SOI_LAY]; double zt[MAX_SOI_LAY], pf[MAX_SOI_LAY];
+      for (int i = 0; i < nsl; i++) { unf[i] = (ed->m_sois.ts[i] > 0.0) || (thawfrac_decomp == 1 && tfd_thawshare[i] > 0.0); zt[i] = cd->m_soil.z[i]; }
+      avlnperc::fluxes(nsl, tmp_sois.avln, ed->m_sois.liq, unf, zt, ed->m_soi2l.qinfl, ed->m_soi2l.qover, avlnperc::r, avlnperc::maxdepth, pf);
+      avlnperc::layerDelta(nsl, pf, perc_d);
+    }
     double nsb_nin = 0.0, nsb_ndr = 0.0;   // VEGLEAK2 diag
     for(int il = 0; il<cd->m_soil.numsl; il++) {
       // organic N pools
@@ -2949,6 +2985,8 @@ void Soil_Bgc::deltastate() {
         del_sois.avln[il] = 0;
         del_soi2soi.netnmin[il] = 0.0;
       }
+      if (avlnperc::mode == 1 && perc_d[il] != 0.0) { del_sois.avln[il] += perc_d[il]; }   // AVLNPERC (section 90, T1): between-layer transfer (sums to 0)
+      if (avlnpool::mode == 1 && il < avlnpool::NX && avlnpool::xfer[il] != 0.0) { del_sois.avln[il] += avlnpool::xfer[il]; }   // AVLNPOOL (section 90, T2): within-pool AVLN draw (sums to 0)
       if (nsb_on) { nsb_nin += ninput; nsb_ndr += ndrain; }   // VEGLEAK2 diag
     } // end of soil layer loop
 

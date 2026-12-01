@@ -43,3 +43,8 @@ Observational context (not a gate) **[A]**: Imnavait tussock June-August GPP 108
 2. B4: approve 0.2-0.6 with the stated provenance (0.6 verified for one species, 0.2 not verified), or require a community-level source first?
 3. GPP/NPP: approve the K control as the stand-in for "X3 fl0.03 over the same window", or have an X3 fl0.03 eq-stage window produced (cost not estimated)?
 4. Winter RECO: approve 6.3-8.9 g C m-2 month-1 RHSOM (rhmoistfrozen 0.16-0.24) as the B5 bracket, and the Natali comparability as read.
+
+## 7. Amendments, section 90 (Elchin, widget t312s2586, Dec 1 2026 4:59 PM ET)
+- **Item 1 (AVLN) — APPROVED in the section 89 form:** AVLN band on the organic layers only (L1 to the last organic layer), **excluding layer-0 live moss**, in µg N per g dry soil from the layer bulk density, against the extractable NH4+NO3 range 2-24 µg N/g (Toolik tussock, K2SO4 extract, abstract level); a wide band and a flag, not a gate. The L0 concentration is reported as a model-structure flag only.
+- **Permanent same-stage reference:** N2_T_R89_C_K (2000-yr no-change B1 control, binR85, S11 config with bnf_asym 0.6 / fnloss 0.01; restart md5 6cb576da475c7a12e765ab88f2a3894a). Later blocks are scored as deltas against it at the same stage (or a bit-identical rerun with the block's binary). Replaces the 60-yr K continuation of section 88 as the stand-in.
+- Everything else in this document remains PROVISIONAL (B4 lower bound 0.2 unverified; winter RHSOM bracket; B2 on hold; gaseous loss not approved).
