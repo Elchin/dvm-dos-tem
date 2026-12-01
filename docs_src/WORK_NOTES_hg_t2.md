@@ -7058,3 +7058,12 @@ Request (Elchin, widget t312s2586; Calibration-expert design input PROVISIONAL):
 - **Bit-identity:** binR90 (keys absent / explicit defaults / T1 r=0) vs binR87, 75-yr continuations of the CK restart: all 25 output files identical except run_status.nc total_runtime.
 - **(c)** N2_T_R89_C_K is the permanent same-stage reference. **(d)** PREREG §7: AVLN band (organic layers, excl. L0) APPROVED. Dead moss N goes to L1 litter ORGN (code read).
 - **Decisions:** scored off/T1/T2/T1+T2 screen (3 new arms, about 0.41 core-h for 2000 yr, or 0.06 for a 300-yr pre-screen) and r / pool-depth values; the two 0-core-h output checks; T1 per-interface flux store; T4 output variables. No push, no adoption, no rm (mv to _aside/).
+
+## 91. T4 output (NLSPLIT), 300-yr pre-screen of T1 / T2 / T1+T2, output-only checks; 2000-yr screen held for the r-rule lock (local, PROVISIONAL, not adopted)
+
+Request (Elchin, widget t313s2596; steering 5:51 PM ET with the Calibration-expert's PROVISIONAL r rule; stop before the 2000-yr arms). Details: `docs_src/nextract/regs91/sec91.md`; figures 181-182.
+- **Core-h:** item 4 0.0156 (separate), item 1 0.1190 of 0.12, item 3 0.0006, figures 0.0016; item 2 0 (0.45 reserved).
+- **T4 output:** `nleach_split_out` 1 writes nleach_split.csv (monthly overland / drainage AVLN loss, RKF-weighted, closes to 2e-8); default off, bit-identical (binR91 vs binR87, 75 yr).
+- **Pre-screen (yr 201-300 vs off continuation P0):** T1 alone worsens the layer-3 July limiter at every r (more AVLN raises L3 demand); L0 share 0.92 -> 0.83 at r=1; T2 alone worse; T1 r=0.3 + T2 clears it but with 418 integrator safety-net events. All arms incl. off fail DIN <= 0.02 (overland flush 0.34-0.47) and the organic 2-24 ug/g band; physics differs only after vegetation (LAI feedback). Rule selects no r; percolation alone insufficient.
+- **Checks:** 2000-yr ORGN gain lands entirely in mineral layers, organic N falls; bulk and mineral C:N fall toward litter C:N 41.3, organic C:N rises to 100-111.
+- **Decisions:** lock/amend the rule (relative G2/G5, G4 wording), which 2000-yr arms, diagnose T1+T2 stiffness first, overland flush as the lever.

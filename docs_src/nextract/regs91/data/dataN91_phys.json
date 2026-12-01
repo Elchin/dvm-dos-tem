@@ -1,0 +1,71 @@
+{
+ "R01": {
+  "water_daily.csv": {
+   "first_diff_row": 181,
+   "key": [
+    "181",
+    "0",
+    "181"
+   ]
+  },
+  "energy_daily.csv": {
+   "first_diff_row": 181,
+   "key": [
+    "181",
+    "181",
+    "7.844995161"
+   ]
+  },
+  "VEGC_first_month": 5,
+  "NPP_first_month": 5,
+  "AVLN_first_year": 0,
+  "LAI_first_year": 0,
+  "ALD_first_year": 0
+ },
+ "R10": {
+  "water_daily.csv": {
+   "first_diff_row": 181,
+   "key": [
+    "181",
+    "0",
+    "181"
+   ]
+  },
+  "energy_daily.csv": {
+   "first_diff_row": 181,
+   "key": [
+    "181",
+    "181",
+    "7.844995161"
+   ]
+  },
+  "VEGC_first_month": 5,
+  "NPP_first_month": 5,
+  "AVLN_first_year": 0,
+  "LAI_first_year": 0,
+  "ALD_first_year": 0
+ },
+ "T2": {
+  "water_daily.csv": {
+   "first_diff_row": 212,
+   "key": [
+    "212",
+    "0",
+    "212"
+   ]
+  },
+  "energy_daily.csv": {
+   "first_diff_row": 212,
+   "key": [
+    "212",
+    "212",
+    "8.244087221"
+   ]
+  },
+  "VEGC_first_month": 6,
+  "NPP_first_month": 6,
+  "AVLN_first_year": 0,
+  "LAI_first_year": 0,
+  "ALD_first_year": 0
+ }
+}

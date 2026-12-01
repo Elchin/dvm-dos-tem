@@ -34,6 +34,8 @@
 #include "../include/NFactorSelect.h"
 #include "../include/DailyWaterOut.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80)
+#include "../include/NLeachSplit.h"   // NLSPLIT (section 91)
+void nlsplitWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // NLSPLIT (section 91), defined below
 #include "../include/WinterNmin.h"   // WINTERN (section 83)
 void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // BAGEQ (section 80), defined below
 #include <limits>
@@ -752,6 +754,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
     BOOST_LOG_SEV(glg, debug) << "RIGHT AFTER updateMonthly_Bgc()" << ground.layer_report_string("depth CN");
     if (md->diag_layer_nstate == 1) { diagLayerNstate(yrcnt, currmind, stage); }   // DIAGP0 (output only)
     if (bageq::on == 1) { bageqWrite(*this, yrcnt, currmind, stage); }   // BAGEQ (section 80, output only)
+    if (nlsplit::on == 1) { nlsplitWrite(*this, yrcnt, currmind, stage); }   // NLSPLIT (section 91, output only)
 
   }
   if (md->thermal_solver == 1) {
@@ -3629,6 +3632,19 @@ void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std:
     fo << b;
   }
   fo.flush();
+}
+
+// NLSPLIT (section 91): monthly overland / drainage AVLN leaching (see include/NLeachSplit.h). Output only (model_settings.nleach_split_out 1).
+void nlsplitWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage) {
+  static std::ofstream fo;
+  if (!fo.is_open()) {
+    fo.open((boost::filesystem::path(co.md->output_dir) / "nleach_split.csv").string().c_str(), std::ios::app);
+    fo << "stage,yr,m,over,drain,avlnlost,orgnlost,blackhole\n";
+  }
+  char b[300];
+  snprintf(b, sizeof(b), "%s,%d,%d,%.9g,%.9g,%.9g,%.9g,%d\n", stage.substr(0, 2).c_str(), yrcnt, currmind, nlsplit::last[0], nlsplit::last[1],
+           co.bdall->m_soi2l.avlnlost, co.bdall->m_soi2l.orgnlost, nlsplit::last_blackhole);
+  fo << b; fo.flush();
 }
 
 // DIAGP0 (section 69): per-layer N-state diagnostic, output only (model_settings.diag_layer_nstate 1; eq stage; years by env

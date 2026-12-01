@@ -12,6 +12,7 @@
 #include "../include/FnlossSplit.h"
 #include "../include/AvlnPerc.h"
 #include "../include/AvlnPool.h"
+#include "../include/NLeachSplit.h"
 #include "../include/timeconst.h"
 
 #include "../include/TEMLogger.h"
@@ -644,6 +645,10 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     if (err.empty()) { err = avlnpool::parse(controldata["model_settings"], resc::mode, avlnpool::mode, avlnpool::maxdepth); }
     if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
     if (fnls::over != 1.0 || fnls::drain != 1.0) { std::cerr << fnls::report(fnls::over, fnls::drain) << std::endl; }   // T4: both factors reported
+  }
+  {  // NLSPLIT (section 91): output-only monthly overland / drainage N leaching CSV, default 0 (see include/NLeachSplit.h)
+    const std::string err = nlsplit::parse(controldata["model_settings"], nlsplit::on);
+    if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
   }
   // v5q-gpp-fleaf: gpp_fleaf_mode (0 = legacy, default; 1 = GPP x fleaf, all PFTs; 2 = non-woody PFTs only).
   // Refs: Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219; see ModelData.h.
