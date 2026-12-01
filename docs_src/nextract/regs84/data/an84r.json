@@ -1,0 +1,987 @@
+{
+ "R80_F1A(sp 20-38)": {
+  "site": "N2_T_R80_FAM",
+  "years": 40,
+  "layer_months_with_flux": 820,
+  "classes": {
+   "down": 76,
+   "flipped": 11,
+   "same": 712,
+   "up": 17,
+   "zeroed": 4
+  },
+  "frac_changed": 0.13170731707317074,
+  "column_months_with_any_change": [
+   28,
+   239
+  ],
+  "shoulder_layer_months": [
+   4,
+   331
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.10029228086284647,
+   "net_post": 0.10285882170740147
+  },
+  "annual_L1_5": {
+   "net_raw": 0.09900368966443078,
+   "net_post": 0.10137984523082576
+  },
+  "by_month_class": {
+   "Jan": {
+    "same": 1
+   },
+   "Feb": {},
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 35
+   },
+   "Jun": {
+    "down": 6,
+    "flipped": 1,
+    "same": 114,
+    "up": 4
+   },
+   "Jul": {
+    "down": 69,
+    "flipped": 10,
+    "same": 77,
+    "up": 12
+   },
+   "Aug": {
+    "same": 159
+   },
+   "Sep": {
+    "same": 229
+   },
+   "Oct": {
+    "down": 1,
+    "same": 63,
+    "up": 1,
+    "zeroed": 2
+   },
+   "Nov": {
+    "same": 29
+   },
+   "Dec": {
+    "same": 5,
+    "zeroed": 2
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    1e-05,
+    1e-05
+   ],
+   "Feb": [
+    0.0,
+    0.0
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.0029,
+    0.0029
+   ],
+   "Jun": [
+    0.02065,
+    0.02089
+   ],
+   "Jul": [
+    0.02259,
+    0.02472
+   ],
+   "Aug": [
+    0.02672,
+    0.02672
+   ],
+   "Sep": [
+    0.02014,
+    0.02014
+   ],
+   "Oct": [
+    0.00545,
+    0.00551
+   ],
+   "Nov": [
+    0.00151,
+    0.00151
+   ],
+   "Dec": [
+    0.00032,
+    0.00045
+   ]
+  },
+  "median_ratio_when_changed": 0.996088961698328
+ },
+ "R80_F1B": {
+  "site": "N2_T_R80_FBM",
+  "years": 40,
+  "layer_months_with_flux": 817,
+  "classes": {
+   "down": 33,
+   "same": 694,
+   "up": 2,
+   "zeroed": 88
+  },
+  "frac_changed": 0.15055079559363527,
+  "column_months_with_any_change": [
+   59,
+   243
+  ],
+  "shoulder_layer_months": [
+   85,
+   333
+  ],
+  "annual_all_layers": {
+   "net_raw": -0.016167083862221286,
+   "net_post": 0.07261346679794047
+  },
+  "annual_L1_5": {
+   "net_raw": -0.01430808795937894,
+   "net_post": 0.07244273610919355
+  },
+  "by_month_class": {
+   "Jan": {
+    "zeroed": 1
+   },
+   "Feb": {},
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "down": 10,
+    "same": 24
+   },
+   "Jun": {
+    "down": 3,
+    "same": 117
+   },
+   "Jul": {
+    "same": 165
+   },
+   "Aug": {
+    "same": 161
+   },
+   "Sep": {
+    "down": 10,
+    "same": 215,
+    "up": 2
+   },
+   "Oct": {
+    "down": 7,
+    "same": 9,
+    "zeroed": 56
+   },
+   "Nov": {
+    "down": 1,
+    "same": 3,
+    "zeroed": 23
+   },
+   "Dec": {
+    "down": 2,
+    "zeroed": 8
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    -0.00021,
+    0.0
+   ],
+   "Feb": [
+    0.0,
+    0.0
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    -0.00284,
+    -0.00261
+   ],
+   "Jun": [
+    0.01516,
+    0.01517
+   ],
+   "Jul": [
+    0.02905,
+    0.02905
+   ],
+   "Aug": [
+    0.02741,
+    0.02741
+   ],
+   "Sep": [
+    0.00333,
+    0.00336
+   ],
+   "Oct": [
+    -0.05172,
+    0.0002
+   ],
+   "Nov": [
+    -0.02442,
+    2e-05
+   ],
+   "Dec": [
+    -0.01194,
+    1e-05
+   ]
+  },
+  "median_ratio_when_changed": 0.0
+ },
+ "R80_INITA": {
+  "site": "N2_T_R80_IAM",
+  "years": 40,
+  "layer_months_with_flux": 945,
+  "classes": {
+   "down": 119,
+   "flipped": 18,
+   "same": 719,
+   "up": 56,
+   "zeroed": 33
+  },
+  "frac_changed": 0.23915343915343912,
+  "column_months_with_any_change": [
+   56,
+   237
+  ],
+  "shoulder_layer_months": [
+   31,
+   369
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.18441161387412167,
+   "net_post": 0.20595297178313565
+  },
+  "annual_L1_5": {
+   "net_raw": 0.1707955701950244,
+   "net_post": 0.18450242906838438
+  },
+  "by_month_class": {
+   "Jan": {
+    "down": 1
+   },
+   "Feb": {},
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 34
+   },
+   "Jun": {
+    "down": 21,
+    "same": 115,
+    "up": 16
+   },
+   "Jul": {
+    "down": 94,
+    "flipped": 18,
+    "same": 50,
+    "up": 35
+   },
+   "Aug": {
+    "same": 195
+   },
+   "Sep": {
+    "same": 262
+   },
+   "Oct": {
+    "same": 42,
+    "up": 5,
+    "zeroed": 26
+   },
+   "Nov": {
+    "down": 2,
+    "same": 15,
+    "zeroed": 5
+   },
+   "Dec": {
+    "down": 1,
+    "same": 6,
+    "zeroed": 2
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    0.00074,
+    0.00074
+   ],
+   "Feb": [
+    0.0,
+    0.0
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.00611,
+    0.00611
+   ],
+   "Jun": [
+    0.03704,
+    0.03882
+   ],
+   "Jul": [
+    0.03781,
+    0.05048
+   ],
+   "Aug": [
+    0.05152,
+    0.05152
+   ],
+   "Sep": [
+    0.0359,
+    0.0359
+   ],
+   "Oct": [
+    0.01185,
+    0.01683
+   ],
+   "Nov": [
+    0.00297,
+    0.00362
+   ],
+   "Dec": [
+    0.00047,
+    0.00194
+   ]
+  },
+  "median_ratio_when_changed": 0.9837258847118944
+ },
+ "R80_B6A": {
+  "site": "N2_T_R80_BAM",
+  "years": 40,
+  "layer_months_with_flux": 810,
+  "classes": {
+   "down": 92,
+   "flipped": 17,
+   "same": 669,
+   "up": 21,
+   "zeroed": 11
+  },
+  "frac_changed": 0.17407407407407405,
+  "column_months_with_any_change": [
+   35,
+   236
+  ],
+  "shoulder_layer_months": [
+   9,
+   325
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.06240415036512335,
+   "net_post": 0.06982235538090953
+  },
+  "annual_L1_5": {
+   "net_raw": 0.0619386153442313,
+   "net_post": 0.06873287583765882
+  },
+  "by_month_class": {
+   "Jan": {
+    "same": 1
+   },
+   "Feb": {},
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 31
+   },
+   "Jun": {
+    "down": 2,
+    "same": 122,
+    "up": 1
+   },
+   "Jul": {
+    "down": 90,
+    "flipped": 17,
+    "same": 40,
+    "up": 20
+   },
+   "Aug": {
+    "same": 157
+   },
+   "Sep": {
+    "same": 230
+   },
+   "Oct": {
+    "same": 55,
+    "zeroed": 9
+   },
+   "Nov": {
+    "same": 26
+   },
+   "Dec": {
+    "same": 7,
+    "zeroed": 2
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    1e-05,
+    1e-05
+   ],
+   "Feb": [
+    0.0,
+    0.0
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.00174,
+    0.00174
+   ],
+   "Jun": [
+    0.0123,
+    0.01234
+   ],
+   "Jul": [
+    0.00999,
+    0.01675
+   ],
+   "Aug": [
+    0.01987,
+    0.01987
+   ],
+   "Sep": [
+    0.01374,
+    0.01374
+   ],
+   "Oct": [
+    0.00355,
+    0.00383
+   ],
+   "Nov": [
+    0.0012,
+    0.0012
+   ],
+   "Dec": [
+    1e-05,
+    0.00035
+   ]
+  },
+  "median_ratio_when_changed": 0.9835861333227698
+ },
+ "R81tr_F1A(84-105)": {
+  "site": "N2_T_R81_T_FA",
+  "years": 22,
+  "layer_months_with_flux": 661,
+  "classes": {
+   "down": 31,
+   "flipped": 1,
+   "same": 571,
+   "up": 12,
+   "zeroed": 46
+  },
+  "frac_changed": 0.1361573373676248,
+  "column_months_with_any_change": [
+   23,
+   149
+  ],
+  "shoulder_layer_months": [
+   34,
+   284
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.10593959805254169,
+   "net_post": 0.10963753203171361
+  },
+  "annual_L1_5": {
+   "net_raw": 0.09537208454273392,
+   "net_post": 0.09612867788573846
+  },
+  "by_month_class": {
+   "Jan": {
+    "same": 2
+   },
+   "Feb": {
+    "same": 1
+   },
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 40
+   },
+   "Jun": {
+    "down": 1,
+    "same": 91,
+    "up": 2
+   },
+   "Jul": {
+    "down": 28,
+    "flipped": 1,
+    "same": 79,
+    "up": 10
+   },
+   "Aug": {
+    "same": 128
+   },
+   "Sep": {
+    "same": 177
+   },
+   "Oct": {
+    "same": 33,
+    "zeroed": 34
+   },
+   "Nov": {
+    "down": 2,
+    "same": 12,
+    "zeroed": 9
+   },
+   "Dec": {
+    "same": 8,
+    "zeroed": 3
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    0.00015,
+    0.00015
+   ],
+   "Feb": [
+    3e-05,
+    3e-05
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.00667,
+    0.00667
+   ],
+   "Jun": [
+    0.02299,
+    0.02303
+   ],
+   "Jul": [
+    0.0263,
+    0.02705
+   ],
+   "Aug": [
+    0.02675,
+    0.02675
+   ],
+   "Sep": [
+    0.0204,
+    0.0204
+   ],
+   "Oct": [
+    0.00172,
+    0.00354
+   ],
+   "Nov": [
+    0.0006,
+    0.00154
+   ],
+   "Dec": [
+    0.00033,
+    0.00047
+   ]
+  },
+  "median_ratio_when_changed": 0.0
+ },
+ "R81tr_F1B": {
+  "site": "N2_T_R81_T_FB",
+  "years": 22,
+  "layer_months_with_flux": 728,
+  "classes": {
+   "down": 36,
+   "same": 618,
+   "up": 11,
+   "zeroed": 63
+  },
+  "frac_changed": 0.15109890109890112,
+  "column_months_with_any_change": [
+   37,
+   152
+  ],
+  "shoulder_layer_months": [
+   74,
+   305
+  ],
+  "annual_all_layers": {
+   "net_raw": -0.009487027988637967,
+   "net_post": 0.0850398632177689
+  },
+  "annual_L1_5": {
+   "net_raw": 0.04157992258525103,
+   "net_post": 0.07314691434064649
+  },
+  "by_month_class": {
+   "Jan": {
+    "zeroed": 4
+   },
+   "Feb": {
+    "zeroed": 1
+   },
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "down": 9,
+    "same": 33
+   },
+   "Jun": {
+    "down": 4,
+    "same": 99,
+    "up": 1
+   },
+   "Jul": {
+    "same": 130
+   },
+   "Aug": {
+    "same": 146
+   },
+   "Sep": {
+    "down": 13,
+    "same": 174,
+    "up": 5
+   },
+   "Oct": {
+    "down": 2,
+    "same": 24,
+    "zeroed": 45
+   },
+   "Nov": {
+    "down": 7,
+    "same": 8,
+    "up": 3,
+    "zeroed": 12
+   },
+   "Dec": {
+    "down": 1,
+    "same": 4,
+    "up": 2,
+    "zeroed": 1
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    -0.0091,
+    0.0
+   ],
+   "Feb": [
+    -8e-05,
+    0.0
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    -0.0038,
+    -0.00361
+   ],
+   "Jun": [
+    0.0207,
+    0.0207
+   ],
+   "Jul": [
+    0.02886,
+    0.02886
+   ],
+   "Aug": [
+    0.0273,
+    0.0273
+   ],
+   "Sep": [
+    0.01053,
+    0.01055
+   ],
+   "Oct": [
+    -0.07786,
+    0.00064
+   ],
+   "Nov": [
+    -0.00601,
+    0.00044
+   ],
+   "Dec": [
+    -2e-05,
+    0.00016
+   ]
+  },
+  "median_ratio_when_changed": 0.0
+ },
+ "R81tr_INITA": {
+  "site": "N2_T_R81_T_IA",
+  "years": 22,
+  "layer_months_with_flux": 705,
+  "classes": {
+   "down": 75,
+   "flipped": 10,
+   "same": 553,
+   "up": 36,
+   "zeroed": 31
+  },
+  "frac_changed": 0.2156028368794326,
+  "column_months_with_any_change": [
+   34,
+   148
+  ],
+  "shoulder_layer_months": [
+   31,
+   297
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.20780827903695753,
+   "net_post": 0.22219087243109553
+  },
+  "annual_L1_5": {
+   "net_raw": 0.16315766414448538,
+   "net_post": 0.16667369468280357
+  },
+  "by_month_class": {
+   "Jan": {
+    "down": 1
+   },
+   "Feb": {
+    "same": 1
+   },
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 44
+   },
+   "Jun": {
+    "down": 8,
+    "flipped": 1,
+    "same": 82,
+    "up": 14
+   },
+   "Jul": {
+    "down": 62,
+    "flipped": 9,
+    "same": 38,
+    "up": 20
+   },
+   "Aug": {
+    "same": 139
+   },
+   "Sep": {
+    "same": 191
+   },
+   "Oct": {
+    "down": 1,
+    "same": 31,
+    "up": 1,
+    "zeroed": 29
+   },
+   "Nov": {
+    "down": 3,
+    "same": 16,
+    "up": 1,
+    "zeroed": 2
+   },
+   "Dec": {
+    "same": 11
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    2e-05,
+    2e-05
+   ],
+   "Feb": [
+    0.00036,
+    0.00036
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.01439,
+    0.01439
+   ],
+   "Jun": [
+    0.04523,
+    0.04561
+   ],
+   "Jul": [
+    0.04451,
+    0.05202
+   ],
+   "Aug": [
+    0.05004,
+    0.05004
+   ],
+   "Sep": [
+    0.03808,
+    0.03808
+   ],
+   "Oct": [
+    0.00395,
+    0.01019
+   ],
+   "Nov": [
+    0.00829,
+    0.00853
+   ],
+   "Dec": [
+    0.00295,
+    0.00295
+   ]
+  },
+  "median_ratio_when_changed": 0.9889600067634761
+ },
+ "R81tr_B6A": {
+  "site": "N2_T_R81_T_BA",
+  "years": 22,
+  "layer_months_with_flux": 1168,
+  "classes": {
+   "down": 128,
+   "flipped": 18,
+   "same": 949,
+   "up": 30,
+   "zeroed": 43
+  },
+  "frac_changed": 0.1875,
+  "column_months_with_any_change": [
+   38,
+   164
+  ],
+  "shoulder_layer_months": [
+   48,
+   503
+  ],
+  "annual_all_layers": {
+   "net_raw": 0.13615979033299963,
+   "net_post": 0.15021306191078082
+  },
+  "annual_L1_5": {
+   "net_raw": 0.12427567416279384,
+   "net_post": 0.13439384990216657
+  },
+  "by_month_class": {
+   "Jan": {
+    "same": 3
+   },
+   "Feb": {
+    "same": 1
+   },
+   "Mar": {},
+   "Apr": {},
+   "May": {
+    "same": 62
+   },
+   "Jun": {
+    "down": 5,
+    "same": 156,
+    "up": 3
+   },
+   "Jul": {
+    "down": 113,
+    "flipped": 18,
+    "same": 61,
+    "up": 22
+   },
+   "Aug": {
+    "same": 217
+   },
+   "Sep": {
+    "same": 320
+   },
+   "Oct": {
+    "down": 9,
+    "same": 73,
+    "up": 4,
+    "zeroed": 35
+   },
+   "Nov": {
+    "down": 1,
+    "same": 36,
+    "up": 1,
+    "zeroed": 7
+   },
+   "Dec": {
+    "same": 20,
+    "zeroed": 1
+   }
+  },
+  "monthly_all_layers": {
+   "Jan": [
+    7e-05,
+    7e-05
+   ],
+   "Feb": [
+    2e-05,
+    2e-05
+   ],
+   "Mar": [
+    0.0,
+    0.0
+   ],
+   "Apr": [
+    0.0,
+    0.0
+   ],
+   "May": [
+    0.00642,
+    0.00642
+   ],
+   "Jun": [
+    0.02868,
+    0.02873
+   ],
+   "Jul": [
+    0.0253,
+    0.03572
+   ],
+   "Aug": [
+    0.04008,
+    0.04008
+   ],
+   "Sep": [
+    0.02794,
+    0.02794
+   ],
+   "Oct": [
+    0.00482,
+    0.00636
+   ],
+   "Nov": [
+    0.00218,
+    0.00373
+   ],
+   "Dec": [
+    0.00065,
+    0.00115
+   ]
+  },
+  "median_ratio_when_changed": 0.9868949232954768
+ }
+}

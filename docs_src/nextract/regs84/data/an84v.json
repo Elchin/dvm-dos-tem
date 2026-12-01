@@ -1,0 +1,116 @@
+{
+ "V4_vs_X3": {
+  "n_common": 63,
+  "n_identical": 32,
+  "differing": {
+   "DZsnow": 0.0001128568933950469,
+   "DZsoil": 0.00033029725867507465,
+   "ICEsnow": 0.02846868950953052,
+   "ICEsoil": 23.47190693804592,
+   "LIQsoil": 0.01465039105906718,
+   "RHOsnow": 0.022422381651864498,
+   "TSrock": 0.035555555121719706,
+   "TSsnow": 0.06122546280188956,
+   "TSsoil": 0.07448931159001226,
+   "avln": 0.019478917121887207,
+   "eetmx": 0.0021724857884858314,
+   "eetmxA": 0.004662331732171716,
+   "foliagemx": 1.4410250548380077e-08,
+   "growingttime": 17.076288797251635,
+   "growingttimeA": 31.456894848145055,
+   "labn": 0.001166624017059803,
+   "lai": 0.05456700611114501,
+   "orgn": 0.08833694458007812,
+   "prvltrfcnA": 12.219486948830905,
+   "rawc": 3.4492416381835938,
+   "soma": 0.19742584228515625,
+   "somcr": 2.33807373046875,
+   "sompr": 7.271484375,
+   "strn": 0.1328563392162323,
+   "topt": 34.98507911928238,
+   "toptA": 37.16368949028753,
+   "unnormleaf": 0.006375855605365632,
+   "unnormleafmx": 0.17274338091237695,
+   "unnormleafmxA": 0.7206712153186717,
+   "vegC2N": 0.38846940644509687,
+   "vegc": 16.27316665649414
+  },
+  "only_a": [],
+  "only_b": []
+ },
+ "V4_vs_union": {
+  "n_common": 63,
+  "n_identical": 63,
+  "differing": {},
+  "only_a": [],
+  "only_b": [
+   "bnf_have_prev",
+   "bnf_prev_et",
+   "bnf_prev_npp",
+   "bnf_prev_pft_npp",
+   "magic_puddle",
+   "puddle_ice"
+  ]
+ },
+ "union_vs_X3": {
+  "n_common": 63,
+  "n_identical": 32,
+  "differing": {
+   "DZsnow": 0.0001128568933950469,
+   "DZsoil": 0.00033029725867507465,
+   "ICEsnow": 0.02846868950953052,
+   "ICEsoil": 23.47190693804592,
+   "LIQsoil": 0.01465039105906718,
+   "RHOsnow": 0.022422381651864498,
+   "TSrock": 0.035555555121719706,
+   "TSsnow": 0.06122546280188956,
+   "TSsoil": 0.07448931159001226,
+   "avln": 0.019478917121887207,
+   "eetmx": 0.0021724857884858314,
+   "eetmxA": 0.004662331732171716,
+   "foliagemx": 1.4410250548380077e-08,
+   "growingttime": 17.076288797251635,
+   "growingttimeA": 31.456894848145055,
+   "labn": 0.001166624017059803,
+   "lai": 0.05456700611114501,
+   "orgn": 0.08833694458007812,
+   "prvltrfcnA": 12.219486948830905,
+   "rawc": 3.4492416381835938,
+   "soma": 0.19742584228515625,
+   "somcr": 2.33807373046875,
+   "sompr": 7.271484375,
+   "strn": 0.1328563392162323,
+   "topt": 34.98507911928238,
+   "toptA": 37.16368949028753,
+   "unnormleaf": 0.006375855605365632,
+   "unnormleafmx": 0.17274338091237695,
+   "unnormleafmxA": 0.7206712153186717,
+   "vegC2N": 0.38846940644509687,
+   "vegc": 16.27316665649414
+  },
+  "only_a": [
+   "bnf_have_prev",
+   "bnf_prev_et",
+   "bnf_prev_npp",
+   "bnf_prev_pft_npp",
+   "magic_puddle",
+   "puddle_ice"
+  ],
+  "only_b": []
+ },
+ "energy_daily.csv": {
+  "V4_vs_union_raw": "IDENTICAL",
+  "V4_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 98, line 1",
+  "union_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 98, line 1"
+ },
+ "water_daily.csv": {
+  "V4_vs_union_raw": "IDENTICAL",
+  "V4_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 29303, line 60",
+  "union_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 29303, line 60"
+ },
+ "moss_daily.csv": {
+  "V4_vs_union_raw": "IDENTICAL",
+  "V4_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 7619, line 61",
+  "union_vs_X3_nocounter": "/dev/fd/63 /dev/fd/62 differ: byte 7619, line 61"
+ }
+}

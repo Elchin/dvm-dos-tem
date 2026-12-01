@@ -1,0 +1,298 @@
+{
+ "R80_F1A": {
+  "Jun-Aug": {
+   "raw_total": 0.06995895728587001,
+   "post_total": 0.07233405093696249,
+   "mineralisation_removed": -8.307555980750012e-05,
+   "mineralisation_added": 0.0002493661362249999,
+   "immobilisation_relieved": 0.002208803074675
+  },
+  "Sep": {
+   "raw_total": 0.020138868804847714,
+   "post_total": 0.020138868804847714,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.0072810714994043495,
+   "post_total": 0.00747251869286685,
+   "mineralisation_removed": -7.95214730375e-05,
+   "mineralisation_added": 8.948010000000011e-07,
+   "immobilisation_relieved": 0.00027007386549999997
+  },
+  "Jan-May": {
+   "raw_total": 0.002913383272725,
+   "post_total": 0.002913383272725,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.10029228086284707,
+   "post_total": 0.10285882170740206,
+   "mineralisation_removed": -0.0001625970328450001,
+   "mineralisation_added": 0.000250260937225,
+   "immobilisation_relieved": 0.0024788769401749996
+  }
+ },
+ "R81tr_F1A": {
+  "Jun-Aug": {
+   "raw_total": 0.07604494746571819,
+   "post_total": 0.07684030254067273,
+   "mineralisation_removed": -2.5932610500000117e-05,
+   "mineralisation_added": 0.00018755054545454547,
+   "immobilisation_relieved": 0.00063373714
+  },
+  "Sep": {
+   "raw_total": 0.0203963695899627,
+   "post_total": 0.0203963695899627,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.0026481794384064544,
+   "post_total": 0.005550758342623863,
+   "mineralisation_removed": -0.001341836614541682,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.004244415518759091
+  },
+  "Jan-May": {
+   "raw_total": 0.006850101558454546,
+   "post_total": 0.006850101558454546,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.10593959805254188,
+   "post_total": 0.10963753203171384,
+   "mineralisation_removed": -0.001367769225041682,
+   "mineralisation_added": 0.00018755054545454547,
+   "immobilisation_relieved": 0.004878152658759091
+  }
+ },
+ "R80_F1B": {
+  "Jun-Aug": {
+   "raw_total": 0.07162519457038574,
+   "post_total": 0.07163254292588575,
+   "mineralisation_removed": -8.040362500000026e-07,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 8.152391750000003e-06
+  },
+  "Sep": {
+   "raw_total": 0.0033306095445042603,
+   "post_total": 0.003360272225984261,
+   "mineralisation_removed": -1.971750200000007e-07,
+   "mineralisation_added": 4.6935800000000065e-06,
+   "immobilisation_relieved": 2.5166276499999958e-05
+  },
+  "Oct-Dec": {
+   "raw_total": -0.08807208759333635,
+   "post_total": 0.0002305492980954,
+   "mineralisation_removed": -0.0004452453071182499,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.08874788219855
+  },
+  "Jan-May": {
+   "raw_total": -0.0030508003837750003,
+   "post_total": -0.0026098976520250003,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.00044090273175000007
+  },
+  "all": {
+   "raw_total": -0.01616708386222134,
+   "post_total": 0.07261346679794042,
+   "mineralisation_removed": -0.0004462465183882501,
+   "mineralisation_added": 4.6935800000000065e-06,
+   "immobilisation_relieved": 0.08922210359855
+  }
+ },
+ "R81tr_F1B": {
+  "Jun-Aug": {
+   "raw_total": 0.07685164877680001,
+   "post_total": 0.07685338020089091,
+   "mineralisation_removed": -2.469663636363559e-07,
+   "mineralisation_added": 2.2503636363636056e-08,
+   "immobilisation_relieved": 1.9558868181818233e-06
+  },
+  "Sep": {
+   "raw_total": 0.01053414523787135,
+   "post_total": 0.010546748188670923,
+   "mineralisation_removed": -2.2843401860909274e-07,
+   "mineralisation_added": 8.550831772727257e-06,
+   "immobilisation_relieved": 4.28055304545455e-06
+  },
+  "Oct-Dec": {
+   "raw_total": -0.08389347134614124,
+   "post_total": 0.0012448271361387728,
+   "mineralisation_removed": -0.001137161256079091,
+   "mineralisation_added": 2.7018462681818184e-06,
+   "immobilisation_relieved": 0.0862727578920909
+  },
+  "Jan-May": {
+   "raw_total": -0.012979350657168182,
+   "post_total": -0.003605092307931818,
+   "mineralisation_removed": -2.2356007581818183e-05,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.009396614356818182
+  },
+  "all": {
+   "raw_total": -0.009487027988638068,
+   "post_total": 0.08503986321776878,
+   "mineralisation_removed": -0.0011599926640431545,
+   "mineralisation_added": 1.1275181677272711e-05,
+   "immobilisation_relieved": 0.09567560868877271
+  }
+ },
+ "R80_INITA": {
+  "Jun-Aug": {
+   "raw_total": 0.12637318067944175,
+   "post_total": 0.14081076461102676,
+   "mineralisation_removed": -0.0008132014629250001,
+   "mineralisation_added": 0.0008266491634849998,
+   "immobilisation_relieved": 0.014424136231025
+  },
+  "Sep": {
+   "raw_total": 0.03590255227274745,
+   "post_total": 0.03590255227274745,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.0152856111916355,
+   "post_total": 0.0223950488565645,
+   "mineralisation_removed": -0.0017467730610205,
+   "mineralisation_added": 2.484992599499915e-06,
+   "immobilisation_relieved": 0.008853725733349999
+  },
+  "Jan-May": {
+   "raw_total": 0.006850269730299998,
+   "post_total": 0.006844606042799998,
+   "mineralisation_removed": -5.663687500000007e-06,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.1844116138741247,
+   "post_total": 0.20595297178313868,
+   "mineralisation_removed": -0.0025656382114455,
+   "mineralisation_added": 0.0008291341560845,
+   "immobilisation_relieved": 0.023277861964375
+  }
+ },
+ "R81tr_INITA": {
+  "Jun-Aug": {
+   "raw_total": 0.13977689558322273,
+   "post_total": 0.1476696899814409,
+   "mineralisation_removed": -0.00046760590954545366,
+   "mineralisation_added": 0.0008223816661818182,
+   "immobilisation_relieved": 0.007538018641581819
+  },
+  "Sep": {
+   "raw_total": 0.03808214786729638,
+   "post_total": 0.03808214786729638,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.015177316470984687,
+   "post_total": 0.021667377915495455,
+   "mineralisation_removed": -0.002458939149625591,
+   "mineralisation_added": 4.096565909090907e-06,
+   "immobilisation_relieved": 0.008944904028227273
+  },
+  "Jan-May": {
+   "raw_total": 0.01477191911545455,
+   "post_total": 0.01477165666686364,
+   "mineralisation_removed": -2.6244859090909266e-07,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.2078082790369583,
+   "post_total": 0.22219087243109634,
+   "mineralisation_removed": -0.0029268075077619536,
+   "mineralisation_added": 0.000826478232090909,
+   "immobilisation_relieved": 0.016482922669809094
+  }
+ },
+ "R80_B6A": {
+  "Jun-Aug": {
+   "raw_total": 0.04215977921497025,
+   "post_total": 0.04895252440219175,
+   "mineralisation_removed": -0.0001909640558059998,
+   "mineralisation_added": 0.00045744193874000007,
+   "immobilisation_relieved": 0.0065262673042875
+  },
+  "Sep": {
+   "raw_total": 0.013735063137511988,
+   "post_total": 0.013735063137511988,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.0047632449161165245,
+   "post_total": 0.0053887047446812,
+   "mineralisation_removed": -0.000286228076935325,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0009116879054999999
+  },
+  "Jan-May": {
+   "raw_total": 0.001746063096525,
+   "post_total": 0.001746063096525,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.06240415036512377,
+   "post_total": 0.06982235538090993,
+   "mineralisation_removed": -0.00047719213274132475,
+   "mineralisation_added": 0.00045744193874000007,
+   "immobilisation_relieved": 0.0074379552097875
+  }
+ },
+ "R81tr_B6A": {
+  "Jun-Aug": {
+   "raw_total": 0.09406004129105455,
+   "post_total": 0.10452997065902726,
+   "mineralisation_removed": -0.00030532948400454517,
+   "mineralisation_added": 0.0005801808056090908,
+   "immobilisation_relieved": 0.010195078046368182
+  },
+  "Sep": {
+   "raw_total": 0.027937682781866924,
+   "post_total": 0.027937682781866924,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "Oct-Dec": {
+   "raw_total": 0.007655493419442183,
+   "post_total": 0.011238835629250637,
+   "mineralisation_removed": -0.002084221300372,
+   "mineralisation_added": 1.046143233954545e-05,
+   "immobilisation_relieved": 0.00565710207784091
+  },
+  "Jan-May": {
+   "raw_total": 0.006506572840636365,
+   "post_total": 0.006506572840636365,
+   "mineralisation_removed": 0.0,
+   "mineralisation_added": 0.0,
+   "immobilisation_relieved": 0.0
+  },
+  "all": {
+   "raw_total": 0.136159790333,
+   "post_total": 0.1502130619107812,
+   "mineralisation_removed": -0.0023895507843765453,
+   "mineralisation_added": 0.0005906422379486363,
+   "immobilisation_relieved": 0.015852180124209095
+  }
+ }
+}
