@@ -1,0 +1,19 @@
+TC pr100+eq1000 wall: {'TC_b2f1_A': 248, 'TC_b4f1_A': 224, 'TC_b4f30_A': 268, 'TC_bnf2_A': 279, 'TC_bnf4_A': 248, 'TC_ctl_A': 271, 'TC_fnl01_A': 272, 'TC_micb05_A': 279, 'TC_nf0_A': 194, 'TC_sompr03_A': 277} median 269.5
+sp15 [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5] tr75 [31, 34, 35, 36, 36, 37, 37, 38, 38, 38, 39, 39] N2 sp200 {'TFD_B': 25, 'RHF_A': 29, 'RHF_B': 29, 'REMAP_A': 31, 'REMAP_B': 32, 'MICB_B': 35}
+per-year s {'low': 0.15, 'central': 0.20363636363636364, 'high': 0.2645, 'startup_s': 2.0} core-h/yr {'low': 4.1666666666666665e-05, 'central': 5.656565656565657e-05, 'high': 7.347222222222222e-05}
+R_recommended 2 builds (fix1 + fix0 control, both on the s53 B config) pr100+eq1000, then 2 x sp200 scoring | low 0.1067 central 0.1431 high 0.1850 | cap 0.20 (+40% vs central, +8% vs high)
+C1_cheaper fix1 build only (compare with existing legacy sp runs) + 1 x sp200 | low 0.0533 central 0.0715 high 0.0925 | cap 0.10 (+40% vs central, +8% vs high)
+C2_cheapest fix1 build with pr100+eq500 + 1 x sp200 (not comparable with the legacy eq1000 restart) | low 0.0325 central 0.0432 high 0.0558 | cap 0.07 (+62% vs central, +26% vs high)
+X_long_eq2000 fix1 build pr100+eq2000 + 1 x sp200 (not recommended) | low 0.0950 central 0.1281 high 0.1660 | cap 0.19 (+48% vs central, +14% vs high)
+orig eq: ORGN gain/yr 0.238 vs NINPUT-NLOST 0.236
+ORGN [2225.653, 2255.539, 2285.349, 2312.178, 2338.643, 2365.068, 2391.368, 2414.715, 2437.775, 2462.161] slope %/yr last300 0.010 last100 0.010 cv300 0.008
+NETNMIN [0.036, 0.05, 0.053, 0.055, 0.06, 0.064, 0.138, 0.229, 0.163, 0.159] slope %/yr last300 -0.189 last100 -0.116 cv300 0.246
+GPP [81.808, 79.934, 83.482, 84.608, 85.318, 87.087, 116.347, 177.671, 150.584, 132.623] slope %/yr last300 -0.146 last100 -0.100 cv300 0.135
+AVLN [0.224, 0.207, 0.23, 0.249, 0.253, 0.254, 0.321, 0.543, 0.497, 0.338] slope %/yr last300 -0.226 last100 -0.223 cv300 0.259
+SHLWC [3227.672, 3274.8, 3302.213, 3322.008, 3321.557, 3318.921, 3354.926, 3574.35, 3531.788, 3429.974] slope %/yr last300 -0.020 last100 -0.014 cv300 0.019
+DEEPC [7453.753, 7299.378, 7213.903, 7169.751, 7132.121, 7098.14, 7090.511, 7233.341, 7154.3, 7138.278] slope %/yr last300 -0.007 last100 -0.003 cv300 0.006
+MINEC [164369.963, 151664.639, 141761.29, 133804.92, 127154.975, 121548.7, 116888.231, 113697.366, 110984.201, 108459.874] slope %/yr last300 -0.024 last100 -0.022 cv300 0.020
+NLOST [0.306, 0.298, 0.317, 0.335, 0.336, 0.334, 0.339, 0.367, 0.371, 0.355] slope %/yr last300 -0.021 last100 -0.084 cv300 0.132
+NINPUT [0.594, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6] slope %/yr last300 0.000 last100 -0.000 cv300 0.000
+NPP [40.292, 40.657, 42.475, 42.846, 43.781, 44.089, 58.519, 88.581, 71.887, 65.245] slope %/yr last300 -0.150 last100 -0.067 cv300 0.159
+VEGC [65.34, 51.95, 56.14, 57.162, 59.29, 60.421, 86.535, 159.305, 92.246, 83.826] slope %/yr last300 -0.318 last100 0.125 cv300 0.344

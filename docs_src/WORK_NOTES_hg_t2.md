@@ -5328,3 +5328,58 @@ Mass balance closure unchanged (C 0.013, N 3.9e-5 in the window vs 5.1e-5); no n
 ![fig114](figures_hg_t2/hg_t2_fig114_remap_cn.png)
 ![fig115](figures_hg_t2/hg_t2_fig115_remap_netmin.png)
 ![fig116](figures_hg_t2/hg_t2_fig116_remap_scores.png)
+
+## §61 REBUILD_EST: cost estimate and plan for an equilibrium rebuild (pr+eq) on the §53 B config with `layer_n_remap_fix 1` (0 core-h, no runs, estimate only)
+
+Request (Elchin, approved "Estimate core-h and plan for an equilibrium rebuild (pr+eq) on the §53 B config with layer_n_remap_fix 1, from existing run timings, 0 core-h, no runs, report a proposed cap"). Read-only: no model run, no smoke run, no change to any restart, parameter or worktree; ledger phase REBUILD_EST 0.0000 / 0 core-h. Motivation: §60 showed the switch redistributes N once in the legacy-built stack and gives net min 0.202 → 0.253, but that is a switch-on test on a legacy eq restart; a rebuilt eq is needed to see the settled state.
+
+### 1. Measured cost per year (1 core per run; core-h = wall/3600)
+| Source | What | s per model year |
+|---|---|---|
+| `out/TC_*_A.time`, 10 runs (`runTC.sh`: `-p 100 -e 1000 -s 0`) | pr100 + eq1000, binT3, 15 yearly eq variables + daily diagnostic CSVs | wall 194-279 s, median 269.5 → **0.176-0.254 s/yr** (÷1100) |
+| `TC_b4f1_A` (md5 b7d74b7425 = the restart-eq used by all of §48-§60) | the run that built the legacy restart | **224 s = 0.204 s/yr = 0.0622 core-h** (5.7e-5 core-h/yr) |
+| kit `NOTES_fixB_water_eqlen.md` B3 (instrumented) | stage 1 pr100 + eq1000 + sp200 = 343.9 s; own full run eq1000 405 s vs eq2000 670 s (stage 1 + tr+sc 61 s) | 0.2645 s/yr average; **marginal eq year 0.265 s** |
+| N2 sp200 runs (`out/N2_T_*.time`) | TFD_B 25 s, RHF_A/RHF_B 29 s, REMAP_A/B 31/32 s, MICB_B 35 s at yr 175 | 0.125 / 0.145 / 0.158 / ~0.20 s/yr |
+| `TC_*_Bp` (sp15) / `TC_*_Cp` (tr75) | 3-5 s / 31-39 s | sp ~0.2 s/yr incl. start-up; tr 0.5 s/yr |
+- **eq per year:** central 0.204 s/yr (0.0000566 core-h/yr; from the run that made the legacy restart), low 0.15 (N2 sp-like config), high 0.2645 (kit). Eq runs the full `-e` years: there is no convergence-based stop in the model (`TEM.cpp`: `run_years(0, eq_yrs)`).
+- **pr per year:** no isolated pr-only timing exists in any log (pr is only run with eq). By difference from the kit stage 1 (343.9 s - 265 s eq marginal - ~31 s sp200 = ~48 s for pr100 + start-up) pr costs about as much per year as eq/sp (env-only still runs the hydrology/thermal solvers, which dominate the cost), so I use the same per-year value for pr years: **pr100 about 20 s**. Marked as an inference.
+- **Output settings (measured differences, sp200):** extras add 16 % (column monthly RHSOM/NETNMIN/NIMMOB: TFD_B 25 s → RHF_A 29 s), 26 % (layered yearly SOM/ORGN/AVLN + layered monthly NETNMIN: REMAP 31-32 s), up to 60 % (layered monthly NETNMIN + NIMMOB, 3 runs in parallel: MICB_B ~0.2 s/yr). The TC eq runs wrote only 15 yearly variables (+3 daily diagnostic CSVs) at 0.204 s/yr, so extra eq outputs matter less than the physics, but monthly layered output over 1000 eq years (211 MB per variable) should be avoided.
+- The N2 config adds NORG, n_safetynet_conserve, CNN_DIAG; their eq-stage cost is not measured (not run in eq before): covered by the "high" value.
+
+### 2. Plan
+**Runs (all on the §53 B config: cnevena-0 parameter copy, n_uptake_shared_cap 3, NORG, n_safetynet_conserve 2, veg_rm_n_release 1, n_cut_cn_neutral 1, thawfrac_decomp 1, rh_frozen_mode 0):**
+1. `N2_T_RBLD_F1` (layer_n_remap_fix 1) and `N2_T_RBLD_F0` (legacy, same config; the **control**: the legacy restart was built on an older TC config without NORG/thawfrac_decomp/etc., so only a same-config legacy rebuild separates the config effect from the remap effect). Each: `-p 100 -e 1000 -s 0 -t 0 -n 0`, `restart_from ""`, fresh site dirs created by mk_norg tlk (asserted not to exist), output fresh in `sites2/N2_T_RBLD_F*/output/` (restart-pr.nc and restart-eq.nc are written there). Years: pr 100 and eq 1000 as for the legacy restart (same length so the two eq's are comparable).
+2. Scoring: `N2_T_RBLD_S1` / `_S0` = new sites whose `restart_in/restart-eq.nc` is a **copy** of the new eq restart (md5 recorded; the old restart-eq b7d74b7425 and every existing output/restart stay untouched), `-p 0 -e 0 -s 200 -t 0 -n 0`, the §60 output spec (layered yearly SOM pools/ORGN/AVLN, layered monthly NETNMIN, column monthly RHSOM/NIMMOB) = the §53-style 200-yr diagnostic; scored as §60 (net min annual/May-Oct, layer C:N 1-4, AVLN, leaching, NPP total/sedge/sphagnum, uptake total/PFT, organic share, SOC drift, residuals, give-ups). Optional add-on: tr75 per arm (+37 s each = +0.010 core-h per arm).
+3. Comparison: F1 vs F0 (remap effect on a settled stack) and F1/F0 vs the §60 A/B pair (legacy restart).
+
+**Eq years and convergence.** Keep eq 1000: it reproduces the legacy restart's length and the kit analysis (`NOTES_fixB_water_eqlen.md` B1) shows that N does not converge in thousands of years (fitted e-folding 1,200-84,000 yr; eq 2000/3000/5000 reduce dN/dt only 9/17/30 %), so a longer eq is not a convergence fix. The original eq (TC_b4f1_A, analysed here) makes this concrete: ORGN rises linearly by 0.238 g N yr⁻¹ = NINPUT - NLOST (0.236), i.e. the unclosed N input accumulates; GPP has a regime jump near eq year 680 (block means 87 → 116 → 178 → 151 → 133 g C) and net min follows (0.064 → 0.138 → 0.229 → 0.163 → 0.159), so the end state depends on the phase after that jump. `layer_n_remap_fix 1` should equilibrate the fibric layer C:N faster than the legacy rule (N follows C each January; §60 showed layers 1-3 at the stack mean from year 0), but there is no evidence yet for a different eq length; the plan is therefore to **keep 1000 and judge by the diagnostics below**, with an eq-2000 arm only as an option (not recommended).
+
+**Convergence diagnostics (computed from the eq yearly outputs, last 300 yr, 100-yr blocks; baseline = TC_b4f1_A in brackets):**
+- ORGN: slope ≤ 0.012 %/yr and |dORGN/dt - (NINPUT - NLOST)| ≤ 0.05 g N yr⁻¹ (orig 0.010 %/yr; 0.238 vs 0.236).
+- SOC pools SHLWC, DEEPC, MINEC (column): |slope| ≤ 0.03 %/yr (orig -0.020, -0.007, -0.024).
+- Layer C:N (layered yearly SOM + ORGN, layers 1-4): |slope| ≤ 0.03 %/yr in layers 1-3, ≤ 0.06 %/yr in layer 4; fibric spread max/min C:N ≤ 1.3 (§60 B: 1.01). (No layered baseline exists for the legacy eq.)
+- Net min: last two 100-yr block means within 15 % and |slope| ≤ 1 sd of the block means (orig 0.163 → 0.159; slope -0.19 %/yr, cv 0.25).
+- GPP / alive gate: last-100 mean ≥ 100 g C and AVLN ≥ 0.1 (orig 133 and 0.34; dead states in the kit are 2-25); report the last-two-block change (orig -12 %) and whether a regime jump falls inside the last 300 yr.
+- Mass balance: C and N residuals as §60 (≤ 1e-4 N), give-ups reported.
+If the net-min or GPP gates fail only because of a regime jump inside the last 300 years, do **not** extend eq automatically; report and decide with Elchin.
+
+**Output reduction (eq):** yearly only; column AVLN, ORGN, NETNMIN, NLOST, NINPUT, GPP, NPP, VEGC, SHLWC, DEEPC, MINEC (as TC runs) plus **layered yearly** SOMRAWC, SOMA, SOMPR, SOMCR, ORGN (for the layer C:N gates); no monthly layered output and no daily CSV diagnostics in eq (the layered monthly NETNMIN is added only in the sp200 scoring run). Both stages write `restart-*.nc` into their own fresh output dirs.
+
+**Parallelism and the executor wall limit.** The earlier "35 s" limit was my own `timeout` derived from the phase cap, not a tool limit. Plan: stage 1 = the two builds in parallel as 2 background `nohup` jobs (2 cores, ≤ 4; one cell each, n ≪ 75; expected wall 4-5 min), stage 2 = the two sp200 runs in parallel (35 s). Each vm.sh call is a short poll (< 30 s) of `run.log`/`*.time`; each run has `timeout` 420 s (builds; 1.45 × the high estimate) and 80 s (sp200); a pre-check refuses to start a stage if used + planned > cap; stop and report if the cap would be exceeded. Ledger phase REBUILD (cap = below) with per-run WALL files (`out/N2_T_RBLD_*.time`, counted by the T2 ledger as before).
+
+**Risks.** (i) The CMT06 eq is bistable (dead/alive; `NOTES_vegflip.md`): a dead eq would need a rerun (+0.06 core-h per build, inside the cap margin in the central case). (ii) NORG and the §53 B switches have not been run in the eq stage; checked from the first poll (year count, `restart-pr.nc` written, GPP alive) since no smoke run is allowed in this estimate. (iii) The first run on a new restart can end in a different regime phase than the legacy one, so F1 vs F0 is the main comparison, not F1 vs §60.
+
+### 3. Estimate and proposed cap (core-h; per-build = 1100 yr × s/yr + 2 s start-up; sp200 25 / 31.5 / 40 s)
+| Option | low | central | high | **proposed cap** (vs central / vs high) |
+|---|---|---|---|---|
+| **R (recommended): 2 builds (F1 + F0 control) pr100+eq1000, then 2 × sp200** | 0.107 | **0.143** | 0.185 | **0.20** (+40 % / +8 %) |
+| C1 cheaper: F1 build only + 1 × sp200 (compare with the existing legacy §60 A/B) | 0.053 | 0.072 | 0.093 | 0.10 (+40 % / +8 %) |
+| C2 cheapest: F1 with eq 500 + 1 × sp200 (half-length eq; not comparable to the legacy eq1000, and the original eq's regime jump at yr 680 would be missed) | 0.033 | 0.043 | 0.056 | 0.07 |
+| X long eq 2000, F1 only + sp200 (not recommended) | 0.095 | 0.128 | 0.166 | 0.19 |
+Add-on tr75 per arm: +0.010 core-h. One build costs 0.046 / 0.062 / 0.081 (low / central / high). The central-case margin of cap R (0.057) covers one rebuild of a failed build.
+
+**Proposed: cap 0.20 core-h for option R** (C1 at 0.10 if only a single arm is wanted). Not started; needs Elchin's approval. Fresh restart paths: `sites2/N2_T_RBLD_F1/output/restart-eq.nc` (and `_F0`), copied to `sites2/N2_T_RBLD_S1/restart_in/` for scoring; nothing existing is reused or overwritten.
+
+**Files.** `docs_src/nextract/rebuild_est/ns_build`: an61.py, fig61.py; `data`: an61.json, an61.out, ledger line. Figure: fig117 (cost per year by source, option totals with caps, the original eq trajectory).
+
+![fig117](figures_hg_t2/hg_t2_fig117_rebuild_cost.png)
