@@ -1,0 +1,164 @@
+{
+ "seed": 880,
+ "n": 25,
+ "bnf_asym": [
+  0.1,
+  0.25
+ ],
+ "fnloss_factor_log_uniform": [
+  0.005,
+  1.0
+ ],
+ "samples": [
+  {
+   "tag": "S01",
+   "bnf_asym": 0.1353,
+   "fnloss_factor": 0.05673,
+   "fnloss": 0.0005673
+  },
+  {
+   "tag": "S02",
+   "bnf_asym": 0.1376,
+   "fnloss_factor": 0.37838,
+   "fnloss": 0.0037838
+  },
+  {
+   "tag": "S03",
+   "bnf_asym": 0.2401,
+   "fnloss_factor": 0.09472,
+   "fnloss": 0.0009472
+  },
+  {
+   "tag": "S04",
+   "bnf_asym": 0.1595,
+   "fnloss_factor": 0.10437,
+   "fnloss": 0.0010437
+  },
+  {
+   "tag": "S05",
+   "bnf_asym": 0.1625,
+   "fnloss_factor": 0.89289,
+   "fnloss": 0.0089289
+  },
+  {
+   "tag": "S06",
+   "bnf_asym": 0.236,
+   "fnloss_factor": 0.01973,
+   "fnloss": 0.0001973
+  },
+  {
+   "tag": "S07",
+   "bnf_asym": 0.1852,
+   "fnloss_factor": 0.01549,
+   "fnloss": 0.0001549
+  },
+  {
+   "tag": "S08",
+   "bnf_asym": 0.1735,
+   "fnloss_factor": 0.56125,
+   "fnloss": 0.0056125
+  },
+  {
+   "tag": "S09",
+   "bnf_asym": 0.1975,
+   "fnloss_factor": 0.66933,
+   "fnloss": 0.0066933
+  },
+  {
+   "tag": "S10",
+   "bnf_asym": 0.2117,
+   "fnloss_factor": 0.03532,
+   "fnloss": 0.0003532
+  },
+  {
+   "tag": "S11",
+   "bnf_asym": 0.1101,
+   "fnloss_factor": 0.00763,
+   "fnloss": 7.63e-05
+  },
+  {
+   "tag": "S12",
+   "bnf_asym": 0.1162,
+   "fnloss_factor": 0.04739,
+   "fnloss": 0.0004739
+  },
+  {
+   "tag": "S13",
+   "bnf_asym": 0.1839,
+   "fnloss_factor": 0.00927,
+   "fnloss": 9.27e-05
+  },
+  {
+   "tag": "S14",
+   "bnf_asym": 0.193,
+   "fnloss_factor": 0.45232,
+   "fnloss": 0.0045232
+  },
+  {
+   "tag": "S15",
+   "bnf_asym": 0.2169,
+   "fnloss_factor": 0.00947,
+   "fnloss": 9.47e-05
+  },
+  {
+   "tag": "S16",
+   "bnf_asym": 0.1436,
+   "fnloss_factor": 0.07554,
+   "fnloss": 0.0007554
+  },
+  {
+   "tag": "S17",
+   "bnf_asym": 0.204,
+   "fnloss_factor": 0.00571,
+   "fnloss": 5.71e-05
+  },
+  {
+   "tag": "S18",
+   "bnf_asym": 0.1293,
+   "fnloss_factor": 0.014,
+   "fnloss": 0.00014
+  },
+  {
+   "tag": "S19",
+   "bnf_asym": 0.1498,
+   "fnloss_factor": 0.22046,
+   "fnloss": 0.0022046
+  },
+  {
+   "tag": "S20",
+   "bnf_asym": 0.1688,
+   "fnloss_factor": 0.14081,
+   "fnloss": 0.0014081
+  },
+  {
+   "tag": "S21",
+   "bnf_asym": 0.1007,
+   "fnloss_factor": 0.0231,
+   "fnloss": 0.000231
+  },
+  {
+   "tag": "S22",
+   "bnf_asym": 0.119,
+   "fnloss_factor": 0.16804,
+   "fnloss": 0.0016804
+  },
+  {
+   "tag": "S23",
+   "bnf_asym": 0.2268,
+   "fnloss_factor": 0.27332,
+   "fnloss": 0.0027332
+  },
+  {
+   "tag": "S24",
+   "bnf_asym": 0.2443,
+   "fnloss_factor": 0.02911,
+   "fnloss": 0.0002911
+  },
+  {
+   "tag": "S25",
+   "bnf_asym": 0.2216,
+   "fnloss_factor": 0.28399,
+   "fnloss": 0.0028399
+  }
+ ]
+}

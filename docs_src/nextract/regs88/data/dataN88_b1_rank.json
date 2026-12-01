@@ -1,0 +1,784 @@
+{
+ "rank": [
+  "S11",
+  "S12",
+  "S21",
+  "S18",
+  "S17",
+  "S20",
+  "S14",
+  "S16",
+  "S19",
+  "S01",
+  "S22",
+  "S07",
+  "S04",
+  "S02",
+  "S05",
+  "S08",
+  "S09",
+  "S03",
+  "S23",
+  "S10",
+  "S24",
+  "S15",
+  "S25"
+ ],
+ "top3": [
+  "S11",
+  "S12",
+  "S21"
+ ],
+ "per_sample": {
+  "S01": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31257865468995344,
+    0.015587919070131804
+   ]
+  },
+  "S02": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31403700434856596,
+    0.06440490911922808
+   ]
+  },
+  "S03": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.31039733198825564,
+    0.08076717573365337
+   ]
+  },
+  "S04": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31327021521237525,
+    0.036062531860347274
+   ]
+  },
+  "S05": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31453293546793587,
+    0.10567070427164908
+   ]
+  },
+  "S06": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": false
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": false,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.3173949417803982,
+    0.061790121651082115
+   ]
+  },
+  "S07": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.3132415633708423,
+    0.014838988407880874
+   ]
+  },
+  "S08": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.3145393279664669,
+    0.10194476409883053
+   ]
+  },
+  "S09": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31557460658305225,
+    0.11805680976854212
+   ]
+  },
+  "S10": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.3168927859359284,
+    0.04047991243946583
+   ]
+  },
+  "S11": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": true,
+    "total_export": true,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 4,
+   "key": [
+    -4,
+    0.31087033200383735,
+    0.0063593624916181615
+   ]
+  },
+  "S12": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": true,
+    "total_export": true,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 4,
+   "key": [
+    -4,
+    0.3116798126780078,
+    0.008904796569594859
+   ]
+  },
+  "S13": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": false
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": false,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": true,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 3,
+   "key": [
+    -3,
+    0.31553502400544076,
+    0.01148873055611293
+   ]
+  },
+  "S14": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.3111171015756299,
+    0.11030115459864276
+   ]
+  },
+  "S15": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.32044465396486377,
+    0.024972463229367713
+   ]
+  },
+  "S16": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31123660531720804,
+    0.02349040580731941
+   ]
+  },
+  "S17": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": true,
+    "total_export": true,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 3,
+   "key": [
+    -3,
+    0.3206964626313222,
+    0.009951790257325102
+   ]
+  },
+  "S18": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": true,
+    "total_export": true,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 4,
+   "key": [
+    -4,
+    0.31290834969710835,
+    0.00146237986789465
+   ]
+  },
+  "S19": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.31211783513804414,
+    0.05859933260818032
+   ]
+  },
+  "S20": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.3097925073233081,
+    0.052534605783491055
+   ]
+  },
+  "S21": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": true,
+    "total_export": true,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 4,
+   "key": [
+    -4,
+    0.3126938584305188,
+    0.0023397263053213015
+   ]
+  },
+  "S22": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": true,
+    "netmin": false
+   },
+   "n_targets": 2,
+   "key": [
+    -2,
+    0.3130339720096196,
+    0.03163374612703449
+   ]
+  },
+  "S23": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.313036694725924,
+    0.10586298656430358
+   ]
+  },
+  "S24": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": true
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": true,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 1,
+   "key": [
+    -1,
+    0.317243963673127,
+    0.06748608597948634
+   ]
+  },
+  "S25": {
+   "gates": {
+    "closure": true,
+    "L1": true,
+    "GPP>=33": true,
+    "LAI>=0.10": true,
+    "GPP": true,
+    "NPP": true,
+    "ALD<=5cm": true
+   },
+   "review": {
+    "GPP": false,
+    "NPP": false,
+    "ALD2-5cm": false
+   },
+   "pass_gates": true,
+   "targets": {
+    "DON": false,
+    "DIN<=0.02": false,
+    "total_export": false,
+    "inputs": false,
+    "netmin": false
+   },
+   "n_targets": 0,
+   "key": [
+    0,
+    0.3114574211871437,
+    0.10828660955007564
+   ]
+  }
+ }
+}
