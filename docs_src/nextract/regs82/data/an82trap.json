@@ -1,0 +1,83 @@
+{
+ "F1": {
+  "scale_s": 0.7790209489698101,
+  "scale_s_times_12": 9.34825138763772,
+  "fidelity_JanMar_rhsom_over_recon": 0.9985038780502662,
+  "annual_RHSOM": 142.09094112510448,
+  "frozen_layer_months_recon_over_RHSOM": 0.5318641255673988,
+  "defA": {
+   "frac_of_annual_RHSOM": 0.17552313651966583,
+   "frac_of_frozen_recon": 0.33001499458609984,
+   "frac_of_NovApr_RHSOM": 0.2779020752222582
+  },
+  "defB": {
+   "frac_of_annual_RHSOM": 0.18344725785868862,
+   "frac_of_frozen_recon": 0.34491376470068363,
+   "frac_of_NovApr_RHSOM": 0.289063901176988
+  },
+  "frozen_recon_share_by_layer_type": {
+   "moss": 0.0,
+   "fibric": 0.23749219164287289,
+   "humic": 0.20690044758343992,
+   "mineral": 0.5556073607736871
+  },
+  "ALD_mean_m": 0.6407698912876725,
+  "first_never_thaw_layer_mean_index": 18.31578947368421,
+  "n_layers_total": 19,
+  "mean_C_share_in_never_layers": 0.7352590535414727
+ },
+ "INITA": {
+  "scale_s": 0.7806813059502441,
+  "scale_s_times_12": 9.368175671402929,
+  "fidelity_JanMar_rhsom_over_recon": 1.0088847038330238,
+  "annual_RHSOM": 152.04716268518396,
+  "frozen_layer_months_recon_over_RHSOM": 0.5359528973665062,
+  "defA": {
+   "frac_of_annual_RHSOM": 0.17889401235626815,
+   "frac_of_frozen_recon": 0.33378681827319834,
+   "frac_of_NovApr_RHSOM": 0.2800881809312025
+  },
+  "defB": {
+   "frac_of_annual_RHSOM": 0.18040532357497252,
+   "frac_of_frozen_recon": 0.3366066765594964,
+   "frac_of_NovApr_RHSOM": 0.2821094023255363
+  },
+  "frozen_recon_share_by_layer_type": {
+   "moss": 0.0,
+   "fibric": 0.23289272427484212,
+   "humic": 0.2114848534912602,
+   "mineral": 0.5556224222338975
+  },
+  "ALD_mean_m": 0.647840952193543,
+  "first_never_thaw_layer_mean_index": 18.63157894736842,
+  "n_layers_total": 19,
+  "mean_C_share_in_never_layers": 0.7363517757151965
+ },
+ "B6": {
+  "scale_s": 0.7872311484466372,
+  "scale_s_times_12": 9.446773781359646,
+  "fidelity_JanMar_rhsom_over_recon": 1.0017337793458525,
+  "annual_RHSOM": 149.82987633820647,
+  "frozen_layer_months_recon_over_RHSOM": 0.5774726291565021,
+  "defA": {
+   "frac_of_annual_RHSOM": 0.23275815541215403,
+   "frac_of_frozen_recon": 0.4030635283132592,
+   "frac_of_NovApr_RHSOM": 0.3444448083324354
+  },
+  "defB": {
+   "frac_of_annual_RHSOM": 0.24056002476513388,
+   "frac_of_frozen_recon": 0.4165738991240383,
+   "frac_of_NovApr_RHSOM": 0.3549542163059371
+  },
+  "frozen_recon_share_by_layer_type": {
+   "moss": 0.0,
+   "fibric": 0.20993154399074945,
+   "humic": 0.17462677163759668,
+   "mineral": 0.6154416843716538
+  },
+  "ALD_mean_m": 0.6598757731106687,
+  "first_never_thaw_layer_mean_index": 18.0,
+  "n_layers_total": 19,
+  "mean_C_share_in_never_layers": 0.7387866256961788
+ }
+}

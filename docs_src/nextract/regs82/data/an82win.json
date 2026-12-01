@@ -1,0 +1,92 @@
+{
+ "F1": {
+  "frozen_C_in_L1_5_gC_yr": 37.430931600500365,
+  "thawed_rh_seen_L1_5_gC_yr": 64.6112514662711,
+  "frozen_over_thawed_C_L1_5": 0.5793252839258247,
+  "per_layer_frozen_C": [
+   0.0,
+   8.08,
+   9.15,
+   14.0,
+   6.19
+  ],
+  "winter_gross_eff_L1_5": 0.19253478788376444,
+  "winter_immob_eff_L1_5": 0.13329235206478182,
+  "winter_net_L1_5_if_demand_per_C_equals_thaw": 0.059242435835792445,
+  "thaw_season_net_raw_L1_5": 0.09991175684395977,
+  "thaw_season_gross_eff_L1_5": 0.3477451069550541,
+  "sum_thaw_plus_winter_net": 0.15915419267975223,
+  "over_obs_0p42": 0.37893855399941007,
+  "winter_net_if_immob_zero_max_release": 0.19253478788376444,
+  "all_bag_layers_above_ALD_every_year": false,
+  "ALD_min_year_m": 0.5060574676966378,
+  "layer_top_z_m": [
+   0.0,
+   0.01,
+   0.038,
+   0.103,
+   0.234,
+   0.326
+  ]
+ },
+ "INITA": {
+  "frozen_C_in_L1_5_gC_yr": 37.50526299983766,
+  "thawed_rh_seen_L1_5_gC_yr": 63.54945714327951,
+  "frozen_over_thawed_C_L1_5": 0.5901744040909391,
+  "per_layer_frozen_C": [
+   0.0,
+   8.26,
+   8.97,
+   13.66,
+   6.61
+  ],
+  "winter_gross_eff_L1_5": 0.5887465272856186,
+  "winter_immob_eff_L1_5": 0.48708397584303537,
+  "winter_net_L1_5_if_demand_per_C_equals_thaw": 0.10166255145131231,
+  "thaw_season_net_raw_L1_5": 0.1743797869881319,
+  "thaw_season_gross_eff_L1_5": 1.0024525456530915,
+  "sum_thaw_plus_winter_net": 0.2760423384394442,
+  "over_obs_0p42": 0.6572436629510576,
+  "winter_net_if_immob_zero_max_release": 0.5887465272856186,
+  "all_bag_layers_above_ALD_every_year": false,
+  "ALD_min_year_m": 0.5089877796787865,
+  "layer_top_z_m": [
+   0.0,
+   0.01,
+   0.037,
+   0.097,
+   0.214,
+   0.298
+  ]
+ },
+ "B6": {
+  "frozen_C_in_L1_5_gC_yr": 40.14911604219789,
+  "thawed_rh_seen_L1_5_gC_yr": 62.80829822744403,
+  "frozen_over_thawed_C_L1_5": 0.6392326679001593,
+  "per_layer_frozen_C": [
+   0.0,
+   8.56,
+   9.61,
+   15.11,
+   6.88
+  ],
+  "winter_gross_eff_L1_5": 0.14722362658013835,
+  "winter_immob_eff_L1_5": 0.10789616506425576,
+  "winter_net_L1_5_if_demand_per_C_equals_thaw": 0.039327461505925594,
+  "thaw_season_net_raw_L1_5": 0.06342066780548168,
+  "thaw_season_gross_eff_L1_5": 0.26011303082556475,
+  "sum_thaw_plus_winter_net": 0.10274812931140728,
+  "over_obs_0p42": 0.2446384031223983,
+  "winter_net_if_immob_zero_max_release": 0.14722362658013835,
+  "all_bag_layers_above_ALD_every_year": false,
+  "ALD_min_year_m": 0.5438310456293438,
+  "layer_top_z_m": [
+   0.0,
+   0.01,
+   0.04,
+   0.109,
+   0.258,
+   0.358
+  ]
+ }
+}

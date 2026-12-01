@@ -1,0 +1,383 @@
+{
+ "restart_pr": {
+  "n_common": 63,
+  "n_identical": 63,
+  "differing": {},
+  "only_mine": [
+   "bnf_have_prev",
+   "bnf_prev_et",
+   "bnf_prev_npp",
+   "bnf_prev_pft_npp",
+   "magic_puddle",
+   "puddle_ice"
+  ],
+  "only_x3": []
+ },
+ "restart_sp": {
+  "n_common": 63,
+  "n_identical": 2,
+  "differing": {
+   "AGEsnow": [
+    "maxabs",
+    9999.095719178082,
+    9999.0
+   ],
+   "AGEsoil": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "DZrock": [
+    "maxabs",
+    10019.0,
+    9999.0
+   ],
+   "DZsnow": [
+    "maxabs",
+    9999.185854391028,
+    9999.0
+   ],
+   "DZsoil": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "FROZENFRACsoil": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "FROZENsoil": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "ICEsnow": [
+    "maxabs",
+    10039.015721324049,
+    9999.0
+   ],
+   "ICEsoil": [
+    "maxabs",
+    10370.493681179123,
+    9999.0
+   ],
+   "LIQsnow": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "LIQsoil": [
+    "maxabs",
+    10020.424087726593,
+    9999.0
+   ],
+   "RHOsnow": [
+    "maxabs",
+    10214.306838341136,
+    9999.0
+   ],
+   "TSrock": [
+    "maxabs",
+    9995.952671938143,
+    9999.0
+   ],
+   "TSsnow": [
+    "maxabs",
+    9982.601729594413,
+    9999.0
+   ],
+   "TSsoil": [
+    "maxabs",
+    9995.459937181278,
+    9999.0
+   ],
+   "TYPEsoil": [
+    "maxabs",
+    10002.0,
+    9999.0
+   ],
+   "avln": [
+    "maxabs",
+    9999.114284649491,
+    9999.0
+   ],
+   "deadc": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "deadn": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "dsr": [
+    "maxabs",
+    10121.0,
+    9999.0
+   ],
+   "eetmx": [
+    "maxabs",
+    9999.000324063785,
+    9999.0
+   ],
+   "eetmxA": [
+    "maxabs",
+    9999.002626276033,
+    9999.0
+   ],
+   "firea2sorgn": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "foliagemx": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "growingttime": [
+    "maxabs",
+    10254.910355026008,
+    9999.0
+   ],
+   "growingttimeA": [
+    "maxabs",
+    10356.309228310174,
+    9999.0
+   ],
+   "ifdeciwoody": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "ifperenial": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "ifwoody": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "labn": [
+    "maxabs",
+    9999.004256481305,
+    9999.0
+   ],
+   "lai": [
+    "maxabs",
+    9999.100271193694,
+    9999.0
+   ],
+   "monthsfrozen": [
+    "maxabs",
+    25599.000000088694,
+    15600.000000088692
+   ],
+   "nonvascular": [
+    "maxabs",
+    10002.0,
+    9999.0
+   ],
+   "numsl": [
+    "maxabs",
+    10020.0,
+    9999.0
+   ],
+   "numsnwl": [
+    "maxabs",
+    10002.0,
+    9999.0
+   ],
+   "orgn": [
+    "maxabs",
+    10431.587677001953,
+    9999.0
+   ],
+   "prvltrfcnA": [
+    "maxabs",
+    10173.997153260532,
+    9999.0
+   ],
+   "rawc": [
+    "maxabs",
+    10145.606826782227,
+    9999.0
+   ],
+   "rootfrac": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "rtfrozendays": [
+    "maxabs",
+    10112.0,
+    9999.0
+   ],
+   "rtunfrozendays": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "snwextramass": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "soma": [
+    "maxabs",
+    10042.150924682617,
+    9999.0
+   ],
+   "somcr": [
+    "maxabs",
+    27736.115234375,
+    17737.115234375
+   ],
+   "sompr": [
+    "maxabs",
+    12984.382568359375,
+    9999.0
+   ],
+   "strn": [
+    "maxabs",
+    9999.159050926566,
+    9999.0
+   ],
+   "topt": [
+    "maxabs",
+    10005.275266520182,
+    9999.0
+   ],
+   "toptA": [
+    "maxabs",
+    10009.348464227493,
+    9999.0
+   ],
+   "unnormleaf": [
+    "maxabs",
+    9999.49341912052,
+    9999.0
+   ],
+   "unnormleafmx": [
+    "maxabs",
+    9999.761578731612,
+    9999.0
+   ],
+   "unnormleafmxA": [
+    "maxabs",
+    10000.081947093373,
+    9999.0
+   ],
+   "vegC2N": [
+    "maxabs",
+    10182.51905900784,
+    9999.0
+   ],
+   "vegage": [
+    "maxabs",
+    11298.0,
+    9999.0
+   ],
+   "vegc": [
+    "maxabs",
+    10019.33642578125,
+    9999.0
+   ],
+   "vegcov": [
+    "maxabs",
+    10000.0,
+    9999.0
+   ],
+   "vegsnow": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "vegwater": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "watertab": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "wdebrisc": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "wdebrisn": [
+    "maxabs",
+    9999.0,
+    9999.0
+   ],
+   "yrsdist": [
+    "maxabs",
+    11299.0,
+    9999.0
+   ]
+  },
+  "only_mine": [
+   "bnf_have_prev",
+   "bnf_prev_et",
+   "bnf_prev_npp",
+   "bnf_prev_pft_npp",
+   "magic_puddle",
+   "puddle_ice"
+  ],
+  "only_x3": []
+ },
+ "eq_first_K_years": {
+  "AVLN": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "DEADN": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "GPP": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "NETNMIN": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "NINPUT": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "NLOST": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "NPP": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "ORGN": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  },
+  "VEGNTOT": {
+   "years": 30,
+   "identical": true,
+   "maxabs": 0.0
+  }
+ }
+}
