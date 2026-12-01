@@ -1,0 +1,15 @@
+9a84e5921bee11a6efcb4e54b67986cb  /home/ejafarov/tem-dev/hg_t2/bins/binP71
+pre-check: est 185 s (build 142-144 s idle + sp200 32-50 s) vs left 252 s
+build limit 192 s, start 12:00:46
+Total Seconds: 146
+EXIT=0
+WALL=146
+used 0.0406 left 105s
+INITM_P1S (148, 2206.0, 7600.0)
+ab065512456ab4ed1f04639369122225  sites2/N2_T_INITM_P1S/restart_in/restart-eq.nc
+Total Seconds: 33
+EXIT=0
+WALL=33
+bfaa48ee9ff96ded477b82865d7c97d1  sites2/N2_T_INITM_P1S/output/restart-sp.nc
+used 0.0497 left 73s 12:03:52
+INITDONE

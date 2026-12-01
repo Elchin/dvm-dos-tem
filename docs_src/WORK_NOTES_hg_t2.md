@@ -6091,3 +6091,97 @@ Caveat: the split and the warmer thermal state coincide in all three flips (586,
 ![fig134](figures_hg_t2/hg_t2_fig134_inita_cn_avln_netmin.png)
 ![fig135](figures_hg_t2/hg_t2_fig135_diagp1_pool_build_split.png)
 ![fig136](figures_hg_t2/hg_t2_fig136_nimmob_thawshare_effect.png)
+
+## 72. POOLTRACE (0 core-h) and INITA + `nimmob_thawshare` 1 (INITM, 0.0497 / 0.07 core-h) (local only, not adopted; approved by Elchin 2026-12-01)
+
+Ledger: **POOLTRACE 0.0000, INITM 0.0497 / 0.07 core-h** (one clean-build `binP71` run of 146 s + one sp200 run of 33 s, 1 core each; the two INITM ledger lines still say "INIT_P1", a leftover of the cloned script text: they are `N2_T_INITM_P1`/`P1S`, mode 1). New site dirs only (`N2_T_INITM_P1`, `N2_T_INITM_P1S`; existence checked before any write; no restart reused: the sp stage starts from a copy of its own build's `restart-eq.nc`); nothing overwritten or deleted. Params, norg and spec of `INITM_P1` are identical to `INITA_P1`; the config differs only by `"nimmob_thawshare": 1`.
+
+### 0. Errata to §71 (found while doing POOLTRACE)
+
+1. §71 section 5 says "nimmob 0.75 yr-1 against mineralisation 0.52: netnmin -0.227". **That mixes units.** The `nimmob` column is the dimensionless `x/(kn2+x)` summed over months, not an N flux. The actual fluxes of the B6 pool layer in y586 (from `term1`, `term2`, `rh`, thawshare, `s = (C/ORGN)/nmincnsoil`, which reproduces the recorded netnmin to about 25 %): in **August** (the first thaw month) **immobilisation about 0.24-0.30 g N, gross mineralisation about 0.015-0.018 g N, net -0.227 g N**; the pool falls 0.852 -> 0.625 in that one month. The recorded netnmin of the following months of the same year is 0 although thawshare stays 0.7 (cause not found; the yearly closure holds, section 1). The conclusion of §71 (thaw reaches a layer with AVLN, immobilisation proportional to the pool) stands; only the numbers 0.75 / 0.52 are wrong.
+2. §71 section 1 said the INITA unrooted pool came "most likely" from the low-C:N mineral layers mineralising into layers with no roots, "assumed, not tested". Section 1 below tests it: that is **not** the source.
+
+### 1. POOLTRACE (existing outputs only)
+
+Data: per-layer yearly eq `AVLN`, `NETNMIN`, `ORGN`, SOM C of `INITA_P1`, `GRID_B6`, `RBLD_F1`, `INIT_P1`; sp monthly `NETNMIN`; `restart-eq.nc` (layer thermal snapshot); the B6 diag CSV (`DP1_R`, §71) for gross terms; the source (`Soil_Bgc::deltastate`, `leachLayers`, `getNetmin`). Not available for INITA: a diag CSV, per-layer `NIMMOB` (the output is the column total), leaching per layer. These are replaced by the budget closure below (which needs nothing but `AVLN`, `NETNMIN`, `ORGN`) and by the code.
+
+**Code facts.** (i) **There is no vertical transport of AVLN**: `del_sois.avln[il] = ninput(il 0 only) + netnmin[il] - ndrain[il] - rtnextract[il]` ("the internal N transport not estimated"). (ii) `ndrain[il]` is the booked leaching split over layers in proportion to AVLN x fdz, fdz = part of the layer above `draindepth` (the thaw front). (iii) An unrooted layer has `rtnextract` 0. So for the layer in question the only way in is its own `netnmin` and the only way out is leaching while the thaw front lies inside it. "Transport or leaching from above" **cannot** exist in this model.
+
+**Which layer, how much.** One layer: the first 0.2 m mineral layer below about 0.7 m (index 10 of the 15-layer state, 9 of the 14-layer state; 0.72-0.92 m in A), unrooted. A, eq y950-999: **3.45 g of the 4.32 g total AVLN (80 %), and 3.70 of 3.73 g of the unrooted stock at y999 (99 %)**; its neighbours hold 0.01-0.11 g (fig. 137b).
+
+**When it builds (A, pool-layer AVLN):**
+
+| phase | years | state | pool |
+|---|---|---|---|
+| build 1 | y15-60 (14 layers) | layer at the thaw front, rate 0.07 g yr-1 around y20-30 | 0.04 -> 2.3 g, plateau y60-219 (frozen, no flux) |
+| drain | y234-250 (switch 14 -> 15 layers, humic split) | thaw reaches the layer | 2.09 -> 0.19 g |
+| build 2 | y300-999 (15 layers) | layer at the thaw front, accelerating: 0.001 (y300-500), 0.003 (-700), 0.009 g yr-1 (-999) | 0.2 -> 3.70 g, still growing |
+
+The same build-plateau-drain happens in every arm on the same layer and with the same event (fig. 137a): **B6** 0.85 g by y400, plateau, drain at the y586 switch; **P1** (3500) 0.9 g, drain at y~200; **F1** 0.44 g, drain at y140. The date of the drain is the date of the 14 <-> 15 layer switch; the size of the first pool scales with the layer's ORGN/C.
+
+**From what (budget closure, all windows with a constant layer count; g N m-2):**
+
+| arm, window | dAVLN | sum NETNMIN | dORGN | residual |
+|---|---|---|---|---|
+| A y16-218 (layer 9) | +1.9891 | +1.9891 | -1.9893 | 2e-7 |
+| A y235-999 (layer 10) | +1.7796 | +1.7796 | -1.7794 | -1e-6 |
+| B6 y25-585 | +0.8073 | +0.8073 | -0.8071 | 5e-7 |
+| B6 y590-999 | -0.1637 | -0.1637 | +0.1635 | -3e-5 |
+| P1 y25-196 / y204-999 | +0.8187 / +0.1399 | +0.8187 / +0.1400 | -0.8187 / -0.1401 | -7e-8 / -1e-4 |
+| F1 y39-139 / y141-999 | +0.4473 / +0.0582 | +0.4473 / +0.0586 | -0.4472 / -0.0589 | 6e-9 / -4e-4 |
+
+**Leach-in, leach-out and uptake are zero to float precision (residual <= 4e-4 over 860 years); the pool is the layer's own ORGN turned into AVLN by its own net mineralisation** (ORGN of the layer falls by exactly the pool). It does **not** come from shallow low-C:N mineral layers: A layers 6-9 have net min 0.000-0.010 g yr-1 and AVLN 0.01-0.11 g (per-layer table in `pooltrace_pt3.json`), and it is not transported from above (no code path).
+
+**Why A builds 15x faster.** Net mineralisation of a partly thawed layer is `(ORGN/C - micbnup*nimmob*decay) * rh * tfd_thawshare * (ORGN/C) * nmincnsoil`: it is proportional to **(ORGN/C)^2**. The pool layer's ORGN/C is 0.074 in A (C:N 13.6, ORGN 783 g N) and 0.0135 in B6 at y100 (C:N 74 then): about 5.5x in the supply, about 30x in the mineralisation flux per unit `rh`; the realised net rate is 0.07 g yr-1 in A (y20-30) against 0.0044 (B6 y25-99, gross 0.013, immobilisation 0.009), i.e. 15x. Immobilisation is pool-proportional and its scalar `knmoist = sws^3` is about 1e-5 at the thaw front, so the sink-free equilibrium `AVLN* = kn2 * n*/(1-n*) * liq/knmoist`, `n* = (ORGN/C)/(micbnup*decay)`, is far above the pool: **5.5 g for B6 y100 (actual 0.36, thawshare about 0.1, liq 2.1 kg m-2, knmoist 1.6e-5) and about 18 g for A at the end (liq 3.1 kg m-2, sws taken as liq/(0.2 m*1000*0.45) = 0.034, an assumption)**, against 3.7 g held: the pool is supply-limited and cut off by freezing or by thaw, not by an equilibrium. Only a full thaw (knmoist 0.05-0.1, liq 30-40) makes the equilibrium small (0.03 g) and drains the pool, which is the y586 / y234 event.
+
+**Why A's second build is 30x faster than the others'.** In the 15-layer state the pool layer of A stays at the thaw front: the end-of-eq snapshot has ts -0.009 C, frozen fraction 0.96, liq 3.1 kg m-2 (B6 and F1: -1.0 C, fully frozen, liq 0); A's column is about 1 C warmer between 0.3 and 0.7 m (layer 6: -0.74 against -1.72 C). The rebuild rate is 0.005 g yr-1 in A against 0.00007-0.0002 in F1/P1. Why A's ground is warmer is **not** investigated (no thermal output in the eq files).
+
+**Per-layer budget, B6 pool layer from the diag CSV (g N m-2 per yr, mean over the window):**
+
+| window | gross min | immobilisation | net | thaw months | thawshare max | knmoist max |
+|---|---|---|---|---|---|---|
+| y25-99 | 0.0134 | 0.0089 | +0.0044 | 4.7 | 0.32 | 1.3e-3 |
+| y100-299 | 0.0038 | 0.0016 | +0.0022 | 3.8 | 0.13 | 9e-5 |
+| y300-499 | 0.00026 | 0.00004 | +0.00023 | 0.7 | 0.01 | 0 |
+| y500-585 | 0 | 0 | 0 (frozen) | 0 | 0 | 0 |
+| y586 (Aug only) | ~0.015 | ~0.24-0.30 | -0.227 | 5 | 0.70 | 0.053 |
+
+For A only the net (+0.0105 g yr-1 at y950-999, +0.07 at y20-30) and the AVLN/ORGN exchange are available. **A per-layer gross/immobilisation split for A would need a diag run (not done).**
+
+**Should thawshare mode 1 clear it?** Yes, in principle. The months in which the layer accumulates N are partly thawed months (thawshare 0.1-0.3, liq about 2 kg m-2, 0 < f < 1), which is exactly where mode 1 replaces the layer-mean `knmoist` (about 1e-5) by `min(1, sws/f)^3` (orders of magnitude larger); in fully thawed months mode 1 equals the legacy scalar. The B6 arm of §71 already did that (pool 0.86 -> 0.002). It is the same mechanism, not a different one. Whether it clears A's, whose stock is 4x larger and fed 15-30x faster, is tested in section 2.
+
+### 2. INITM: INITA (`initsoln` 7600) + `nimmob_thawshare` 1, F1 config, pr100 + eq1000 + sp200 (`binP71`)
+
+| | F1 (2206) | A = INITA | **A + mode 1** |
+|---|---|---|---|
+| deep C:N start -> end | 83.8 -> 53.2 | 24.3 -> 26.3 | **24.3 -> 24.5** (y500 24.5, y700 24.8) |
+| shallow C:N start -> end | 83.6 -> 72.0 | 24.5 -> 39.5 | **24.5 -> 39.3** |
+| net min, whole (Aug-Aug / annual, sp; band 0.3-0.9) | 0.202 | 0.406 | **0.252 / 0.251** (gate fails again) |
+| net min, organic horizon Aug-Aug (target 0.42) | 0.144 | 0.265 | **0.204** |
+| AVLN total sp (target 0.48 +/- 30 %: 0.34-0.62) | 0.617 | 2.793 | **0.635** (gate fails by 0.011) |
+| AVLN 3-part sp: moss layer 0 / rooted soil / unrooted | 0.476 / 0.099 / 0.042 | 0.507 / 0.307 / 1.979 | **0.495 / 0.128 / 0.012** |
+| AVLN 3-part eq y950-999 | 0.405 / 0.096 / 0.087 | 0.436 / 0.402 / 3.478 | **0.427 / 0.148 / 0.009** |
+| organic share of uptake (ecosystem / gram-based) | 0.842 / 0.965 | 0.786 / 0.927 | **0.839 / 0.965** (Uorg 1.956, Uinorg 0.375, Utot 2.331) |
+| ORGN slope eq y900-999 / sp | 0.130 / 0.124 | 0.071 / 0.104 | **0.121 / 0.128** |
+| NINPUT - NLOST eq / sp | 0.130 / 0.139 | 0.079 / 0.103 | 0.121 / 0.133 |
+| layer-count gate | last switch y140, pass | y234, pass | **y216, pass** (switches 7, 22, 216; 15 layers) |
+| GPP / NPP / SOC drift (sp) | 289.3 / 128.9 / -5.4 | 308.5 / 145.2 / -9.9 | 304.2 / 145.6 / -8.3 |
+| N residual (closure TOTAL max; eq last 300 yr max) | 6.6e-5; 9e-5 | 1.5e-4; 2.9e-4 | **2.3e-4; 2.6e-4** |
+| sp gates failed | net_min, moss_x2, inputs, closure_ORGN, closure_inout | moss_x2, AVLN_pm30, inputs, closure_ORGN, closure_inout | **net_min, moss_x2, AVLN_pm30 (by 0.011), inputs, closure_ORGN, closure_inout** |
+
+**N-residual check.** `N_resid_1e-4` fails in both INITA runs (1.5e-4 and 2.3e-4): the float32 output resolution of an ORGN of about 7,700 g is about 5e-4, so this is output round-off, not a leak (AVLN closure max 7e-8; the F1 run, ORGN 2,300 g, is below 1e-4). Mode 1 itself conserves N exactly (unit test, §71).
+
+**Reading.**
+* **Mode 1 clears the pool**: pool layer 0.0001-0.009 g throughout (INITA 2.3 -> 3.7 g), unrooted AVLN 3.48 -> 0.009 g (eq), 1.98 -> 0.012 g (sp); deep C:N stays flat at 24.5 (the INITA upward drift +2 is gone; it came with the stock). Fig. 138a.
+* **But it is not selective.** Net min falls by 38 % (0.406 -> 0.251) and **below the 0.3 band again**; per layer it falls in every shoulder-season layer, not only at the pool: layer 1 0.030 -> 0.018, 2 0.089 -> 0.074, 3 0.111 -> 0.090, 5 0.144 -> 0.045 g yr-1 (fig. 138b). Mode 1 raises knmoist wherever 0 < f < 1, including the rooted organic layers in spring and autumn.
+* **ORGN slope back to F1's**: 0.121 eq / 0.128 sp against 0.071 / 0.104 for INITA. INITA's lower slope was due to a lower NINPUT - NLOST (0.079 against 0.121): INITA leaked about 0.04 g N yr-1 more, plausibly because its rooted-soil AVLN is 0.40 g against 0.15 g (leaching is proportional to AVLN in the drainage zone); I did not trace that. So INITA's slope reduction is not a robust gain.
+* The best row for the AVLN gate is F1 (0.617 passes by 0.007); A + mode 1 (0.635) misses by 0.011; the net-min gate that INITA alone passed (0.406) is lost.
+
+**Verdict (not adopted).** POOLTRACE and INITM agree: the stranded stock is the **thaw-front layer's own mineralisation with a sink-free, knmoist-starved immobilisation (mechanism S + T of §71)**, the C:N start (INITA) multiplies it ~15x, and mode 1 removes it, at the price of a broad net-min loss. INITA alone gives the right C:N and net min but a 2-3.5 g pool; INITA + mode 1 gives the right C:N, a clean pool, the F1 slope, but net min 0.25. A variant that applies the thawed-part moisture only to **unrooted** layers (or bounds `knmoist` only below the root zone) would keep the shallow net min; it is **not implemented and not run**. A thermal cause of A's warmer column, and a diag run of INITA for its gross terms, are the other open items.
+
+### 3. Files
+
+`docs_src/nextract/pooltrace/`: `pt1.py` (per-layer snapshot), `pt2.py` (timeline and budget closure, writes `pooltrace_pt2.json`), `pt3.py` (per-layer tables, B6 gross budget from the CSV, equilibrium estimate; `pooltrace_pt3.json`, `pooltrace_B6_poollayer_gross.csv`), `mkfigs72.py`, `prepINITM.sh`, `runINITM.sh`, `runINITM.out`, `ledgerINITM.py`, `an72a/b/c.py`, `data/an72*.json`, `data/ledger_lines72.txt`. Figures 137 (one layer, no sink: timeline, per-layer AVLN, closure) and 138 (INITA vs INITA + mode 1: pool, per-layer net min, 3-part AVLN, net min and slope). Commit local only on `feat/hg-nextract`.
+
+![fig137](figures_hg_t2/hg_t2_fig137_pooltrace_one_layer_no_sink.png)
+![fig138](figures_hg_t2/hg_t2_fig138_inita_plus_mode1.png)

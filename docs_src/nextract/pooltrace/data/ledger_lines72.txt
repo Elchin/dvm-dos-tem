@@ -1,0 +1,3 @@
+2026-12-01 12:03 UTC | PHASE INITM | stage 1: build pr100+eq1000 INIT_P1 (F1 config, initsoln 7600 on the parameter copy), restart_from empty (binP71) | INITM used 0.0406 / 0.07 | total 17.7080
+2026-12-01 12:03 UTC | PHASE INITM | stage 2: sp200 scoring INITM_P1S from a copy of the INIT_P1 restart-eq (section 60 output spec, binP71) | INITM used 0.0497 / 0.07 | total 17.7172
+2026-12-01 12:06 UTC | PHASE POOLTRACE | read-only analysis of existing INITA/GRID_B6/RBLD_F1/INIT_P1 eq outputs, restart-eq snapshots, sp monthly NETNMIN, DP1_R diag CSV and Soil_Bgc source; no runs | POOLTRACE used 0.0000 / 0.00 | total 17.7172
