@@ -1,0 +1,137 @@
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/TEM.cpp -o obj/TEM.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/TEMLogger.cpp -o obj/TEMLogger.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/CalController.cpp -o obj/CalController.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/ArgHandler.cpp -o obj/ArgHandler.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/TEMUtilityFunctions.cpp -o obj/TEMUtilityFunctions.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Climate.cpp -o obj/Climate.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/OutputEstimate.cpp -o obj/OutputEstimate.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Runner.cpp -o obj/Runner.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/BgcData.cpp -o obj/BgcData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/CohortData.cpp -o obj/CohortData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/EnvData.cpp -o obj/EnvData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/EnvDataDly.cpp -o obj/EnvDataDly.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/FireData.cpp -o obj/FireData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/RestartData.cpp -o obj/RestartData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/WildFire.cpp -o obj/WildFire.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/DoubleLinkedList.cpp -o obj/DoubleLinkedList.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Ground.cpp -o obj/Ground.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/MineralInfo.cpp -o obj/MineralInfo.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Moss.cpp -o obj/Moss.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Organic.cpp -o obj/Organic.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Snow.cpp -o obj/Snow.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/SoilParent.cpp -o obj/SoilParent.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Vegetation.cpp -o obj/Vegetation.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/CohortLookup.cpp -o obj/CohortLookup.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Cohort.cpp -o obj/Cohort.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Integrator.cpp -o obj/Integrator.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/ModelData.cpp -o obj/ModelData.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Richards.cpp -o obj/Richards.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Snow_Env.cpp -o obj/Snow_Env.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Soil_Bgc.cpp -o obj/Soil_Bgc.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Soil_Env.cpp -o obj/Soil_Env.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/SoilParent_Env.cpp -o obj/SoilParent_Env.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Stefan.cpp -o obj/Stefan.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/TemperatureUpdator.cpp -o obj/TemperatureUpdator.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/CrankNicholson.cpp -o obj/CrankNicholson.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/tbc-debug-util.cpp -o obj/tbc-debug-util.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Vegetation_Bgc.cpp -o obj/Vegetation_Bgc.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Vegetation_Env.cpp -o obj/Vegetation_Env.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/Layer.cpp -o obj/Layer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/MineralLayer.cpp -o obj/MineralLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/MossLayer.cpp -o obj/MossLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/OrganicLayer.cpp -o obj/OrganicLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/ParentLayer.cpp -o obj/ParentLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/SnowLayer.cpp -o obj/SnowLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++ -c -ansi -g -gdwarf-2 -std=c++11 -fPIC -DBOOST_ALL_DYN_LINK -Werror  -DGIT_SHA=\"\"   -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include  src/SoilLayer.cpp -o obj/SoilLayer.o
+fatal: not a git repository (or any of the parent directories): .git
+/home/ejafarov/miniconda3/envs/dvmdostem-build/bin/x86_64-conda-linux-gnu-c++  -o dvmdostem -I/home/ejafarov/miniconda3/envs/dvmdostem-build/include obj/ArgHandler.o obj/TEMLogger.o obj/CalController.o obj/TEMUtilityFunctions.o obj/Climate.o obj/OutputEstimate.o obj/Runner.o obj/BgcData.o obj/CohortData.o obj/EnvData.o obj/EnvDataDly.o obj/FireData.o obj/RestartData.o obj/WildFire.o obj/DoubleLinkedList.o obj/Ground.o obj/MineralInfo.o obj/Moss.o obj/Organic.o obj/Snow.o obj/SoilParent.o obj/Vegetation.o obj/CohortLookup.o obj/Cohort.o obj/Integrator.o obj/ModelData.o obj/Richards.o obj/Snow_Env.o obj/Soil_Bgc.o obj/Soil_Env.o obj/SoilParent_Env.o obj/Stefan.o obj/CrankNicholson.o obj/tbc-debug-util.o obj/Vegetation_Bgc.o obj/Vegetation_Env.o obj/Layer.o obj/MineralLayer.o obj/MossLayer.o obj/OrganicLayer.o obj/ParentLayer.o obj/SnowLayer.o obj/SoilLayer.o obj/TemperatureUpdator.o obj/TEM.o -L/home/ejafarov/miniconda3/envs/dvmdostem-build/lib -Wl,-rpath,/home/ejafarov/miniconda3/envs/dvmdostem-build/lib -lnetcdf -lboost_system -lboost_filesystem -lboost_program_options -lboost_thread -lboost_log -ljsoncpp -lpthread -lreadline -llapacke  
+fatal: not a git repository (or any of the parent directories): .git

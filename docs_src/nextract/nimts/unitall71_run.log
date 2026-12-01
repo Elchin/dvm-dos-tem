@@ -1,0 +1,69 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+===============================================================================
+test_climate.cpp:44:
+TEST SUITE: climate
+TEST CASE:  svp at -20 C matches WMO over ice (103.2 Pa) within 2% [KNOWN BUG: xfail]
+
+test_climate.cpp:47: ERROR: CHECK( v == doctest::Approx(wmo_ei(-20.0)).epsilon(0.02) ) is NOT correct!
+  values: CHECK( 155.735 == Approx( 103.261 ) )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_climate.cpp:49:
+TEST SUITE: climate
+TEST CASE:  svp at -20 C is at least within WMO over-water value +-5% [KNOWN BUG: xfail]
+
+test_climate.cpp:52: ERROR: CHECK( v == doctest::Approx(wmo_ew(-20.0)).epsilon(0.05) ) is NOT correct!
+  values: CHECK( 155.735 == Approx( 125.965 ) )
+
+Failed as expected so marking it as not failed
+SC CO2 indexed by calendar year: climate starts 1950, co2 file years 1901-2100, index offset 49. CO2[1950]=350 CO2[2000]=400 CO2[2024]=424
+===============================================================================
+test_humic_stefan_v5q.cpp:214:
+TEST SUITE: humic_stefan_v5q
+TEST CASE:  legacy splitOneSoilLayer property (documented, not changed): with no front and T neighbours of the other sign, a frozen humic split can lose water
+
+test_humic_stefan_v5q.cpp:222: MESSAGE: no-front inconsistent column, cap 0.15: water change -129.908 kg/m2 (legacy split)
+
+===============================================================================
+test_humic_stefan_v5q.cpp:270:
+TEST SUITE: humic_stefan_v5q
+TEST CASE:  Stefan thaw: fix 1 in a half-thawed 0.34 m layer == two 0.17 m layers split at the front (same latent heat), deeper than legacy; water conserved
+
+test_humic_stefan_v5q.cpp:287: MESSAGE: front after 1 day: legacy one-layer 0.278369, fix 0.282813, fix split 0.282813
+
+===============================================================================
+test_seb.cpp:174:
+TEST SUITE: snow
+TEST CASE:  snow albedo never exceeds albmax and is continuous at -10 C [KNOWN BUG: xfail]
+
+test_seb.cpp:177: ERROR: CHECK( se.getAlbedoVis(-10.001) == doctest::Approx(se.getAlbedoVis(-10.0)).epsilon(1e-3) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.8 ) )
+
+test_seb.cpp:178: ERROR: CHECK( se.getAlbedoVis(-30.0) <= 0.8 ) is NOT correct!
+  values: CHECK( 0.9 <= 0.8 )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_stefan_water.cpp:133:
+TEST SUITE: stefan
+TEST CASE:  combineExtraFronts terminates with several surplus pairs [KNOWN BUG: xfail]
+
+test_stefan_water.cpp:142: ERROR: CHECK( st_code == 0 ) is NOT correct!
+  values: CHECK( 142 == 0 )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_stefan_water.cpp:262:
+TEST SUITE: richards
+TEST CASE:  early-return branch: infiltrated water is not lost [KNOWN BUG: xfail]
+
+test_stefan_water.cpp:271: ERROR: CHECK( c.total_water() + out == doctest::Approx(w0 + 5.0) ) is NOT correct!
+  values: CHECK( 60 == Approx( 65 ) )
+
+Failed as expected so marking it as not failed
+===============================================================================
+[doctest] test cases:     333 |     333 passed | 0 failed | 0 skipped
+[doctest] assertions: 1938467 | 1938461 passed | 6 failed |
+[doctest] Status: SUCCESS!

@@ -1,0 +1,3 @@
+pre-check: NT_V1 est 110 s vs NIMTS left 510 s (also reserve ~60 s for the unit-test/other)
+NT_V1: EXIT=0 WALL=103; NIMTS used 0.0367 / 0.15
+RUN2DONE

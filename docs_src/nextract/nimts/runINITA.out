@@ -1,0 +1,15 @@
+31830e916203229e810dabbb0eeefb38  /home/ejafarov/tem-dev/hg_t2/bins/binP29CNN
+pre-check: est 190 s (build 142-144 s idle + sp200 32-50 s) vs left 252 s
+build limit 192 s, start 11:33:17
+Total Seconds: 144
+EXIT=0
+WALL=144
+used 0.0400 left 108s
+INITA_P1S (148, 2206.0, 7600.0)
+fd8a942f784a2b658269da936967cc40  sites2/N2_T_INITA_P1S/restart_in/restart-eq.nc
+Total Seconds: 33
+EXIT=0
+WALL=33
+e88d8abd8234708b336d4417333b9656  sites2/N2_T_INITA_P1S/output/restart-sp.nc
+used 0.0492 left 74s 11:36:21
+INITDONE

@@ -1,0 +1,7 @@
+2026-12-01 11:35 UTC | PHASE INITA | stage 1: build pr100+eq1000 INIT_P1 (F1 config, initsoln 7600 on the parameter copy), restart_from empty (binP29CNN) | INITA used 0.0400 / 0.07 | total 17.5519
+2026-12-01 11:36 UTC | PHASE INITA | stage 2: sp200 scoring INITA_P1S from a copy of the INIT_P1 restart-eq (section 60 output spec, binP29CNN) | INITA used 0.0492 / 0.07 | total 17.5611
+2026-12-01 11:39 UTC | PHASE DIAGP1 | run 1: B6 config pr100+eq700 diag_layer_nstate 1 (window y0-700), binP71 (clean build of prod_wt copy + diag + nimmob_thawshare, switches off); includes the two binary-comparison tests | DIAGP1 used 0.0297 / 0.07 | total 17.5967
+2026-12-01 11:39 UTC | PHASE NIMTS | runs 1: B6 config pr100+eq45: NT_I0 (nimmob_thawshare 0 identity), NT_W1 (mode 1), NT_W2 (mode 2), binP71 | NIMTS used 0.0081 / 0.15 | total 17.5967
+2026-12-01 11:43 UTC | PHASE NIMTS | run 2: NT_V1 B6 config pr100+eq700 nimmob_thawshare 1 (validation arm), binP71 | NIMTS used 0.0367 / 0.15 | total 17.6253
+2026-12-01 11:46 UTC | PHASE NIMTS | runs 3: regression protocol TVC_Warming_nfeed (run_case.py: 20-yr spin-up + 75-yr main) A binP29CNN OFF, B binP71 OFF, C binP71 nimmob_thawshare 1 | NIMTS used 0.0617 / 0.15 | total 17.6503
+2026-12-01 11:47 UTC | PHASE NIMTS | runs 4: energy_diag 1 regression cases BE (OFF) CE (mode 1) | NIMTS used 0.0789 / 0.15 | total 17.6675

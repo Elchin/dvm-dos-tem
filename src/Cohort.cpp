@@ -476,6 +476,7 @@ void Cohort::initialize_state_parameters() {
   }
   soilbgc.thawfrac_decomp = md->thawfrac_decomp;       // v5q-thawfrac-decomp (0 = legacy)
   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
+  soilbgc.nimmob_thawshare = md->nimmob_thawshare;       // NIMMOB_THAWSHARE (0 = legacy)
   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
   soilbgc.n_don_leach = md->n_don_leach; soilbgc.n_don_sol = md->n_don_sol; // NLOSS (0 = off)

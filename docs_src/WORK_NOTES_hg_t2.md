@@ -5997,3 +5997,97 @@ Provenance rests on local git objects only (no PR, issue or message text). The t
 
 ![fig132](figures_hg_t2/hg_t2_fig132_thawdepth_check.png)
 ![fig133](figures_hg_t2/hg_t2_fig133_knmoist_pulse_budget.png)
+
+## 71. INITA probe, `nimmob_thawshare` (default-off, three modes) and DIAGP1 (y586 pool explained) (0.158 core-h of 0.29 allowed; local only, not adopted; approved by Elchin 2026-12-01)
+
+Phases (ledger, `calib-elchin`, 1 core per run, n <= 75 where a regression run, `-j2` for the one clean build): **INITA 0.0492 / 0.07, NIMTS 0.0789 / 0.15, DIAGP1 0.0297 / 0.07**. No fetch in `/workspace/dvm-dos-tem`; parameter copies in new site dirs only; no restart reused; nothing deleted.
+
+### 0. Corrections and disclosures (read first)
+
+1. **Build lineage.** `binP29CNN` (md5 31830e91...) is **not** built from `hg_t2/wt`; it is byte-identical to `nextract/prod_wt/dvmdostem` (detached `29f26b5d`, dirty tree, `-std=c++11`, `GIT_SHA tvc-hpc-mip-S22-S21H-dirty`). `nextract/wt` (this branch, c++20) is a different lineage. All F1/B6/INITPROBE reference results of §62-§69 come from `binP29CNN`.
+2. **Stale objects.** The Makefile has no header dependency tracking. The §69 DIAGP0 binary (`binP69DIAGb`) was built incrementally in `nextract/wt`; a same-config pr20+eq5 run against `binP29CNN` gave 22 differing files, so **the §69 DIAGP0 findings are re-validated here** with a clean build (`binP71`, section 3): the pulse picture holds (same unrooted layer, same liq/knmoist jumps), but the §69 statement "y586 not reproduced" is superseded by section 5 (reproduced at y586 on the clean binary).
+3. **Clobbered evidence.** My first (invalid) binary-comparison test used site copies whose `config.js` still pointed at `N2_T_DIAG_E0/output`; the program deletes and rewrites `output_dir`, so **the raw outputs of the §69 OFF identity arm `N2_T_DIAG_E0` were overwritten** (the §69 identity statement stands as written; its raw files no longer exist). Fixed `output_dir` in the copies; the identity evidence of this section is new (section 3).
+4. Energy closure: the `energy_diag` setting is **not implemented in this lineage** (`closure.py` prints `E_check: off`; no `energy_daily.csv`). Energy was therefore not closed numerically; `nimmob_thawshare` touches no thermal code (section 3 and section 4 show the hydro-thermal differences are second-order feedbacks through GPP/LAI).
+
+### 1. INITA: F1 config, `initsoln` 7600 (reading A of §70), pr100 + eq1000 + sp200 (0.0492 core-h)
+
+Site `N2_T_INITA_P1` (+`P1S`), `binP29CNN`, params/norg/spec copies, only `initsoln` 2206 -> 7600 changed (start C:N 24.3). Same analysis scripts as §69 (`an71a/b/c.py` = `an69a/b/c.py` with the arm names changed).
+
+| | F1 (2206) | P1 (3500) | **A (7600)** |
+|---|---|---|---|
+| deep C:N start -> end (eq y0 -> y900-999) | 83.8 -> 53.2 | 52.8 -> 42.2 | **24.3 -> 26.3** (y100 24.7, y500 26.4) |
+| shallow C:N start -> end | 83.6 -> 72.0 | 53.0 -> 59.6 | **24.5 -> 39.5** (y100 34.3, y300 39.3) |
+| net min annual = Aug-Aug (sp, g N m-2 yr-1; band 0.3-0.9) | 0.202 | 0.258 | **0.406** (gate passes) |
+| net min organic horizon Aug-Aug (target 0.42) | 0.144 | 0.179 | **0.265** |
+| AVLN total (sp y150-199; target ~0.48) | 0.617 | 0.729 | **2.793** |
+| AVLN 3-part: moss layer 0 / rooted soil / unrooted | 0.476 / 0.099 / 0.042 | 0.485 / 0.145 / 0.100 | **0.507 / 0.307 / 1.979** |
+| AVLN 3-part at eq y950-999 | 0.405 / 0.096 / 0.087 | 0.418 / 0.146 / 0.195 | **0.436 / 0.402 / 3.478** (total 4.316) |
+| organic share of uptake (ecosystem / gram-based) | 0.842 / 0.965 | 0.831 / 0.955 | **0.786 / 0.927** (Uorg 1.843, Uinorg 0.502, Utot 2.345) |
+| ORGN slope eq y900-999 / sp (g N m-2 yr-1) | 0.130 / 0.124 | 0.112 / 0.115 | **0.071 / 0.104** |
+| NINPUT - NLOST eq / sp | 0.130 / 0.139 | 0.112 / 0.127 | 0.079 / 0.103 |
+| layer-count gate (last switch; no switch y900-999) | y140, pass | y203, pass | **y234, pass** (15 layers) |
+| drift of the deep C:N | down (-31) | down (-10.6) | **up (+2.0 deep, +15 shallow)** |
+| GPP / NPP / SOC drift (sp) | 289.3 / 128.9 / -5.4 | 290.6 / 137.7 / -6.5 | 308.5 / 145.2 / **-9.9** g C m-2 yr-1 |
+
+Gates (sp): A passes `net_min_0p3_0p9` (first arm to do so) and `org_share`, `vasc`; it **fails** `AVLN_pm30` (2.79 against 0.48, 5.8x), `moss_x2` (8.5), `inputs_0p1_0p25`, `closure_ORGN`, `closure_inout` (as F1). The eq `N_resid_1e-4` check trips (max 1.5e-4): float32 output of an ORGN of about 7,600 g has a resolution of about 5e-4, so this is round-off, not a leak (closure TOTAL max 1.5e-4).
+
+Reading: starting at the C:N implied by the C actually present **removes the deep C:N bias and puts net min inside its band, and halves the ORGN slope (0.130 -> 0.071), but does not remove the slope** (still = NINPUT - NLOST, i.e. N input accumulating), and it **creates a large stranded unrooted AVLN pool (3.5 g eq, 2.0 g sp)** most likely because the low-C:N mineral layers (C:N 15-21 at the end of eq) mineralise into layers with no roots and little immobilisation (mechanism assumed, consistent with section 5, not separately tested in INITA). The §70 linear two-point extrapolation (end deep C:N near 32) overshot: the real end value is 26.3 (the shallow layers carry the drift, 24.5 -> 40). The deep layers of A stay close to the 18-32 range for 1,000 years. The unrooted pool is exactly the thing `nimmob_thawshare` and the root-access options of §70 address; the combination INITA + mode 1 was **not run** (cap).
+
+### 2. `nimmob_thawshare`: design, scalar sets, double counting
+
+New `model_settings.nimmob_thawshare` (`ModelData`, validated: integers 0/1/2 only, else FATAL; 1 and 2 require `thawfrac_decomp` 1, else FATAL; default 0). Code: `Soil_Bgc::nimmobKsoil` / `nimmobScale` helpers and 3 call sites (`ModelData.h/.cpp`, `Soil_Bgc.h/.cpp`, `Cohort.cpp`; 46 added lines, 1 changed).
+
+Scalar sets of the N cycle in a partly thawed layer (`thawfrac_decomp` 1; f = 1 - frozenfrac, E = f*rhmoist(sws_th)*Q10(max ts,0) + (1-f)*rhmoistfrozen*Q10(min ts,0), sws_th = `thawedPartSws(sws, f, mode)`; `tfd_thawshare = f*E_th/E`):
+
+| term | before (legacy, and mode 0) | mode 1 (new) | mode 2 (new, literal) |
+|---|---|---|---|
+| decomposition rh | kd*C*E (carries f through E, sws_th) | same | same |
+| N mineralisation | nmin = ((ORGN/C) - micbnup*nimmob*decay) * rh*tfd_thawshare, gate `ts_gate = (thawshare>0)?1:ts` | same | same |
+| immobilisation `getNimmob(liq,C,ORGN,AVLN,knmoist,kn2)`, x = AVLN*knmoist/liq, nimmob = x/(kn2+x) | knmoist = sws^3 (layer-mean moisture; **no f, no thawed-part moisture, no thaw gate**) | **knmoist = min(1, sws/f)^3, i.e. the same thawed-part moisture used by decomposition; applied only where 0 < f < 1; no extra factor** | knmoist unchanged, **nimmob x tfd_thawshare** |
+
+Double counting. nimmob enters net mineralisation through the term `micbnup*nimmob*decay*rh*tfd_thawshare`, so **the flux already carries the thawed share once through rh**. Mode 2 (the literal "scale nimmob by the thawed share") makes the flux scale as thawshare^2 on that term, but thawshare^1 on the mineralisation term, and **cannot be what the expert intends**; mode 1 gives immobilisation the *same scalar set as decomposition/mineralisation* (thawed-part moisture) with no extra multiplier. Knmoist is liquid-water based already (sws), so no further freeze scalar is added. Honest consequence: mode 1 **raises** knmoist in partly thawed layers (sws/f > sws), so it increases immobilisation there; mode 2 lowers it. Sign of the effect on pulses is therefore opposite for the two modes (section 4).
+
+### 3. Bit identity, unit test, conservation, regression scripts (all OFF = exact)
+
+* **Clean build `binP71`**: copy of `prod_wt` (src, include, Makefile, external, no obj) + the §69 diag patch + this patch, clean `make -j2` (log `src/init/build71p.log`). `nextract/wt` was only **compile-checked** (clean copy, `-std=c++20 -Werror`: ModelData, Soil_Bgc, Cohort and the unit test compile); behaviour was run on `binP71` (the `binP29CNN` lineage), where the references live.
+* **Identity runs (B6 recipe, parameter/norg/spec copies, no restart reuse):** `NT_I0` (switch present and 0, pr100+eq45) is bit-identical to `GRID_B6`; `DP1_R` (diag on, switches absent, pr100+eq700) vs `GRID_B6` first 700 years: 24 variables compared, **0 differ**, `restart-pr` variables identical (file md5 differs only in the `Git_SHA` attribute).
+* **`ident.py`** (regression protocol `run_case.py`: 20-yr spin-up + 75-yr main, `TVC_Warming_nfeed` case copy): `binP29CNN` (A) vs `binP71` OFF (B): **identical stage folders 2/2** (80 + 85 files, all variables). B vs C (mode 1 ON) differs (expected, 61 of 85 main files).
+* **`closure.py`**: A, B, C all PASS: water residual -0.0545 / -0.0545 / -0.0551 % of P; C residual max annual 0.0030 / 0.0030 / 0.0028 g C m-2 yr-1; **N residual mean 0.0000 and max annual 1e-4 / 1e-4 / 2e-4 g N m-2 yr-1** (N closes in the ON run to float round-off). Energy: not available in this lineage (disclosure 4). The ON run's hydro-thermal state moves only through feedbacks (ALD max |d| 0.005 m, TLAYER mean |d| 0.009 C, GPP +0.1 %).
+* **Unit test** `tests/unit/test_nimmob_thawshare_v5q.cpp` (5 cases, 118 assertions): defaults, validation (valid 0/1/2; 3, -1, 0.5, true, "1" and modes 1/2 with `thawfrac_decomp` 0 are FATAL), the helpers, a `deltan` test on a 6-layer column (partly thawed layers change as specified: mode 1 equals `getNimmob` with min(1,sws/f)^3, mode 2 equals mode 0 x `tfd_thawshare`; f = 1, f = 0 and untouched layers unchanged), **N conservation (sum of dORGN + dAVLN identical across modes to 1e-12)**, and mode 0 bitwise equal to a build that never heard of the switch. A first version of the test had `decay` unset, so netnmin did not depend on nimmob and one check failed; fixed. Full suite on `binP71` objects: **333 / 333 test cases pass** (328 before + 5), 6 expected-failure assertions, as the baseline binary.
+
+### 4. Validation arm: B6 config, mode 1, pr100 + eq700, diag on (`N2_T_NT_V1`, 103 s), against `DP1_R` (OFF)
+
+B6 rather than F1: it is the config that has the stranded pool, the y586 event and the NETNMIN pulses, and eq700 + diag (0.0286 core-h) was affordable; the F1 eq1000 + sp200 arm (0.048) would also have fitted the cap but cannot show the pulses/y586 mechanics, and "one arm" was asked. Mode 2 was run for 45 years only (`NT_W2`, 10 s) and mode 1 also for 45 years (`NT_W1`).
+
+| (B6, eq y600-699 unless stated) | OFF | **mode 1** | mode 2 (y0-44 only) |
+|---|---|---|---|
+| stranded unrooted AVLN (Dec) y100 / y300 / y585 | 0.371 / 0.810 / 0.860 | **0.002 / 0.002 / 0.005** | y44: 0.272 (OFF 0.149, M1 0.002) |
+| unrooted AVLN y600-699 mean | 0.034 | 0.005 | |
+| NETNMIN pulses, unrooted layers (layer-years < -0.01 / > +0.01) | **9 / 8** (8 years: y9, 586, 589-594); min -0.227 (y586), max +0.020 | **0 / 0**; range -0.0017 .. +0.0019 | y0-44: 2 / 16 (OFF 2 / 8; M1 0 / 0) |
+| net min Aug-Aug, all / organic horizon (g N m-2 yr-1) | 0.147 / 0.136 | **0.102 / 0.097** (-30 %) | y0-44 all-soil sum 4.49 (OFF 4.26, M1 2.49) |
+| ORGN slope (y600-699), NINPUT - NLOST | 0.0236, 0.0234 | **0.0313, 0.0304** (+33 %) | |
+| AVLN y699 / rooted AVLN mean | 0.285 / 0.077 | 0.211 / 0.043 | |
+| layer-count gate (switches in y600-699) | none (last 589; switches 9, 24, 586, 587, 589) | **none (last 566; switches 9, 24, 29, 30, 32, 33, 563, 564, 566)** | |
+| GPP / NPP (y600-699) | 290.4 / 136.0 | 289.4 / 135.3 | |
+
+Regression case (75 yr, `TVC_Warming_nfeed`, C vs B): AVLN mean 2.05 -> 0.38 (last year 6.82 -> 0.42), NIMMOB x2.5, NETNMIN -58 %, GPP and NPP +0.1 %, ORGN +2.2 g N.
+
+Reading. **Mode 1 removes the stranded unrooted pool and every NETNMIN pulse** (so the sign question is moot: no pulse years remain), but it **lowers net mineralisation by 30 % (58 % in the regression case), which moves B6 further from its band (0.3-0.9), and raises the ORGN slope by a third** (less AVLN leaves the system, NINPUT - NLOST up; the slope stays equal to NINPUT - NLOST). It **does not fix the layer-count gate**: the 20 <-> 21 layer flicker is thermal/structural (section 5), untouched by an N switch, and mode 1 even shows more flicker years (9 vs 5 events), none in the last 100 years. **Mode 2 does the opposite of the intent** (more stranded AVLN: 0.27 vs 0.15 g at y44, twice as many positive pulses). So the literal request is not recommended; mode 1 is a pure N-pool fix that trades a larger net-min deficit for a clean unrooted pool, and it is **not adopted**.
+
+### 5. DIAGP1: the B6 y586 event on the clean binary (`N2_T_DP1_R`, diag y0-700, 99 s, 0.0275 + 0.0022 for two 4 s binary tests)
+
+Reproduced at the same year: numsl 20 -> 21 at **y586**, back to 20 at y587-588, 21 from y589 on. Unrooted AVLN: 0.860 (y585) -> 0.633 (y586) -> 0.631 -> 0.636 -> 0.235 (y590) -> 0.029 (y595).
+
+**The pool.** It sits in **one layer, 0.69-0.89 m (dz 0.2, mineral, no roots)**, ORGN 227-228 g N. History (`dp1_poollayer.csv`): from y24 the layer lies exactly at the thaw front. It has 4-5 thaw months with liq 2-20 kg m-2 against ice 60-78, ts max -0.005 .. -0.009 C, thawshare 0.1-0.5, and knmoist (sws^3) 1e-4 .. 1e-2. In that state nimmob is 0.01-0.03 yr-1 while the thawed-share-weighted mineralisation (gated on, because thawshare > 0) runs: **net +0.003-0.02 g N yr-1, 0.83 g over 450 years, mirrored in ORGN of the layer (228.28 -> 227.44)**, and nothing removes AVLN (no roots; immobilisation tiny because knmoist ~ 0). As the permafrost cools the layer thaws less (thaw years per 50-year block: 50, 50, 50, 50, 49, 39, 24, 10, 3, 0): the pool stops growing at **0.852 g and sits frozen (ice 78.6, liq 0, ts_gate 0) as a dead stock for 100 years**. (In y10-20, in the 21-layer start state, the same layer is mostly thawed (thawshare 0.87, knmoist 0.45-0.53) and holds only 0.01 g because that knmoist immobilises it: the same pulse mechanics as §69, now reproduced on the clean binary.)
+
+**Why it immobilises after the split.** At y586 the deep humic layer (type 2, 0.167 m, 150 g N) splits into 0.056 + 0.111 m, and **the thermal solution changes**: every layer from 0.29 to 0.89 m is 0.4-0.6 C warmer (Dec values; thaw-season ts max) (layer at 0.49 m: ts max 0.11 -> 0.55; the pool layer's ice minimum 78.6 -> 49, liq 0 -> 32, thawshare 0.70). knmoist jumps from ~0 to 0.05-0.11 (x100-1000) and x = AVLN*knmoist/liq with AVLN 0.85 gives **nimmob 0.75 yr-1 against mineralisation 0.52: netnmin -0.227** (= the AVLN lost; ORGN of the layer +0.8 g over y586-595, N conserved). Because nimmob is proportional to the pool, the drain is geometric (0.85 -> 0.63 -> 0.42 -> 0.23 -> 0.11 -> 0.06 -> 0.03) until the pool is back at the 0.03 g equilibrium of the years y10-20; in y587-588 the layer count reverts to 20, the layer re-freezes and the pool is held at 0.625. So the event is **(T) thaw reaching a layer that holds AVLN, with (S) a no-sink, pool-proportional immobilisation**; the layer-indexed queue/kd candidate (K) is not needed (kd of the three pools, decay, micbnup and nmincnsoil of the pool layer are identical before and after the split).
+
+Caveat: the split and the warmer thermal state coincide in all three flips (586, 587, 589); I did **not** test causality (a controlled run with the humic split suppressed is not available), so "split causes the warmer solution" is an observation, not a proof. The ALT bias of §70 (model thaw 0.68 m against 0.56 m observed) is what makes the layer reachable.
+
+### 6. Files, costs, status
+
+`docs_src/nextract/nimts/`: scripts (`prepINITA.sh`, `runINITA.sh`, `prepDP1NT.sh`, `prepNTV.sh`, `runP71a.sh`, `runNTV.sh`, `runREG.sh`, `runREGE.sh`, `ledgerX.py`, `cmp71.py`, `anV1.py`, `hyd71.py`, `an71a/b/c.py`, `mkfigs71.py`, `patch_nimmob.py`), the test, patch (`nimmob_thawshare.diff`), unit logs, `data/` (`an71*.json`, `anV1.json`, `closure71_*.json`, `ident71_AB.json`, `dp1_poollayer.csv`, `ledger_lines.txt`). Figures 134 (INITA), 135 (DIAGP1 pool build and split), 136 (mode-1 effect). Ledger: INITA 0.0492, DIAGP1 0.0297, NIMTS 0.0789 core-h. Local commit only on `feat/hg-nextract`; no push; nothing adopted. Open: INITA + mode 1 (together), a thermal control for the y586 split, and a root-access/knmoist-bound option from §70 (not run).
+
+![fig134](figures_hg_t2/hg_t2_fig134_inita_cn_avln_netmin.png)
+![fig135](figures_hg_t2/hg_t2_fig135_diagp1_pool_build_split.png)
+![fig136](figures_hg_t2/hg_t2_fig136_nimmob_thawshare_effect.png)

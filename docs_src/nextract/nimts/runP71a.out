@@ -1,0 +1,7 @@
+pre-check: DP1_R est 100 s vs left 244 s; NT_W1+W2 est 2 x 25 s vs left 531 s
+limits: DP1_R 200 s, W 60 s; start 11:37:31
+DP1_R: EXIT=0 WALL=99
+NT_W1: EXIT=0 WALL=10
+NT_W2: EXIT=0 WALL=10
+DIAGP1 used 0.0297 / 0.07; NIMTS used 0.0081 / 0.15 11:39:14
+RUN1DONE

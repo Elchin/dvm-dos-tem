@@ -2394,9 +2394,15 @@ void Soil_Bgc::deltan() {
 
       if (tk_navln_exempt && tk_floor_on && tk_cap_on && tk_capmask[i]) { rhsum = std::max(rhsum, tk_rh_precap[i]); }  // RTS regrow
 
+      double ksn = bd->m_soid.knmoist[i];
+      if (nimmob_thawshare == 1) {   // NIMMOB_THAWSHARE 1: thawed-part moisture scalar, as decomposition
+        ksn = nimmobKsoil(ksn, ed->m_soid.sws[i], thawFraction(ed->m_sois.frozenfrac[i], ed->m_sois.ts[i]),
+                          nimmob_thawshare, thawfrac_moist_mode);
+      }
       double nimmob = getNimmob(ed->m_sois.liq[i], totc,
                                 tmp_sois.orgn[i], tmp_sois.avln[i],
-                                bd->m_soid.knmoist[i], bgcpar.kn2);
+                                ksn, bgcpar.kn2);
+      if (nimmob_thawshare == 2) { nimmob *= nimmobScale(tfd_thawshare[i], nimmob_thawshare); }   // NIMMOB_THAWSHARE 2
 
       del_soi2soi.nimmob[i] = nimmob;
       if (thawfrac_decomp == 1) {   // v5q-thawfrac-decomp: thawed part (gate open) only, see Soil_Bgc.h
@@ -3124,6 +3130,17 @@ double Soil_Bgc::thawFraction(const double frozenfrac, const double ts) {
 double Soil_Bgc::thawedPartSws(const double sws, const double fthaw, const int mode) {
   if (mode == 1) { return sws; }                                  // layer-mean moisture
   return (fthaw < 1.0) ? fmin(1.0, sws / fthaw) : sws;            // liquid held in the unfrozen part
+}
+
+// NIMMOB_THAWSHARE (section 71), see Soil_Bgc.h. Refs: as thawfrac_decomp (Koven et al. 2013, doi:10.5194/bg-10-7109-2013).
+double Soil_Bgc::nimmobKsoil(const double knmoist_legacy, const double sws, const double fthaw, const int mode, const int moist_mode) {
+  if (mode != 1 || !(fthaw > 0.0 && fthaw < 1.0)) { return knmoist_legacy; }
+  const double s = thawedPartSws(sws, fthaw, moist_mode);
+  return (s > 0.) ? pow(s, 3.0) : 0.;   // as getKnsoilmoist
+}
+
+double Soil_Bgc::nimmobScale(const double thawshare, const int mode) {
+  return (mode == 2) ? thawshare : 1.0;
 }
 
 double Soil_Bgc::thawfracModifier(const double fthaw, const double ts, const double sws,

@@ -228,6 +228,14 @@ public:
   //   fronts: Yi et al. 2009, doi:10.1029/2008JG000841. The choice between thawed-part (sws/f) and
   //   layer-mean moisture for a partly frozen layer: no published source.
   int thawfrac_moist_mode = 0;
+  // NIMMOB_THAWSHARE (section 71): model_settings.nimmob_thawshare (0/1/2, see ModelData.h; 1 and 2 need
+  // thawfrac_decomp = 1). 0 = legacy getNimmob arguments (code path unchanged).
+  int nimmob_thawshare = 0;
+  // pure helpers (unit-tested): ksoil argument of getNimmob. mode 1 and a partly thawed layer (0 < fthaw < 1):
+  // (sws_th)^3 with sws_th = thawedPartSws(sws, fthaw, moist_mode), the same arithmetic as getKnsoilmoist;
+  // otherwise the legacy knmoist unchanged. nimmobScale: thawshare for mode 2, else 1.
+  static double nimmobKsoil(const double knmoist_legacy, const double sws, const double fthaw, const int mode, const int moist_mode);
+  static double nimmobScale(const double thawshare, const int mode);
   // pure helper (unit-tested): thawed-part saturation for fthaw in (0,1] and mode 0/1 (see above).
   static double thawedPartSws(const double sws, const double fthaw, const int mode);
   double diag_decay() const { return decay; }   // DIAGP0 (section 69): read-only access for the layer N-state CSV

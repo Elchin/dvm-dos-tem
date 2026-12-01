@@ -1,0 +1,6 @@
+pre-check: 3 runs x est 45 s = 135 core-s vs NIMTS left 407 s
+A: TVC_Warming_nfeed OK WALL=30
+B: TVC_Warming_nfeed OK WALL=30
+C: TVC_Warming_nfeed OK WALL=30
+NIMTS used 0.0617 / 0.15 11:46:03
+RUN3DONE

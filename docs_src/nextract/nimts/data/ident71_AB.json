@@ -1,0 +1,20 @@
+{
+ "identical": 2,
+ "total": 2,
+ "folders": {
+  "regr71/B/spin000": {
+   "a": "regr71/A/spin000/output",
+   "files": 80,
+   "diff": 0,
+   "identical": true,
+   "examples": []
+  },
+  "regr71/B/main": {
+   "a": "regr71/A/main/output",
+   "files": 85,
+   "diff": 0,
+   "identical": true,
+   "examples": []
+  }
+ }
+}

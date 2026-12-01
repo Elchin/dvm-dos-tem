@@ -334,6 +334,12 @@ public:
   // <output_dir>/diag_layer_nstate.csv for the eq stage, window by env DIAG_LN_Y0 / DIAG_LN_Y1). Output only:
   // reads model state after the monthly Bgc step, changes nothing. Integers 0/1 only, else FATAL.
   int diag_layer_nstate;
+  // NIMMOB_THAWSHARE (section 71): model_settings.nimmob_thawshare (0 = legacy, default, bit-identical;
+  // 1 = getNimmob uses the same thawed-part moisture scalar as decomposition (knmoist of sws_th = thawedPartSws,
+  // no extra factor: the flux already carries the thawed share through rh); 2 = nimmob multiplied by the layer
+  // thawed share tfd_thawshare (literal, double counts the thawed share in the flux; for comparison only).
+  // Integers 0/1/2 only, else FATAL; 1 and 2 need thawfrac_decomp = 1.
+  int nimmob_thawshare;
   // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
   // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
   int n_uptake_shared_cap;

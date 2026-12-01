@@ -1,0 +1,118 @@
+diff --git a/include/ModelData.h b/include/ModelData.h
+index 3cf64f60..3ad71ecf 100644
+--- a/include/ModelData.h
++++ b/include/ModelData.h
+@@ -334,6 +334,12 @@ public:
+   // <output_dir>/diag_layer_nstate.csv for the eq stage, window by env DIAG_LN_Y0 / DIAG_LN_Y1). Output only:
+   // reads model state after the monthly Bgc step, changes nothing. Integers 0/1 only, else FATAL.
+   int diag_layer_nstate;
++  // NIMMOB_THAWSHARE (section 71): model_settings.nimmob_thawshare (0 = legacy, default, bit-identical;
++  // 1 = getNimmob uses the same thawed-part moisture scalar as decomposition (knmoist of sws_th = thawedPartSws,
++  // no extra factor: the flux already carries the thawed share through rh); 2 = nimmob multiplied by the layer
++  // thawed share tfd_thawshare (literal, double counts the thawed share in the flux; for comparison only).
++  // Integers 0/1/2 only, else FATAL; 1 and 2 need thawfrac_decomp = 1.
++  int nimmob_thawshare;
+   // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
+   // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
+   int n_uptake_shared_cap;
+diff --git a/include/Soil_Bgc.h b/include/Soil_Bgc.h
+index 1f32bf6f..605d8390 100644
+--- a/include/Soil_Bgc.h
++++ b/include/Soil_Bgc.h
+@@ -228,6 +228,14 @@ public:
+   //   fronts: Yi et al. 2009, doi:10.1029/2008JG000841. The choice between thawed-part (sws/f) and
+   //   layer-mean moisture for a partly frozen layer: no published source.
+   int thawfrac_moist_mode = 0;
++  // NIMMOB_THAWSHARE (section 71): model_settings.nimmob_thawshare (0/1/2, see ModelData.h; 1 and 2 need
++  // thawfrac_decomp = 1). 0 = legacy getNimmob arguments (code path unchanged).
++  int nimmob_thawshare = 0;
++  // pure helpers (unit-tested): ksoil argument of getNimmob. mode 1 and a partly thawed layer (0 < fthaw < 1):
++  // (sws_th)^3 with sws_th = thawedPartSws(sws, fthaw, moist_mode), the same arithmetic as getKnsoilmoist;
++  // otherwise the legacy knmoist unchanged. nimmobScale: thawshare for mode 2, else 1.
++  static double nimmobKsoil(const double knmoist_legacy, const double sws, const double fthaw, const int mode, const int moist_mode);
++  static double nimmobScale(const double thawshare, const int mode);
+   // pure helper (unit-tested): thawed-part saturation for fthaw in (0,1] and mode 0/1 (see above).
+   static double thawedPartSws(const double sws, const double fthaw, const int mode);
+   double diag_decay() const { return decay; }   // DIAGP0 (section 69): read-only access for the layer N-state CSV
+diff --git a/src/Cohort.cpp b/src/Cohort.cpp
+index 72e53f71..70a3830e 100644
+--- a/src/Cohort.cpp
++++ b/src/Cohort.cpp
+@@ -476,6 +476,7 @@ void Cohort::initialize_state_parameters() {
+   }
+   soilbgc.thawfrac_decomp = md->thawfrac_decomp;       // v5q-thawfrac-decomp (0 = legacy)
+   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
++  soilbgc.nimmob_thawshare = md->nimmob_thawshare;       // NIMMOB_THAWSHARE (0 = legacy)
+   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
+   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
+   soilbgc.n_don_leach = md->n_don_leach; soilbgc.n_don_sol = md->n_don_sol; // NLOSS (0 = off)
+diff --git a/src/ModelData.cpp b/src/ModelData.cpp
+index 5f924415..2966d8a3 100644
+--- a/src/ModelData.cpp
++++ b/src/ModelData.cpp
+@@ -555,6 +555,18 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
+       exit(EXIT_FAILURE);
+     }
+   }
++  {  // NIMMOB_THAWSHARE (section 71): immobilisation scalar set follows the thawfrac_decomp decomposition scalars
++    Json::Value nt = controldata["model_settings"].get("nimmob_thawshare", 0);
++    if (!bnf::valid_int(nt, 0, 2)) {
++      std::cerr << "FATAL: model_settings.nimmob_thawshare must be 0 (legacy), 1 (thawed-part moisture scalar) or 2 (nimmob x thawed share)" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++    nimmob_thawshare = nt.asInt();
++    if (nimmob_thawshare != 0 && thawfrac_decomp != 1) {
++      std::cerr << "FATAL: model_settings.nimmob_thawshare != 0 requires thawfrac_decomp = 1 (it uses the thawed fraction and share of that modifier)" << std::endl;
++      exit(EXIT_FAILURE);
++    }
++  }
+   // v5q-rh-frozen: rh_frozen_mode (0 = legacy, default; 1 = unfrozen-water frozen-part RH above the
+   // permafrost table; 1 needs thawfrac_decomp = 1). Refs: see Soil_Bgc.h.
+   {
+@@ -962,6 +974,7 @@ ModelData::ModelData():force_cmt(-1) {
+   layer_bookkeep_fix = 0; // v5q-layer-bookkeep (legacy)
+   thawfrac_decomp = 0; // v5q-thawfrac-decomp (legacy)
+   thawfrac_moist_mode = 0; // v5q-thawfrac-lmoist (sws/f)
++  nimmob_thawshare = 0; // NIMMOB_THAWSHARE (legacy)
+   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
+   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
+   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
+diff --git a/src/Soil_Bgc.cpp b/src/Soil_Bgc.cpp
+index 8e39a77f..f69f594d 100644
+--- a/src/Soil_Bgc.cpp
++++ b/src/Soil_Bgc.cpp
+@@ -2394,9 +2394,15 @@ void Soil_Bgc::deltan() {
+ 
+       if (tk_navln_exempt && tk_floor_on && tk_cap_on && tk_capmask[i]) { rhsum = std::max(rhsum, tk_rh_precap[i]); }  // RTS regrow
+ 
++      double ksn = bd->m_soid.knmoist[i];
++      if (nimmob_thawshare == 1) {   // NIMMOB_THAWSHARE 1: thawed-part moisture scalar, as decomposition
++        ksn = nimmobKsoil(ksn, ed->m_soid.sws[i], thawFraction(ed->m_sois.frozenfrac[i], ed->m_sois.ts[i]),
++                          nimmob_thawshare, thawfrac_moist_mode);
++      }
+       double nimmob = getNimmob(ed->m_sois.liq[i], totc,
+                                 tmp_sois.orgn[i], tmp_sois.avln[i],
+-                                bd->m_soid.knmoist[i], bgcpar.kn2);
++                                ksn, bgcpar.kn2);
++      if (nimmob_thawshare == 2) { nimmob *= nimmobScale(tfd_thawshare[i], nimmob_thawshare); }   // NIMMOB_THAWSHARE 2
+ 
+       del_soi2soi.nimmob[i] = nimmob;
+       if (thawfrac_decomp == 1) {   // v5q-thawfrac-decomp: thawed part (gate open) only, see Soil_Bgc.h
+@@ -3126,6 +3132,17 @@ double Soil_Bgc::thawedPartSws(const double sws, const double fthaw, const int m
+   return (fthaw < 1.0) ? fmin(1.0, sws / fthaw) : sws;            // liquid held in the unfrozen part
+ }
+ 
++// NIMMOB_THAWSHARE (section 71), see Soil_Bgc.h. Refs: as thawfrac_decomp (Koven et al. 2013, doi:10.5194/bg-10-7109-2013).
++double Soil_Bgc::nimmobKsoil(const double knmoist_legacy, const double sws, const double fthaw, const int mode, const int moist_mode) {
++  if (mode != 1 || !(fthaw > 0.0 && fthaw < 1.0)) { return knmoist_legacy; }
++  const double s = thawedPartSws(sws, fthaw, moist_mode);
++  return (s > 0.) ? pow(s, 3.0) : 0.;   // as getKnsoilmoist
++}
++
++double Soil_Bgc::nimmobScale(const double thawshare, const int mode) {
++  return (mode == 2) ? thawshare : 1.0;
++}
++
+ double Soil_Bgc::thawfracModifier(const double fthaw, const double ts, const double sws,
+                                   double & thawshare) {
+   return thawfracModifier(fthaw, ts, sws, thawshare, 0.0, 0.0);

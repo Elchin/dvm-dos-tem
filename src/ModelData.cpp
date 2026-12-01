@@ -555,6 +555,18 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
   }
+  {  // NIMMOB_THAWSHARE (section 71): immobilisation scalar set follows the thawfrac_decomp decomposition scalars
+    Json::Value nt = controldata["model_settings"].get("nimmob_thawshare", 0);
+    if (!bnf::valid_int(nt, 0, 2)) {
+      std::cerr << "FATAL: model_settings.nimmob_thawshare must be 0 (legacy), 1 (thawed-part moisture scalar) or 2 (nimmob x thawed share)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    nimmob_thawshare = nt.asInt();
+    if (nimmob_thawshare != 0 && thawfrac_decomp != 1) {
+      std::cerr << "FATAL: model_settings.nimmob_thawshare != 0 requires thawfrac_decomp = 1 (it uses the thawed fraction and share of that modifier)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
   // v5q-rh-frozen: rh_frozen_mode (0 = legacy, default; 1 = unfrozen-water frozen-part RH above the
   // permafrost table; 1 needs thawfrac_decomp = 1). Refs: see Soil_Bgc.h.
   {
@@ -962,6 +974,7 @@ ModelData::ModelData():force_cmt(-1) {
   layer_bookkeep_fix = 0; // v5q-layer-bookkeep (legacy)
   thawfrac_decomp = 0; // v5q-thawfrac-decomp (legacy)
   thawfrac_moist_mode = 0; // v5q-thawfrac-lmoist (sws/f)
+  nimmob_thawshare = 0; // NIMMOB_THAWSHARE (legacy)
   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
