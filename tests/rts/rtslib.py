@@ -45,6 +45,11 @@ ICE_PARAMS = {'thermokarst_excess_fraction': 0.3, 'thermokarst_excess_top': 0.4,
 LEGACY_ICE_PARAMS = {'thermokarst_excess_fraction': 0.3, 'thermokarst_excess_top': 0.3,
                      'thermokarst_excess_bottom': 2.0}
 
+# This branch (wetland/rts-merge): thermokarst = 1 auto-enables these three layer/N
+# switches (ModelData::apply_thermokarst_auto_switches). An RTS-off run with them set
+# is the baseline physics of an RTS-on run without initiation (bitwise; tested).
+AUTO_SWITCHES = {'soil_negpool_fix': 1, 'layer_n_remap_fix': 1, 'layer_bookkeep_fix': 1}
+
 # PLACEHOLDER RTS parameters for the test (tunable, not calibrated)
 RTS_PARAMS = {'thermokarst_folr': 0.8, 'thermokarst_c_resp_frac': 0.1,
               'thermokarst_veg_remove_frac': 0.99, 'thermokarst_thaw_depth': 1.0,

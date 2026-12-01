@@ -25,6 +25,8 @@ def runs(tmp_path_factory):
     w = tmp_path_factory.mktemp('rts')
     return {
         'base': r.run(BIN, str(w / 'base'), False),
+        # this branch: RTS off + the switches thermokarst = 1 auto-enables (r.AUTO_SWITCHES)
+        'base_auto': r.run(BIN, str(w / 'base_auto'), False, extra=r.AUTO_SWITCHES),
         'noop': r.run(BIN, str(w / 'noop'), True, tk_file='thermokarst-none.nc'),
         'rts':  r.run(BIN, str(w / 'rts'), True, outputs={**r.BASE_OUTPUTS, **r.RTS_OUTPUTS}),
         # v0.2 floor switches off -> must be bitwise rts-light-v0.1
@@ -96,7 +98,7 @@ def test_baseline_matches_reference(runs):
 
 def test_noop_when_no_initiation(runs):
     """Module on, but no initiation year (rts_init_year=-1 equivalent): identical to baseline."""
-    assert r.compare_dirs(runs['base'], runs['noop'], 0.0, 0.0) == []
+    assert r.compare_dirs(runs['base_auto'], runs['noop'], 0.0, 0.0) == []
 
 def test_rts_matches_reference(runs):
     """v0.3 defaults (floor on, mg0 = 1, regrowth on) vs the v0.3 reference."""
@@ -109,7 +111,7 @@ def test_floor_off_bit_identical_to_v01(runs, case):
 
 def test_unchanged_before_initiation(runs):
     for v in ['SOC', 'VEGC', 'GPP', 'TLAYER']:
-        a, b = r.read(runs['base'], v), r.read(runs['rts'], v)
+        a, b = r.read(runs['base_auto'], v), r.read(runs['rts'], v)
         assert np.array_equal(a[:M], b[:M]), v
 
 @pytest.mark.parametrize('run', ['rts_v01', 'rts'])
@@ -156,7 +158,7 @@ def test_excess_ice_noop_without_melt(runs):
     assert np.all(r.read(o, 'TKSUBSID') == 0) and np.all(r.read(o, 'TKEXMELT') == 0)
     x = r.read(o, 'TKEXICE').ravel()
     assert x[0] > 0 and np.all(x == x[0])
-    bad = r.compare_dirs(runs['base'], o, 0.0, 0.0, skip=('TK', 'WATERTAB'))
+    bad = r.compare_dirs(runs['base_auto'], o, 0.0, 0.0, skip=('TK', 'WATERTAB'))
     assert [b for b in bad if not b.startswith('file sets differ')] == []
 
 def test_initialized_excess_ice_amount(runs):
@@ -201,8 +203,10 @@ def _ra(o):
 def test_fluxes_present_and_baseline_identical(runs):
     # RTS off (and module on without initiation) bit-identical for C fluxes
     for v in FLUXES:
-        assert np.array_equal(_g(runs['base'], v), _g(runs['noop'], v)), v
-    bad = r.compare_dirs(os.path.join(REF, 'baseline'), runs['base'], RTOL, ATOL)
+        assert np.array_equal(_g(runs['base_auto'], v), _g(runs['noop'], v)), v
+    # this branch: baseline physics differs from rts-light, so the stored baseline is the
+    # one written by the unmodified wetland/rts-merge binary (reference/wetland_rts_merge)
+    bad = r.compare_dirs(os.path.join(REF, 'wetland_rts_merge', 'baseline'), runs['base'], RTOL, ATOL)
     assert bad == []
 
 @pytest.mark.parametrize('run', ['rts_v01', 'rts'])
