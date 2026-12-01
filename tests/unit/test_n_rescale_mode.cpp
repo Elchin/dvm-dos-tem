@@ -139,25 +139,37 @@ TEST_CASE("n_rescale_mode 1: identical to mode 0 when the legacy check does not 
   if (q0->totraw() + q0->sb.totdzavln - q0->totrtx() >= 0.0) { for (int i = 0; i < 6; i++) { CHECK(q1->netn(i) == q0->netn(i)); } }
 }
 
-TEST_CASE("n_rescale_mode 1: an immobilising layer cannot demand more than AVLN / n_extract_tau; the others are unaffected") {
+TEST_CASE("n_rescale_mode 1: an immobilising layer cannot demand more than AVLN / n_extract_tau; layers with net >= 0 are unaffected") {
   RmGuard g;
-  const V6 av = {0.4, 0.4, 0.001, 0.4, 0.4, 0.4};
-  auto p = mk(1, IMM6, av, 0.0, 0.0, false);
-  const double want = -Soil_Bgc::limitedExtraction(-p->raw(2), 0.001, Soil_Bgc::n_extract_tau);
-  CHECK(p->raw(2) < -0.001 / Soil_Bgc::n_extract_tau);   // the unlimited demand is above the cap
-  CHECK(p->netn(2) == doctest::Approx(want).epsilon(1e-12)); CHECK(p->netn(2) >= -0.001 / Soil_Bgc::n_extract_tau - 1e-15); CHECK(p->netn(2) > p->raw(2));
-  CHECK(p->davln(2) >= -0.001 / Soil_Bgc::n_extract_tau - 1e-12);
+  const double tau = Soil_Bgc::n_extract_tau;
+  auto p = mk(1, MIX6, A04, 0.0, 0.0, true);   // layers 0-4 demand about 16-18 g N m-2 (fixture rates), far above AVLN / tau = 2
+  for (int i = 0; i < 5; i++) {
+    CAPTURE(i);
+    CHECK(p->raw(i) < -0.4 / tau);
+    CHECK(p->netn(i) == doctest::Approx(-0.4 / tau).epsilon(1e-12));   // r * A / (tau r) = A / tau
+    CHECK(p->netn(i) > p->raw(i));
+  }
+  CHECK(p->netn(5) == p->raw(5)); CHECK(p->netn(5) > 0.0);
+  const V6 av = {0.4, 0.4, 0.05, 0.4, 0.4, 0.4};   // a layer with little AVLN: its demand is proportional to AVLN (getNimmob), here it turns net mineralising
+  auto q = mk(1, IMM6, av, 0.0, 0.0, true);
+  CHECK(q->netn(2) == q->raw(2));                    // not limited (net >= 0)
+  CHECK(q->netn(0) == doctest::Approx(-0.4 / tau).epsilon(1e-12));
+  Soil_Bgc::n_extract_tau = 1.0;                     // a larger tau lowers the cap: A / tau = 0.4
+  auto r = mk(1, IMM6, A04, 0.0, 0.0, true);
+  for (int i = 0; i < 6; i++) { CAPTURE(i); CHECK(r->netn(i) == doctest::Approx(-0.4).epsilon(1e-12)); }
+  Soil_Bgc::n_extract_tau = tau;
 }
 
-TEST_CASE("n_rescale_mode 1: per-layer ORGN + AVLN conserved (no extraction, no input): d(ORGN) + d(AVLN) = - leached N, layer by layer") {
+TEST_CASE("n_rescale_mode 1: column ORGN + AVLN conserved (no extraction, no input): sum of d(ORGN) + d(AVLN) = - leached N") {
   RmGuard g;
   for (int mode : {0, 1}) {
     auto p = mk(mode, MIX6, A04, 0.0, 0.0, false);
     double s = 0.0; for (int i = 0; i < 6; i++) { s += p->dorgn(i) + p->davln(i); }
     CAPTURE(mode); CHECK(s == doctest::Approx(-p->sb.del_soi2l.avlnlost).epsilon(1e-9).scale(1.0));
   }
-  auto q = mk(1, IMM6, A04, 0.0, 0.0, true);
-  for (int i = 0; i < 6; i++) { CAPTURE(i); CHECK(q->dorgn(i) + q->davln(i) == doctest::Approx(0.0).epsilon(1e-12)); }
+  auto q = mk(1, IMM6, A04, 0.0, 0.0, true);   // empty drainage zone: nothing leaves, so the column ORGN + AVLN is unchanged (SOM moves between layers, hence the sum)
+  double sq = 0.0; for (int i = 0; i < 6; i++) { sq += q->dorgn(i) + q->davln(i); }
+  CHECK(sq == doctest::Approx(0.0).epsilon(1e-12)); CHECK(q->sb.del_soi2l.avlnlost == 0.0);
 }
 
 TEST_CASE("limitImmobilisation helper: pure; net < 0 limited by the layer's own AVLN, net >= 0 unchanged, returns the column total") {

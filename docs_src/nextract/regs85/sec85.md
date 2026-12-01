@@ -143,6 +143,7 @@ Check (0.5 s): F1SPIN gain/in 0.218, closed, drift FAIL, turnover not converged;
 
 ## Slips (disclosed)
 * `test_n_rescale_mode.cpp` compiled four times (v1 const-method error, v2 premise error: demand scales with AVLN, v3/v4 fixture and conservation fixes); the extra seconds are booked in RMODE (kept as `_aside/test_n_rescale_mode_v1.cpp`).
+* The first commit (0ddb8952) carried a stale v2 of  (the wt copy had not been synced from the build dir b85, where v4 passed 30 / 2265); corrected in the follow-up commit (wt now byte-equal to b85, md5 0bb839e9...; the other four source files were already identical).
 * HAND used 0.0017 core-h of analysis against a nominal 0; the `chkA` quick check (0.24 s) is booked in EQ.
 * The baseline net min for the eq stage did not exist (no bageq in F1 eq); the 25-yr BL probe (0.0014 core-h run, about 0.002 with prep) was added inside the EQ cap, and it is a 20-yr window after yr 1500, not the same years as the rebuild window.
 * `put81.sh` appends a trailing newline per chunk, so chunk md5s differ from the sources (installed files are verified by md5 after concatenation).
