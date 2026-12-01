@@ -24,6 +24,7 @@
 
 #include <fstream>   // NSTARVE sidecar
 #include "../include/RestartData.h"
+#include "../include/BnfRestartWarn.h"   // section 87: log-only warning for a restart without the bnf_* memory
 #include "../include/TEMUtilityFunctions.h"
 
 #include "../include/TEMLogger.h"
@@ -873,8 +874,8 @@ void RestartData::read_px_bnf_vars(const std::string& fname, const int rowidx, c
   int ncid, v[4];
   const char* names[4] = {"bnf_prev_npp", "bnf_prev_et", "bnf_prev_pft_npp", "bnf_have_prev"};
   temutil::nc( nc_open(fname.c_str(), NC_NOWRITE, &ncid), fname );
-  bool all = true;
-  for (int k = 0; k < 4; k++) { if (nc_inq_varid(ncid, names[k], &v[k]) != NC_NOERR) { all = false; } }
+  bool all = true; bool pres[4] = {false, false, false, false};
+  for (int k = 0; k < 4; k++) { pres[k] = (nc_inq_varid(ncid, names[k], &v[k]) == NC_NOERR); if (!pres[k]) { all = false; } }
   if (all) {
     size_t s2[2] = {(size_t)rowidx, (size_t)colidx};
     size_t s3[3] = {(size_t)rowidx, (size_t)colidx, 0};
@@ -887,6 +888,7 @@ void RestartData::read_px_bnf_vars(const std::string& fname, const int rowidx, c
     has_bnf_state = true;
   }
   temutil::nc( nc_close(ncid) );
+  if (!all && bnfwarn::first_time(fname)) { BOOST_LOG_SEV(glg, warn) << bnfwarn::restart_message(fname, pres); }   // section 87: log only
 }
 
 /** restart-state-carry: write this pixel's BNF memory (variables defined by create_empty_file;
