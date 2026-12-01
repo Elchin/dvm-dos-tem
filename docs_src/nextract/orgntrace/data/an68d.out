@@ -1,0 +1,9 @@
+F1  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y140; passes 'no switch in last 100 eq yr': YES
+F0  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y-1; passes 'no switch in last 100 eq yr': YES
+B1  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y10; passes 'no switch in last 100 eq yr': YES
+B2  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y11; passes 'no switch in last 100 eq yr': YES
+B4  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y13; passes 'no switch in last 100 eq yr': YES
+B5  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y271; passes 'no switch in last 100 eq yr': YES
+B6  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y589; passes 'no switch in last 100 eq yr': YES
+B7  eq nl at y899/y999 15/15; switches in y900-999: 0; last switch y721; passes 'no switch in last 100 eq yr': YES
+B8  eq nl at y899/y999 14/15; switches in y900-999: 25; last switch y999; passes 'no switch in last 100 eq yr': NO
