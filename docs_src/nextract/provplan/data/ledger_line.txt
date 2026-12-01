@@ -1,0 +1,1 @@
+2026-12-01 11:23 UTC | PHASE PROVPLAN | provenance of 99cb5928 (initminec 175000) and unrooted-layer N fix plan; read-only git, existing diag output, no runs | PROVPLAN used 0.0000 / 0 | total 17.5097

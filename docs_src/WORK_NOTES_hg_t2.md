@@ -5915,3 +5915,85 @@ Single cell, single run per arm, one parameter set. The thaw-pulse mechanism is 
 
 ![fig130](figures_hg_t2/hg_t2_fig130_initprobe_cn_netmin.png)
 ![fig131](figures_hg_t2/hg_t2_fig131_diag_thawpulse.png)
+
+---
+
+## 70. PROVPLAN: provenance of `initminec` 175000 (commit 99cb5928) and the plan for an unrooted-layer N fix (0 core-h, no runs, no code; approved by Elchin 2026-12-01; not adopted)
+
+Only read-only `git log/show/cat-file` in the worktrees on `calib-elchin` and existing outputs (`diag_layer_nstate.csv` of `N2_T_DIAG_E1`, §69). No fetch in `/workspace/dvm-dos-tem`. Ledger phase `PROVPLAN` = 0.0000 core-h.
+
+### 1. Provenance of `99cb5928` (initminec 43404 -> 175000)
+
+| item | finding |
+|---|---|
+| commit | `99cb5928d673`, Ben Maglio <magliob2@gmail.com>, Sun 2026-05-10 19:08 UTC, "adding CMT6 and 31 recalibrated for deepc"; parent `f96d4cce` (Maglio 2026-04-28 "including soil carbon burial coefficients"); 8 parameter files, 680+/638-; no code |
+| branches | upstream `regional_wetland_deepc` line (merged `be2ae7a1` 2026-03-25 from `deep_carbon_v2`); it is in the local `feat/hg-*`, `minlay-a1`, `docs/*` branches. No tag, issue or PR text is available locally |
+| what it changed in `cmt_bgcsoil.txt` | `initminec` 43404.0 -> 175000.0 in three blocks that carried the tussock numbers (CMT06, CMT93, and a third, CMT55 by the HEAD file), 61545.45 -> 200000.00 in the bog blocks CMT31, 61, 92, a rewrite of CMT75 (to 200000, initsoln 4138); `rhmoistfrozen` 0.40 -> 0.15 (CMT31, 61, 92) and 1.0 -> 0.15 (CMT75) in the same commit; `initsoln`, `initshlwc`, `initdeepc` **not touched** (labels still "Updated") |
+| related earlier commit | `b8f142f6` (Helene Genet, 2026-01-17): "1- Increasing soil column depth for carbon and nitrogen computation 2- **Increasing MINEC initial value accordingly** 3- Including layer depth in redistributing ORGN from shallow to deep horizons". Code: the initial mineral C is spread to 5 m (was 2 m) in `initMslayerCarbon`; in this fork it is `deep_carbon` 1 and `deepc_minec_maxdepth`. Followed by `a3afec59`, `d2b679a2` (burial), `7f607479` |
+| later | `e9cb2cc6` (Genet 2026-07-07) and `efa2118a` (vbriones 2026-10-03) reset other CMTs to their target values (initminec 3e4-7e4), but **not** CMT06/55 (still 175000 / 2206 at HEAD) |
+| fork config | the B6 / F1 / INIT_P1 sites use `deep_carbon` 1, so the 5 m column applies |
+
+**Verdict.** The **initminec increase is deliberate** (commit message "recalibrated for deepc"; paired with Genet's explicit "increasing MINEC initial value accordingly" for the 5 m column; round values 175000 / 200000 / 215000 applied to a group of CMTs together with `rhmoistfrozen`; the power law `coefmineb` 0.8239 gives only 43404 x (5/2)^0.8239 = 92,340 for the same C density over 5 m, so 175000 is 1.9x that, i.e. a tuned, not a scaled and not a typo value; 82,257 g C of it lies in the top 2 m, 1.9x the 43404). **The N side was not rescaled, and that looks unintended**: `initsoln` stays at the tussock target 2206 (CMT31 4138), the commit message and the neighbouring commits mention only C, and the resulting start C:N (3079 + 7703 + 175000) / 2206 = **84.2** (CMT31: 22.8 -> 56) is nowhere discussed in the local notes or docs. I cannot prove intent for N: there is no document, issue or PR text locally. CMT06 also uses the CMT05 tussock numbers, not its own pyddt targets (shlwc 3358, deepc 8401, minec 44252, soln 2698, avln 0.48: C:N 20.8).
+
+**Implied `initsoln` for a uniform start C:N of 24.6 (= (3079 + 7703 + 43404) / 2206 = 24.56, the tussock-target value)**; total start C = 185,782 g C m-2:
+
+| reading | meaning | initsoln |
+|---|---|---|
+| A: deliberate deep column, N should follow the C | keep start C:N 24.56 over the whole 5 m column | 185,782 / 24.56 = **7,564 (about 7,600)** |
+| A': same, with CMT06's own pyddt target C:N 20.8 | | 185,782 / 20.8 = 8,930 |
+| C: accidental, revert initminec to 43404 | total C 54,186, C:N 24.56 with the existing 2206 | **2,206 (no change)**; total start soil C falls from 185,782 to 54,186 g C |
+
+Extrapolation, **not run**: the two measured arms (start C:N 83.8 -> 53.2 in F1, 52.8 -> 42.2 in INITPROBE P1) give a straight-line end = 23.5 + 0.355 x start, so a start of 24.6 would end near **32** (inside the 25-45 band); for 36 the same line says a start of 35 (initsoln about 5,300), against about 4,100 from the end/start ratio of §69. Both are two-point extrapolations; the true end value needs a run (0.048 core-h per arm). Reading A (7,564) is therefore the cheapest path to a deep C:N in the band that does not touch the C pools, and it is also consistent with Genet's "accordingly".
+
+### 2. Thaw-pulse plausibility (existing `diag_layer_nstate.csv`, 45 eq years, B6 config)
+
+- **Where the layer is.** The layer with the stranded pool spans 0.66-0.86 m (the CSV `z` is the layer top; §69 called it "0.66 m"), a mineral-type layer holding 9,400 g C m-2, froot 0 (the root profile ends at 0.5 m).
+- **Model thaw depth** (deepest layer with liquid fraction >= 0.5 plus a partial layer, monthly maximum, resolution about 0.1 m): **0.678 +/- 0.005 m in 39 of 45 years** (the thaw front sits at the bottom of the 0.56-0.66 m layer), and **0.72-0.88 m in the 6 pulse years** (y6, 12, 15, 27, 32, 38: 0.75, 0.72, 0.88, 0.73, 0.75, 0.76). Pulse frequency 13 % of years.
+- **Observed** (Romanowicz and Kling 2022, thaw surveys, Imnavait Creek wet sedge 2003-2018, via the open-access article): mean August thaw depth **56.3 +/- 5.7 cm**, active layer 0-50 cm, transition zone (intermittent thaw) 50-70 cm, permafrost 70 cm and below; Toolik tussock 40.5 +/- 5.3 cm; CALM U12A grid mean 49.5 cm (1995-2019). Thaw deepening 0.84 cm yr-1 at the wet sedge (modern climate).
+- **Verdict.** The model's usual thaw front is about 12 cm deeper than observed wet sedge (about +2 SD) and the **pulse years reach 0.72-0.88 m, which the observations place in permafrost** (+3 to +5 SD). 0.66-0.86 m should **not** thaw in a normal year; the pulses are therefore a **thaw-depth / ice-balance bias of the hydrothermal model** that the N scheme then amplifies, not a realistic thaw event. Caveats: one cell; the eq climate is a cycled early-record climate and I did not compare it with the observation years; the 0.1 m layer resolution; the observed wet sedge is Imnavait, not Toolik (no Toolik wet-sedge survey in the sources I could open).
+- **Why the ice drains.** In the layers at 0.66-0.86 m the ice falls from about 74 to 34-42 kg m-2 over 5-10 years at ts -0.07 to -0.1 degC (liquid 4-7 kg m-2, the unfrozen fraction near 0 degC), and refills to 65-70 after a pulse. A layer 0.1 degC below freezing that loses half of its ice over years is itself the part to check (a separate thermal / hydrology question, 0.007 core-h per pr100+eq45 window with the existing diag).
+
+### 3. Is the 30-1000x jump of `knmoist` an artefact?
+
+- **Formula** (`Soil_Bgc::getKnsoilmoist`, 3045): `knmoist = sws^3` for `sws > 0`, no optimum, no cap, no thaw term; `sws = VolLiq / poro` of the Env layer (`Soil_Env`, 1687). It is applied in `getNimmob` (2399) and in the NORG uptake potential (`Vegetation_Bgc` 1300, 1327, root zone only).
+- **Inputs.** Frozen layer: liquid is only the unfrozen fraction (4.3 kg m-2), sws 0.05, knmoist 1.3e-4. In the pulse the liquid refills to 36-42 kg m-2 (sws 0.42-0.49, knmoist 0.076-0.12). Layers that are thawed all summer have sws 1.0 (knmoist 1). So the jump is the cube of a real liquid-water change (8-20x) and the layer then behaves like every thawed layer. It is **not a numerical artefact**; it is the function as written. What is questionable: (a) the function has no optimum while the RH moisture function has `moistopt` 0.8 and falls above it; (b) `getNimmob` = (availn x knmoist / liq) / (kn2 + ...) with `kn2` 0.0042: at the pulse x = 6.4e-5 and the immobilised fraction is 0.015 per step against 2e-4 in a frozen month (70x).
+- **Asymmetry in the code** (`thawfrac_decomp` 1 is on in this config): mineralisation is scaled by `tfd_thawshare` (0.8 in the pulse) and the gate `ts_gate` opens at thawshare > 0 even though ts is -0.003; `getNimmob` gets the full layer liquid and sws and is **not** scaled by thawshare. At thawshare 0.8 the layer is mineralising at 0.8 and immobilising at 100 %. This asymmetry is the specific freeze/thaw defect.
+- **A saturating moisture form would not remove the jump** (it would smooth the 0.05 -> 0.45 step but raise the mid-range values: with sws/(sws + 0.2) the ratio is about 3x instead of 500x, but nimmob in every rooted layer and the NORG uptake would also change), so it is a global recalibration.
+
+### 4. Do the pulses drive the persistent ORGN slope or the stranded AVLN? (45 yr, same data)
+
+| quantity | value |
+|---|---|
+| NETNMIN, all unrooted layers (froot 0), 45 yr sum | +0.037 g N (0.0008 g N yr-1); in the six pulse years -0.034 g N (-0.014 to -0.0057 per pulse year) |
+| NETNMIN, rooted layers | +0.082 g N yr-1 (3.67 g N in 45 yr) |
+| profile ORGN, y5-44 | 2205.3 -> 2206.8 g N, slope +0.029 g N yr-1 |
+| 1000-yr runs: ORGN slope | +0.112 (INIT_P1), +0.130 (F1) g N yr-1 = NINPUT - NLOST |
+| unrooted AVLN pool (Dec) | 0.006 (y0) -> 0.046 (y31) -> 0.037 (y44) g N; the layer at 0.66-0.86 m holds 0.027-0.033 |
+| unrooted NIMMOB | 0.057 g N yr-1 in normal years, 0.0625 in pulse years |
+
+So: **the pulses are not a contributor to the ORGN slope** (their net exchange is < 1 % of +0.112, and the unrooted layers' total over 45 years is +0.0008 g N yr-1). They are a regime-jump mechanism, not a drift mechanism. **Limit:** the pool in this window is 0.03-0.05 g N, against 0.85-1.1 g N at B6 y586 (§67); this window shows how a pool is *released*, not how it grows to 1 g N over 580 years. The y586 case is not reproduced.
+
+### 5. Fix candidates (no code written; every one is a default-off model_settings integer, 0 = bit-identical to today)
+
+Views from the Calibration-expert taken into account (rank 1 bound `knmoist` near freeze/thaw; rank 2 tie AVLN access to roots reaching the thaw front; rank 3 an unrooted `nimmob` cap only as fallback; against an N sink because it invents a loss). The data change the content, not the order, of rank 1 (§3): the gate has to be on the thaw fraction, not a global saturating form.
+
+| rank | name / switch | what | files, functions | conservation checks | tests | later cost (cap) |
+|---|---|---|---|---|---|---|
+| 0 (first, cheap) | **DIAGP1**, no switch (existing `diag_layer_nstate`) | reproduce the y586 pool (B6 pr100+eq650, window y575-595) and the pool's growth history (unrooted AVLN yearly) | none | | | 0.05 (cap 0.07) |
+| 1 | `nimmob_thawshare` 0/1 (needs `thawfrac_decomp` 1, else FATAL) | scale the liquid and sws of `getNimmob` by `tfd_thawshare` (or: immobilise only the thawed part), the same gate as mineralisation | `ModelData.h/.cpp` (member, parse 0/1, default 0, ~506/960); `Soil_Bgc.cpp` `deltan` (2385-2410), `getNimmob` (2948) | sum over layers of ORGN + AVLN + N losses unchanged except through NIMMOB/NETNMIN (same flux, only rate changes); `NBAL_DIAG` closure < 1e-9 | unit (`tests/unit/test_nimmob_ts_v5q.cpp`): thawshare 1 and 0 limits = legacy; function monotone; FATAL without `thawfrac_decomp`. Identity: OFF vs today bitwise on pr20+eq100+sp20 (2 configs). Window ON vs OFF (pr100+eq45): pulse-year NETNMIN of the unrooted layer should be >= 0 | identity 0.011, window 0.014, F1 eq1000+sp200 0.048, B6 eq650 0.045 = **0.118 (cap 0.15)** |
+| 1b | `knmoist_form` 0/1 (global saturating form, alternative to 1) | `knmoist = sws/(sws + k)` or a capped cubic | `Soil_Bgc.cpp` `getKnsoilmoist` (3045); caller 1773; also changes NORG uptake (`Vegetation_Bgc` 1300/1327) | none needed (function of state) | unit on the function; identity OFF; N/GPP check | 2 F1 arms 0.097 + identity 0.011 + window 0.014 = **0.12 (cap 0.18)**; risk: GPP / uptake change |
+| 2 | `avln_unrooted_xfer` 0/1 (a **booked transfer**, not a loss) | monthly, AVLN of thawed layers with froot 0 is moved to the rooted layers (weights froot x dz), the same N moves; the physical reading is diffusion / mixing in a saturated thawed profile | `Soil_Bgc.cpp` (new `redistributeUnrootedAvln()` after `deltan`, state update, 14-15 layer safe via the existing remap); `ModelData` | sum AVLN before = after to 1e-12 (unit, 1/2/3 deep layers); NBAL_DIAG; no NLOST change | unit conservation; identity OFF; window and long runs as rank 1 | **0.13 (cap 0.17)** |
+| 2b | `root_follow_thaw` 0/1 | roots (frootfrac) extend to the seasonal thaw front for wet sedge (the Calibration-expert view; biologically the better form) | root profile in `Ground`/`CohortData`, `Vegetation_Bgc` uptake; large | N and C closure | unit + full recalibration | **0.20 (cap 0.28)**, not recommended before 1 and 2 |
+| 3 | `nimmob_cap_unrooted` 0/1 and a parameter (e.g. 1e-3 per step) | cap `nimmob` in layers with froot 0 | `Soil_Bgc.cpp` 2399 | flux only | unit, identity | **0.10 (cap 0.13)**; keeps the pool stranded (no release, no use), so AVLN stays 0.04-0.2 g N |
+| 4 | N sink (export or leaching of unrooted AVLN) | | | | | not planned: invents a loss pathway (agree with the Calibration-expert) |
+
+**Ranked summary.** (1) `nimmob_thawshare`, 0.118 core-h (cap 0.15), after the cheap DIAGP1 (0.05, cap 0.07) if the y586 pool should be reproduced first; (2) `avln_unrooted_xfer` (conserving), 0.13 (cap 0.17); (3) `nimmob_cap_unrooted`, 0.10 (cap 0.13); not recommended: global `knmoist_form` (0.12) and `root_follow_thaw` (0.20) before the first two, and an N sink. **Expected size of the effect:** small for the targets (the pulses move 0.014 g N per pulse year and 0.03 g N of AVLN in the window; they do not explain the +0.112 slope or the net min gap 0.18 vs 0.42), so the case for any of them rests on the B5-B8 regime jumps (y586-type, pool 0.85-1.1 g N). Cheaper and bigger levers on the same targets are the start C:N (reading A: `initsoln` about 7,564, §1) and the thaw-depth bias (ALT 0.68 m vs observed 0.56 +/- 0.06 m, §2). Each core-h is an estimate from the measured speeds: pr100+eq45 about 25 s (0.007), F1 eq1000+sp200 174 s (0.048), B6 pr100+eq650 about 160 s (0.045).
+
+### 6. Limits
+Provenance rests on local git objects only (no PR, issue or message text). The thaw depth proxy has 0.1 m resolution and a single 45-year run; the observed wet sedge is Imnavait. The costs are estimates.
+
+### 7. Files
+`docs_src/nextract/provplan/`: `mkfigs70.py`, `data/` (`pulse_series.csv`, `diag_prof.csv`, `ledger_line.txt`). Figures: fig. 132 (thaw depth, model vs observed), fig. 133 (moisture function, unrooted N budget).
+
+![fig132](figures_hg_t2/hg_t2_fig132_thawdepth_check.png)
+![fig133](figures_hg_t2/hg_t2_fig133_knmoist_pulse_budget.png)
