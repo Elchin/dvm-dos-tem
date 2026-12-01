@@ -1,0 +1,19 @@
+left 432s limit 80 s each, start 02:08:58
+RBLD_S1 247 {'line': 148, 'old': 2.9876472, 'new': 2.9876472, 'scale': 1.0}
+32:    "restart_from": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_RBLD_S1/restart_in/restart-eq.nc",
+204:    "layer_n_remap_fix": 1,
+RBLD_S0 247 {'line': 148, 'old': 2.9876472, 'new': 2.9876472, 'scale': 1.0}
+32:    "restart_from": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_RBLD_S0/restart_in/restart-eq.nc",
+204:    "layer_n_remap_fix": 0,
+d6f2e4fdfa08ffb1d911df3e3b986c13  sites2/N2_T_RBLD_S1/restart_in/restart-eq.nc
+da8a744f91b02d444299640ab804ba09  sites2/N2_T_RBLD_S0/restart_in/restart-eq.nc
+Total Seconds: 32
+EXIT=0
+WALL=32
+02ad535bdf9c97572d44bc80cee8afe5  sites2/N2_T_RBLD_S1/output/restart-sp.nc
+Total Seconds: 32
+EXIT=0
+WALL=32
+25e5620bd7878f7de1c3d490140ec9c3  sites2/N2_T_RBLD_S0/output/restart-sp.nc
+used 0.0978 left 367s 02:09:33
+RBLD2DONE

@@ -1,0 +1,2 @@
+2026-12-01 02:06 UTC | PHASE REBUILD | stage 1: builds pr100+eq1000 on the section 53 B config, layer_n_remap_fix 1 (F1) and 0 (F0 control), restart_from empty (binP29CNN) | REBUILD used 0.0800 / 0.2 | total 16.8580
+2026-12-01 02:09 UTC | PHASE REBUILD | stage 2: sp200 scoring from the new restart-eq of F1 (S1, layer_n_remap_fix 1) and F0 (S0, 0), section 60 output spec (binP29CNN) | REBUILD used 0.0978 / 0.2 | total 16.8758

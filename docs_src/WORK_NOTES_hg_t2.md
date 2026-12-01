@@ -5383,3 +5383,65 @@ Add-on tr75 per arm: +0.010 core-h. One build costs 0.046 / 0.062 / 0.081 (low /
 **Files.** `docs_src/nextract/rebuild_est/ns_build`: an61.py, fig61.py; `data`: an61.json, an61.out, ledger line. Figure: fig117 (cost per year by source, option totals with caps, the original eq trajectory).
 
 ![fig117](figures_hg_t2/hg_t2_fig117_rebuild_cost.png)
+
+## §62 REBUILD: equilibrium rebuild (pr100+eq1000) on the §53 B config with `layer_n_remap_fix` 1 (F1) and legacy 0 (F0), then two sp200 scoring runs (K3P2, coupled; local only, not adopted)
+
+Request (Elchin, approved, widget answer 2026-11-30 21:02 ET): "Run the recommended rebuild: layer_n_remap_fix 1 and legacy control builds (pr100+eq1000) on the §53 B config plus two sp200 scoring runs, cap 0.20 core-h, local only, not adopted" = option R of §61. New ledger phase REBUILD, cap 0.20 core-h (`ledgerRBLD.py`, S0 16.7780). Nothing adopted, no push, no production change; `binP29CNN` (md5 31830e91…), `CNN_DIAG=1`.
+
+### 1. Setup (fresh, nothing reused or overwritten)
+- Sites `sites2/N2_T_RBLD_F1` / `_F0` = `mk_norg.py tlk` with the §53 B switches (`soil_giveup_diag=1 soil_negpool_fix=1 n_uptake_shared_cap=3 n_org_uptake=1 n_safetynet_conserve=2 veg_rm_n_release=1 n_cut_cn_neutral=1 thawfrac_decomp=1 rh_frozen_mode=0`, cnevena-0 parameter copy, `cmt_norg.txt` identical to TFD_B's), `layer_n_remap_fix` 1 / 0, `IO.restart_from ""` (the template `restart_in/` was moved aside to `restart_in_template_unused`, not deleted, not used). `params/` identical to TFD_B (`diff -r` empty). Config diff vs REMAP_A = `restart_from` (+ `layer_n_remap_fix` for F1). `eq_nunlim_years` 0.
+- Build output spec (`mk_rbld.py`, from `mk_remap.py`): yearly only, no monthly: column GPP, NPP, NLOST, NINPUT, VEGC, SHLWC, DEEPC, MINEC, RHSOM plus the tlk-default yearly columns (AVLN, DEADN, DWDN, NIMMOB, NUPTAKE*, VEGNTOT…); layered yearly SOMRAWC, SOMA, SOMPR, SOMCR, ORGN, AVLN, NETNMIN. Scoring sites `N2_T_RBLD_S1` / `_S0` = §60 config and §60 output spec, `restart_in/restart-eq.nc` = copy of the new F1 / F0 restart-eq (`cmp` equal).
+- md5 (`dataN2/rbld_md5.txt`): restart-pr F1 = F0 = 21745a74…(pr has no layer-N remap effect); **restart-eq F1 d6f2e4fd…, F0 da8a744f…**; restart-sp S1 02ad535b…, S0 25e5620b…. Old restart-eq b7d74b74… (TFD_B, REMAP_A, TC_b4f1_A) unchanged.
+- Pre-check (refuse a stage that would exceed the cap): stage 1 limit = (left − 90 s reserve)/2 = 315 s each, stage 2 min(80, left/2−1) = 80 s each. Both runs in parallel on 2 cores via nohup, short `vm.sh` polls. **First poll (25 s in): pr done (`restart-pr.nc` written), eq running, NORG active in eq (741 / 1297 NORG lines in F1 and 749 / 1311 in F0 already had norg>0; 1000-yr `NUPTAKEORG` nonzero), no errors.**
+
+### 2. Cost
+Stage 1 two builds: 144 s each (EXIT=0) = 0.0800 core-h; stage 2 two sp200: 32 s each = 0.0178; **REBUILD total 0.0978 / 0.20 core-h (49% of the cap)**; T2 total 16.8758. Build cost 0.131 s per model year (pr+eq), below the §61 central 0.204 and slightly below its low 0.15; §61 total estimate 0.143 (0.107-0.185). Nothing hit a timeout. Ledger lines in `LEDGER.txt` (phase REBUILD, two lines).
+
+### 3. Convergence of the rebuilt equilibria (eq years 700-999, 100-yr blocks, §61 gates; `an62eq.py`)
+| Gate (threshold) | F1 | F0 |
+|---|---|---|
+| ORGN slope (≤0.012 %/yr) | +0.0056 PASS | +0.0059 PASS |
+| \|dORGN/dt − (NINPUT−NLOST)\| (≤0.05 g N/yr) | 0.130 vs 0.130 → 0.000 PASS | 0.136 vs 0.136 → 0.000 PASS |
+| SHLWC / DEEPC / MINEC slope (≤0.03 %/yr) | +0.0002 / +0.0101 / −0.0199 PASS | +0.0003 / +0.0106 / −0.0198 PASS |
+| layer C:N slope L1/L2/L3 (≤0.03) L4 (≤0.06) %/yr | −0.0066 / −0.0069 / −0.0069; −0.012 PASS | −0.0069 / −0.0060 / −0.0055; −0.019 PASS |
+| fibric C:N spread max/min (≤1.3) | **1.025 PASS** (70.8 / 72.6 / 72.6) | **7.58 FAIL** (30.6 / 232 / 164; this is the legacy N-poor L2/L3 structure, expected for the control) |
+| net min last two blocks within 15 %; \|slope×100 yr\| ≤ 1 sd | blocks 0.197 / 0.199 / 0.200: +0.7 %; 0.27 sd PASS | 0.188 / 0.189 / 0.191: +0.6 %; 0.27 sd PASS |
+| GPP last-100 ≥100 and AVLN ≥0.1 | 294.7 g C; 0.585 PASS | 296.2; 0.585 PASS |
+| N residual ≤1e-4 / give-ups | 9.2e-5 PASS (thin margin); 0 veg, 0 soil safety-net | 9.0e-5 PASS; 0 |
+- **No regime jump inside the last 300 yr** (largest 25-yr GPP step 1.0 % / 0.9 %); no >10 % 25-yr GPP step anywhere in the 1000 yr either, but a transient in eq yr ~10-150 (AVLN spike to 0.98 in F1 and 1.71 in F0, GPP 225-310, net min dip, F0 L2 C:N overshoot to 295) that ends at yr ~150 in both arms (fig118). eq not extended.
+- **Caveats the gates do not catch:** (i) N is not in steady state: ORGN still rises 0.13 g N yr⁻¹ (= NINPUT 0.600 − NLOST 0.47, 5.6 %/1000 yr of the 2300 g pool; the original TC_b4f1_A eq had the same: +0.238); the gate is a closure check, not a stationarity one. (ii) SOC (layered pools) still falls: 120.1 → 117.8 → 116.1 kg C per 100-yr block (−1.4 to −2 %/100 yr, within the 0.03 %/yr gate). (iii) net min still creeps up +0.7 %/100 yr. (iv) GPP/AVLN show a 25-yr oscillation (GPP 264-319, AVLN 0.54-0.60) in both arms: a limit cycle, not a trend. F1 and F0 are very close on all of these, so the F1−F0 comparison is clean.
+
+### 4. sp200 scoring (years 150-199; `an62.py`; s53B = N2_T_RHF_A on the old restart, s60B = REMAP_B on the old restart with fix 1)
+| | s53 B (old eq, legacy) | §60 B (old eq, fix 1) | **F0** (rebuilt, legacy) | **F1** (rebuilt, fix 1) | F1 vs F0 |
+|---|---|---|---|---|---|
+| net min annual (g N m⁻² yr⁻¹) | 0.202 | 0.253 | 0.189 | **0.202** | +7 % |
+| net min May-Oct | 0.198 | 0.248 | 0.185 | 0.198 | +7 % |
+| organic-layer net min | - | 0.249 | 0.154 | 0.144 | −7 % |
+| net min L1 / L2 / L3 / L4 / L5 | - | .032 / .053 / .065 / .099 / .002 | .095 / .006 / .012 / .042 / .028 | .025 / .045 / .052 / .022 / .052 | N min moves from L1 to L2-3 |
+| layer C:N L1 / L2 / L3 / L4 | 32 / 254 / 175 / 59 (restart) | 63 / 64 / 64 / 42 | **28 / 229 / 162 / 31** | **66 / 68 / 68 / 52** | L2-3 −70 %/−58 % |
+| organic uptake share (gram) | 0.975 | 0.960 | 0.970 | 0.965 | −0.5 pt |
+| AVLN | 0.572 | 0.626 | 0.614 | 0.617 | +0.5 % |
+| NLOST | 0.463 | 0.480 | 0.451 | 0.461 | +2.3 % |
+| ORGN (g N m⁻²) | 2491 | 2488 | 2368 | 2360 | −0.3 % |
+| NPP / GPP (g C) | 127.9 / 277.4 | 129.5 / 284.9 | 130.0 / 290.9 | 128.9 / 289.3 | −0.9 % / −0.5 % |
+| sedge / Sphagnum NPP | 60.0 / 5.49 | 60.2 / 5.05 | 59.8 / 4.20 | 59.5 / 3.75 | −0.5 % / −11 % |
+| SOC mean (kg C) / drift (g C yr⁻¹) | 114.7 / −14.0 | 114.8 / −13.8 | 114.06 / −4.8 | 114.06 / −5.4 | same / −0.6 |
+| N residual max / C residual max | 5e-5 / 0.013 | 4e-5 / 0.013 | 6e-5 / 0.010 | 7e-5 / 0.009 | |
+| give-ups (veg integrator / soil) | 5 / 0 | 5 / 0 | 0 / 0 | 0 / 0 | |
+- sp year 0 C:N equals the eq end (F1 70.5 / 71.8 / 72.1 / 53.0 vs eq 70.8 / 72.6 / 72.6 / 53.2; F0 29.8 / 234 / 165 / 31.7 vs 30.6 / 232 / 164 / 31.9): no restart transient, so sp150-199 describes the rebuilt equilibrium.
+- **Mechanism check (§59):** the fix removes the N-poor L2-3 completely (F0 229/162 → F1 68/68 vs the §59 first-order counterfactual 59/126: L2 close, L3 ends far lower than the first-order estimate, which ignored the N that now moves with the geometric C shift down the stack). The nitrogen comes from L4 (C:N 31 → 52, ORGN L4 108 → 63 g N): the N pool is redistributed from humic to fibric, total ORGN unchanged (§60 B holds this to −0.3 %).
+- **Net min does not go up:** F1 0.202 vs F0 0.189 (+7 %, same sign and ~¼ the size of §60's +25 %), and F1 equals the legacy-old-restart s53B (0.202). Likely explanation (not separately tested): the +25 % of §60 was largely a transient of N being redistributed into the thawed fibric layers of the old restart, which had N-poor L2-3; at the rebuilt equilibrium that excess is gone. Neither arm approaches the §56 first-order range 0.36-0.64 (0.19-0.20 is 0.3-0.5 of its lower end).
+- **The rebuild itself matters about as much as the fix** (F0 vs s53B, both legacy): ORGN −5 %, GPP +4.9 %, NPP +1.7 %, net min −7 %, SOC drift −14 → −5 g C yr⁻¹, veg integrator give-ups 5 → 0, Sphagnum NPP −23 %; i.e. much of the §53-§60 scoring sat on a restart that was not a self-consistent equilibrium for the §53 B config.
+- Cost of the fix at equilibrium (F1 vs F0): Sphagnum NPP −11 % (3.75 vs 4.20), NLOST +2.3 %, organic share −0.5 pt; sedge unchanged.
+
+### 5. Deviations and notes
+- The VM clock did not advance between tool calls (the VM `date` advanced only 37 s over a 200 s idle wait): the runs progressed only during `vm.sh` polls; WALL figures are VM-clock and are what the ledger counts.
+- The build sites keep the tlk-default extra yearly columns (NIMMOB, NUPTAKE*, DEADN, DWDN, NETNMIN column) besides the §61 list (needed for the closure check); `CNN_DIAG=1` was kept in the builds (7000 NORG lines in `run.log`, used for the first-poll NORG check). No smoke run (not needed; the first poll served as the check).
+- Gate interpretation: "net-min slope ≤ 1 sd" = |slope|×100 yr ≤ 1 sd of the annual values over the last 300 yr; N residual gate uses max |ΔN-store − (NINPUT−NLOST)| over the last 300 yr (9.2e-5 and 9.0e-5, just inside 1e-4). The fibric-spread gate fails for F0 by construction.
+- Nothing extended, adopted, pushed, or changed outside new `N2_T_RBLD_*` dirs and `src/rbld/`.
+
+### 6. Files
+`docs_src/nextract/rebuild/ns_build`: mk_rbld.py, prepRBLD.sh, runRBLD1.sh, runRBLD2.sh, ledgerRBLD.py, an62eq.py, an62.py, fig62.py; `data`: an62eq.json, an62.json, rbld_md5.txt, runRBLD1.out, runRBLD2.out, ledger_lines.txt. Figures (copied to /workspace/hg/nloss/figs/): `hg_t2_fig118_rebuild_eq.png` (eq trajectories of both builds: ORGN, AVLN, GPP, net min, SOC, SHLWC/DEEPC, layer C:N, cumulative N balance), `hg_t2_fig119_rebuild_scores.png` (gate ratios, layer C:N, net min, score table).
+
+![fig118](figures_hg_t2/hg_t2_fig118_rebuild_eq.png)
+![fig119](figures_hg_t2/hg_t2_fig119_rebuild_scores.png)
