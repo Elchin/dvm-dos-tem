@@ -32,6 +32,7 @@
 #include "../include/MineralLayer.h"  // v5q-rh-frozen
 #include "../include/DailyCSplit.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
+#include "../include/WinterNmin.h"   // WINTERN (section 83): default-off frozen-layer N mineralisation
 
 #include <iostream>
 
@@ -2382,6 +2383,9 @@ void Soil_Bgc::deltan() {
   if (this->nfeed == 1) { // soil-plant N cycle switched on
     // Total N immobilization and net mineralization
     totnetnmin = 0.0;
+    // WINTERN (section 83): permafrost table for the seasonally frozen layer weight (winter_nmin 2), see include/WinterNmin.h
+    const double winn_zt = (winn::mode == 2) ? rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr) : 0.0;
+    double winn_fz[MAX_SOI_LAY] = {0.0};   // frozen-part net N by layer: added after the AVLN-budget check/rescale below (it is a within-layer ORGN->AVLN transfer)
 
     for(int i=0; i<cd->m_soil.numsl; i++) {
       double totc = tmp_sois.rawc[i] +
@@ -2418,6 +2422,22 @@ void Soil_Bgc::deltan() {
                                          decay, calpar.micbnup, ed->m_sois.ts[i]);
       }
 
+      // WINTERN (section 83): N of the frozen part of the layer's decomposition (default off: winn::mode == 0 skips this block)
+      double fz_gp = 0.0, fz_ip = 0.0, fz_ge = 0.0, fz_ie = 0.0, fz_rh = 0.0;
+      if (winn::mode != 0 && thawfrac_decomp == 1) {
+        const double wfz = winn::layerWeight(winn::mode, fracAboveDepth(cd->m_soil.z[i], cd->m_soil.dz[i], winn_zt));
+        fz_rh = rhsum * (1.0 - tfd_thawshare[i]) * wfz;
+        if (fz_rh > 0.0) {
+          const double ksn_fz = winn::nimmobKsoil(winn::nimmob_mode, bd->m_soid.knmoist[i], bgcpar.rhmoistfrozen);
+          const double h2o_fz = winn::nimmobWater(winn::nimmob_mode, ed->m_sois.liq[i], ed->m_sois.ice[i]);
+          const double nimmob_fz = getNimmob(h2o_fz, totc, tmp_sois.orgn[i], tmp_sois.avln[i], ksn_fz, bgcpar.kn2);
+          double nfz = getNetmin(nimmob_fz, totc, tmp_sois.orgn[i], fz_rh, bgcpar.nmincnsoil, decay, calpar.micbnup, 1.0);
+          if (nfz < 0.0) { nfz = -limitedExtraction(-nfz, tmp_sois.avln[i], n_extract_tau); }   // immobilisation cannot exceed the layer's own AVLN (G1 limiter)
+          winn_fz[i] = nfz;
+          if (bageq::on) { bageq::split(nimmob_fz, totc, tmp_sois.orgn[i], fz_rh, bgcpar.nmincnsoil, decay, calpar.micbnup, 1.0, fz_gp, fz_ip, fz_ge, fz_ie); }
+        } else { fz_rh = 0.0; }
+      }
+
       if (bageq::on && i < bageq::NL) {   // BAGEQ (section 80): read-only split of the net just computed (same inputs as getNetmin)
         const bool tf = (thawfrac_decomp == 1);
         const double rh_u = tf ? rhsum * tfd_thawshare[i] : rhsum;
@@ -2426,7 +2446,9 @@ void Soil_Bgc::deltan() {
         bageq::split(nimmob, totc, tmp_sois.orgn[i], rh_u, bgcpar.nmincnsoil, decay, calpar.micbnup, ts_u, gp, ip, ge, ie);
         bageq::cur[bageq::GROSS_PLAIN][i] = gp; bageq::cur[bageq::IMMOB_PLAIN][i] = ip;
         bageq::cur[bageq::GROSS_EFF][i] = ge;   bageq::cur[bageq::IMMOB_EFF][i] = ie;
-        bageq::cur[bageq::NET_RAW][i] = del_soi2soi.netnmin[i]; bageq::cur[bageq::RH_USED][i] = rh_u;
+        bageq::cur[bageq::GROSS_PLAIN][i] += fz_gp; bageq::cur[bageq::IMMOB_PLAIN][i] += fz_ip;   // WINTERN: frozen part added to the split sums
+        bageq::cur[bageq::GROSS_EFF][i] += fz_ge;   bageq::cur[bageq::IMMOB_EFF][i] += fz_ie;
+        bageq::cur[bageq::NET_RAW][i] = del_soi2soi.netnmin[i] + winn_fz[i]; bageq::cur[bageq::RH_USED][i] = rh_u + fz_rh;
       }
 
       totnetnmin += del_soi2soi.netnmin[i];
@@ -2502,6 +2524,10 @@ void Soil_Bgc::deltan() {
       del_soi2l.avlnlost = bd->m_a2soi.avlninput -
                            totnextract + totnetnmin;
       if (n_leach_fix == 1) { leach_drain = del_soi2l.avlnlost; leach_over = 0.0; }   // v5q-ndrain
+    }
+
+    if (winn::mode != 0) {   // WINTERN (section 83): frozen-part net N joins the layer netnmin after the budget check/rescale
+      for (int i = 0; i < cd->m_soil.numsl; i++) { del_soi2soi.netnmin[i] += winn_fz[i]; }
     }
 
     if ( !this->baseline ) {

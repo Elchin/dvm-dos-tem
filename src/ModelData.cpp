@@ -7,6 +7,7 @@
 #include "../include/RhmoistfrozenOverride.h"
 #include "../include/DailyCSplit.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80)
+#include "../include/WinterNmin.h"   // WINTERN (section 83)
 #include "../include/timeconst.h"
 
 #include "../include/TEMLogger.h"
@@ -624,6 +625,10 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       std::cerr << "FATAL: model_settings.rh_frozen_mode = 1 requires thawfrac_decomp = 1 (it only acts in the frozen part of the thawed-fraction modifier)" << std::endl;
       exit(EXIT_FAILURE);
     }
+  }
+  {  // WINTERN (section 83): winter_nmin / winter_nimmob_mode (0 = off, default), see include/WinterNmin.h
+    const std::string werr = winn::parse(controldata["model_settings"], thawfrac_decomp, nimmob_thawshare, winn::mode, winn::nimmob_mode);
+    if (!werr.empty()) { std::cerr << werr << std::endl; exit(EXIT_FAILURE); }
   }
   // v5q-gpp-fleaf: gpp_fleaf_mode (0 = legacy, default; 1 = GPP x fleaf, all PFTs; 2 = non-woody PFTs only).
   // Refs: Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219; see ModelData.h.

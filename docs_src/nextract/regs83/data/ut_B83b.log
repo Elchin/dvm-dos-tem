@@ -1,0 +1,7 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   23 |   23 passed | 0 failed | 0 skipped
+[doctest] assertions: 2092 | 2092 passed | 0 failed |
+[doctest] Status: SUCCESS!
+utrun4 rc=0 18:35:06 WALL=0.11 real=0.08 user+sys CPU s rc=0

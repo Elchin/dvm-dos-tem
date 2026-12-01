@@ -1,0 +1,6 @@
+#!/bin/bash
+# §83 item 1 (fix of an83q.sh: the 'year' column is not a running index; use the day counter col 1): annual drainage/overland flow, rain, snow per 100-yr EQ block of the F1 A chain (R78 file rows year 100-1099 are eq; the file also holds pr and sp), mm/yr.
+S=~/tem-dev/hg_t2/sites2
+{ awk -F, 'NR>1{y=int($1/365); if (y>=100 && y<1100){e=y-100; b=int(e/100); d[b]+=$13; o[b]+=$12; r[b]+=$4; w[b]+=$5; n[b]++}} END{for(k in d) printf "%d %.3f %.3f %.3f %.3f %d\n", k, d[k]/n[k]*365, o[k]/n[k]*365, r[k]/n[k]*365, w[k]/n[k]*365, n[k]}' $S/N2_T_R78_FA/output/water_daily.csv
+  awk -F, 'NR>1{y=int($1/365); b=10+int(y/100); d[b]+=$13; o[b]+=$12; r[b]+=$4; w[b]+=$5; n[b]++} END{for(k in d) printf "%d %.3f %.3f %.3f %.3f %d\n", k, d[k]/n[k]*365, o[k]/n[k]*365, r[k]/n[k]*365, w[k]/n[k]*365, n[k]}' $S/N2_T_R81_S_FA/output/water_daily.csv
+  awk -F, 'NR>1{y=int($1/365); b=15+int(y/100); d[b]+=$13; o[b]+=$12; r[b]+=$4; w[b]+=$5; n[b]++} END{for(k in d) printf "%d %.3f %.3f %.3f %.3f %d\n", k, d[k]/n[k]*365, o[k]/n[k]*365, r[k]/n[k]*365, w[k]/n[k]*365, n[k]}' $S/N2_T_R82_F_FA/output/water_daily.csv; } | sort -n -k1,1 | awk '{printf "eq yr %d-%d qdrain %.1f qover %.1f rain %.1f snow %.1f (days %d)\n", $1*100+1, $1*100+100, $2,$3,$4,$5,$6}'

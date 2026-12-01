@@ -34,6 +34,7 @@
 #include "../include/NFactorSelect.h"
 #include "../include/DailyWaterOut.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80)
+#include "../include/WinterNmin.h"   // WINTERN (section 83)
 void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // BAGEQ (section 80), defined below
 #include <limits>
 
@@ -894,7 +895,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
 
     // v5q-d2m-gate: keep this year's ALD for next year's gate (Refs: see Soil_Bgc.h);
     // v5q-rh-frozen: rh_frozen_mode 1 uses the same previous-year ALD for its permafrost table.
-    if ((md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0) && md->get_envmodule()) {
+    if ((md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2) && md->get_envmodule()) {
       cd.d2m_ald_prevyr = fmax(0.0, edall->y_soid.ald);
     }
 
@@ -2764,7 +2765,7 @@ void Cohort::set_restartdata_from_state() {
   restartdata.monthsfrozen   = edall->monthsfrozen;
   // v5q-d2m-gate: written only when d2m_transfer_gate != 0 (gate 0 restart files unchanged)
   //   (v5q-rh-frozen: also when rh_frozen_mode != 0)
-  restartdata.d2m_ald_prevyr = (md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0) ? cd.d2m_ald_prevyr : MISSING_D;
+  restartdata.d2m_ald_prevyr = (md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2) ? cd.d2m_ald_prevyr : MISSING_D;
   restartdata.rtfrozendays   = edall->rtfrozendays;
   restartdata.rtunfrozendays = edall->rtunfrozendays;
   restartdata.watertab   = edall->d_sois.watertab;

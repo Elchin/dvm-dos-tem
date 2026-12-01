@@ -1,0 +1,153 @@
+{
+ "restart_sp": {
+  "n_common": 63,
+  "n_identical": 32,
+  "differing": {
+   "DZsnow": [
+    "maxabs",
+    0.0001128568933950469
+   ],
+   "DZsoil": [
+    "maxabs",
+    0.00033029725867507465
+   ],
+   "ICEsnow": [
+    "maxabs",
+    0.02846868950953052
+   ],
+   "ICEsoil": [
+    "maxabs",
+    23.47190693804592
+   ],
+   "LIQsoil": [
+    "maxabs",
+    0.01465039105906718
+   ],
+   "RHOsnow": [
+    "maxabs",
+    0.022422381651864498
+   ],
+   "TSrock": [
+    "maxabs",
+    0.035555555121719706
+   ],
+   "TSsnow": [
+    "maxabs",
+    0.06122546280188956
+   ],
+   "TSsoil": [
+    "maxabs",
+    0.07448931159001226
+   ],
+   "avln": [
+    "maxabs",
+    0.019478917121887207
+   ],
+   "eetmx": [
+    "maxabs",
+    0.0021724857884858314
+   ],
+   "eetmxA": [
+    "maxabs",
+    0.004662331732171716
+   ],
+   "foliagemx": [
+    "maxabs",
+    1.4410250548380077e-08
+   ],
+   "growingttime": [
+    "maxabs",
+    17.076288797251635
+   ],
+   "growingttimeA": [
+    "maxabs",
+    31.456894848145055
+   ],
+   "labn": [
+    "maxabs",
+    0.001166624017059803
+   ],
+   "lai": [
+    "maxabs",
+    0.05456700611114501
+   ],
+   "orgn": [
+    "maxabs",
+    0.08833694458007812
+   ],
+   "prvltrfcnA": [
+    "maxabs",
+    12.219486948830905
+   ],
+   "rawc": [
+    "maxabs",
+    3.4492416381835938
+   ],
+   "soma": [
+    "maxabs",
+    0.19742584228515625
+   ],
+   "somcr": [
+    "maxabs",
+    2.33807373046875
+   ],
+   "sompr": [
+    "maxabs",
+    7.271484375
+   ],
+   "strn": [
+    "maxabs",
+    0.1328563392162323
+   ],
+   "topt": [
+    "maxabs",
+    34.98507911928238
+   ],
+   "toptA": [
+    "maxabs",
+    37.16368949028753
+   ],
+   "unnormleaf": [
+    "maxabs",
+    0.006375855605365632
+   ],
+   "unnormleafmx": [
+    "maxabs",
+    0.17274338091237695
+   ],
+   "unnormleafmxA": [
+    "maxabs",
+    0.7206712153186717
+   ],
+   "vegC2N": [
+    "maxabs",
+    0.38846940644509687
+   ],
+   "vegc": [
+    "maxabs",
+    16.27316665649414
+   ]
+  },
+  "only_mine": [
+   "bnf_have_prev",
+   "bnf_prev_et",
+   "bnf_prev_npp",
+   "bnf_prev_pft_npp",
+   "magic_puddle",
+   "puddle_ice"
+  ],
+  "only_x3": []
+ },
+ "energy_daily.csv": {
+  "rows": 73000,
+  "result": "/dev/fd/63 /dev/fd/62 differ: byte 1, line 1"
+ },
+ "water_daily.csv": {
+  "rows": 73000,
+  "result": "/dev/fd/63 /dev/fd/62 differ: byte 1, line 1"
+ },
+ "moss_daily.csv": {
+  "rows": 73000,
+  "result": "/dev/fd/63 /dev/fd/62 differ: byte 1, line 1"
+ }
+}
