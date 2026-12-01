@@ -1,0 +1,10 @@
+=== SYNTHETIC_test_1982gsasbm.csv  [knb-lter-arc.1400.9: wet sedge, Atigun, 1982]  rows 4
+COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Category', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'Average', 'Std. Err.', 'Count']
+  Site [Site]: ['Atigun']
+  Treatment [Treatment]: ['Control', 'NP']
+  Growth Form [Growth Form]: ['Moss', 'Sedge']
+  Tissue [Tissue]: ['brown', 'green', 'leaf']
+  Biomass category [Biomass Category]: ['New Above', 'Old Above']
+  Date [Date]: ['1982-07-20']
+  Species [Species]: ['Carex', 'Hylocomium', 'Sphagnum sp']
+  moss rows 3, lichen rows 0; quadrat cols gm2 0, plain 4, %C cols []

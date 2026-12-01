@@ -1,0 +1,5 @@
+Date,Site,Treatment,Growth Form,Species,Tissue,Biomass Category,B1Q1,B1Q2,B1Q3,B1Q4,Average,Std. Err.,Count
+1982-07-20,Atigun,Control,Moss,Sphagnum sp,green,New Above,10,20,30,40,25,6,4
+1982-07-20,Atigun,Control,Moss,Hylocomium,brown,Old Above,5,5,5,5,5,0,4
+1982-07-20,Atigun,Control,Sedge,Carex,leaf,New Above,100,100,100,100,100,0,4
+1982-07-20,Atigun,NP,Moss,Sphagnum sp,green,New Above,99,99,99,99,99,0,4

@@ -1,0 +1,2 @@
+file,package,site,date,treatment,group,n_quadrats,g_DM_m2,SE,gC_m2,C_source,n_moss_rows
+SYNTHETIC_test_1982gsasbm.csv,knb-lter-arc.1400.9,Atigun,1982-07-20,Control,moss,4,30.0,6.454972243679028,13.5,assumed cfrac 0.45,2

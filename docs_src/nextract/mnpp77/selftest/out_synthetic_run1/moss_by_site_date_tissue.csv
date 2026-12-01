@@ -1,0 +1,3 @@
+file,package,site,date,tissue,biomass_category,n_quadrats,g_DM_m2,SE
+SYNTHETIC_test_1982gsasbm.csv,knb-lter-arc.1400.9,Atigun,1982-07-20,brown,Old Above,4,5.0,0.0
+SYNTHETIC_test_1982gsasbm.csv,knb-lter-arc.1400.9,Atigun,1982-07-20,green,New Above,4,25.0,6.454972243679028
