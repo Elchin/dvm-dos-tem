@@ -5997,3 +5997,15 @@ Provenance rests on local git objects only (no PR, issue or message text). The t
 
 ![fig132](figures_hg_t2/hg_t2_fig132_thawdepth_check.png)
 ![fig133](figures_hg_t2/hg_t2_fig133_knmoist_pulse_budget.png)
+
+## INITCHECK (side branch `feat/init-cn-check`, from cad760e7): pre-pan-Arctic check of the initial soil C:N
+
+0 core-h, no runs, no parameter edits, not adopted. Asked by Elchin: make sure the repo-wide `initsoln` issue is fixed before pan-Arctic runs (add a check or note).
+
+- **Checker** `scripts/util/check_init_soil_cn.py` (read-only, stdlib): parses every CMT in `cmt_bgcsoil.txt` (work tree, a file or `--rev`), prints the four init pools and start C:N = (shlwc+deepc+minec)/initsoln, flags outside 8-40 (`--min-cn/--max-cn`, `--allow`), `--ref-rev` prints the C:N before and the restoring `initsoln`, `--strict` exits 1 (test use), doctest passes. Today: 39 CMTs, 5 flagged: **06 84.2, 55 84.2, 31 56.3, 61 56.3**, 00 43.5 (bare ground, legacy).
+- **Provenance** (`git log --full-history` walked with the parser): 99cb5928 (Maglio 2026-05-10) raised `initminec` in 06/55 (43404 -> 175000) and 31/61/75/92 (61545.5 -> 200000), `initsoln` unchanged; b8f142f6 (Genet) is code only (2 -> 5 m); 842155d1 (Maglio, Jan 2026) gave CMT06 the CMT05 init block; CMT32 (fen, May 2026) has the same pattern at C:N 38 (watch, below the limit); 75/92/93 were later replaced (e9cb2cc6/b09d5844) and are fine.
+- **Proposed `initsoln` (reading A, N follows C, not applied):** 06 and 55: 7564; 31 and 61: 10209; 32 (watch): 15121.
+- **Note** `docs_src/PREFLIGHT_init_soil_cn.md`: issue, provenance, table, checklist item, open question for Ben Maglio and Helene Genet (not sent), proposed CI job (not enabled).
+- Files: `docs_src/nextract/initcheck/` (`mkfig_initcheck.py`, `history_init_cn.py`, `data/`). Figure: INITCHECK.
+
+![fig INITCHECK](figures_hg_t2/hg_t2_fig_initcheck_start_cn.png)
