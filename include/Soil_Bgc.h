@@ -230,6 +230,7 @@ public:
   int thawfrac_moist_mode = 0;
   // pure helper (unit-tested): thawed-part saturation for fthaw in (0,1] and mode 0/1 (see above).
   static double thawedPartSws(const double sws, const double fthaw, const int mode);
+  double diag_decay() const { return decay; }   // DIAGP0 (section 69): read-only access for the layer N-state CSV
   double tfd_thawshare[MAX_SOI_LAY] = {0};   // thawfrac_decomp 1: thawed share of the layer RH (last deltac)
   // pure helper (unit-tested): thawed fraction f from a frozen fraction (clamped to [0,1]; not finite
   // or outside [-0.5, 1.5] (MISSING) -> legacy indicator ts < 0 ? 0 : 1).

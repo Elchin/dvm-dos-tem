@@ -5860,3 +5860,58 @@ Findings: (1) the model's fresh litter (61-66) is **1.5-1.6 × Shaver's litter p
 
 ![fig128](figures_hg_t2/hg_t2_fig128_orgntrace_avln.png)
 ![fig129](figures_hg_t2/hg_t2_fig129_orgntrace_cn.png)
+
+---
+
+## 69. INITPROBE and DIAGP0 (approved by Elchin 2026-12-01; local only, not adopted)
+
+Machine `calib-elchin`, one core per run, parameter copies in new site dirs, no restart reused, nothing removed. **Cost: INITPROBE 0.0483 / 0.10 core-h (174 s: eq 142 s + sp 32 s); DIAGP0 0.0689 / 0.08 core-h (248 s: run 1 198 s wasted, run 2 50 s).** Ledger phases `INITPROBE` and `DIAGP0` in `hg_t2/LEDGER.txt` (lines copied to `docs_src/nextract/initprobe/data/ledger_lines.txt`).
+
+### 1. INITPROBE: F1 config (`layer_n_remap_fix` 1), `initsoln` 2206 -> 3500 on the parameter copy, pr100 + eq1000 + sp200 (one arm)
+
+Pre-check: one arm cost est. 0.049 (cap 0.10); a second arm (initsoln about 4000) would have brought it to 0.098, which is too tight, so it was dropped. The 3500 value is the lower end of the 3260-3820 estimate, so this arm tests the *direction* only and does not hit 36.
+
+| quantity (eq end / sp200) | F1 | P1 (initsoln 3500) | target / band |
+|---|---|---|---|
+| deep organic C:N, eq start -> end | 83.8 -> 53.2 | **52.8 -> 42.2** | 36 (band 25-45) |
+| shallow organic C:N (layers 1-3), eq end | 72.0 | **59.6** | <= 60 |
+| layers 1 / 2 / 3 | 70.8 / 72.6 / 72.6 | 59.0 / 59.9 / 59.9 | |
+| layers 4-9 (deep + top mineral) | 53.2, 53.2, 53.0, 54.1, 52.6, 45.6 | 42.3, 42.2, 35.3, 36.6, 33.5, 30.3 | 25-45 |
+| net min, organic horizon, Aug-Aug (g N m-2 yr-1) | 0.144 | **0.179** | 0.42 |
+| net min, whole profile annual | 0.202 | 0.258 | |
+| AVLN total (sp200) | 0.617 | **0.729** | 0.48 |
+| AVLN layer 0 (moss) / rooted soil layers 1-7(8) / unrooted | 0.476 / 0.099 / 0.042 | 0.485 / 0.145 / 0.100 | |
+| uptake (vascular + moss), g N | 2.11 | 2.21 | |
+| uptake split: organic-N share of vascular uptake | 0.965 | 0.955 | |
+| NPP / GPP | 128.9 / 289.3 | 137.7 / 290.6 | |
+| ORGN, eq end | 2330 | 3603 | |
+| lowest `|dORGN/dt|` (slope, last 1000 yr) | +0.130 g N/yr | +0.112 g N/yr | ~0 (gate) |
+| layer-count gate (no switch in the last 100 eq yr) | pass (last switch y140) | **pass (last switch y203)** | |
+| deep C:N drift over eq | down, 84 -> 71 (y100) -> 57 (y500) -> 53 | down, 52.8 -> 49.0 -> 43.7 -> 42.2, monotonic | |
+
+Findings. (1) The *direction* is right and monotonic: eq lowers the deep C:N from the start value by 20 % (F1: 37 %), with the shallow organic layers nearly stationary at 59-60 (they rose from 52.9 in the first years, because fresh litter C:N 61-66 sets them: §67). (2) End/start ratio is 0.80 here (not 0.63-0.74 as extrapolated), so 36 at eq end needs initsoln about 3800-4100 (**not run**). (3) Net min improves only 0.144 -> 0.179 (target 0.42): the N supply is not set by the initial ORGN, it is set by the litter C:N and the sink side; the 2.5x gap stays. (4) AVLN gets worse (0.617 -> 0.729 against 0.48), and the rooted share rises from 0.099 to 0.145 while layer 0 stays 0.48. (5) The ORGN-slope gate still fails as in F1 (+0.11 g N/yr = NINPUT - NLOST), and ORGN keeps drifting up. Result: a lower initsoln is *not* a sufficient lever and is not recommended as the next step. Figure 130.
+
+### 2. DIAGP0: default-off `diag_layer_nstate` and the thaw-pulse cause
+
+**Code (output only).** `diag_layer_nstate` (0/1, other values FATAL, default 0) in `ModelData.h/.cpp`; `Soil_Bgc::diag_decay()` (a public getter), `Cohort::diagLayerNstate()` called right after `updateMonthly_Bgc()` (after the Env -> DIMgrd -> Bgc order, so the values are the ones Bgc used). It writes `<output_dir>/diag_layer_nstate.csv` (40 columns per layer and month: yr, m, il, type, z, dz, numsl, ts, liq, ice, froot, knmoist, thawshare, rh by pool, C by pool, orgn, avln, netnmin, nimmob, term1 = ORGN/C, term2 = micbnup*nimmob*decay, kd by pool, mean of the litter-C:N queue, nextract); window by the env variables `DIAG_LN_Y0` / `DIAG_LN_Y1`; eq stage only. It reads state and changes none.
+
+**Disclosures.** (a) Run 1 (pr100 + eq700 switch on, pr100 + eq200 switch off; 0.0550 core-h) wrote no CSV: I tested the stage name against `"eq"`, but the stage is `"eq-run"`. Fixed (`stage.compare(0, 2, "eq")`), rebuilt as `binP69DIAGb` (new name, nothing overwritten). (b) The 0.08 cap could not afford the 600-year B6 rerun any more (0.045 vs 0.025 left), so **the y586 window was NOT reproduced**: run 2 is pr100 + eq45, switch on vs off, same B6 config. (c) The old `binP29CNN` comes from the `hg_t2/wt` tree (`feat/hg-t2`), the new binary from `nextract/wt`; the sources differ, so outputs differ from GRID_B6 from year 0 and the identity check is ON versus OFF on the same patched binary.
+
+**Identity check (switch off = switch on, bitwise).** E1 (on) and E0 (switch absent) were run in parallel, pr100 + eq45: all 34 `.nc` outputs (incl. `restart-pr.nc`, `restart-eq.nc`, `run_status.nc`) and the `.txt`, `energy_daily`, `moss_daily`, `water_daily`, `integrator_*` files are **byte-identical** (`cmp`). Only `config_record.js` and the CSV differ. Not tested: a longer run, and the sp stage.
+
+**What the diagnostic shows.** The CSV has 10 332 rows. The discretisation (`numsl`) is 19 layers except y36-38, when it is 21 (the shallow organic horizon goes 3 -> 5 sublayers, so the layer at z = 0.66 m, dz 0.2 moves from index 8 to index 10), then back to 19 in y39. This is **the shallow organic split, not the y586 deep humic 1 -> 2 split**, so it is an analogue and not the same event.
+
+The layer at 0.66 m (unrooted, froot 0) holds a stranded AVLN pool of 0.02-0.03 g N. At the end of each of 6 years (y6, 12, 15, 27, 32, 38) the layer shows a **thaw pulse**: in Aug-Oct its ice (a sawtooth, 74 -> 40 kg m-2 over 5-10 years because ice is not refilled) is exhausted down to 34-42, `ts` rises to -0.003 °C, `thawshare` 0.7-0.86 and **liq jumps from 4-7 to 20-42 kg m-2 while knmoist rises 30-1000-fold** (0.0005 -> 0.016-0.12). In a pulse, `nimmob` (= AVLN x knmoist ...) reaches 0.011 g N per month against about 0.0002-0.0007 normally, and `netnmin` falls to -0.012 (term2 0.0149 vs term1 0.0126). The pool drops: y38 0.0304 -> 0.0182 (then 0.0268 at y39 after the re-merge and +0.0045 / +0.0039 positive months), y15 0.0326 -> 0.0128, y32 0.0332 -> 0.0260. When AVLN is 0 (y6, y12), the same pulse gives net mineralisation (+0.023, +0.010), because nimmob has no AVLN to take (the pool is *created* by pulses in the earlier years). After the pulse the ice resets to 65-70 at the following Jan.
+
+**Cause.** The immobilisation of the stranded pool is not a layer-count, queue or kd effect. It is (T) a thaw/liquid-water pulse of an unrooted layer (liq up to 10x, knmoist up to 1000x), plus (S) the fact that AVLN in that layer has no uptake sink (froot 0), so `getNimmob` (AVLN x knmoist / liq-type term) exceeds `ORGN/C` for a few months. The pulse occurs in 19- and 21-layer years alike (y6, 12, 15, 27, 32 in the 19-layer state; y38 in the 21-layer state), so **the re-division is not necessary for it**; at y586 it probably coincided with a pulse (not testable here, not reproduced). Candidate (K) is real but small: the litter-C:N queue (`prvltrfcnque`, indexed by layer) is stale at indices 7-8 after the merge back at y39 (mean 36 vs 0), so kd of soma is 0.012-0.049 instead of 0.018 and rh_soma doubles in May of y39 (0.397 vs 0.157). That is the transient that `layer_bookkeep_fix` 3 is meant to remove; it does not decide the sign of NETNMIN (0.0 in y39). Figure 131.
+
+**Consequence for the plan (no fix written).** Fixing only the re-division bookkeeping (a `deep_div_fix`) is unlikely to remove the pool-release regime jumps in B5-B8. What would is a decision about N in layers with `froot` = 0 (a sink, or a cap of nimmob), or about the ice-refill and thaw pulse. Both need Elchin's approval before any code.
+
+### 3. Limits
+Single cell, single run per arm, one parameter set. The thaw-pulse mechanism is read on one layer in 45 eq years of one config. y586 and the 14 -> 15 deep humic switch were not reproduced. The INITPROBE 3500 arm does not reach 36.
+
+### 4. Files
+`docs_src/nextract/initprobe/`: scripts (`mk_init.py`, `prepINIT.sh`, `runINIT.sh`, `ledgerINIT.py`, `an69a.py` - `an69c.py`, `prepDIAG*.sh`, `runDIAG*.sh`, `ledgerDIAG.py`, `mkfigs.py`) and `data/` (`an69a/b/c.json`, `an69eq.json`, `diag_L066.csv`, `diag_numsl.csv`, `ledger_lines.txt`). Code: `ModelData.h/.cpp`, `Soil_Bgc.h`, `Cohort.h/.cpp` (diag only).
+
+![fig130](figures_hg_t2/hg_t2_fig130_initprobe_cn_netmin.png)
+![fig131](figures_hg_t2/hg_t2_fig131_diag_thawpulse.png)

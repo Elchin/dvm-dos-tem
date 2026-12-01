@@ -1,0 +1,4 @@
+2026-12-01 11:01 UTC | PHASE INITPROBE | stage 1: build pr100+eq1000 INIT_P1 (F1 config, initsoln 3500 on the parameter copy), restart_from empty (binP29CNN) | INITPROBE used 0.0394 / 0.1 | total 17.4319
+2026-12-01 11:01 UTC | PHASE INITPROBE | stage 2: sp200 scoring INIT_P1S from a copy of the INIT_P1 restart-eq (section 60 output spec, binP29CNN) | INITPROBE used 0.0483 / 0.1 | total 17.4408
+2026-12-01 11:05 UTC | PHASE DIAGP0 | runs: identity pr100+eq100 (switch absent) and diag pr100+eq600 (diag_layer_nstate 1, window y575-595), B6 config, binP69DIAG | DIAGP0 used 0.0550 / 0.08 | total 17.4958
+2026-12-01 11:10 UTC | PHASE DIAGP0 | runs 2: B6 config pr100+eq45 with diag_layer_nstate 1 (DIAG_E1) and absent (DIAG_E0), binP69DIAGb; run 1 (700 yr + 200 yr, binP69DIAG) wrote no CSV (stage name bug) | DIAGP0 used 0.0689 / 0.08 | total 17.5097

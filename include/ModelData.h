@@ -330,6 +330,10 @@ public:
   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
+  // DIAGP0 (section 69): model_settings.diag_layer_nstate (0 = off, default; 1 = per-layer N-state CSV
+  // <output_dir>/diag_layer_nstate.csv for the eq stage, window by env DIAG_LN_Y0 / DIAG_LN_Y1). Output only:
+  // reads model state after the monthly Bgc step, changes nothing. Integers 0/1 only, else FATAL.
+  int diag_layer_nstate;
   // NEXTRACT (c): model_settings.n_uptake_shared_cap (0 = legacy, default; 1 = one 0.95 x AVLN budget per soil layer
   // shared pro rata by all PFTs + layer-limited soil-side extraction). See NUptakeShare.h.
   int n_uptake_shared_cap;

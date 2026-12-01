@@ -369,6 +369,14 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   n_extract_tau     = controldata["model_settings"].get("n_extract_tau", 0.2).asDouble();
   soil_giveup_retry = controldata["model_settings"].get("soil_giveup_retry", 0).asInt();
   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
+  {  // DIAGP0 (section 69): output-only per-layer N-state diagnostic
+    Json::Value dl = controldata["model_settings"].get("diag_layer_nstate", 0);
+    if (!bnf::valid_int(dl, 0, 1)) {
+      std::cerr << "FATAL: model_settings.diag_layer_nstate must be 0 (off) or 1 (per-layer N-state CSV, output only)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    diag_layer_nstate = dl.asInt();
+  }
   // NEXTRACT (c): n_uptake_shared_cap, 0 = off (legacy, default). Refs: see NUptakeShare.h.
   n_uptake_shared_cap = controldata["model_settings"].get("n_uptake_shared_cap", 0).asInt();
   if (n_uptake_shared_cap < 0 || n_uptake_shared_cap > 3) {   // NSTARVE: 3
@@ -941,6 +949,7 @@ ModelData::ModelData():force_cmt(-1) {
   ch4_module = false; runon_enabled = false; groundwater_enabled = false;
   et_fpc_once_fix = 0; nv_snow_bury_fix = 0; rain_int_lai_fix = 0; nv_rain_surface = 0; // v5l (off)
   n_safetynet_conserve = 0; // v5m L1 (off)
+  diag_layer_nstate = 0; // DIAGP0 (off)
   n_extract_limiter = 0; soil_giveup_retry = 0; soil_giveup_diag = 0; n_extract_tau = 0.2; n_netnmin_rescale_guard = 0; // v5n (off)
   n_uptake_shared_cap = 0; // NEXTRACT (c) (off)
   n_rootless_fix = 2; n_som_move_fix = 1; n_nonvasc_extract = 1; // v5o: N1-N3 fixes on by default (legacy = 0)

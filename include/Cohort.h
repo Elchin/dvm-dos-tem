@@ -211,6 +211,8 @@ private:
   void updateMonthly_Env(const int & currmind, const int & dinmcurr);
   void updateMonthly_Bgc(const int & currmind, const int & dinmcurr);
   void updateMonthly_Dsb(const int & yrcnt, const int & currmind, std::string stage);
+  // DIAGP0 (section 69): output-only per-layer N-state CSV (model_settings.diag_layer_nstate 1)
+  void diagLayerNstate(const int & yrcnt, const int & currmind, const std::string & stage);
 
   // Fire is a type of disturbance
   void updateMonthly_Fir(const int & year, const int & midx, std::string stage);
