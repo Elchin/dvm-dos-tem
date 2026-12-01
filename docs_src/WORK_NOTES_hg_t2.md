@@ -6557,3 +6557,92 @@ Full text: **`docs_src/PROPOSAL_moss_dyn_X4.md`** (no runs, no code). Contents i
 ![fig142](figures_hg_t2/hg_t2_fig142_m1rnd_rounding.png)
 
 ![fig143](figures_hg_t2/hg_t2_fig143_moss_targets.png)
+
+## §76 (Dec 1 2026) MOSSNPP, moss target decision (D1), LTERDATA
+
+Scope approved by Elchin (widgets t288s2396 + t289u). Standing rules: no rm (scratch moved to `_aside/`), no push, fresh dirs, params only from copies, n<=75, <=4 cores, VM via vm.sh, local commit only, nothing adopted. Cap MOSSNPP 0.05 core-h including compile.
+
+**Cost.** MOSSNPP used **0.0214 / 0.05 core-h** (model runs 0.0214 = 3 sp40 runs 0.0058 + 3 thermal runs on the wrong binary 0.0058 + 3 thermal reruns 0.0097 [12+12+11 s]; compile 0, no build: `binWT76` is a byte copy of the existing wt build `~/tem-dev/nextract/wt/dvmdostem`, md5 2ac24fcfb9c41de7594b59313a8628be, `binM1RND` existing). MOSSTGT, reconciliation and LTERDATA 0 core-h. VM `LEDGER.txt` total 18.0476 (was 18.0320 before §76) (ledger lines 15:17, 15:20, 15:22, 15:27 UTC).
+
+### 1. MOSSNPP: per-PFT moss budget from existing output (no code change)
+Method: three sp40 runs from existing restarts with the per-PFT output variables turned on (GPP, NPP, INGPP, INNPP, RG, RM, LFVC, VEGC, NUPTAKE*; script `mnpp76v2.py`): **F1** (CMT06 eq restart of the wet sedge pixel), **IM** (INITM eq restart, same parameters, a different Sphagnum state), **F1K** (F1 with feather and Sphagnum `cfall(0)` set to 0.17/12 = 0.0142, i.e. field production:biomass 0.17 yr-1; edit verified by diff on the CMT06 block of a copy). Means of years 21-40, gC m-2 or gC m-2 yr-1:
+
+| site | PFT | C | GPP | RM | RG | NPP | litter cfall*C | C/NPP yr | 1/(12 cfall) yr | cfall/mo | fraction of months Rm at cap | closure GPP-RM-RG-NPP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | lichen | 1.63 | 6.32 | 1.46 | 0.88 | 3.98 | 3.96 | 0.41 | 0.41 | 0.2028 | 0.229 | 4.0e-09 |
+| F1 | feather | 12.79 | 16.96 | 9.04 | 1.86 | 6.06 | 6.01 | 2.11 | 2.13 | 0.0392 | 0.188 | 1.2e-07 |
+| F1 | Sphagnum | 3.11 | 7.00 | 2.80 | 0.88 | 3.32 | 3.19 | 0.94 | 0.98 | 0.0854 | 0.379 | 2.6e-08 |
+| IM | lichen | 1.61 | 6.27 | 1.45 | 0.88 | 3.94 | 3.93 | 0.41 | 0.41 | 0.2028 | 0.229 | 5.9e-08 |
+| IM | feather | 12.78 | 16.96 | 9.04 | 1.86 | 6.06 | 6.01 | 2.11 | 2.13 | 0.0392 | 0.188 | 2.8e-09 |
+| IM | Sphagnum | 6.49 | 14.54 | 5.78 | 1.86 | 6.90 | 6.65 | 0.94 | 0.98 | 0.0854 | 0.375 | 3.7e-07 |
+| F1K | lichen | 1.64 | 6.36 | 1.47 | 0.89 | 4.00 | 4.00 | 0.41 | 0.41 | 0.2028 | 0.229 | -2.1e-08 |
+| F1K | feather | 17.64 | 16.98 | 12.31 | 1.61 | 3.06 | 3.00 | 5.76 | 5.88 | 0.0142 | 0.192 | 2.0e-07 |
+| F1K | Sphagnum | 19.07 | 21.62 | 16.02 | 2.24 | 3.36 | 3.24 | 5.68 | 5.88 | 0.0142 | 0.329 | -7.5e-09 |
+
+- Moss total C (3 PFT): F1 17.5, IM about 21, F1K about 38 gC m-2. Moss litterfall equals NPP within 1-4 % (quasi-steady); the carbon budget closes to <=4e-7 (float32). Layers: moss 1 cm, fibric 11.25 cm, humic 18.7 cm (moss_dyn 0).
+- Moss N uptake (NUPTAKEST summed over parts, gN m-2 yr-1, y21-40): F1 lichen 0.053, feather 0.006, Sphagnum 0.042; IM 0.054 / 0.001 / 0.087; F1K 0.049 / 0.000 / 0.042 (whole canopy about 2.2). Feather takes most of its N from the labile pool (NUPTAKELAB 0.12 F1 and IM, 0.06 F1K; unit scaling of that variable not verified).
+
+**The residence-time "inconsistency" is a units misreading, not a model problem.** `Vegetation_Bgc.cpp` lines 657-658 apply `ltrfalc[i] = cfall[i] * C[i]` every month with no seasonal factor (the factor is commented out; comment "cfall=0.083 (=1 per year)"). cfall is therefore a **monthly fraction**: annual loss 12 cfall, residence 1/(12 cfall) = 0.41 / 2.13 / 0.98 yr, equal to the model C/NPP 0.41 / 2.11 / 0.94 yr (within 4 %). The "~12 yr" came from 1/0.0854 = 11.7, reading cfall as annual. Not a monthly-vs-annual accounting bug.
+
+**How the turnover and the moss C are set (code):**
+- `getGPP = cmax * ffoliage * ci/(kc+ci) * fpar * ftemp * thawpct`; `ffoliage = 1/(1 + kfoliage*exp(cov*vegc))` (`Vegetation.cpp:473`, CMT06 kfoliage 1.6662, cov lichen -2.553, feather and Sphagnum -0.232): rises then saturates with C.
+- `Rm = kr * vegc * raq10`, capped at 0.10 vegc per month; `kr = exp(kra*vegc + krb)`; `raq10 = q10^(tair/10)`; `NPP = (GPP - Rm)/(1 + frg)`, frg 0.2. Moss has no stem or root, so all NPP goes to the leaf pool.
+- Equilibrium C* = NPP(C)/(12 cfall). NPP falls as C rises (Rm grows linearly in C, GPP saturates), so the response of C to cfall is sub-proportional: the **cfall lever test** (F1K, residence x2.8 in 1/(12 cfall) from 2.1 to 5.9 yr for feather) raised feather C only 12.8 -> 17.6 (x1.4) and cut feather NPP 6.06 -> 3.06 (Rm 9.0 -> 12.3 against GPP 17.0). That fails an NPP +/-10 % gate. To lengthen turnover and keep NPP, cfall must be changed with kra/krb (smaller respiration at high C) and possibly cmax; cfall alone cannot reach the 126+ gC that 2 cm needs (F1K total is 38).
+- The model parameters in the run copy are cmax 7.8 / 21 / 36.3 (not the 16 / 124 / 132 and line numbers of the repo file quoted in section 75: erratum in the addendum).
+
+Figure: fig144 (C/NPP vs 1/(12 cfall); C and NPP trajectories F1, IM, F1K).
+
+### 2. D1: score both targets, and the reconciliation (0 core-h)
+Biomass is primary, thickness second, reconciled only through `moss_bulkden` (kept in the literature range 14-30 kg m-3, Wilmore 2001 live moss 14, default 25) and `moss_cfrac` (0.45). Revised D1 is in `PROPOSAL_moss_dyn_X4_s76_addendum.md`. Numbers (d = C/(bulkden*1000*cfrac), cfrac 0.45, d = 2 cm):
+
+| quantity | bulkden that matches 2 cm [kg m-3] | in 14-30? |
+|---|---|---|
+| model moss C 17.5 gC (F1) | 1.9 | no |
+| model moss C 21 gC (IM) | 2.3 | no |
+| F1K, 38 gC | 4.2 | no |
+| Toolik wet sedge live moss 0-12 g DM m-2 (Shaver 1998, 1994, flagged "anomalously low" by Shaver 2014; unverified) | 0-0.6 | no |
+| Sag wet sedge 140 g DM | 7.0 | no |
+| MAT 112-238 g DM (50-103 gC) | 5.6-11.9 | no |
+
+Moss C needed for 2 cm: 126 / 180 / 225 / 270 gC at 14 / 20 / 25 / 30 kg m-3; model C (17-21) is 6-16 times short. Thickness the model C gives at 14 / 25 / 30 kg m-3: 0.27 / 0.15 / 0.13 cm (0.15-0.19 cm at the default 25, with the 17-21 gC range). Conclusion (agrees with the calibration expert): **no bulkden within the literature range closes the gap, so it is a definition mismatch, not a tunable.** CALM "live moss layer" is not defined on the CALM pages (only "Mean live moss layer thickness: 2.0 +/- 1.0 cm", Imnavait WET U11B; MAT U11C 2.5 +/- 1.1; Sagwon MAT U32B 2.2 +/- 1.4; Sagwon MNT U32A 2.1 +/- 1.4 cm, all citing Walker and Bockheim 1995); a live-moss layer that includes brown, still-intact moss would put the biomass in the dead-moss density class (23 kg m-3, Wilmore) and would be about 2 cm. Imnavait WET (U11B) is also a *Sphagnum* wet acidic tundra, not the Eriophorum/Carex wet sedge of the Toolik biomass plots.
+
+**(a) CALM/GTN-P protocol wording.** The CALM metadata pages (u11b, u11c, u32a, u32b) have no moss-measurement protocol and do not say whether brown senescent moss is included; they only cite Walker and Bockheim 1995. I tried to read that source: the OSTI 290848 PDF I had fetched in section 75 turned out (OCR of pages 1-40 with rapidocr) to be the Geophysical Institute Biennial Report 1995-96, **not** Walker and Bockheim, so the protocol wording is **not verified**. For reference the Alaska duff field guide (AWFCG 2013, after Wilmore 2001) defines Live Moss = the green, live portion, Dead Moss = brown, not yet decomposing (a separate layer); the CALM definition could be either.
+
+**(b) Model moss + top fibric vs field organic layer (open sources only).** Model (F1, y21-40): moss 1 cm (annual-mean conductivity 1.60 W m-1 K-1), fibric 3 layers 11.25 cm (k 1.50-1.51), humic 18.7 cm (k 1.75), mineral below; organic total about 31 cm; the moss is about 3 % of the annual-mean organic thermal resistance (0.006 of about 0.19 m2 K W-1). Static thermal inputs: moss bulk density 20 kg m-3, porosity 0.936, tcsolid 0.412; fibric 60.7, 0.887, 0.449; humic 203, 0.887, 1.594; vhcsolid 2.5e6 J m-3 K-1 for moss and fibric. Field: Shaver 2014 Table 5.1 organic thickness LTER wet sedge 51 cm, Sag 29, MAT inter-tussock 25, tussock 17; CALM Imnavait WET 34 +/- 1.7 cm, MAT 15 +/- 1.9 cm; Betty Pingo WET 0.8 +/- 0.7 cm live moss on 25 +/- 1.5 cm organic; organic bulk density 0.12 g cm-3. So the model total organic (31 cm) is in range with Imnavait WET (34) and below the LTER wet sedge (51); I found **no open data that separates a moss-plus-fibric layer** (field "top fibric" thickness, conductivity or heat capacity), so the comparison is on total organic thickness only.
+
+**(c) Does moss_dyn add over the fixed 1 cm at wet sedge?** From the F1 restart-eq, sp40 on the wt build (`binWT76`; transient, years 21-40, not an equilibrium; the wt build gives ALD 0.609 m for its fixed 1 cm against 0.794 m for `binM1RND` from the same restart, a lineage difference, so only intra-binary differences are used):
+
+| run | moss thickness | ALD y21-40 | JJA T at 5 cm | annual T at 5 cm | moss C |
+|---|---|---|---|---|---|
+| U0 fixed 1 cm (moss_dyn 0) | 1.0 cm | 0.609 m | 4.68 C | -2.88 C | 16.7 |
+| U22 moss_dyn 2 fixed 2 cm (min = dmax) | 2.0 cm | 0.590 m (-1.8 cm) | 4.55 (-0.13 K) | -2.91 (-0.02) | 17.4 |
+| U2D moss_dyn 2 default | 0.10 cm (floor) | 0.722 m (+11.4 cm) | 5.30 (+0.62 K) | -2.66 (+0.22) | 5.6 and falling |
+
+So at this wet sedge, with green moss C in range, `moss_dyn` 2 **adds little** (a fixed 2 cm vs 1 cm changes ALD only 1.8 cm) and **at default it is harmful**: the C-derived thickness hits the 0.1 cm floor, the ground warms, Rm rises and the moss C collapses toward 5.6 gC (a positive feedback, still falling at year 40). Any use needs a thickness floor of the insulating-layer size (1-2 cm).
+**Error caught:** my first thermal runs (T0, T2D, T22) used `binM1RND`, a binary lineage with no `moss_dyn` code, so the config key was silently ignored and all three were identical. They are kept (ledger counts them, 0.0058 core-h); the valid runs are U0, U2D, U22 on the wt build.
+
+Figures: fig145 (bulkden needed vs literature range; C needed vs thickness), fig146 (thermal sensitivity).
+
+### 3. LTERDATA: access retry (0 core-h) = blocked, instructions written
+PASTA (`pasta.lternet.edu/package/eml/knb-lter-arc/<id>/newest` and the data/eml URLs) returned 403 for every package incl. controls; the EDI portal serves its login page; legacy metacat and `ecosystems.mbl.edu` return 500; `arc-lter.ecosystems.mbl.edu` TLS fails; `gmn.lternet.edu` objects 403. Only the DataONE coordinating node answers, for EML metadata (13 current packages saved, `ref/lter76/`), not data. Stopped there; no credentials, no workaround. **No LTER moss biomass extracted.** Exact download steps for Elchin (URLs per package, files, drop location `/workspace/uploads/lter/`, columns to use) are in `LTER_download_instructions_s76.md`.
+
+### 4. N closure tolerance (decision carried from the §75 review)
+The N closure tolerance used by the budget checks should be set from the **measured float32 round-off random walk (M1RND)**: cumulative |sum err| about 6.6e-3 g N at about yr 770 and 3.1e-3 g N at yr 1000, which explains 99.5 % of the observed 1000 yr residual; document the value and its origin next to the check; the accumulator (`rounddiag`, env `TEM_ROUNDDIAG`) stays **default-off**.
+
+### 5. Slips and corrections (disclosed)
+- `prepMNPP.sh` edited the wrong block (CMT75) for site `F1C`; moved to `sites2/_aside/` and redone as `F1K` (CMT06 found by header, edit verified by diff).
+- I edited `runMNPP.sh` in place with `sed -i` (F1C -> F1K) before its first run (an overwrite of my own unexecuted script; the box copy still says F1C, the VM copy is the one that ran, md5 53e785746422e364fba2756ba574afd9).
+- `mnpp76.py` failed on an int array; fixed in the new file `mnpp76v2.py`.
+- A second `curl` with the same basename overwrote `osti290848_290848.bin` (the PDF) with an HTML page; I renamed the HTML, re-downloaded the PDF as `WalkerBockheim1995_osti290848.pdf`, then found it is the wrong document (Geophysical Institute Biennial Report).
+- A failed download, a duplicate EML and a 403 page were moved to `ref/lter76/_aside/`. No rm was used in this turn.
+- T0/T2D/T22 ran on a binary without moss_dyn (above). `binWT76` is a copy of the wt build.
+- Section 75 proposal: repo-file cmax values/line numbers, the ~12 yr residence, and the 1994 Shaver moss values are corrected in the addendum.
+
+### Files (§76)
+`docs_src/nextract/mnpp76/` : `PROPOSAL_moss_dyn_X4_s76_addendum.md`, `LTER_download_instructions_s76.md`, `data/` (`mnpp76.json`, `thermal76.json`, `thermal76u.json`), `src/` (`mnpp76v2.py`, `thermal76.py`, `thermal76u.py`, `figs76.py`, `ledgerN76.py`, `prepMNPP.sh`, `prepMNPP2.sh`, `runMNPP.sh`, `prepMNPPT.sh`, `runMNPPT.sh`, `prepMNPPU.sh`, `runMNPPU.sh`), `eml_summary.txt`. VM: `~/tem-dev/hg_t2/sites2/N2_T_MNPP_{F1,IM,F1K,T0,T2D,T22,U0,U2D,U22}`, `dataN2/{mnpp76,thermal76,thermal76u}.json`, `bins/binWT76`.
+
+![fig144](figures_hg_t2/hg_t2_fig144_moss_residence_cfall.png)
+
+![fig145](figures_hg_t2/hg_t2_fig145_moss_bulkden_reconcile.png)
+
+![fig146](figures_hg_t2/hg_t2_fig146_moss_thickness_thermal.png)

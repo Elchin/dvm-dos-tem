@@ -1,0 +1,178 @@
+====================================================================================================
+eml_10004_8.xml knb-lter-arc.10004.8
+TITLE: Above ground plant biomass in a mesic acidic tussock tundra experimental site from 1982 to 2015 Arctic LTER, Toolik Lake, Alaska.
+ABSTRACT: Above ground plant biomass and leaf area were measured in a moist acidic tussock tundra experimental site. The plots were set up in 1981 and have been harvested in periodical (See Shaver and Chapin Ecological Monographs, 61(1), 1991 pp.1-31. Mack, et al, Nature 2004 431:440-443) This file contains the biomass numbers for each harvested quadrat and per cent carbon and nitrogen summaries for harvests through 2000. Leaf area data is presented in other data files (see http://ecosystems.mbl.edu/arc).
+TEMPORALCOVERAGE: 1982-06-01 2015-07-31
+GEOGRAPHICCOVERAGE: 1981 Moist Acidic Tussock Tundra Northeast corner Block 3 -149.575656 -149.575656 68.629636 68.629636
+METHODS-MOSS: Tissue categories codes: v0 is an immature graminoid tiller that does not have any green tip.
+METHODS-MOSS: v1 is an immature graminoid tiller that has a green tip.
+ENTITY: 1982_2015gs81tusbm.csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/10004/8/a93e86f3704defd7141a61f938f78552']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Categroy', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'B1Q5', 'B1Q6', 'B1Q7', 'B1Q8', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B2Q5', 'B2Q6', 'B2Q7', 'B2Q8', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B3Q5', 'B3Q6', 'B3Q7', 'B3Q8', 'B4Q1', 'B4Q2', 'B4Q3', 'B4Q4', 'B4Q5', 'B4Q6', 'B4Q7', 'B4Q8', 'Average', 'Std. Err.', 'Count', 'B1Q1gm2', 'B1Q2gm2', 'B1Q3gm2', 'B1Q4gm2', 'B1Q5gm2', 'B1Q6gm2', 'B1Q7gm2', 'B2Q1gm2', 'B2Q2gm2', 'B2Q3gm2', 'B2Q4gm2', 'B2Q5gm2', 'B2Q6gm2', 'B2Q7gm2', 'B3Q1gm2', 'B3Q2gm2', 'B3Q3gm2', 'B3Q4gm2', 'B3Q5gm2', 'B3Q6gm2', 'B3Q7gm2', 'B4Q1gm2', 'B4Q2gm2', 'B4Q3gm2', 'B4Q4gm2', 'B4Q5gm2', 'B4Q6gm2', 'B4Q7gm2', 'Average g/m^2', 'StdERR g/m^2', 'Count g/m^2', 'Species Comments', 'Comments']
+  ATTR Site : Site of harvest.
+  ATTR Treatment : Treatment of plots See methods for detatils
+  ATTR Growth Form : Growth form of species
+  ATTR Species : The species sample or a lumped group. See "Other category Notes on lumped species?" under this variable for notes on species grouped together.
+  ATTR Tissue : Tissue sampled. See methods for categories codes.
+  ATTR Biomass Categroy : New Above: includes blade, sheath, v0, v1, CYS blade, CYS sheath, inflorescence, inflorescence bud, new leaves, new stems, and new above (for Forbs and mosses). | Old Above: includes old leaves and old stems. | Below: includes below stems, rhizome and below (f
+  ATTR Species Comments : Other species found in quadrats
+====================================================================================================
+eml_10026_5.xml knb-lter-arc.10026.5
+TITLE: Above ground plant and below ground stem biomass in the Arctic LTER moist acidic tussock tundra experimental plots, 2006, Toolik Lake, Alaska
+ABSTRACT: Above ground plant and below ground stem biomass, percent nitrogen, and percent carbon were measured in the Arctic LTER moist acidic tundra experimental plots. Treatments included control, and nitrogen and phosphorus amended plots for 10 years, and exclosure plots with and without added nitrogen and phosphorus.
+TEMPORALCOVERAGE: 2006-07-24 2006-08-02
+GEOGRAPHICCOVERAGE: Arctic LTER Experimental Plots: Moist Acidic Tussock Tundra (MAT) Northeast corner block 1 near Toolik Field Station, North Slope, Alaska. -149.61 -149.61 68.6244 68.6244 750 750 meter
+ENTITY: 2006lgmatbmcn_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/10026/5/05e3452a818947311b4d4d092a3c6b7a']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Type', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B4Q1', 'B4Q2', 'B4Q3', 'B4Q4', 'Average g/quad', 'Std. Err.', 'Count', 'Average g/m2', 'Std. Err g/m2', 'B2%C', 'B2%N', 'B3%C', 'B3%N', 'B4%C', 'B4%N', 'Comments']
+  ATTR Site : Tundra site of sampling
+  ATTR Treatment : Plot treatment
+  ATTR Growth Form : Growth form of species
+  ATTR Species : The species sampled or a lumped group
+  ATTR Tissue : The tissue type
+  ATTR Biomass Type : Growth category of the biomass sample
+====================================================================================================
+eml_10317_8.xml knb-lter-arc.10317.8
+TITLE: Moss point transect data for the Kuparuk River near Toolik Field Station, Alaska 1993-current.
+ABSTRACT: This file contains the consolidated data for percent cover of dominant bryophytes and other easily identifiable macro-algae in the experimental reaches of the Kuparuk River beginning in 1993 and updated annually. In some years percent cover was recorded more than one time per season. In all years percent cover was recorded in riffle habitats and in some (early) years percent cover was recorded for pool habitats. Moss point transects have been done on the Kuparuk since 1993.
+TEMPORALCOVERAGE: 1993-06-23 2018-08-15
+GEOGRAPHICCOVERAGE: Kuparuk -0.47k: Kuparuk River, North Slope of Alaska, reference reach, upstream of the fertilized reach. -149.386993408203 -149.386993408203 68.637397766113 68.637397766113 753 753 meter
+METHODS-MOSS: Three moss species (Schistidium [Grimmia] agassizii Sull.
+ENTITY: 1993-2018_Kuparuk_Moss_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/10317/8/cc7ad8fde99189cb52639afe264f1cb8']
+  COLUMNS: ['Site Code', 'River', 'Date', 'Year', 'Station (km)', 'Reach', 'Period', 'Habitat (sub-site)', 'Species/Cover type', 'Mean (% AVERAGE)', 'SE', 'n', 'Comments']
+  ATTR Site Code : LTER site code
+  ATTR Species/Cover type : species or cover description
+====================================================================================================
+eml_1376_8.xml knb-lter-arc.1376.8
+TITLE: Biomass from six vegetation types along a toposequence on a floodplain terrace of the Sagavanirktok River, Alaswka,1988, Arctic LTER.
+ABSTRACT: Biomass was harvested from six vegetation types along a toposequence on a floodplain terrace of the Sagavanirktok River in the northern foothills of the Brooks Range , Alaska (68degrees 46&#039; N, 148 degrees 51&#039; W 50m). The vegetation sites are; upland tussock tundra, &quot;hilltop heath&quot;, a &quot;hillslope shrub-lupine&quot;, a &quot;footslope Equisetum&quot;, a wet sedge tundra, and a &quot;riverside willow&quot;.
+TEMPORALCOVERAGE: 1988-07-29 1988-08-02
+GEOGRAPHICCOVERAGE: Footslope Equisetum (site 4) of Sagavanirktok River toposequence study. -148.84 -148.84 68.7591 68.7591 0 0 meter
+ENTITY: 1988gssabm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1376/8/039590c8239ee7f0d0450bda00a32e86']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Category', 'B1Q1gm2', 'B1Q2gm2', 'B1Q3gm2', 'B1Q4gm2', 'B1Q5gm2', 'B2Q1gm2', 'B2Q2gm2', 'B2Q3gm2', 'B2Q4gm2', 'B2Q5gm2', 'B3Q1gm2', 'B3Q2gm2', 'B3Q3gm2', 'B3Q4gm2', 'B3Q5gm2', 'B4Q1gm2', 'B4Q2gm2', 'B4Q3gm2', 'B4Q4gm2', 'B4Q5gm2', 'Average g/m^2', 'StdERR g/m^2', 'Count g/m^2']
+  ATTR Site : Site name and number. See research location for description.
+  ATTR Treatment : Plot treatment. In this harvest just controls were sampled.
+  ATTR Growth Form : Growth form of plant species
+  ATTR Species : Plant species or lumped group of species sampled.
+  ATTR Biomass Category : Biomass category used for subtotals.
+====================================================================================================
+eml_1381_7.xml knb-lter-arc.1381.7
+TITLE: Plant biomass, leaf area, carbon, nitrogen, and phosphorus in wet sedge tundra, 1994, Arctic LTER, Toolik Lake, Alaska.
+ABSTRACT: Plant biomass, leaf area, carbon, nitrogen, and phosphorus were measured in three wet sedge tundra experimental sites. Treatments at each site included factorial NxP and at the Toolik sites greenhouse and shade house. Treatments started in 1985 (Sag site) and in 1988 (Toolik sites).
+TEMPORALCOVERAGE: 1994-07-25 1994-08-03
+GEOGRAPHICCOVERAGE: Toolik Lake LTER wet sedge (68 degrees 38'N, 149 degrees 34'W, elevation 760 m) North Slope, Alaska, U.S.A -149.6024 -149.6024 68.6253 68.6253
+METHODS-MOSS: There were 2 block 1 moss NP; averaged the values.
+ENTITY: 1994gswsbmnp.csv | url: ['http://metacat.lternet.edu/das/dataAccessServlet?docid=knb-lter-arc.1381&urlTail=terrest/biomass/data/1994gswsbmnp.csv']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Block', 'Quadrat1', 'Quadrat2', 'Quadrat3', 'Quadrat4', 'Average quadrat biomass', 'SE quadrat biomass', 'Count quadrat', '%N Quadrat', '%C Quadrat', '%P Quadrat', 'LeafArea Q1', 'LeafArea Q2', 'LeafArea Q3', 'LeafArea Q4', 'Comments']
+  ATTR Site : Site name. See methods for complete description.
+  ATTR Treatment : Plot treatment. See methods for complete description.
+  ATTR Growth Form : Growth form of species
+  ATTR Species : Plant species or lumped group of species sampled.
+  ATTR Average quadrat biomass : Average plant biomass in all quadrats for that species and tissue
+  ATTR SE quadrat biomass : Standard Error of mean for plant biomass in all quadrats for that species and tissue
+====================================================================================================
+eml_1383_11.xml knb-lter-arc.1383.11
+TITLE: Above ground plant biomass and leaf area of moist acidic tussock tundra 1981 experimental site (MAT81), Arctic LTER, Toolik Lake, Alaska.1995.
+ABSTRACT: Above ground plant biomass and leaf area were measured in a tussock tundra experimental site. The plots were set up in 1981 and have been harvested in previous years (See Shaver and Chapin Ecological Monographs, 61, 1991 pp.1-31).
+TEMPORALCOVERAGE: 1995-07-24 1995-08-01
+GEOGRAPHICCOVERAGE: 1981 Moist Acidic Tussock Tundra Northeast corner Block 3 -149.576 -149.576 68.6296 68.6296 755 755 meter
+ENTITY: 1995gsttbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1383/11/b3457d571bbcafd8f3b22d6981f6b83c']
+  COLUMNS: ['Treatment', 'Growth Form', 'Species', 'Tissue', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'B1Q5', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B2Q5', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B3Q5', 'B4Q1', 'B4Q2', 'B4Q3', 'B4Q4', 'B4Q5', 'Average gm/quad', 'Std. Err.', 'Count', 'Average gm/m2', 'Std. Err. gm/m2', 'B1Q1LeafArea', 'B1Q2LeafArea', 'B1Q3LeafArea', 'B1Q4LeafArea', 'B1Q5LeafArea', 'B2Q1LeafArea', 'B2Q2LeafArea', 'B2Q3LeafArea', 'B2Q4LeafArea', 'B2Q5LeafArea', 'B3Q1LeafArea', 'B3Q2LeafArea', 'B3Q3LeafArea', 'B3Q4LeafArea', 'B3Q5LeafArea', 'B4Q1LeafArea', 'B4Q2LeafArea', 'B4Q3LeafArea', 'B4Q4LeafArea', 'B4Q5LeafArea', 'AverageLeafArea', 'Std Err.LeafArea', 'CountLeafArea', 'Average, m2/m2LeafArea', 'SE, m2/m2LeafArea']
+  ATTR Treatment : Experimental treatment plot. See methods for description.
+  ATTR Growth Form : The growth form
+  ATTR Species : The species
+  ATTR Tissue : The tissue type
+====================================================================================================
+eml_1390_14.xml knb-lter-arc.1390.14
+TITLE: Above and below ground plant biomass in Arctic LTER's 1981 mesic acidic tussock tundra experimental site (MAT81) harvested in 2000, Arctic LTER, Toolik Lake, Alaska.
+ABSTRACT: Above and below-ground plant biomass, including plant roots, was measured in Arctic LTER's moist acidic tussock tundra experimental site (MAT81). The plots were set up in 1981 and have been harvested in previous years (See Shaver and Chapin Ecological Monographs, 61(1), 1991 pp.1-31). This file contains the 2000 harvested biomass and percent carbon and nitrogen summaries for control and fertilized plots. Leaf area data for select species are available in Shaver, G. 2016. https://doi.org/10.6073/pasta/13915ef410067ef23bad0faff678319c
+TEMPORALCOVERAGE: 2000-07-24 2000-08-01
+GEOGRAPHICCOVERAGE: 1981 Moist Acidic Tussock Tundra Northeast corner Block 3 -149.576 -149.576 68.6296 68.6296 755 755 meter
+METHODS-MOSS: We also collected both attached dead and surface leaf and stem litter from each quadrat chunk.
+METHODS-MOSS: The slab was further subdivided by depth: (1) a surface "litter" layer consisting mostly of loose, dead leaves and stems but including some roots, (2) the upper 5 cm of the surface organic mat, (3) the rest of the surface organic mat, from -5 cm to the top of the underlying mineral soil, and (4) mineral soil from the bottom of the organic mat to the maximum depth of soil thaw.
+METHODS-MOSS: Root biomass was determined by the separation of live roots from sub-samples of each of the soil layers taken from the slabs.
+ENTITY: 2000gsttbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1390/14/45eeecf7fead2a8e36dd993f645180a4']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Categroy', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'B1Q5', 'B1Q6', 'B1Q7', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B2Q5', 'B2Q6', 'B2Q7', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B3Q5', 'B3Q6', 'B3Q7', 'B4Q1', 'B4Q2', 'B4Q3', 'B4Q4', 'B4Q5', 'B4Q6', 'B4Q7', 'Average g per quadrat', 'Std Err g per quadrat', 'Count g per quadrat', 'Average g per m2', 'Std Err g per m2', '%C B1', '%N B1', '%C B2', '%N B2', '%C B3', '%N B3', '%C B4', '%N B4', 'Blk1 gC/m2', 'Blk2 gC/m2', 'Blk3 gC/m2', 'Blk4 gC/m2', 'Average gC/m2', 'SERR gC/m2', 'Blk1 gN/m2', 'Blk2 gN/m2', 'Blk3 gN/m2', 'Blk4 gN/m2', 'Average gN/m2', 'SERR gN/m2', 'Species Comments', 'Comments']
+  ATTR Site : Site of harvest.
+  ATTR Treatment : Treatment of plots
+  ATTR Growth Form : Growth form of species
+  ATTR Species : The species sample or a lumped group. See Notes on lumped species? under this variable for notes on species grouped together.
+  ATTR Tissue : The tissue type
+  ATTR Biomass Categroy : growth category.
+  ATTR Species Comments : Notes on lumped species categories.
+ENTITY: MAT81_MMack_roots_2000 | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1390/14/d4a16c3467d702bbf54063dc92c2c8bf']
+  COLUMNS: ['Treat', 'Block', 'Quad', 'Layer', 'Depth', 'fine_roots_gm2', 'coarse_roots_gm2', 'fine_roots_percentN', 'fine_roots_percentC', 'coarse_roots_percentN', 'coarse_roots_percentC', 'fine_roots_gNm2', 'fine_roots_gCm2', 'coarse_roots_gNm2', 'coarse_roots_gCm2', 'Notes']
+  ATTR Treat : Untreated control or nitrogen and phosphorus treated plots
+====================================================================================================
+eml_1394_9.xml knb-lter-arc.1394.9
+TITLE: Biomass, nitrogen and carbon of plants in the Arctic LTER experimental wet sedge tundra experimental sites, 2001, Toolik Lake, Alaska.
+ABSTRACT: Biomass, nitrogen and carbon of plants in the Arctic LTER experimental wet sedge tundra experimental sites, 2001, Toolik Lake, Alaska.. Treatments at each site included factorial NxP, greenhouse and shade house and were begun in 1985 (Sag site) or in 1988 (Toolik sites).
+TEMPORALCOVERAGE: 2001-07-24 2001-08-01
+GEOGRAPHICCOVERAGE: Arctic LTER Experimental Plots: Wet Sedge Tundra - Block 1 Northeast corner near Toolik Field Station, North Slope, Alaska. -149.603 -149.603 68.6254 68.6254 717 717 meter
+METHODS-MOSS: cordirhiza is culms and attached, aboveground sheaths, whereas the &quot;sheath&quot; category for other graminoids is almost entirely belowground and non-green.
+ENTITY: 2001gswsbm_n_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1394/9/5f8e902b766f3d05f71fa0d1dae3b7e6']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Category', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'B1Q5', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B2Q5', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B3Q5', 'Block1 g per m2', 'Block2 g per m2', 'Block3 g per m2', 'Average g per m2', 'Number of quadrats', 'SERR g per m2', 'Blk1 %N', 'Blk2 %N', 'Blk3 %N', 'Blk1 %C', 'Blk2 %C', 'Blk3 %C', 'Blk1 gN/m2', 'Blk2 gN/m2', 'Blk3 gN/m2', 'Blk1 gC/m2', 'Blk2 gC/m2', 'Blk3 gC/m2', 'Comments']
+  ATTR Site : Tundra site of sampling
+  ATTR Treatment : Plot treatment
+  ATTR Growth Form : Growth form of species
+  ATTR Species : The species
+  ATTR Tissue : The tissue type
+  ATTR Biomass Category : growth category.
+====================================================================================================
+eml_1398_14.xml knb-lter-arc.1398.14
+TITLE: Above ground plant and below ground stem biomass in the Arctic LTER acidic tussock tundra experimental plots, 2002, Toolik Lake, Alaska.
+ABSTRACT: Above ground plant and below ground stem biomass and their carbon and nitrogen content was measured in the Arctic LTER moist acidic tussock tundra experimental plots(MAT89). Treatments included control, nitrogen plus phosphorus amended plots for either 6 or 13 years and vole exclosure plots with or without amends of nitrogen and phosphorus. Note: The added Carbon and Nitrogen values were incorrectly added to the data sheet. A block of data was repeated for all treatments. In version 14 the values were corrected.
+TEMPORALCOVERAGE: 2002-07-23 2002-08-01
+GEOGRAPHICCOVERAGE: LTER Moist Acidic Tussock Tundra (MAT89) Arctic LTER Experimental Plots: Moist Acidic Tussock Tundra (MAT) Northeast corner block 1 near Toolik Field Station, North Slope, Alaska. -149.609589 -149.609
+ENTITY: 2002gsttbm_ver14_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1398/14/f2f8753c7c18612a194dd973c1b6d660']
+  COLUMNS: ['Date', 'Site', 'Treatment', 'Growth Form', 'Species', 'Tissue', 'Biomass Category', 'B1Q1', 'B1Q2', 'B1Q3', 'B1Q4', 'B1Q5', 'B2Q1', 'B2Q2', 'B2Q3', 'B2Q4', 'B2Q5', 'B3Q1', 'B3Q2', 'B3Q3', 'B3Q4', 'B3Q5', 'B4Q1', 'B4Q2', 'B4Q3', 'B4Q4', 'B4Q5', 'Average g per quadrat', 'Std Err g per quadrat', 'Count g per quadrat', 'Average g/m2', 'Std Err g/m2', '%C B1', '%N B1', '%C B2', '%N B2', '%C B3', '%N B3', '%C B4', '%N B4', 'Blk1 gC/m2', 'Blk2 gC/m2', 'Blk3 gC/m2', 'Blk4 gC/m2', 'Average gmC/m2', 'SERR gmC/m2', 'Blk1 gN/m2', 'Blk2 gN/m2', 'Blk3 gN/m2', 'Blk4 gN/m2', 'Average gmN/m2', 'SERR gmN/m2', 'Comments']
+  ATTR Site : Tundra site of sampling
+  ATTR Treatment : plot treatment
+  ATTR Growth Form : Growth form of species
+  ATTR Species : The species
+  ATTR Tissue : The tissue type
+  ATTR Biomass Category : growth category.
+====================================================================================================
+eml_1400_9.xml knb-lter-arc.1400.9
+TITLE: Biomass in wet sedge tundra near the Atigun River crossing of the Dalton Highway, North Slope AK, 1982.
+ABSTRACT: Biomass in wet sedge tundra near the Atigun River crossing of the Dalton Highway, North Slope AK. There were three harvests; Late May-early June; Late July-early August; Late August-early September. See Shaver and Chapin (Ecological Monographs, 61, 1991 pp.1-31).
+TEMPORALCOVERAGE: 1982-06-01 1982-09-01
+GEOGRAPHICCOVERAGE: Atigun Wet Sedge Atigun Wet Sedge, Atigun River crossing of the Dalton Road near Atigun Gorge, Alaska, U.S.A. -149.363 -149.363 68.45 68.45
+ENTITY: 1982gsasbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1400/9/82fbb65771e0fa738f8cda14e5b70df8']
+  COLUMNS: ['Growth Form', 'Species', 'Tissue', 'BMHI', 'BMHII', 'BMHIII', 'NMHI', 'NMHII', 'NMHIII', 'PMHI', 'PMHII', 'PMHIII', 'KMHI', 'KMHII', 'KMHIII', 'CAMHI', 'CAMHII', 'CAMHIII', 'MGMHI', 'MGMHII', 'MGMHIII']
+  ATTR Growth Form : Plant growth form, i.e. graminoid, deciduous, evergreen, forb, mosses, lichen, algae.
+  ATTR Species : Plant species or tissue subtotals
+====================================================================================================
+eml_1403_8.xml knb-lter-arc.1403.8
+TITLE: Arctic LTER 1982: Biomass in tussock tundra near Toolik Lake North Slope AK (68 degrees 38N, 149derees 34W).
+ABSTRACT: Biomass in tussock tundra near Toolik Lake North Slope AK (68 degrees 38N, 149derees 34W). There were three harvests;Late May-early June; Late July-early August; Late August-early September. See Shaver and Chapin (Ecological Monographs, 61(1), 1991 pp.1-31.
+TEMPORALCOVERAGE: 1982-06-01 1982-09-01
+GEOGRAPHICCOVERAGE: 1981 Moist Acidic Tussock Tundra Northeast corner Block 3 -149.576 -149.576 68.6296 68.6296 755 755 meter
+ENTITY: 1982gsttbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1403/8/7a8c3f26bd088fe07122fcc61c65d80b']
+  COLUMNS: ['Growth Form', 'Species', 'Tissue', 'BMHI', 'BMHII', 'BMHIII', 'NMHI', 'NMHII', 'NMHIII', 'PMHI', 'PMHII', 'PMHIII', 'KMHI', 'KMHII', 'KMHIII', 'CAMHI', 'CAMHII', 'CAMHIII', 'MGMHI', 'MGMHII', 'MGMHIII']
+  ATTR Growth Form : Plant growth form, i.e. graminoid, deciduous, evergeen, forb, mosses, lichen, algae.
+  ATTR Species : Plant species or tissue subtotals
+====================================================================================================
+eml_1404_9.xml knb-lter-arc.1404.9
+TITLE: Quadrats were harvested for aboveground biomass from eight plots within a tussock, watertrack, and snowbed community at 3 sites - acidic tundra and nonacidic tundra near Arctic LTER Toolik Plots and acidic tundra near Sagwon,Arctic LTER 1997.
+ABSTRACT: Quadrats were harvested for aboveground biomass from eight plots within a tussock, watertrack, and snowbed community at 3 sites - acidic tundra near Toolik (site of acidic LTER plots), nonacidic tundra near Toolik Lake(site of non-acidic LTER plots), and acidic tundra near Sagwon. All vascular species were sorted, divided into new and old growth, dried, and weighed. Lichens were separated by genus in all quadrats. In half of the quadrats (n=4), mosses were separated by species. Moss and lichen data are presented by species elsewhere (see 97lgmosslichen.txt).
+TEMPORALCOVERAGE: 1997-07-25 1997-08-01
+GEOGRAPHICCOVERAGE: Arctic LTER Experimental Plots: Moist Acidic Tussock Tundra (MAT) Northeast corner block 1 near Toolik Field Station, North Slope, Alaska. -149.61 -149.61 68.6244 68.6244 750 750 meter
+METHODS-MOSS: In the lab plant material was separated into lichen, moss, and vascular species.
+ENTITY: 1997lg3sbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1404/9/0d12f9d510b273441fdf3e33496c8653']
+  COLUMNS: ['Date', 'Site', 'Growth Form', 'Species', 'Tissue', 'Biomass Category', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Average', 'Std. Err.', 'Count', 'Average g/m^2', 'StdERR g/m^2', 'Count g/m^2']
+  ATTR Site : Site of harvest: LTER Acidic tundra, LTER Non-acidic tundra, and Sagwon acidic tundra. Communities sampled at each site are: Tussock, Snowbed, watertrack
+  ATTR Growth Form : The growth form
+  ATTR Species : The species
+  ATTR Tissue : The tissue type
+  ATTR Biomass Category : Tissue category for biomass summaries: New above, old above, below, and non-vascular.
+====================================================================================================
+eml_1405_9.xml knb-lter-arc.1405.9
+TITLE: A harvest was conducted to determine productivity of rare species not found in at least 4 quadrats per site in a separate small quadrat aboveground biomass harvest, Arctic LTER 1997.
+ABSTRACT: A harvest was conducted to determine productivity of rare species not found in at least 4 quadrats per site in a separate small quadrat aboveground biomass harvest (see 97lg3sbm.txt). Harvests occurred in a tussock, watertrack, and snowbed community at 3 sites - acidic tundra near Toolik (site of acidic LTER plots), nonacidic tundra near Toolik Lake(site of non-acidic LTER plots), and acidic tundra near Sagwon. Moss and lichen data are presented by species elsewhere (see 97lgmosslichen).
+TEMPORALCOVERAGE: 1997-07-25 1997-08-01
+GEOGRAPHICCOVERAGE: Arctic LTER Experimental Plots: Moist Acidic Tussock Tundra (MAT) Northeast corner block 1 near Toolik Field Station, North Slope, Alaska. -149.61 -149.61 68.6244 68.6244 750 750 meter
+METHODS-MOSS: In the lab plant material was separated into lichen, moss, and vascular species.
+ENTITY: 1997lgrarespbm_csv | url: ['https://pasta.lternet.edu/package/data/eml/knb-lter-arc/1405/9/0f72a199314d7c56241527de3521a1c5']
+  COLUMNS: ['Date', 'Site', 'Community', 'Species', 'Biomass Category', 'g _m2Q1', 'g _m2Q2', 'g _m2Q3', 'g _m2Q4', 'g _m2Q5', 'g _m2Q6', 'g _m2Q7', 'g _m2Q8', 'mean g_m2']
+  ATTR Site : Site of harvest: LTER Acidic tundra, LTER Non-acidic tundra, and Sagwon acidic tundra. Communities sampled at each site are: Tussock, Snowbed, watertrack
+  ATTR Species : The species
+  ATTR Biomass Category : Tissue category for biomass summaries: New above, old above, below, and non-vascular.
