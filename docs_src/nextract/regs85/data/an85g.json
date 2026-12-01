@@ -1,0 +1,44 @@
+{
+ "F1SPIN": {
+  "years": [
+   1711,
+   1810
+  ],
+  "NINPUT": 0.6,
+  "NLOST": 0.4691160070700948,
+  "gain": 0.13088399292990513,
+  "gain_over_input": 0.21813998821650857,
+  "accum_dSdt": 0.13088091526924472,
+  "residual_mean": -3.0776606604232537e-06,
+  "residual_max_abs": 0.00025349322604595326,
+  "soilC_drift": -0.4967119622062666,
+  "soilN_drift": 0.5448644820757985,
+  "L1": true,
+  "L2_C": true,
+  "L2_N": false,
+  "drift_gate": "FAIL",
+  "closure": "closed",
+  "turnover": "not converged (gain/input 0.22)"
+ },
+ "BNF015": {
+  "years": [
+   1711,
+   1810
+  ],
+  "NINPUT": 0.15,
+  "NLOST": 0.09985629376343724,
+  "gain": 0.05014370623656278,
+  "gain_over_input": 0.33429137491041855,
+  "accum_dSdt": 0.05014832047869277,
+  "residual_mean": 4.614242130006607e-06,
+  "residual_max_abs": 0.0002478048347200057,
+  "soilC_drift": -0.621002097413922,
+  "soilN_drift": 0.2197044855648584,
+  "L1": true,
+  "L2_C": false,
+  "L2_N": true,
+  "drift_gate": "FAIL",
+  "closure": "closed",
+  "turnover": "not converged (gain/input 0.33)"
+ }
+}

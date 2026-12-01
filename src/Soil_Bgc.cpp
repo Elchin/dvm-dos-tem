@@ -33,6 +33,7 @@
 #include "../include/DailyCSplit.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
 #include "../include/WinterNmin.h"   // WINTERN (section 83): default-off frozen-layer N mineralisation
+#include "../include/RescaleMode.h"   // RESC (section 85): default-off per-layer immobilisation limit
 
 #include <iostream>
 
@@ -64,6 +65,16 @@ double Soil_Bgc::rescaleNetNmin(double netnmin[], const int n, const double nmin
     return nscale;
   }
   return 1.0;
+}
+
+/** RESC (section 85): per-layer limit of net immobilisation by the layer's own AVLN (n_rescale_mode 1), see include/RescaleMode.h. */
+double Soil_Bgc::limitImmobilisation(double netnmin[], const double avln[], const int n, const double tau) {
+  double tot = 0.0;
+  for (int i = 0; i < n; i++) {
+    if (netnmin[i] < 0.0) { netnmin[i] = -limitedExtraction(-netnmin[i], avln[i], tau); }
+    tot += netnmin[i];
+  }
+  return tot;
 }
 
 /** Fix G1 (v5n): AVLN part of the root N extraction r from a pool A.
@@ -2475,6 +2486,9 @@ void Soil_Bgc::deltan() {
     }
 
     dg_nscale = 1.0; dg_totnetnmin_raw = totnetnmin; dg_totnextract = totnextract; dg_totdzavln = totdzavln; // v5n diag only
+    if (resc::mode == 1) {   // RESC (section 85): immobilising layers limited by their own AVLN; the column-wide rescale below is skipped
+      totnetnmin = limitImmobilisation(del_soi2soi.netnmin, tmp_sois.avln, cd->m_soil.numsl, n_extract_tau);
+    }
     if (this->avlnflg == 1) { // open-N (inorganic) swithed on - note here ONLY 'lost' considered, while 'input' shall be from outside if any
       del_soi2l.avlnlost = 0.;  // N leaching out with drainage water
 
@@ -2511,8 +2525,10 @@ void Soil_Bgc::deltan() {
         // dividing would give Inf, and 0*Inf = NaN) or the factor is not
         // finite, otherwise NaN propagates into the N pools.
         // Fix G3 (v5n, n_netnmin_rescale_guard): see Soil_Bgc.h; guard 0 = legacy.
-        dg_nscale = rescaleNetNmin(del_soi2soi.netnmin, cd->m_soil.numsl, nminadj,
-                                   totnetnmin, n_netnmin_rescale_guard);
+        if (resc::mode == 0) {   // RESC: mode 1 skips the column-wide rescale
+          dg_nscale = rescaleNetNmin(del_soi2soi.netnmin, cd->m_soil.numsl, nminadj,
+                                     totnetnmin, n_netnmin_rescale_guard);
+        }
       }
       if (n_leach_fix == 1) {   // v5q-ndrain: split the booked (capped) loss into drain / overland parts
         const double raw = raw_drain + raw_over;

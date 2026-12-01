@@ -342,6 +342,10 @@ public:
   // positive nscale is applied as in legacy. Meant to be used with G1.
   // Refs (G3): no published source for the fix (code: Soil_Bgc::deltan, the N-budget rescale of net N mineralisation inherited from TEM / DOS-TEM); principle: a scale factor applied to a signed flux must be >= 0, otherwise mineralising layers become immobilising and vice versa; net N mineralisation / immobilisation as the balance of gross mineralisation and microbial uptake (Schimel & Bennett 2004, doi:10.1890/03-8002); immobilisation limited by available mineral N in CLM-CN (Thornton et al. 2007, doi:10.1029/2006GB002868).
   static int n_netnmin_rescale_guard;
+  // RESC (section 85), OFF by default: model_settings.n_rescale_mode (include/RescaleMode.h, resc::mode): 1 replaces the column-wide rescale of the
+  // net N mineralisation by a per-layer limit of the immobilising layers by their OWN AVLN. Helper (pure, unit-tested): netnmin[i] < 0 ->
+  // -limitedExtraction(-netnmin[i], avln[i], tau); netnmin[i] >= 0 unchanged; returns the column total after the limit.
+  static double limitImmobilisation(double netnmin[], const double avln[], const int n, const double tau);
   // G3 helper (pure, unit-tested): the legacy rescale; returns the raw nscale
   // (1.0 if not computed); with guard == 1 a negative nscale is not applied.
   static double rescaleNetNmin(double netnmin[], const int n, const double nminadj,
