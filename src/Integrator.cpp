@@ -22,6 +22,7 @@
 extern src::severity_logger< severity_level > glg;
 
 #include "../include/Integrator.h"
+#include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
 #include "../include/RoundDiag.h"   // M1RND (section 75): default-off float32 rounding accumulator (TEM_ROUNDDIAG)
 #include <algorithm>
 namespace {
@@ -282,6 +283,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   report_array(y);
   safetynet_fired = false;
   retry_fired = false;
+  if (bageq::on) { bageq::reset(); }   // BAGEQ (section 80)
   if (soil_giveup_retry == 1) {
     // Fix G2 (v5n): legacy attempt; only if it gives up, redo the month
     // from its start with the G1 extraction limiter (this month only).
@@ -293,6 +295,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
       for (int iv = 0; iv < NUMEQ; iv++) { y[iv] = y0[iv]; }
       ++retry_count;
       retry_fired = true;
+      if (bageq::on) { bageq::reset(); }   // BAGEQ (section 80)
       ssl->nx_limiter_active = true;
       adapt(y, NUMEQ_SOI);
       ssl->nx_limiter_active = false;
@@ -301,6 +304,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   } else {
     adapt(y, NUMEQ_SOI);
   }
+  if (bageq::on) { bageq::finish(blackhol ? 1 : 0); }   // BAGEQ (section 80)
   if (blackhol) {
     applySoilSafetyNet();
   }
@@ -632,6 +636,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
             }
             if (dacc) { for (i = 0; i < numeq; i++) { oldstate_d[i] = ystate_d[i]; } }
             bh_t0 = time;
+            if (bageq::on && soibgc) { bageq::snapshot(); }   // BAGEQ (section 80)
           }
 
           ++nintmon;
@@ -640,6 +645,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
         // We are keeping this one...
         if ( test == ACCEPT ) {
           acceptStep(pstate, dum4, ystate_d, yprime, dt, stepok, dacc, numeq);
+          if (bageq::on && soibgc && stepok) { bageq::accept(dt, a1, a3, a4, a5); }   // BAGEQ (section 80)
 
           time += dt;
 
@@ -664,6 +670,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
             pstate[i] = oldstate[i];
           }
           if (dacc) { for (i = 0; i < numeq; i++) { ystate_d[i] = oldstate_d[i]; } }
+          if (bageq::on && soibgc) { bageq::restore(); }   // BAGEQ (section 80)
         }
       } // end while test != accept
     } // end syint loop
@@ -689,6 +696,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   //
   ptdt = pdt * 0.25;
   delta(dum4,f11);
+  if (bageq::on && soibgc) { bageq::save_stage(0, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   step( numeq,yprime,f11,yprime,a1 );
   step( numeq,rk45,f11,rk45,b1 );
   step( numeq,dum4,f11,ydum,ptdt );
@@ -700,6 +708,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   }
 
   delta(ydum,f2);
+  if (bageq::on && soibgc) { bageq::save_stage(1, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
 
   for ( i = 0; i < numeq; i++ ) {
     f13[i] = a31*f11[i] + a32*f2[i];
@@ -714,6 +723,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   }
 
   delta(ydum,f3 );
+  if (bageq::on && soibgc) { bageq::save_stage(2, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   step( numeq,yprime,f3,yprime,a3 );
   step( numeq,rk45,f3,rk45,b3 );
 
@@ -730,6 +740,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   }
 
   delta(ydum,f4 );
+  if (bageq::on && soibgc) { bageq::save_stage(3, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   step( numeq,yprime,f4,yprime,a4 );
   step( numeq,rk45,f4,rk45,b4 );
 
@@ -746,6 +757,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   }
 
   delta(ydum,f5 );
+  if (bageq::on && soibgc) { bageq::save_stage(4, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   step( numeq,yprime,f5,yprime,a5 );
   step( numeq,rk45,f5,rk45,b5 );
 

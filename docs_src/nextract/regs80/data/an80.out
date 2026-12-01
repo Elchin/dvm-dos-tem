@@ -1,0 +1,46 @@
+{
+ "identity_off_key_absent": {
+  "FA0b": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "BA0b": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  }
+ },
+ "identity_pass1_N_vs_C": {
+  "FA": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "FB": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "IA": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "IB": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "BA": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  },
+  "BB": {
+   "files": 50,
+   "differing": [],
+   "identical": true
+  }
+ }
+}

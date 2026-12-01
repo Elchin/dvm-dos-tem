@@ -1,0 +1,266 @@
+{
+ "F1_A": {
+  "MINEC": {
+   "mean": 107734.63997005463,
+   "drift_pct_per_100yr": 2.230798309761131,
+   "detrended_sd_pct": 0.022367382962124656
+  },
+  "SHLWC": {
+   "mean": 3301.755476846695,
+   "drift_pct_per_100yr": 0.07241201338503629,
+   "detrended_sd_pct": 0.22581377596570357
+  },
+  "DEEPC": {
+   "mean": 7536.58013381958,
+   "drift_pct_per_100yr": 0.20720751574240764,
+   "detrended_sd_pct": 0.1954636739075108
+  },
+  "ORGN": {
+   "mean": 2313.2227345657348,
+   "drift_pct_per_100yr": 0.49730494458531566,
+   "detrended_sd_pct": 0.024591062550880775
+  },
+  "AVLN": {
+   "mean": 0.37671424598254816,
+   "drift_pct_per_100yr": 3.6050250939915363,
+   "detrended_sd_pct": 5.773681979698859
+  },
+  "soilC": {
+   "mean": 118572.9755807209,
+   "drift_pct_per_100yr": 2.038042824255056,
+   "detrended_sd_pct": 0.0316787307775432
+  },
+  "soilN": {
+   "mean": 2313.599448811717,
+   "drift_pct_per_100yr": 0.4966369784133907,
+   "detrended_sd_pct": 0.024085080184841567
+  }
+ },
+ "F1_B": {
+  "MINEC": {
+   "mean": 107733.89106308103,
+   "drift_pct_per_100yr": 2.203803115619603,
+   "detrended_sd_pct": 0.02430530430238367
+  },
+  "SHLWC": {
+   "mean": 3297.938417034149,
+   "drift_pct_per_100yr": 0.15883009850392768,
+   "detrended_sd_pct": 0.23844901155429712
+  },
+  "DEEPC": {
+   "mean": 7521.724752349854,
+   "drift_pct_per_100yr": 0.16350187466984975,
+   "detrended_sd_pct": 0.23017018980644202
+  },
+  "ORGN": {
+   "mean": 2323.136137447357,
+   "drift_pct_per_100yr": 0.5609808378209529,
+   "detrended_sd_pct": 0.02446931540137525
+  },
+  "AVLN": {
+   "mean": 0.32552300481029534,
+   "drift_pct_per_100yr": 1.3285232744196565,
+   "detrended_sd_pct": 7.545728284942403
+  },
+  "soilC": {
+   "mean": 118553.55423246503,
+   "drift_pct_per_100yr": 2.0174672477136197,
+   "detrended_sd_pct": 0.03559054016489665
+  },
+  "soilN": {
+   "mean": 2323.4616604521675,
+   "drift_pct_per_100yr": 0.5610883725070271,
+   "detrended_sd_pct": 0.024179951543484287
+  }
+ },
+ "INITA_A": {
+  "MINEC": {
+   "mean": 108569.8456416738,
+   "drift_pct_per_100yr": 2.2314457276688104,
+   "detrended_sd_pct": 0.022984663092932355,
+   "detrended_minority_minus_majority_pct": -0.00113712656453396,
+   "minority_years": 11
+  },
+  "SHLWC": {
+   "mean": 3317.2430458259582,
+   "drift_pct_per_100yr": 0.005171800735224134,
+   "detrended_sd_pct": 0.2575971090584978,
+   "detrended_minority_minus_majority_pct": 0.4426999858368216,
+   "minority_years": 11
+  },
+  "DEEPC": {
+   "mean": 7693.6989091873165,
+   "drift_pct_per_100yr": 0.18799518833192252,
+   "detrended_sd_pct": 0.22572834633097624,
+   "detrended_minority_minus_majority_pct": 0.048246584423129756,
+   "minority_years": 11
+  },
+  "ORGN": {
+   "mean": 7689.379764442444,
+   "drift_pct_per_100yr": 0.12430512171523314,
+   "detrended_sd_pct": 0.007375857485825266,
+   "detrended_minority_minus_majority_pct": -0.0007131790279366434,
+   "minority_years": 11
+  },
+  "AVLN": {
+   "mean": 0.7947826168319443,
+   "drift_pct_per_100yr": 0.11851358897860957,
+   "detrended_sd_pct": 4.415356293098446,
+   "detrended_minority_minus_majority_pct": -5.150242962800582,
+   "minority_years": 11
+  },
+  "soilC": {
+   "mean": 119580.78759668708,
+   "drift_pct_per_100yr": 2.0382141446353987,
+   "detrended_sd_pct": 0.0358709382007328,
+   "detrended_minority_minus_majority_pct": 0.014352476867387665,
+   "minority_years": 11
+  },
+  "soilN": {
+   "mean": 7690.174547059275,
+   "drift_pct_per_100yr": 0.12430452315807507,
+   "detrended_sd_pct": 0.007229890904189293,
+   "detrended_minority_minus_majority_pct": -0.0012453849917841168,
+   "minority_years": 11
+  }
+ },
+ "INITA_B": {
+  "MINEC": {
+   "mean": 108256.1199960041,
+   "drift_pct_per_100yr": 2.2177164740298916,
+   "detrended_sd_pct": 0.024503279076834583,
+   "detrended_minority_minus_majority_pct": 0.002365166237842394,
+   "minority_years": 1
+  },
+  "SHLWC": {
+   "mean": 3312.1034667110443,
+   "drift_pct_per_100yr": 0.012068727082823128,
+   "detrended_sd_pct": 0.21339131711690074,
+   "detrended_minority_minus_majority_pct": 0.38980844922052554,
+   "minority_years": 1
+  },
+  "DEEPC": {
+   "mean": 7651.34482673645,
+   "drift_pct_per_100yr": 0.12685833279807807,
+   "detrended_sd_pct": 0.23398005009806033,
+   "detrended_minority_minus_majority_pct": 0.23116156714492384,
+   "minority_years": 1
+  },
+  "ORGN": {
+   "mean": 7695.494055137634,
+   "drift_pct_per_100yr": 0.13070715186375392,
+   "detrended_sd_pct": 0.007598175948291391,
+   "detrended_minority_minus_majority_pct": -0.01007577935943217,
+   "minority_years": 1
+  },
+  "AVLN": {
+   "mean": 0.398489383070264,
+   "drift_pct_per_100yr": 0.4426006427952475,
+   "detrended_sd_pct": 5.268801967042903,
+   "detrended_minority_minus_majority_pct": -6.345828443741544,
+   "minority_years": 1
+  },
+  "soilC": {
+   "mean": 119219.56828945159,
+   "drift_pct_per_100yr": 2.0215812568631724,
+   "detrended_sd_pct": 0.03660638048290696,
+   "detrended_minority_minus_majority_pct": 0.027812770542290626,
+   "minority_years": 1
+  },
+  "soilN": {
+   "mean": 7695.892544520704,
+   "drift_pct_per_100yr": 0.13067746627915086,
+   "detrended_sd_pct": 0.007485062820613915,
+   "detrended_minority_minus_majority_pct": -0.010403841394592871,
+   "minority_years": 1
+  }
+ },
+ "B6_A": {
+  "MINEC": {
+   "mean": 117300.63874234319,
+   "drift_pct_per_100yr": 3.6207305736603623,
+   "detrended_sd_pct": 0.02802576408207884,
+   "detrended_minority_minus_majority_pct": 0.017856620049171143,
+   "minority_years": 4
+  },
+  "SHLWC": {
+   "mean": 3312.48396440506,
+   "drift_pct_per_100yr": 0.3283991533022198,
+   "detrended_sd_pct": 0.2639684077595728,
+   "detrended_minority_minus_majority_pct": 0.4555573848212233,
+   "minority_years": 4
+  },
+  "DEEPC": {
+   "mean": 7611.442807159424,
+   "drift_pct_per_100yr": 0.38119639593151444,
+   "detrended_sd_pct": 0.22720758991152526,
+   "detrended_minority_minus_majority_pct": 0.23430169345089705,
+   "minority_years": 4
+  },
+  "ORGN": {
+   "mean": 2218.8403017616274,
+   "drift_pct_per_100yr": 0.1034783516566315,
+   "detrended_sd_pct": 0.02240325703630205,
+   "detrended_minority_minus_majority_pct": -0.016545561902894426,
+   "minority_years": 4
+  },
+  "AVLN": {
+   "mean": 0.2194618290129256,
+   "drift_pct_per_100yr": 1.14154135650156,
+   "detrended_sd_pct": 5.231999097970793,
+   "detrended_minority_minus_majority_pct": -4.673394184695036,
+   "minority_years": 4
+  },
+  "soilC": {
+   "mean": 128224.56551390767,
+   "drift_pct_per_100yr": 3.343378694880082,
+   "detrended_sd_pct": 0.03635097400203459,
+   "detrended_minority_minus_majority_pct": 0.04201217908102526,
+   "minority_years": 4
+  },
+  "soilN": {
+   "mean": 2219.05976359064,
+   "drift_pct_per_100yr": 0.10358101459947745,
+   "detrended_sd_pct": 0.022329415161579814,
+   "detrended_minority_minus_majority_pct": -0.017006117554867587,
+   "minority_years": 4
+  }
+ },
+ "B6_B": {
+  "MINEC": {
+   "mean": 117189.74399377346,
+   "drift_pct_per_100yr": 3.638304644987618,
+   "detrended_sd_pct": 0.029570491339719458
+  },
+  "SHLWC": {
+   "mean": 3306.8483304309843,
+   "drift_pct_per_100yr": 0.026717755314100984,
+   "detrended_sd_pct": 0.2515345308392046
+  },
+  "DEEPC": {
+   "mean": 7576.242035598755,
+   "drift_pct_per_100yr": 0.43406463696945097,
+   "detrended_sd_pct": 0.20617754624423748
+  },
+  "ORGN": {
+   "mean": 2219.993372402191,
+   "drift_pct_per_100yr": 0.10404487388207048,
+   "detrended_sd_pct": 0.02194664207042279
+  },
+  "AVLN": {
+   "mean": 0.17175766170051474,
+   "drift_pct_per_100yr": 2.868831752625694,
+   "detrended_sd_pct": 4.15504044047363
+  },
+  "soilC": {
+   "mean": 128072.8343598032,
+   "drift_pct_per_100yr": 3.3555040956107103,
+   "detrended_sd_pct": 0.03781955711287398
+  },
+  "soilN": {
+   "mean": 2220.1651300638914,
+   "drift_pct_per_100yr": 0.10381488453089745,
+   "detrended_sd_pct": 0.021870959305032665
+  }
+ }
+}

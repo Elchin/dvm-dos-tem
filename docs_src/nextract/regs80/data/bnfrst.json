@@ -1,0 +1,11 @@
+{
+ "files": 85,
+ "differing_files": 14,
+ "differing_nonHG": [
+  "MEHGPROD_yearly_sc.nc:['MEHGPROD']",
+  "MEHGSOIL_monthly_sc.nc:['MEHGSOIL']"
+ ],
+ "n_HG_differing": 12,
+ "restart_used": "/home/ejafarov/tem-dev/hg_t2/regr71/B/spin000/output/restart-sc.nc",
+ "restart_sha_note": "binP71 spin-up restart (no bnf_* variables)"
+}

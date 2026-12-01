@@ -33,6 +33,8 @@
 #include "../include/RhmoistfrozenOverride.h"
 #include "../include/NFactorSelect.h"
 #include "../include/DailyWaterOut.h"
+#include "../include/BagEq.h"   // BAGEQ (section 80)
+void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // BAGEQ (section 80), defined below
 #include <limits>
 
 extern src::severity_logger< severity_level > glg;
@@ -748,6 +750,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
     }
     BOOST_LOG_SEV(glg, debug) << "RIGHT AFTER updateMonthly_Bgc()" << ground.layer_report_string("depth CN");
     if (md->diag_layer_nstate == 1) { diagLayerNstate(yrcnt, currmind, stage); }   // DIAGP0 (output only)
+    if (bageq::on == 1) { bageqWrite(*this, yrcnt, currmind, stage); }   // BAGEQ (section 80, output only)
 
   }
   if (md->thermal_solver == 1) {
@@ -3602,12 +3605,37 @@ void Cohort::hg_mehg_month(const hgtr::Flux & fbgc) {
   hgtr::mehg_month(md->hg, hg, aturn, ts, nsl, ch4drv, ffp);
 }
 
+// BAGEQ (section 80): monthly per-layer gross / immobilisation / net N mineralisation (see include/BagEq.h). Output only (model_settings.bageq_diag 1;
+// all stages; years of the stage restricted by env BAGEQ_Y0..BAGEQ_Y1). Columns: stage, yr (stage year, 0-based), m (0 = Jan), il, type (0 moss, 1 fibric, 2 humic, 3 mineral,
+// as CohortData m_soil.type), z, dz, then the monthly integrals gC or gN m-2 month-1: gross_plain, immob_plain, gross_eff, immob_eff, net_raw, net_post, rh,
+// and the integrator flag blackhole (1 = the month ended with a forced step, the values are the pre-safety-net integrals).
+void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage) {
+  static const long y0 = getenv("BAGEQ_Y0") ? atol(getenv("BAGEQ_Y0")) : 0;
+  static const long y1 = getenv("BAGEQ_Y1") ? atol(getenv("BAGEQ_Y1")) : 1000000000L;
+  if (yrcnt < y0 || yrcnt > y1) { return; }
+  static std::ofstream fo;
+  if (!fo.is_open()) {
+    fo.open((boost::filesystem::path(co.md->output_dir) / "bageq_layer.csv").string().c_str(), std::ios::app);
+    fo << "stage,yr,m,il,type,z,dz,gross_plain,immob_plain,gross_eff,immob_eff,net_raw,net_post,rh,blackhole\n";
+  }
+  const int nl = std::min(co.cd.m_soil.numsl, (int)MAX_SOI_LAY);
+  for (int il = 0; il < nl; il++) {
+    char b[400];
+    snprintf(b, sizeof(b), "%s,%d,%d,%d,%d,%.5f,%.5f,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%d\n", stage.substr(0, 2).c_str(), yrcnt, currmind, il, co.cd.m_soil.type[il],
+             co.cd.m_soil.z[il], co.cd.m_soil.dz[il], bageq::last[bageq::GROSS_PLAIN][il], bageq::last[bageq::IMMOB_PLAIN][il],
+             bageq::last[bageq::GROSS_EFF][il], bageq::last[bageq::IMMOB_EFF][il], bageq::last[bageq::NET_RAW][il], bageq::last[bageq::NET_POST][il],
+             bageq::last[bageq::RH_USED][il], bageq::last_blackhole);
+    fo << b;
+  }
+  fo.flush();
+}
+
 // DIAGP0 (section 69): per-layer N-state diagnostic, output only (model_settings.diag_layer_nstate 1; eq stage; years by env
 // DIAG_LN_Y0..DIAG_LN_Y1). Called after the monthly Bgc step; reads state, changes nothing. NETNMIN, NIMMOB and the RH terms are the
 // monthly integrator values; term1 = ORGN/C and term2 = micbnup*nimmob*decay are the two terms of Soil_Bgc::getNetmin (nmin sign =
 // sign(term1 - term2*...)), decay is the current Soil_Bgc value. N is one ORGN pool per layer (no separate raw/soma/sompr/somcr N).
 void Cohort::diagLayerNstate(const int & yrcnt, const int & currmind, const std::string & stage) {
-  if (stage.compare(0, 2, "eq") != 0) { return; }   // stage names are "eq-run" etc.
+  if (stage.compare(0, 2, "eq") != 0 && !(getenv("DIAG_LN_SP") && stage.compare(0, 2, "sp") == 0)) { return; }   // stage names are "eq-run" etc.; DIAG_LN_SP (section 80) also allows the sp stage
   static const long y0 = getenv("DIAG_LN_Y0") ? atol(getenv("DIAG_LN_Y0")) : 0;
   static const long y1 = getenv("DIAG_LN_Y1") ? atol(getenv("DIAG_LN_Y1")) : 1000000000L;
   if (yrcnt < y0 || yrcnt > y1) { return; }
