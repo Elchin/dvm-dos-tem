@@ -1,0 +1,1 @@
+2026-12-01 03:19 UTC | PHASE PHIPLAN | offline phi_max plan on moss-on config (5 arms phi 0.20/0.10/0.05/0.02/0.01, fnloss 0.0026, Sphagnum C:N 216.25), proposed cap 0.55 core-h (sp300), no runs, 0 core-h; pkill check no collateral found | PHIPLAN used 0.0000 / 0.0 | total 17.3925

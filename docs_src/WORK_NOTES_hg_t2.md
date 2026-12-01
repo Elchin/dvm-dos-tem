@@ -5637,3 +5637,73 @@ Gates (expert): **net min 0.3-0.9 (target 0.42): no arm passes (0.117-0.183; F1 
 
 ![fig123](figures_hg_t2/hg_t2_fig123_grid_scores.png)
 ![fig124](figures_hg_t2/hg_t2_fig124_grid_eq.png)
+
+## §66 PHIPLAN: phi_max test on the moss-on configuration with re-coupled fnloss (0.0026) and Sphagnum leaf C:N ≈ 216 (offline plan, 0 core-h, no runs; not adopted)
+
+Request (Elchin, widget answer 2026-11-30 22:11 ET): "Plan a phi_max test on the moss-on configuration with re-coupled fnloss (about 0.0026) and Sphagnum leaf C:N about 216, 0 core-h, no runs, report arms and a proposed cap". New ledger phase PHIPLAN (cap 0.0, used 0.0000, S0 17.3925). Read-only: code and the §65 B1/B5-B8 outputs (`sp`/`eq` yearly NetCDF) were read, nothing run, no parameter file edited. Analysis script `an66.py` (python on saved outputs, no model run), results in `dataN2/an66.json`, `an66.out`.
+
+### 1. How `phi_max` caps NORG uptake (code)
+- **Per PFT:** `inup_org = min(norg_dem, norg_cap)` (`Vegetation_Bgc.cpp::getNuptakeOrg`, lines 1294-1315 and 731-735). `norg_dem = a_p · nmax · ffoliage · totfrootfrac · mmFactor(meanksoil, LON, liq; kn_org = kn_mult·knuptake) · tempFactor`.
+- **Cap:** `norg_b[l] = phi_max · lonLayer(l)` per soil layer (`Cohort.cpp` 1604-1624; `NOrgUptake.h`), `lonLayer = ORGN·(RAWC+SOMA)/(RAWC+SOMA+SOMPR+SOMCR)` (the labile organic N of the layer). The PFT cap is `Σ_l norg_b[l]·s[p,l]` over thawed layers with shares `s[p,l] = a_p·froot[p,l] / Σ_q a_q·froot[q,l]`.
+- **Units / scope:** `phi_max` is a dimensionless fraction of the layer's labile organic N per month (g N m-2 month-1 per g N m-2), **one global scalar** for all PFTs and layers (norg file `cmt_norg.txt`, line 7 `0.20 // phi_max`; `mkpar.py` argument 7; code default 0.10). Only `a_p` and the root-profile shares divide the cap among PFTs.
+- **Split:** the realised plant uptake is set by the N requirement and is split into mineral and organic parts in proportion to the potentials `inup_min` and `inup_org` (`splitUptake`), so what matters is the ratio `inup_org/inup_min = r`; the organic share of a PFT is `r/(1+r)`.
+- **Which binds in B5-B8: the cap, i.e. `phi_max × LON`.** The `a_p`-demand is ≥ ~5× the cap (the §65 `a_p` scale 1.0 → 0.2 changed nothing), so `inup_org = cap` for every vascular PFT. Per-PFT potentials ratio r at B5 = 28 / 37 / 42 / 13 (decid / sedge / grass / forb; organic share 0.97 / 0.97 / 0.98 / 0.93). The cap is itself not exhausted by the realised uptake: the all-layer cap is 2.3-2.6 g N m-2 month-1 at phi 0.20 vs a mean organic uptake of 0.15 g N m-2 month-1 (cap/uptake 15-18 in B5-B8, 21 in F1), because the cap only sets the *potential* that is compared to `inup_min`.
+- **LON, not phi, is state:** LON = 11.5 / 12.2 / 12.4 / 13.2 g N m-2 in B5 / B6 / B7 / B8 (0.51-0.59 % of ORGN; B1 13.3, F1 15.6), so across the arms the cap varies ±15 %, much less than one step of the phi ladder (factor 2-5). `phi_max` is the only free lever on the organic potential (linear in the cap; r ∝ phi).
+
+### 2. Which phi_max would move net min toward 0.42 (first order)
+Identities used: (i) at steady state dORGN/dt = Uinorg − net min, so net min = Uinorg only if ORGN is stationary; ORGN (2230-2240 g N in B5-B8) is pinned by the 1000-yr build: with NIN 0.15 g N m-2 yr-1 an eq build can add at most ≈ 150 g (+7 %). (ii) AVLN balance: NIN + net min − Uinorg = NLOST = c·fnloss·AVLN, c ≈ 94-96 yr-1 (moss ON). (iii) Uinorg = mosses (0.077) + vascular PFT total × (1 − r/(1+r)), r = r0·(phi/0.2)·(A0/AVLN)^γ. (iv) net min responds to soil C:N (across the §65 arms net min ∝ C:N^-1.51; two-variable fit −1.56 on log C:N and −0.15 per g AVLN; 0.42 would need soil C:N ≈ 44 vs 80-103 now) and weakly to AVLN (β −0.3 per g AVLN, range 0 to −0.5), γ 0.5-1, c 70.8-96.
+
+| phi_max | AVLN (g N m-2) | Uinorg | **net min** (range) | dORGN/dt | organic share |
+|---|---|---|---|---|---|
+| 0.20 (control) | 0.37 (0.35-0.55) | 0.157 | **0.099 (0.074-0.117)** | +0.06 | 0.92 |
+| 0.10 | 0.29 (0.27-0.32) | 0.200 | **0.122 (0.114-0.125)** | +0.08 | 0.90 |
+| 0.05 | 0.21 (0.12-0.23) | 0.246 | **0.147 (0.117-0.172)** | +0.10 | 0.87 |
+| 0.02 | 0.11 (0.03-0.13) | 0.297 | **0.175 (0.117-0.231)** | +0.12 | 0.85 |
+| 0.01 | 0.06 (0.01-0.08) | 0.323 | **0.189 (0.117-0.256)** | +0.13 | 0.84 |
+
+Reading: lowering phi_max does raise the inorganic share of the uptake (0.157 → 0.32) and net min follows it, but **the first-order best case is ≈ 0.26 and the central value ≈ 0.12-0.19; 0.42 is not reachable by phi_max alone in a 1000-yr build.** Three reasons: (a) the Uinorg that phi can deliver (0.32, upper corner 0.40) is *not* net min: dORGN/dt = Uinorg − net min stays +0.06 to +0.13 because ORGN is pinned and net min follows soil C:N (∝ C:N^-1.5), so closure (|dORGN/dt| ≤ 0.02) will get worse, not better; (b) the supply bound: with AVLN → 0 and nothing leached the identity gives Uinorg ≤ NIN + net min = 0.36 < 0.42; (c) AVLN falls from 0.37 to 0.06, below the AVLN gate (0.336-0.624) for phi ≤ 0.10. **Uncertain:** β and γ (mineral-N feedback on net min and on r), whether vascular NPP/GPP respond to the lower N supply (not modelled; the first order holds NPP fixed), the ORGN drift (+0.06 to +0.13 g N m-2 yr-1 is ≤ 130 g N in 1000 yr but would show as ORGN +5 %), and the regime jumps (§6). A realistic expectation for the test: net min 0.10-0.19, organic share 0.92 → 0.84 (inside the 0.75-0.89 gate from phi ≤ 0.05; 0.92 / 0.90 above it), AVLN gate failed for phi ≤ 0.10, closure worse.
+
+### 3. Sphagnum leaf C:N ≈ 216 and consistency with lichen / feather moss
+- **Where:** `cmt_bgcvegetation.txt`, CMT06 block, `initcnevenl` (line 238) and `cnevenbl` (line 241), **column 7 (Sphagnum)**; value 66.09 → **216.25** (= 0.865 × target NPP 3.0 / target uptake 0.012). Uptake of the nonvascular PFTs scales with 0.865·NPP/c2neven (13.5 % resorbed). Both lines are set (as for lichen 47.39 → 342.92 and feather moss 43.05 → 156.80 in B5-B8), param copy only. The `nmax` line (`cmt_calparbgc.txt` 136, Sphagnum col 7 8.199 = ×0.244 in the moss-on arms) is kept.
+- **Consistency (B6 model NPP vs target):** lichen NPP 3.75 vs 2.19, C:N used 342.9 (from model NPP 324, from target NPP 189); feather moss NPP 5.98 vs 8.0, C:N used 156.8 (model 156.8, target 209.7); Sphagnum NPP 2.85 vs 3.0, C:N 216.25 (model 205.4, target 216.2). The three are consistent in that each is the value that gives the target uptake at the model's NPP (0.865·NPP/target uptake); ordering lichen 343 > Sphagnum 216 > feather 157 reflects the targets, not measured tissue C:N (all are calibration values).
+- **Caveat (corrects §65):** §65 stated Sphagnum NPP "is not N limited"; wrong. In B5-B8 Sphagnum NPP/INNPP is 0.13-0.15 (NPP 2.6-3.2 vs INNPP ~20.7): Sphagnum is nonvasculartype 0 (vascular path, roots 100 % in the top layer, `frprod[0]` 1.00) and its uptake is set by N **supply** (0.034-0.041 yr-1). Raising its C:N from 66 to 216 therefore does not cut its uptake: NPP will rise to ≈ 9.3 (3.1 × target) at the same uptake 0.037 (demand at C:N 216 would be 0.083 > supply 0.037; demand-limited only at C:N > 481). **The leaf C:N lever alone cannot bring Sphagnum to uptake 0.012;** a supply cut would also be needed (candidates: `nmax` far below ×0.244, or the top-layer rooting `frprod`; the size is unknown). The requested value is therefore tested as requested, with the effect on Sphagnum NPP recorded, and a lower `nmax` is a possible extra probe arm (not in the table, needs a decision).
+
+### 4. fnloss re-check against the §65 AVLN results
+c = NLOST/(fnloss·AVLN) is 94.4-96.4 yr-1 for B5-B8 (71 moss OFF). Holding NLOST fixed at its §65 value and AVLN at 0.48 gives fnloss 0.00259-0.00266 (**0.0026 confirmed**); a closed N balance (NLOST = NIN 0.15) would need 0.0032-0.0033, but NIN − NLOST in §65 was only 0.028-0.030 so the balance was already near closed. The AVLN at 0.0026 and the *observed* NLOST would be 0.478-0.492. **But this is only valid at unchanged net min and Uinorg:** with phi_max lowered, NLOST at balance falls to 0.09 / 0.07 / 0.05 / 0.03 / 0.016 (phi 0.20 → 0.01) so AVLN at fnloss 0.0026 falls to 0.37 → 0.06 (table §2) whatever fnloss is. Keeping AVLN at 0.48 in each arm would need fnloss ≈ NLOST*/(96·0.48) ≈ 0.0020 / 0.0016 / 0.0011 / 0.0006 / 0.0003 (approximate, interacts with net min). Recommendation: **fixed fnloss 0.0026 for all phi arms** (one variable changes; AVLN is reported as an outcome and is expected to fail the gate for phi ≤ 0.10).
+
+### 5. Proposed arms (fresh dirs, full pr100 + eq1000 build + sp300/sp200 scoring)
+All arms: §62 F1 config + §65 B5 moss-on edits (`bnf_asym` 0.15; a_p scale 1.0; lichen/feather moss C:N 342.92 / 156.80; Sphagnum `nmax` ×0.244) + fnloss line 144 `cmt_bgcsoil.txt` 0.0041 → **0.0026** + Sphagnum C:N 66.09 → **216.25** (`cmt_bgcvegetation.txt` 238 and 241 col 7) + `phi_max` (norg file line 7). Only these 4 lines differ from §65 B5; the control P1 (phi 0.20) therefore separates the fnloss and Sphagnum C:N effects from the phi_max effect.
+
+| arm | fresh dirs (build / scoring) | phi_max | role | predicted net min (range) | predicted AVLN |
+|---|---|---|---|---|---|
+| P1 | `N2_T_PHI_P1` / `…P1S` | 0.20 | moss-on control, re-coupled fnloss + Sph C:N | 0.099 (0.074-0.117) | 0.37 |
+| P2 | `N2_T_PHI_P2` / `…P2S` | 0.10 | code default | 0.122 (0.114-0.125) | 0.29 |
+| P3 | `N2_T_PHI_P3` / `…P3S` | 0.05 | | 0.147 (0.117-0.172) | 0.21 |
+| P4 | `N2_T_PHI_P4` / `…P4S` | 0.02 | | 0.175 (0.117-0.231) | 0.11 |
+| P5 | `N2_T_PHI_P5` / `…P5S` | 0.01 | extreme; first to drop if the pre-check bites | 0.189 (0.117-0.256) | 0.06 |
+
+Waves: P1-P4 in parallel (4 cores, limit ~245 s), then P5 alone (+ reruns if needed). Same rules as §65: no restart reuse (scoring sites start from a *copy* of the arm's new `restart-eq.nc`), md5s recorded, no eq extension if an arm fails, a ledger phase PHI with a cap pre-check that refuses a stage whose per-run limit cannot fit. Output spec: §60/§62 plus per-PFT yearly NPP/GPP/VEGC in the eq stage (to see the jumps; negligible cost). Scoring: sp window years 250-299 (new, see §6) and 150-199 (§65 comparison); checks: §61 convergence, |dORGN/dt| ≤ 0.02 and |input − leach| ≤ 0.02; extra outputs for this test: Sphagnum NPP and uptake, organic share per PFT, soil C:N, NLOST/AVLN.
+
+### 6. The late regime jumps (B5-B8)
+What the jump is: a slow relaxation of the vascular PFTs (grass / forb / decid uptake 0.31-0.33 → 0.40, 0.165 → 0.184) coinciding with AVLN falling 1.1 → 0.3, plus a ~12-yr oscillation of sedge uptake and GPP; it came at y290 (B5), y600 (B6), y725 (B7), y950 (B8), i.e. later the lower the organic access (the a_p scale). Lowering phi_max is the same kind of change (lower organic access), so in the phi arms the jump may come later or not complete within 1000 yr. Options: (1) **keep eq 1000, move the sp scoring window to years 250-299 (sp300, +0.035 core-h in total) and flag an arm "unconverged" if an uptake/AVLN step occurs in the last 300 eq years**: recommended (cheapest, same as the §65 protocol). (2) eq 1500 for all arms (≈ 0.54 core-h central, cap ≈ 0.70): would cover the B8-type jump (y950) but would not guarantee it for phi ≤ 0.02. (3) Branch from a post-jump restart copy (eq400 + sp300 ≈ 0.24 core-h central): cheap but not from scratch and not what was approved; needs a decision. Not recommended: shortening the build.
+
+### 7. Cost and proposed cap (from §65 timings: builds ≈ 215 s, sp200 ≈ 50 s under load 13-15, ≤ 4 parallel)
+| set | central (range) core-h | one rerun |
+|---|---|---|
+| 5 arms, sp200 | 0.368 (0.347-0.444) | 0.074 (0.069-0.089) |
+| **5 arms, sp300 (recommended)** | **0.403 (0.375-0.486)** | 0.081 (0.075-0.097) |
+| 5 arms, eq1500 + sp300 | 0.537 (0.503-0.649) | 0.107 |
+| branch (eq400 + sp300) | 0.239 (0.218-0.288) | 0.048 |
+**Proposed cap 0.55 core-h** for 5 arms with sp300 (central + one rerun 0.484; worst-case timings + rerun 0.583: P5 would be dropped by the pre-check). If sp200 is kept: cap 0.50 (central + rerun 0.442). The build/analysis planning here used 0.0000 core-h.
+
+### 8. pkill check (the too-broad `pkill` of §65)
+I looked for collateral damage on calib-elchin, read-only. (a) The `pgrep -af` listing taken immediately before `pkill -TERM -f "bash src/grid/runGRID1.sh"` contained only my own controller, its subshells and my own ssh shell; `ps -C timeout` right after the `pkill -STOP -x timeout` showed only my four `timeout 245 …binP29CNN` processes, so no other `timeout` process existed to be stopped; the later `pkill -CONT` was harmless. (b) The other jobs running on the VM at that time (the LAKE `./lake.out` batch of another agent, `nov30_runs.py`) were running (state R) and none are wrapped in `timeout`; its batch log shows FINISH lines with exit code 0 and no kill/terminated message, its run logs end with "The integration finished successfully"; no non-GRID `run.log` shows `EXIT=143/137`. (c) One observation I cannot attribute: the LAKE driver has no START between 02:56:35 and 02:58:52 UTC (21:56-21:58 ET), which overlaps my STOP window (02:57:19-02:58:34), but my signals did not reach `lake.out` or its python driver (neither matches `timeout` or my script's name), so I do not think this is related. Conclusion: no evidence that any process other than my own GRID controller and its subshells was hit; nothing was done to other processes.
+
+### 9. Corrections to earlier notes
+- §65 item 3 ("Sphagnum NPP is now not N limited") is wrong: NPP/INNPP is 0.13-0.15 (supply limited, §3 above).
+- §64's first-order prediction that the organic/inorganic split follows `a_p` assumed demand-bound uptake; the code compares the potentials and the cap `phi_max × LON` binds, so `a_p` is inert in the observed range (§65 item 2, now confirmed in the code, §1).
+
+### 10. Files
+`docs_src/nextract/phiplan/ns_build`: an66.py, fig66.py; `data`: an66.json, an66.out, ledger_line.txt. Figure (also in /workspace/hg/nloss/figs/): `hg_t2_fig125_phiplan.png` ((a) predicted net min vs phi_max with range, target 0.42, supply bound and the measured B5-B8 band; (b) AVLN and dORGN/dt vs phi_max; (c) cost of the 5-arm plan with the proposed caps). No parameters, repo `parameters/` or restarts touched; 0 core-h.
+
+![fig125](figures_hg_t2/hg_t2_fig125_phiplan.png)
