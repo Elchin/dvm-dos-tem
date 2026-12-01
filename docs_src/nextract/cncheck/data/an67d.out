@@ -1,0 +1,36 @@
+== B5: n events 5; last events [8, 24, 207, 208, 271]; final nl 15; nl=15 years after y100: 730/900
+   y 207 nl 14->15  DEEPC  8284.2-> 8284.9  SHLWC  3659.1-> 3663.5  ratio D/S 2.2615
+   y 208 nl 15->14  DEEPC  8284.9-> 8284.5  SHLWC  3663.5-> 3663.5  ratio D/S 2.2614
+   y 271 nl 14->15  DEEPC  8418.0-> 8424.0  SHLWC  3677.1-> 3676.5  ratio D/S 2.2913
+   y 999 nl 15->15  DEEPC  9405.8-> 9413.9  SHLWC  3613.7-> 3620.7  ratio D/S 2.6000
+== B6: n events 5; last events [9, 24, 586, 587, 589]; final nl 15; nl=15 years after y100: 412/900
+   y 586 nl 14->15  DEEPC  8491.2-> 8496.0  SHLWC  3690.0-> 3692.3  ratio D/S 2.3010
+   y 587 nl 15->14  DEEPC  8496.0-> 8500.1  SHLWC  3692.3-> 3693.9  ratio D/S 2.3012
+   y 589 nl 14->15  DEEPC  8502.4-> 8502.9  SHLWC  3685.4-> 3683.2  ratio D/S 2.3085
+   y 999 nl 15->15  DEEPC  9306.4-> 9303.9  SHLWC  3633.7-> 3631.8  ratio D/S 2.5618
+== B7: n events 9; last events [28, 29, 34, 717, 718, 721]; final nl 15; nl=15 years after y100: 280/900
+   y 717 nl 14->15  DEEPC  8172.4-> 8174.2  SHLWC  3641.9-> 3647.3  ratio D/S 2.2412
+   y 718 nl 15->14  DEEPC  8174.2-> 8173.0  SHLWC  3647.3-> 3651.4  ratio D/S 2.2383
+   y 721 nl 14->15  DEEPC  8171.6-> 8171.0  SHLWC  3637.6-> 3639.0  ratio D/S 2.2454
+   y 999 nl 15->15  DEEPC  8984.4-> 8979.1  SHLWC  3639.6-> 3632.6  ratio D/S 2.4718
+== B8: n events 37; last events [993, 994, 995, 997, 998, 999]; final nl 15; nl=15 years after y100: 33/900
+   y 870 nl 14->15  DEEPC  7883.4-> 7885.0  SHLWC  3598.2-> 3605.4  ratio D/S 2.1870
+   y 871 nl 15->14  DEEPC  7885.0-> 7883.9  SHLWC  3605.4-> 3610.7  ratio D/S 2.1835
+   y 875 nl 14->15  DEEPC  7880.2-> 7879.7  SHLWC  3597.6-> 3600.8  ratio D/S 2.1883
+   y 876 nl 15->14  DEEPC  7879.7-> 7879.3  SHLWC  3600.8-> 3598.3  ratio D/S 2.1897
+   y 878 nl 14->15  DEEPC  7877.7-> 7876.9  SHLWC  3595.1-> 3599.2  ratio D/S 2.1885
+   y 879 nl 15->14  DEEPC  7876.9-> 7877.4  SHLWC  3599.2-> 3596.5  ratio D/S 2.1903
+   y 880 nl 14->15  DEEPC  7877.4-> 7878.3  SHLWC  3596.5-> 3605.9  ratio D/S 2.1848
+   y 881 nl 15->14  DEEPC  7878.3-> 7879.5  SHLWC  3605.9-> 3607.2  ratio D/S 2.1844
+   y 888 nl 14->15  DEEPC  7907.5-> 7913.3  SHLWC  3601.1-> 3606.6  ratio D/S 2.1941
+   y 889 nl 15->14  DEEPC  7913.3-> 7919.6  SHLWC  3606.6-> 3610.1  ratio D/S 2.1938
+   y 911 nl 14->15  DEEPC  7918.0-> 7925.1  SHLWC  3602.9-> 3607.9  ratio D/S 2.1966
+   y 912 nl 15->14  DEEPC  7925.1-> 7932.4  SHLWC  3607.9-> 3610.8  ratio D/S 2.1969
+   y 999 nl 14->15  DEEPC  8122.7-> 8132.0  SHLWC  3625.7-> 3625.7  ratio D/S 2.2429
+n 3600 frac 15: 0.4041666666666667
+D/S ratio class14: min 2.0972 med 2.1666 max 2.3070 | class15: min 2.1848 med 2.4616 max 2.6028
+best D/S threshold accuracy 0.9772 at 2.29525
+B5 acc 0.9989 thr 2.29130
+B6 acc 0.9989 thr 2.30853
+B7 acc 0.9978 thr 2.24830
+B8 acc 0.9733 thr 2.23158

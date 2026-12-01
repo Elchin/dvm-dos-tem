@@ -1,0 +1,1 @@
+2026-12-01 03:37 UTC | PHASE CNCHECK | read-only: measured Toolik organic-horizon C:N (Kielland 1990 wet sedge O2 36, tussock 75-79; Mack 2004 26; Shaver MAT 24.5; Giblin 1991 tables and EDI soil data not accessible), litter C:N/resorption audit by PFT, diagnosis of B5-B8 regime jumps (14->15 soil layer switch), no runs, 0 core-h | CNCHECK used 0.0000 / 0.0 | total 17.3925

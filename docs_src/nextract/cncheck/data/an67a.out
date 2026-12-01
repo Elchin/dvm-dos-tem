@@ -1,0 +1,80 @@
+PARAMETERS (CMT06): cfall/nfall/cnevenb by part; param litter C:N = tissue C:N x max(1,cfall/nfall); resorbed frac = max(0, 1-nfall/cfall)
+Decid {'leaf': ('0.315', '0.467', '50.7', '50.7', '0.000'), 'stem': ('0.986', '0.701', '66.4', '93.4', '0.289'), 'root': ('0.073', '0.828', '53.7', '53.7', '0.000')}
+Sedge {'leaf': ('0.009', '0.131', '50.1', '50.1', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.014', '0.336', '58.1', '58.1', '0.000')}
+Grass {'leaf': ('0.459', '0.550', '50.1', '50.1', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.135', '0.230', '58.1', '58.1', '0.000')}
+Forb {'leaf': ('0.789', '0.889', '28.2', '28.2', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.442', '0.139', '28.2', '89.9', '0.686')}
+Lichen {'leaf': ('0.203', '0.205', '342.9', '342.9', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.000', '0.000', '0.0', '-', '-')}
+Feather {'leaf': ('0.039', '0.838', '156.8', '156.8', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.000', '0.000', '0.0', '-', '-')}
+Sphag {'leaf': ('0.085', '0.514', '66.1', '66.1', '0.000'), 'stem': ('0.000', '0.000', '0.0', '-', '-'), 'root': ('0.000', '0.000', '0.0', '-', '-')}
+
+== F1 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.64 litC   10.64 dVC  -0.004 | up  0.181 litN  0.181 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   59.50 litC   59.47 dVC   0.034 | up  0.911 litN  0.913 dVN -0.0023 | litCN   65.1 tissCN   64.6 | NRESORB  0.699 frac  0.434
+Grass    NPP   25.67 litC   25.86 dVC  -0.192 | up  0.402 litN  0.405 dVN -0.0027 | litCN   63.8 tissCN   66.3 | NRESORB  0.050 frac  0.110
+Forb     NPP   19.41 litC   19.41 dVC  -0.005 | up  0.373 litN  0.373 dVN -0.0002 | litCN   52.0 tissCN   32.6 | NRESORB  0.222 frac  0.373
+Lichen   NPP    3.96 litC    3.96 dVC  -0.002 | up  0.072 litN  0.072 dVN -0.0000 | litCN   54.8 tissCN   54.8 | NRESORB  0.008 frac  0.099
+Feather  NPP    5.98 litC    5.99 dVC  -0.009 | up  0.120 litN  0.120 dVN -0.0002 | litCN   49.8 tissCN   49.8 | NRESORB  0.065 frac  0.352
+Sphag    NPP    3.75 litC    3.75 dVC   0.007 | up  0.049 litN  0.049 dVN  0.0001 | litCN   76.4 tissCN   76.4 | NRESORB  0.016 frac  0.242
+
+== B1 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.54 litC   10.55 dVC  -0.004 | up  0.180 litN  0.180 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   59.08 litC   59.03 dVC   0.050 | up  0.903 litN  0.905 dVN -0.0021 | litCN   65.2 tissCN   64.5 | NRESORB  0.697 frac  0.435
+Grass    NPP   25.50 litC   25.54 dVC  -0.034 | up  0.398 litN  0.399 dVN -0.0005 | litCN   64.0 tissCN   66.5 | NRESORB  0.052 frac  0.116
+Forb     NPP   19.28 litC   19.29 dVC  -0.005 | up  0.372 litN  0.372 dVN -0.0001 | litCN   51.9 tissCN   32.6 | NRESORB  0.220 frac  0.371
+Lichen   NPP    3.24 litC    3.24 dVC   0.002 | up  0.059 litN  0.059 dVN  0.0000 | litCN   54.8 tissCN   54.8 | NRESORB  0.006 frac  0.095
+Feather  NPP    4.92 litC    4.90 dVC   0.022 | up  0.099 litN  0.098 dVN  0.0005 | litCN   49.8 tissCN   49.8 | NRESORB  0.049 frac  0.331
+Sphag    NPP    2.23 litC    2.23 dVC  -0.003 | up  0.029 litN  0.029 dVN -0.0000 | litCN   76.3 tissCN   76.4 | NRESORB  0.009 frac  0.233
+
+== B2 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.45 litC   10.45 dVC  -0.004 | up  0.178 litN  0.178 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   58.98 litC   58.94 dVC   0.041 | up  0.901 litN  0.903 dVN -0.0022 | litCN   65.2 tissCN   64.5 | NRESORB  0.697 frac  0.436
+Grass    NPP   25.35 litC   25.39 dVC  -0.035 | up  0.395 litN  0.396 dVN -0.0005 | litCN   64.2 tissCN   66.5 | NRESORB  0.053 frac  0.118
+Forb     NPP   19.20 litC   19.21 dVC  -0.005 | up  0.370 litN  0.370 dVN -0.0002 | litCN   51.8 tissCN   32.6 | NRESORB  0.219 frac  0.371
+Lichen   NPP    3.24 litC    3.24 dVC   0.002 | up  0.059 litN  0.059 dVN  0.0000 | litCN   54.8 tissCN   54.8 | NRESORB  0.006 frac  0.095
+Feather  NPP    4.92 litC    4.90 dVC   0.022 | up  0.099 litN  0.099 dVN  0.0005 | litCN   49.8 tissCN   49.8 | NRESORB  0.049 frac  0.331
+Sphag    NPP    2.24 litC    2.25 dVC  -0.003 | up  0.029 litN  0.029 dVN -0.0000 | litCN   76.3 tissCN   76.4 | NRESORB  0.009 frac  0.233
+
+== B4 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.35 litC   10.36 dVC  -0.004 | up  0.176 litN  0.176 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   58.43 litC   58.22 dVC   0.211 | up  0.886 litN  0.886 dVN  0.0004 | litCN   65.7 tissCN   64.7 | NRESORB  0.693 frac  0.439
+Grass    NPP   24.35 litC   24.51 dVC  -0.155 | up  0.381 litN  0.383 dVN -0.0022 | litCN   64.0 tissCN   66.5 | NRESORB  0.048 frac  0.112
+Forb     NPP   18.95 litC   18.96 dVC  -0.008 | up  0.366 litN  0.366 dVN -0.0002 | litCN   51.8 tissCN   32.6 | NRESORB  0.215 frac  0.370
+Lichen   NPP    3.24 litC    3.24 dVC   0.002 | up  0.059 litN  0.059 dVN  0.0000 | litCN   54.8 tissCN   54.8 | NRESORB  0.006 frac  0.095
+Feather  NPP    4.93 litC    4.90 dVC   0.023 | up  0.099 litN  0.099 dVN  0.0005 | litCN   49.8 tissCN   49.8 | NRESORB  0.049 frac  0.331
+Sphag    NPP    2.29 litC    2.29 dVC  -0.003 | up  0.030 litN  0.030 dVN -0.0000 | litCN   76.3 tissCN   76.4 | NRESORB  0.009 frac  0.233
+
+== B5 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.53 litC   10.54 dVC  -0.004 | up  0.180 litN  0.180 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   62.94 litC   61.12 dVC   1.824 | up  0.932 litN  0.911 dVN  0.0212 | litCN   67.1 tissCN   64.9 | NRESORB  0.616 frac  0.403
+Grass    NPP   25.51 litC   25.52 dVC  -0.014 | up  0.399 litN  0.400 dVN -0.0002 | litCN   63.9 tissCN   66.4 | NRESORB  0.051 frac  0.113
+Forb     NPP   19.28 litC   19.29 dVC  -0.005 | up  0.372 litN  0.372 dVN -0.0001 | litCN   51.8 tissCN   32.6 | NRESORB  0.219 frac  0.370
+Lichen   NPP    3.77 litC    3.77 dVC  -0.001 | up  0.010 litN  0.010 dVN -0.0000 | litCN  396.5 tissCN  396.5 | NRESORB  0.001 frac  0.098
+Feather  NPP    5.99 litC    6.00 dVC  -0.008 | up  0.033 litN  0.033 dVN -0.0000 | litCN  181.3 tissCN  181.3 | NRESORB  0.018 frac  0.351
+Sphag    NPP    2.62 litC    2.63 dVC  -0.007 | up  0.034 litN  0.034 dVN -0.0001 | litCN   76.4 tissCN   76.4 | NRESORB  0.011 frac  0.240
+
+== B6 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.45 litC   10.46 dVC  -0.004 | up  0.178 litN  0.178 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   64.84 litC   63.59 dVC   1.242 | up  0.980 litN  0.963 dVN  0.0175 | litCN   66.1 tissCN   65.1 | NRESORB  0.573 frac  0.373
+Grass    NPP   25.38 litC   25.38 dVC  -0.006 | up  0.397 litN  0.397 dVN -0.0001 | litCN   63.9 tissCN   66.4 | NRESORB  0.051 frac  0.114
+Forb     NPP   19.22 litC   19.22 dVC  -0.005 | up  0.371 litN  0.371 dVN -0.0002 | litCN   51.8 tissCN   32.6 | NRESORB  0.219 frac  0.371
+Lichen   NPP    3.75 litC    3.75 dVC  -0.000 | up  0.009 litN  0.009 dVN -0.0000 | litCN  396.5 tissCN  396.5 | NRESORB  0.001 frac  0.098
+Feather  NPP    5.98 litC    5.99 dVC  -0.009 | up  0.033 litN  0.033 dVN -0.0000 | litCN  181.3 tissCN  181.3 | NRESORB  0.018 frac  0.351
+Sphag    NPP    2.85 litC    2.86 dVC  -0.009 | up  0.037 litN  0.037 dVN -0.0001 | litCN   76.4 tissCN   76.4 | NRESORB  0.012 frac  0.241
+
+== B7 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.38 litC   10.38 dVC  -0.004 | up  0.177 litN  0.177 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   59.19 litC   61.22 dVC  -2.027 | up  0.927 litN  0.951 dVN -0.0243 | litCN   64.4 tissCN   64.7 | NRESORB  0.650 frac  0.406
+Grass    NPP   24.93 litC   24.93 dVC  -0.001 | up  0.389 litN  0.389 dVN -0.0000 | litCN   64.1 tissCN   66.5 | NRESORB  0.052 frac  0.118
+Forb     NPP   19.14 litC   19.14 dVC  -0.006 | up  0.369 litN  0.369 dVN -0.0002 | litCN   51.9 tissCN   32.6 | NRESORB  0.218 frac  0.371
+Lichen   NPP    3.73 litC    3.73 dVC  -0.000 | up  0.009 litN  0.009 dVN  0.0000 | litCN  396.5 tissCN  396.5 | NRESORB  0.001 frac  0.097
+Feather  NPP    5.99 litC    5.99 dVC  -0.008 | up  0.033 litN  0.033 dVN -0.0000 | litCN  181.3 tissCN  181.3 | NRESORB  0.018 frac  0.351
+Sphag    NPP    2.93 litC    2.94 dVC  -0.004 | up  0.038 litN  0.038 dVN -0.0000 | litCN   76.4 tissCN   76.4 | NRESORB  0.012 frac  0.242
+
+== B8 (sp150-199)  PFT: NPP litC dVEGC | uptake litN dVEGN | litter C:N | tissue C:N | NRESORB resorb frac
+Decid    NPP   10.34 litC   10.35 dVC  -0.004 | up  0.176 litN  0.176 dVN -0.0001 | litCN   58.7 tissCN   58.7 | NRESORB  0.000 frac  0.002
+Sedge    NPP   63.07 litC   62.74 dVC   0.333 | up  0.952 litN  0.948 dVN  0.0040 | litCN   66.2 tissCN   65.2 | NRESORB  0.566 frac  0.374
+Grass    NPP   24.30 litC   24.37 dVC  -0.070 | up  0.380 litN  0.381 dVN -0.0011 | litCN   64.0 tissCN   66.5 | NRESORB  0.049 frac  0.114
+Forb     NPP   18.84 litC   18.85 dVC  -0.008 | up  0.364 litN  0.364 dVN -0.0003 | litCN   51.8 tissCN   32.6 | NRESORB  0.214 frac  0.370
+Lichen   NPP    3.70 litC    3.70 dVC  -0.000 | up  0.009 litN  0.009 dVN -0.0000 | litCN  396.6 tissCN  396.5 | NRESORB  0.001 frac  0.097
+Feather  NPP    5.99 litC    6.00 dVC  -0.008 | up  0.033 litN  0.033 dVN -0.0000 | litCN  181.3 tissCN  181.3 | NRESORB  0.018 frac  0.350
+Sphag    NPP    3.16 litC    3.17 dVC  -0.009 | up  0.041 litN  0.041 dVN -0.0001 | litCN   76.4 tissCN   76.4 | NRESORB  0.013 frac  0.241
