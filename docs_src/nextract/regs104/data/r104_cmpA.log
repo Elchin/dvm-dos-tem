@@ -1,0 +1,1 @@
+compared 123 different 51 skipped 0 [] DIFF ['ALD_yearly_eq.nc:ALD', 'AVLN_yearly_eq.nc:AVLN', 'DEEPC_yearly_eq.nc:DEEPC', 'DONLOST_yearly_eq.nc:DONLOST', 'GPP_monthly_eq.nc:GPP', 'LAI_yearly_eq.nc:LAI', 'LAYERDZ_yearly_eq.nc:LAYERDZ', 'MINEC_yearly_eq.nc:MINEC', 'NINPUT_yearly_eq.nc:NINPUT', 'NLOST_yearly_eq.nc:NLOST']

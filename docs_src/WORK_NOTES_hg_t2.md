@@ -8291,3 +8291,88 @@ Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no o
 
 ### §103 slip addendum
 8. Figure transfer used the established base64 route through ~/tmp_s103 on the VM (parts then moved to ~/tmp_s103/_aside). That is a dir outside the worktree, against the new §103 rule; future transfers should stage parts inside the worktree (regs103/_aside).
+
+# Section 104 (Elchin, widget t321s2734, approved 7:20 AM ET Dec 2 2026): F4 restart_bgc_queue, 2+1 chain; 50+50 only if bitwise
+
+Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no overwritten outputs; ≤ 4 cores (-j1 build; four 1-core runs in parallel); no push, no adoption, nothing in production; new switch default-off, bit-identical, tested. No pkill, no recursive greps, no stray dirs outside the worktree (timing scratch and figure parts in regs104/_aside). Every VM run/analysis second booked (exceptions under slips). Times ET (UTC-5); VM clock UTC. Staged B2a not run. No new B2a arm. No Calibration-expert diagnosis from existing output. No messages to any agent.
+
+## Core-h
+
+| item | content | used | cap |
+|---|---|---|---|
+| 1 | build (8.72 s) + prep (0.15 s) + 4 runs (3.66 s) + compares (1.49 s) + diagnosis (0.61 s) | **0.0041** (14.63 s) | 0.004 |
+| 50+50 | not run (2+1 was not bitwise) | **0** | 0.016 extra |
+| total | | **0.0041** | 0.004 + 0.016 if bitwise |
+
+The 0.004 cap is 14.40 s. Booked total 14.63 s, **0.23 s over**. After the tail compare (14.02 s, still under) the 2+1 result was already known (all output nc identical; restart differs in growingttime and growingttimeA). diag1 (0.22 s) stayed just under the cap (14.24 s) and showed energy_daily physics identical and January RHSOM identical. diag2+diag3 (0.39 s) went over, to read the growingttime arrays. No further runs after that. See slips.
+
+## 1. F4: `restart_bgc_queue` (binR104 md5 56903a5a…)
+
+**Code** (tree b104 = b103 Cohort.cpp patched by patchW104.py; include/Restart104.h):
+- New key `model_settings.restart_bgc_queue` 0/1, default 0. Off: the rebuild is not reached.
+- On, after `soilbgc.set_state_from_restartdata`: rebuild `bdall->prvltrfcnque[il]` from all 12 non-MISSING `prvltrfcnA[i][il]` in written order (i = 0 = deque front), then copy the queue to `bd[ip]` for every PFT with restart vegcov > 0 (as `assignSoilBd2pfts_monthly`).
+- The upstream restore in Soil_Bgc (`i < 10`, and `clear()` *inside* the loop) is not edited; F4 only rebuilds after it, behind the switch.
+- **Parse:** the key is read from the run's `config.js` at restart load (`rst4::parseFromSite`), not by patching ModelData.cpp. That avoided a ModelData recompile (~5.5 s) which would not have left room for the required runs inside 0.004. Documented as a cap decision; the switch still lives in model_settings.
+- **Tests:** standalone `rst_s104`, 33 checks, 0 failed (12-entry round trip and order; the buggy i<10/clear path leaves 1 or 0 entries; parse 0/1 and rejects). The full Boost suite was **not** relinked: it would not fit the cap. Switch-off identity is the 10-yr run instead.
+
+**Identity, switch off:**
+- binR104, 10 yr from a G3T copy, no F4 key, vs the §101 REF head: **identical** (61 variables; restart skipped with Y0=0, as before).
+- binR104, 1 yr from the §103 F_A restart, F1+F2+F3 on and F4 off, vs §103 F_B: **identical** (123 variables, including the restart).
+
+**Continuous path with F1+F2+F3+F4 on:** a 2-yr run from the CK copy, compared with §103 F_A: **not identical** (51 of 123 variables). This is not a switch-off failure. The CK restart already stores 12 valid litterfall C:N entries in layers 0-18 (netCDF fill is -9999). F4 restores all 12; the §102/§103 "continuous" F_A/F_L path used the buggy restore and started with 1 entry. So those earlier "continuous" legs are themselves a continuation from a truncated queue. There is no existing true in-process 3-yr reference from a fully restored CK queue; none was invented.
+
+**Queue-length confirmation (from the runs, not from a code-read alone), same §103 F_A restart:**
+
+| after restore | L0–L18 length |
+|---|---|
+| F4 off (Boff, and ID0 from G3T) | 1 |
+| F4 on (Bon, and A from CK) | 12 |
+| written in-process at the end of F_A (yr 2) | 12 (L0–L18); deeper layers shorter, then filling) |
+
+This confirms the §103 reading: the upstream loop leaves at most one of the first 10 entries.
+
+## 2. 2+1 chain (gate-3 config, F1+F2+F3 on, F4 on)
+
+- A-leg: the existing §103 F_A (2 yr from CK; its restart is the year-2 state of the §102 F_L continuous path).
+- B-leg: N2_T_R104_F_Bon, 1 yr from a *copy* of that restart, binR104, F4 on. Continuous reference: §102 F_L (3 yr).
+- **Output netCDF (yearly and monthly, including January RHSOM, GPP, NPP, VEGC, LAI, TLAYER):** **identical** (53 files with Y0=2; confirmed in the tail compare).
+- **energy_daily.csv, physics columns:** **identical** for all 365 days of year 3. Only the `day` index differs (0..364 vs 730..1094), which is the run's own counter.
+- **restart-eq.nc:** **not identical.** 2 of 70 variables differ: `growingttime` and `growingttimeA`. All other restart variables match, including topt, toptA, eetmx, eetmxA, unnormleafmx, unnormleafmxA, prvltrfcnA, lai, vegc, soil C/N, snow, and ALD. §103 had 30 restart variables and 48 output variables differing. F4 removed the output differences and 28 of the 30 restart differences.
+- **50+50 was not run.** The 2+1 chain is not bitwise (every compared variable identical). The restart hand-over is **not** claimed fixed.
+
+**Remaining difference (existing 2+1 output + a code-read; no new code):**
+- At the end of year 2, F_A has growingttime = 279.1 and a 10-entry growingttimeA queue whose front is 279.1 and whose back is 261.6.
+- At the end of year 3, the continuous run has growingttime = 255.2; the queue is that value pushed at the front and the oldest entry dropped.
+- The restarted run (Bon, and also Boff and §103 F_B) still has growingttime = 279.1 at the end of year 3, and the queue is that stale value pushed at the front. The year's increment never appears. F4 did not change this field (Bon = Boff = §103 F_B).
+- Vegetation already restores `cd->m_vegd.growingttime` and `cd->prvgrowingttimeque` (array length 10, loop `i < 10`, `clear()` *outside* the loop). That is not the Soil_Bgc clear-inside-loop bug. topt / eetmx / unnormleafmx, which use the same restore pattern, match at the end of year 3. So the leftover is that growingttime is not *refreshed* in the first year after the restart (the restored yr-2 value is pushed again). Year-3 GPP and LAI still match, consistent with GPP using the previous-year queue mean, but a later year can diverge. That is why 50+50 must not be treated as a formality.
+
+## 3. Other-queue audit (recorded, not fixed)
+
+Read of the F4 restore path and the adjacent Vegetation / CohortData restart code, as requested. Not a separate item; no code.
+
+| queue | stored as | restore | same bug as prvltrfcnque? |
+|---|---|---|---|
+| prvltrfcnque (soil, 12 mo litterfall C:N) | prvltrfcnA[12][layer] | Soil_Bgc: `i < 10` and `clear()` *inside* the loop | yes — this is F4 |
+| toptque | toptA[10][pft] | Vegetation: `i < 10`, `clear()` *outside* | no (length matches the array; clear is outside) |
+| prveetmxque | eetmxA[10][pft] | same as toptque | no |
+| prvunnormleafmxque | unnormleafmxA[10][pft] | same as toptque | no |
+| prvgrowingttimeque | growingttimeA[10][pft] | same as toptque | **no** (structure is fine). The 2+1 leftover is that the *current* growingttime is not updated in the first year after the restart, not a truncated restore. |
+
+No other `clear()`-inside-loop or 12-vs-10 restore was found in these paths.
+
+## Slips
+1. Booked total 14.63 s vs cap 14.40 s (0.23 s / 0.00006 core-h over). The overage is diag2+diag3 after 2+1 was already known not to be bitwise. Stopped after that; no 50+50, no further code.
+2. Short VM reads before item-1 booking started (targeted greps of named ModelData, Vegetation, Soil_Bgc, Cohort, RestartData headers; each < 1 s) were not booked. Later diagnosis was booked. Copy of logs/JSON into regs104 and cat of JSON to the box were also unbooked (well under 0.0003 core-h).
+3. On the box, the first fig207 (annotation overlap) was moved to nloss/s104/_aside before re-rendering; the nloss/figs copy was replaced only after the first file had been moved aside (no overwrite of a kept original).
+4. No rm, no pkill, no recursive grep, no write to ~/tmp_s104 or hg_t2/tmp104. Figure parts go through regs104/_aside.
+
+## Decisions needed
+1. Approve a follow-up (F5, default-off) to find why `growingttime` is not refreshed in the first year after a restart (phenology / year-boundary path), then re-run 2+1 and, only if bitwise, 50+50? Estimate ≈ 0.004 for a code-read + small diagnostic + 2+1, plus 0.016 if 50+50 is allowed. No code was written for this.
+2. The §102/§103 F_L "continuous" legs start from a truncated litterfall C:N queue. For a later bitwise check with F4 on from CK, a new 3-yr (and 100-yr, if needed) continuous reference with F4 on would have to be run; that is a new run, not a reuse. Approve if wanted.
+3. Move the `restart_bgc_queue` parse into ModelData.cpp with the other keys, now that the cap pressure is gone? Behaviour would be the same; it needs a ModelData recompile and a switch-off identity check.
+
+## Files
+- regs104/src: Restart104.h, patchW104.py, test_rst_s104.cpp, buildW104.sh, prep104.py, run104.sh, bk104.sh, fig104.py.
+- regs104/data: dataN104_chain_F4.json, dataN104_diag2.json, dataN104_growingttime.json, ut104.log, r104_*.log, times/.
+- regs104/sec104.md, ledger104_lines.txt.
+- Fig 207: regs104, figures_hg_t2, /workspace/hg/nloss/figs/hg_t2_fig207_s104_restart_chain_F4.png.

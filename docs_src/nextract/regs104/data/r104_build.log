@@ -1,0 +1,7 @@
+patched W104
+cc_Cohort rc=0 WALL=6.81 real=6.84 user+sys CPU s rc=0
+link_bin rc=0 WALL=0.73 real=0.73 user+sys CPU s rc=0
+56903a5a06444a070cacb56d3603b6cd  /home/ejafarov/tem-dev/hg_t2/bins/binR104
+cc_test rc=0 WALL=0.88 real=0.88 user+sys CPU s rc=0
+rst_s104: 33 checks, 0 failed
+run_unit rc=0 WALL=0.00 real=0.01 user+sys CPU s rc=0
