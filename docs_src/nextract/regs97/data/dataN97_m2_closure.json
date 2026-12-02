@@ -1,0 +1,44 @@
+{
+ "M2": {
+  "years": [
+   1,
+   25
+  ],
+  "NINPUT": 0.6,
+  "NLOST": 0.4419328504868736,
+  "gain": 0.1580671495131264,
+  "gain_over_input": 0.263445249188544,
+  "accum_dSdt": 0.15733383565767176,
+  "residual_mean": -1.8024021666895873e-05,
+  "residual_max_abs": 0.00019476433262755055,
+  "soilC_drift": -0.27979474735580606,
+  "soilN_drift": 0.5897298570233438,
+  "L1": true,
+  "L2_C": true,
+  "L2_N": false,
+  "drift_gate": "FAIL",
+  "closure": "closed",
+  "turnover": "not converged (gain/input 0.26)"
+ },
+ "B1": {
+  "years": [
+   1,
+   25
+  ],
+  "NINPUT": 0.6,
+  "NLOST": 0.4380363154673114,
+  "gain": 0.1619636845326886,
+  "gain_over_input": 0.2699394742211477,
+  "accum_dSdt": 0.1613872360297819,
+  "residual_mean": -3.121408571944706e-05,
+  "residual_max_abs": 0.00021366228575026014,
+  "soilC_drift": -0.24391299658923898,
+  "soilN_drift": 0.579095758737623,
+  "L1": true,
+  "L2_C": true,
+  "L2_N": false,
+  "drift_gate": "FAIL",
+  "closure": "closed",
+  "turnover": "not converged (gain/input 0.27)"
+ }
+}
