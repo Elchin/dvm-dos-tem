@@ -1,0 +1,12 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+FNSPLIT (section 90): fnloss_over_factor = 0.500000, fnloss_drain_factor = 2.000000
+B2 warm start (section 101): n_b2_warm 1, cn_min_target 21, b2_band 2, b2_maxald 0.75, depth below 0.5
+FRZRH v2 (section 100): rh_frozen_nrelease 2 (frozen-part net N held, to AVLN at thaw; held pool in <restart>.frzhold.txt)
+FRZRH (section 98): rh_frozen_nrelease 1 (frozen-part N held, to AVLN at thaw; held pool not in the restart)
+FRZRH (section 98): rh_deep_frozen_mode 1 (no frozen respiration below the permafrost table)
+FRZRH (section 98): rh_frozen_nrelease 1 (frozen-part N held, to AVLN at thaw; held pool not in the restart)
+===============================================================================
+[doctest] test cases:    128 |    128 passed | 0 failed | 593 skipped
+[doctest] assertions: 167974 | 167974 passed | 0 failed |
+[doctest] Status: SUCCESS!
