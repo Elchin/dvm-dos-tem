@@ -87,3 +87,8 @@ Decision (Elchin, §93): **dropped**. Basis (§92 item 3, 300 yr, yrs 201-300 vs
 ## 11. Section 98 decisions (Elchin, widget t320s2688, Dec 1 2026)
 - **Leading candidate:** plain T1 r=0.3 (n_avln_perc 1, avln_perc_r 0.3). T1 r=0.3+T2+budget stays carried, not leading; its (a) moved by about 15 points across sink_budget_tau (§97).
 - **Carry reference:** gate 0 (P0/CK) stays the carry reference until gate 3 (d2m_transfer_gate 3) is checked. §98 result: the gate-3 first check is not complete. T5 vs CK was not available within the item cap, and organic N is +14.7 % against the PROPOSED +2 % limit. So gate 0 remains the reference. Nothing adopted.
+
+## 12. Section 99 decisions (Elchin, widget t320s2695, Dec 1 2026)
+- **Gate 3 organic N:** Elchin accepts gate 3's +14.7 % organic N. The +2 % organic-N limit is dropped for gate 3 (organic thickness +0.17 cm still passes).
+- **Option (i):** rh_deep_frozen_mode stays stop-only and is scored once a gate is accepted.
+- **§99 result:** the gate-3 first check passes. ΔT5 vs a gate-0 CK reference with layer temperatures is +0.02 / +0.001 / +0.005 K (JJA / DJF / annual), all pass (≤ 0.1 K), and ΔALD is +0.22 cm (pass). The carry reference (gate 0, P0) is unchanged pending Elchin's decision on switching to gate 3.
