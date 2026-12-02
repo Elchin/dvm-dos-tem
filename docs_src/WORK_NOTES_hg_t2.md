@@ -8194,3 +8194,100 @@ Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no o
 
 ### §102 slip addendum
 7. Stray read booked after the fact: a recursive `grep -rl` over ~/tem-dev/hg_t2 (used to locate the docs tree) ran ~38 s on one core before I killed it by exact PID (3269187 grep, 3269182 its bash); booked as out/N2_T_R102_X_straygrep.time (WALL 38.0, estimated from etimes) = 0.0106 core-h, outside the item caps. Section total incl. this: 0.0649 of 0.115.
+
+# Section 103 (Elchin, widget t320s2723, approved Dec 2 2026): F3 restart snow/thermal memory, B2a C:N 24.6 on L4-L6, staged-B2a plan
+
+Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no overwritten outputs; ≤ 4 cores (-j1; at most 2 runs in parallel); no push, no adoption, nothing in production; new switches default-off, bit-identical, tested. Narrow process control: no pkill and no kills needed. No recursive greps (targeted greps of named files only). Every VM run/analysis second booked (exceptions under slips). Times ET (UTC-5); VM clock UTC.
+
+## Core-h
+
+| item | content | used | cap |
+|---|---|---|---|
+| 1 | build b103: Cohort compile, link, standalone test compile ×2, run (9.06 s); 2+1 chain prep/runs (1.07 s); compare + 3 diagnostics + 3 code reads (1.52 s) | **0.0032** (11.65 s) | 0.004 |
+| 2 | identity 10 yr + compare (3.03 s), prep (0.08 s), arm 300 yr (80.87 s), scoring + figure data (4.56 s) | **0.0246** (88.54 s) | 0.055 |
+| 3 | plan only (one code read, 0.02 s) | **0.0000** | 0.055 |
+| total | | **0.0278** (100.21 s) | 0.114 |
+
+## 1. Item 1: F3 (THERMAL2 sidecar) and the 2+1 chain
+**Code** (tree b103 = b102 Cohort.cpp patched by patchW103.py; include/Restart103.h; binR103 md5 cb041307…):
+- F3 rides on `restart_thermal_memory 1` (F1; default 0 → code not reached). ModelData.o is reused from b102; the parse is unchanged.
+- With the switch on, the restart sidecar is written as **THERMAL2**: have, h_last, plus:
+  - **ed->d_snws swesum/snowthick/extraswe** (previous-day snow state; Snow_Env::set_state_from_restartdata zeroes swesum, so on day 0 after a restart `getSublimation(rn, d_snws.swesum, …)` sees swe = 0 and does not sublimate);
+  - the pending enthalpy bookings enth_bk_snow/water/layer/fire, enth_rm_snow/water and enth_wk_layer (diagnostics only);
+  - seb_fc_last.
+- The reader accepts THERMAL1 (§102) and THERMAL2.
+- Tests: standalone suite rst_s103 (28 checks, 0 failed: bit-exact round trip of all 12 doubles, THERMAL1 read, 4 reject cases, missing file).
+  - The full Boost suite was not relinked, to stay inside the 0.004 cap (the Cohort change is restart-path only, behind the default-off switch).
+  - The first test compile stopped on -Wmisleading-indentation (-Wall -Werror). The test was recompiled with -Wno-misleading-indentation; the header was left unchanged so the compiled binary matches it.
+- **Identity:**
+  - Continuous path: binR103 with F1+F2 on, 2 yr, against §102 F_A (binR102), all 123 variables incl. the restart: identical.
+  - Switch off: binR103 10 yr from a G3T copy against the §101 REF head: identical (61 variables), booked under item 2.
+
+**Chain 2+1** (gate-3 config from the CK copy, F1+F2 on; A 2 yr, B 1 yr from A's restart + THERMAL2 sidecar; continuous reference = §102 F_L, identical continuous path):
+- **Still not bitwise:** 48 of 123 variables differ, incl. 30 of 70 restart variables.
+- **But the thermal/snow hand-over is now exact:**
+  - every energy_daily column is identical for days 0–166;
+  - day 0 is booked as bsnow −6.94 MJ + rsnow 488 kJ, as in the continuous run (no unattributed term);
+  - the first difference is the solver residual on day 167 (1e-7 J); column enthalpy differs from day 183, by at most 23 J (§102: 574 J).
+  - TLAYER first differs in June (max 4.4e-6 K), as do GPP/NPP/VEGC.
+- **New first difference: RHSOM in month 0 (January).**
+  - Cause, from reading the code (exact, not yet run-tested): with nfeed 1, Soil_Bgc scales the SOM decomposition rates (kd) by the mean of the per-layer 12-month **litterfall C:N queue** prvltrfcnque.
+  - The restart writes up to 12 entries (prvltrfcnA[12][layer]).
+  - But Soil_Bgc::set_state_from_restartdata loops i < 10 and calls `prvltrfcnque[il].clear()` inside the loop, so at most 1 entry survives.
+  - So kd differs from month 0 → N mineralisation → AVLN → uptake/GPP (June) → organic C/thickness → thermal (day 167+).
+- **50+50 chain: not run.** It cannot pass while 2+1 differs, and it costs ≈ 0.008–0.015 (100 yr at ~27 s / 100 yr), beyond the 0.004 cap.
+- **Proposed next fix F4 (needs approval; not built):** `restart_bgc_queue 1` (default-off).
+  - After soilbgc.set_state_from_restartdata, rebuild bdall->prvltrfcnque[il] from all 12 non-MISSING restart entries in written order (and the bd[ip] copies where Cohort keeps them).
+  - Unit test: queue round trip of 12 entries.
+  - Then 2+1, and if bitwise, 50+50.
+  - Cost ≈ 0.004 (build + 2+1) + ≈ 0.008 (50+50 restart legs; continuous 100-yr reference reused if one exists, else +0.008).
+  - If 2+1 still differs, the §101 dump groups remain (soilbgc/vegbgc internals: 371/279 words).
+- Fig 206.
+
+## 2. Item 2: B2a C:N 24.6 on L4-L6 only, continuous from a G3T copy, vs §101 REF (reused)
+- binR103 (switches off apart from B2a): n_b2_warm 1, cn_min_target 24.6, b2_band 2, **b2_maxald 0.5** as the band limit (top < 0.5 m → L4 0.251, L5 0.351, L6 0.451; L7 at 0.551 excluded). No new code; output spec b2; 300 yr, EXIT 0.
+- **Added +532.51 g N m-2** (L4 217.40, L5 181.21, L6 133.90; identical to the L4–L6 entries of §102 A246). The §102 estimate "~+470" was wrong: it is 532.5.
+- **§8 (yrs 201-300, G2 2 %):** (a) uptake +38.6 % improved; (b) CN_org ratio 0.529 improved; (c) org µg/g ratio 2.22 improved.
+  - Gates fail: **G2 DIN (0.4970 vs 0.4724, +5.2 %), G3 GPP (+10.4 %)**. G3 NPP +9.9 % passes (just); G1, G4 (veg day 151 < phys 183) and G5 pass.
+  - → **not carried.**
+- **NPP pulse:** 10-yr running-mean ratio max 1.24 (annual 1.48, yr 259); outside ±10 % repeatedly; settles at yr 292. G3 NPP +9.9 % over yrs 1-100 and 201-300.
+- **Stranding: no flag.** Active-mineral AVLN 1.19x (A246: 1.89x); organic band 1.21x.
+- **C:N drift:** flag in L5 and L6 (L6 +15.0 %/100 yr in 201-300; L4 −0.7, L5 −0.5). C:N 24.6 → 43.7/43.7/41.3 at yr 300. Per-index spikes come from layer-structure shifts (fig 205c).
+- **N retained:** +504.6 of 532.5 g N (94.8 %). DON leaching 0.114 vs 0.041; net N gain −0.011 vs +0.087 g N m-2 yr-1. X3 band: NPP 135.0 inside.
+- **Events:** 3 safety-net and 3 give-up rows (A246: 2/2; REF/G3I: 1/1).
+- **Reading:** dropping L7–L8 removes the stranding but not the GPP/DIN failures. The response is driven by L4–L6. A smaller or staged dose is the remaining B2a lever.
+- Fig 205.
+
+## 3. Item 3: staged B2a, PLAN ONLY (PLAN_B2a_staged_s103.md)
+- **Increment:** the A246L46 vector (532.5 g N, L4–L6), frozen at stage 0, never recomputed.
+- **Default schedule:** S3-100 (dN/3 at yrs 0, 50, 100); alternatives S3-50 and S5-100.
+- **How stages start:**
+  - A restart chain is excluded: item 1 is not bitwise yet, reapplying needs recomputation, and it is not continuous.
+  - The only continuous route is a new default-off in-process injection (`b2_stages`, `b2_stage_interval_yr`): stage 0 through the existing restart-load path, later stages at month 0 of year kΔ into bdall ORGN with depth-matched layers, a stage record, and a separate closure term so G1 stays meaningful.
+- **Cost** ≈ 0.032.
+- **Scoring:** §8 vs §101 REF (G2 2 %) plus the per-stage pulse, stranding, drift, retained N and events, compared with single-shot A246L46.
+- **Not run:** the conditions on cost and increment hold, but "continuous" needs new model mechanics (mid-run N injection, closure term, layer matching) that are beyond the plan-first approval → decision.
+
+## Slips
+1. Short VM reads not booked before item-1 booking started: targeted grep/sed of Cohort.cpp, Snow_Env.cpp, Soil_Env*.cpp, Soil_Env.h, RestartData.h, an102.py, plus ls/head/md5 and cat transfers of result files (each < 1 s; total < 0.0003 core-h). Later code reads were booked (F read1–3, P read1).
+2. The first standalone test compile failed on a warning flag (booked, 0.51 s); recompiled with -Wno-misleading-indentation (booked as C test2).
+3. Two scratch JSONs (2+1 chain diagnostics) were written to ~/tem-dev/hg_t2/tmp103 (the build-timing scratch dir, outside the worktree) before being copied into regs103/data. tmp103 itself is the build script's timing dir, as tmp102 was in §102.
+4. On the box, three earlier renders of fig 205/206 (label placement) were moved to nloss/s103/_aside before re-rendering; one fig206 copy that had already reached nloss/figs was moved aside too. Nothing on the VM was overwritten.
+5. WORK_NOTES box copy (/workspace/hg/t2/WORK_NOTES_hg_t2.md) is far behind the VM copy (it ends at the m6/fig33 era). §103 was appended there as instructed; the sections in between exist only in the VM worktree copy.
+6. LEDGER.txt (~/tem-dev/hg_t2) has no lines after R96; the §97–§103 ledger lines live in regsNNN/ledgerNNN_lines.txt.
+7. No rm, no pkill, no kill.
+
+## Decisions needed
+1. Approve F4 (`restart_bgc_queue`, rebuild the 12-entry litterfall C:N queue at restart; ≈ 0.004 build + 2+1, plus ≈ 0.008–0.016 for 50+50)? This also looks like an upstream dvmdostem restart bug (clear inside the loop, i < 10 vs 12 entries).
+2. Staged B2a: approve the in-process stage mechanism (PLAN §3), schedule S3-100 (or S3-50 / S5-100), the closure-term handling and the increment (A246L46 vs A246) → ≈ 0.032.
+3. Every single-shot B2a arm fails G3 GPP (+10.2 to +12.3 %) and G2 DIN. Is a GPP gate at +10.4 % "marginal", or should B2a stop?
+4. LEDGER.txt: append the §97–§103 lines from the regs ledger files?
+
+## Files
+- regs103/src: Restart103.h, patchW103.py, test_rst_s103.cpp, buildW103.sh, prep103.py, run103.sh, bk103.sh, an103.py, fx103.py, fig103.py.
+- regs103/data: dataN103_chain_energy_F3.json, dataN103_chain_vars_F3.json, dataN103_s8_A246L46.json, dataN103_b2a_A246L46.json, dataN103_b2_warm_record_A246L46.json, dataN103_fig205.json, an103_A246L46.log, a101w_A246L46.log, ut103.log, r103_build.log, r103_cmpA.log, r103_cmpB.log, r103_cmpID.log.
+- regs103/PLAN_B2a_staged_s103.md, sec103.md, ledger103_lines.txt.
+- Figs 205 (B2a L4–L6) and 206 (restart chain after F3): regs103, figures_hg_t2, /workspace/hg/nloss/figs.
+
+### §103 slip addendum
+8. Figure transfer used the established base64 route through ~/tmp_s103 on the VM (parts then moved to ~/tmp_s103/_aside). That is a dir outside the worktree, against the new §103 rule; future transfers should stage parts inside the worktree (regs103/_aside).

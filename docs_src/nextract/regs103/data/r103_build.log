@@ -1,0 +1,21 @@
+patched W103
+cc_Cohort rc=0 WALL=6.91 real=6.96 user+sys CPU s rc=0
+link_bin rc=0 WALL=0.73 real=0.79 user+sys CPU s rc=0
+cb04130754eb9d0250c4f96bcf029d97  /home/ejafarov/tem-dev/hg_t2/bins/binR103
+In file included from tests/unit/test_rst_s103.cpp:2:
+/home/ejafarov/tem-dev/nextract/b103/include/Restart103.h: In function 'bool rst3::readThermalAny(const std::string&, ThermalMem&)':
+/home/ejafarov/tem-dev/nextract/b103/include/Restart103.h:31:3: error: this 'if' clause does not guard... [-Werror=misleading-indentation]
+   31 |   if (!s || (hv != 0 && hv != 1)) return false; t.have = (hv == 1);
+      |   ^~
+/home/ejafarov/tem-dev/nextract/b103/include/Restart103.h:31:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   31 |   if (!s || (hv != 0 && hv != 1)) return false; t.have = (hv == 1);
+      |                                                 ^
+/home/ejafarov/tem-dev/nextract/b103/include/Restart103.h:35:3: error: this 'if' clause does not guard... [-Werror=misleading-indentation]
+   35 |   if (!s) return false; std::string extra; if (s >> extra) return false;
+      |   ^~
+/home/ejafarov/tem-dev/nextract/b103/include/Restart103.h:35:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   35 |   if (!s) return false; std::string extra; if (s >> extra) return false;
+      |                         ^~~
+cc1plus: all warnings being treated as errors
+cc_test rc=1 WALL=0.51 real=0.52 user+sys CPU s rc=1
+FAILED_CCT

@@ -1,0 +1,11 @@
+src/init/an103.py:40: RuntimeWarning: Mean of empty slice
+  am = np.nanmean(A[sl], 0); zm = np.nanmean(Z[sl], 0); tt = np.round(np.nanmean(T[sl], 0)).astype(int); om = np.nanmean(OR[sl], 0); zt = np.concatenate([[0.0], np.cumsum(zm[:-1])]); aldm = float(np.nanmean(ald[sl]))
+src/init/an103.py:40: RuntimeWarning: invalid value encountered in cast
+  am = np.nanmean(A[sl], 0); zm = np.nanmean(Z[sl], 0); tt = np.round(np.nanmean(T[sl], 0)).astype(int); om = np.nanmean(OR[sl], 0); zt = np.concatenate([[0.0], np.cumsum(zm[:-1])]); aldm = float(np.nanmean(ald[sl]))
+src/init/an103.py:40: RuntimeWarning: Mean of empty slice
+  am = np.nanmean(A[sl], 0); zm = np.nanmean(Z[sl], 0); tt = np.round(np.nanmean(T[sl], 0)).astype(int); om = np.nanmean(OR[sl], 0); zt = np.concatenate([[0.0], np.cumsum(zm[:-1])]); aldm = float(np.nanmean(ald[sl]))
+src/init/an103.py:40: RuntimeWarning: invalid value encountered in cast
+  am = np.nanmean(A[sl], 0); zm = np.nanmean(Z[sl], 0); tt = np.round(np.nanmean(T[sl], 0)).astype(int); om = np.nanmean(OR[sl], 0); zt = np.concatenate([[0.0], np.cumsum(zm[:-1])]); aldm = float(np.nanmean(ald[sl]))
+N2_T_R103_V_A246L46 events {'integrator_safety_net.csv': 3, 'integrator_giveup_diag.csv': 3} score8 {'a_dU_rel': 0.38640708289842784, 'a': 'improved', 'b_CNorg_ratio': 0.5291479011727345, 'b': 'improved', 'c_orgugg_ratio': 2.2218244942243297, 'c': 'improved', 'carried': False} gates failed ['G2_DIN_no_worse', 'G3_GPP_10pct']
+ref             NPP 122.81 GPP 270.5 DIN 0.4724 over 0.4724 DON 0.0405 gain 0.0871 | L0 0.2966 sh 0.90 org 0.96ug/g CNorg 87.2 | L3 bind 1.00 forg 0.0504 | nmin out 0.0970 raw 0.0466 | upt impl 0.225 out 3.828 moss bud 0.1279 out 0.1733 | dC 0.049083991758047674 conv True | gates None A None B None fail [] G4 None
+_R103_V_A246L46 NPP 134.95 GPP 298.5 DIN 0.4970 over 0.497 DON 0.1140 gain -0.0110 | L0 0.3083 sh 0.78 org 2.13ug/g CNorg 46.2 | L3 bind 0.47 forg 0.0460 | nmin out 0.1865 raw 0.1378 | upt impl 0.312 out 4.107 moss bud 0.1037 out 0.1925 | dC 0.27884296216384996 conv True | gates False A False B False fail ['G2_DIN_no_worse', 'G3_GPP_10pct'] G4 {'veg_first_day': 151, 'phys_first_day': 183}
