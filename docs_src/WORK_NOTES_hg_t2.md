@@ -7921,3 +7921,93 @@ None.
 Figures:
 - fig197 `hg_t2_fig197_s99_gate3_T5.png` (item 1);
 - fig198 `hg_t2_fig198_s99_gate3_candidates.png` (item 2).
+
+# Section 100 (Elchin, widget t320s2702, approved Dec 1 2026): gate 3 + stop-below-table control, hold-until-thaw v2 build, B2a warm-start plan
+
+Rules: no rm anywhere (mkdir -p / mv only), vm.sh only, copies of restarts, no overwritten outputs, ≤ 4 cores (-j1 build), no push, no adoption, nothing in production; new switches default-off, bit-identical, tested. Times ET (UTC-5).
+
+## 0. Decision recorded (PREREG §13)
+Gate 3 is the carry reference: the NPP gate and all §8 scoring are judged against the gate-3 CK (N2_T_R98_G_G3T). Restated §99 verdicts (paired vs G3T, yrs 201-300):
+- T1 r=0.3 + gate 3: (a) +1.9 %, (b) 0.945, (c) 1.29, NPP +2.7 %: **carried**.
+- T1+T2+budget + gate 3: (a) -1.7 %, (b) 0.922, (c) 2.02, NPP +3.5 %: **carried**.
+- The vs-P0 NPP failures (+12.4 / +13.3 %) are informational only.
+
+## Core-h
+
+| item | content | used | cap |
+|---|---|---|---|
+| 1 | gate 3 + stop-below-table, 300 yr (68.70 s), lean analysis | **0.0194** | 0.02 |
+| 2 | v2 build (25.5 s), 8 runs (74.6 s), checks/closure/fig data (9.3 s) | **0.0304** | 0.05 |
+| 3 | B2a plan (one 0.27 s read) | **0.0001** | 0 |
+| total | | **0.0499** | 0.07 |
+
+## 1. Item 1: gate 3 + rh_deep_frozen_mode 1 (option i, stop) vs the gate-3 CK
+Site N2_T_R100_I_G3I = CK + nleach_split_out 1 + d2m_transfer_gate 3 + rh_deep_frozen_mode 1, 300 yr from a copy of the CK end state, binR98, t5 spec. Yrs 201-300 vs G3T:
+- **Never-thawed layers** (L9-L18, top ≥ max ALD 0.75 m, 0.85-4.45 m): dC = dN = **0 exactly** vs the CK start (300 yr).
+- **N budget:** closed (residual mean -7.1e-7, max |.| 5.7e-5 g N m-2 yr-1); gain 0.0835. C closure not available (t5 spec has no C-closure terms).
+- **NPP** 121.97 vs 122.02 (-0.03 %). **ALD** 68.4 vs 69.5 cm (-1.14 cm, pass ≤ 2).
+- **T5** (5 cm): JJA -0.009, DJF -0.047, annual -0.021 K, all pass (≤ 0.1).
+- Active mineral C:N L4-L8 312/359/167/39/39 (G3T 312/355/167/39/38).
+- **§8 vs G3T not scored:** 69.96 s of the 72 s cap were used and the scorer needs ~2.5 s. Deferred (≈0.0007 core-h when approved).
+- Fig 199.
+
+## 2. Item 2: hold-until-thaw v2 (rh_frozen_nrelease 2)
+### Code (tree b100, binR100 md5 449440edccdb3bd77053910212a5dc20, build -j1 25.5 core-s)
+- New header include/FrozenRel100.h (namespace frz2); FrozenGate98.h is unchanged (its parser still rejects 2; ModelData routes 2 to frz2 and removes the key before the §98 parser).
+- Soil_Bgc::afterIntegration, monthly, per layer, when nrel == 2:
+  - if ts > 0: hold → AVLN;
+  - else, for the frozen part above the table (rh_fz = RH × (1 - thawshare) × above-table weight), net N with the winter_nmin expressions (getNimmob with winn::nimmobWater / nimmobKsoil, getNetmin with ts gate 1);
+  - net > 0: ORGN → hold (capped at ORGN);
+  - net < 0: from the hold first, then AVLN, capped at what is available, booked to ORGN;
+  - layers removed: hold → deepest AVLN.
+- **Deviation from PLAN_frz_nrelease_v2_s99:** a monthly availability cap is used instead of the per-step G1 limiter (diagnostic FRZI line: immobilisation from hold / AVLN / unmet).
+- Restart sidecar <restart>.frzhold.txt (FRZHOLD2 n, %.17g): written in set_restartdata_from_state (eq restart name), read in set_state_from_restartdata. Missing → hold 0 + warning; extra layers → summed into the last slot.
+- FATAL when combined with winter_nmin ≠ 0 or thawfrac_decomp ≠ 1.
+- Tests: new suite frz100_s100 (4 cases, 45 assertions: parse, ModelData routing incl. FATALs, applyNet conservation and caps, sidecar round trip / missing / truncation). Full unit set: 124 cases, 167918 assertions, all pass.
+
+### Identity (10 yr unless noted; all .nc variables, restart skipped)
+- binR100 gate 0 vs P0: identical.
+- Gate 3 vs G3T: identical.
+- v1 (gate 1 + nrel 1) vs §98 F_II: identical.
+- A0 (gate 3, 50 yr) vs G3T head: identical.
+- A2 (v2, 50 yr) vs V2C head: identical, so v2 is deterministic.
+
+### V2C (gate 3 + v2, 100 yr) vs G3T (first 100 yr)
+- **Closure including the held pool:** residual with ΔH mean 1.6e-6, max |.| 9.3e-5 → **closed** (without H: max 0.059).
+- Held pool 0.02-0.08 g N m-2 (last-20-yr mean 0.032); flux in/out 0.072 g N m-2 yr-1.
+- NPP 122.36 vs 117.84 (+3.8 %); ALD 71.0 vs 70.5 cm; net N gain 0.108 vs 0.095 (+13 %).
+- Frozen-part immobilisation per year: from hold 0.026, from AVLN 0.028, **unmet 0.275 g N m-2 yr-1**. Net frozen-part N is mostly immobilisation demand that the cap does not meet. The design question for [CE] is whether unmet demand should be dropped (current) or carried.
+
+### 50+50 = 100-yr chained check: NOT bitwise, and not because of v2
+- Control chain, no v2: B0 (from A0's restart) vs G3T yrs 51-100 differs from month 0 (TLAYER, ALD, AVLN, GPP …).
+- B2 (from A2) vs V2C yrs 51-100 differs in the same way.
+- ALD switches between 60 and 75 cm (layer-quantised); after the hand-over the leg-2 phase differs by ±15 cm in individual years.
+- The restart is all float64. The baseline eq continuation (TEM_EQ_FROM_RESTART) does not carry some state across the hand-over; not diagnosed here.
+- **The v2 sidecar carries the pool exactly:** hold at the end of A2 = V2C yr-50 hold = 0.0273363181037; B2 reads 0.0273363 (64 layers).
+- Needs a decision: diagnose the baseline hand-over (a §86-style state dump, ~0.005) before a bitwise chain test can pass.
+- Fig 200.
+
+## 3. Item 3: B2a warm start plan (PLAN_B2a_warmstart_s100.md)
+From the G3T end state, band 0.25-1.25 m:
+- increments at C:N 18.9 / 21 / 22.5 / 24.6 = **1191 / 1020 / 917 / 794 g N m-2**;
+- active part 935 / 814 / 742 / 655; permafrost part 256 / 205 / 175 / 139 (stranded);
+- rooted L4-L6 part 710 / 633 / 587 / 533 (uptake-pulse risk).
+
+The plan proposes an active-only band arm (headline +814 at 21) and a continuous reference from the same G3T copy (because chains are not bitwise). Cost ~0.15 full, ~0.07 minimal.
+
+## Slips
+1. Uploads first went from the wrong working directory (put81.sh calls ./vm.sh). Nothing reached the VM, but one lean-analysis attempt failed for the missing script and booked a 0.02 s time file (I_lean).
+2. A `pkill -f` pattern matched its own vm.sh shell and ended that one command; nothing else was affected.
+3. A few short read-only VM calls (one 0.1 s unit-suite rerun, ~3 s of diagnostic reads) are unbooked, < 0.001 core-h.
+4. Item 3 was 0 core-h by brief; one 0.27 s read was booked (0.0001).
+
+## Decisions needed
+1. Score item 1 with §8 vs G3T (≈0.0007)?
+2. v2: drop or carry unmet immobilisation; monthly availability cap vs the per-step G1 limiter.
+3. Diagnose the baseline restart hand-over (≈0.005) so a chained bitwise check can pass?
+4. B2a: band (active-only?), arm set, and the G3 window during the pulse.
+
+## Files
+- regs100/src: prep100.py, run100.sh, bk100.sh, a100i.py, FrozenRel100.h, patchW100.py, test_frz100_s100.cpp, buildW100.sh, cmp100.py, b2a100.py, fx100.py, fig100.py.
+- regs100/data: dataN100_i_G3I.json, dataN100_v2_closure.json, dataN100_b2a.json, dataN100_fig.json, ut100.log.
+- Figs 199-200.
