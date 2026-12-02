@@ -75,3 +75,11 @@ Decision (Elchin, §93): **dropped**. Basis (§92 item 3, 300 yr, yrs 201-300 vs
 - The section 8.2 thresholds are **APPROVED** (no longer PROVISIONAL): **(a)** plant N uptake U: improvement dU/U_CK >= +5 %, worse <= -5 %; **(b)** organic-layer C:N: improvement CN_org <= 0.95 x reference, worse >= 1.05 x reference; **(c)** organic AVLN band: improvement x >= 1.10 x reference, worse (fails) d > d_ref.
 - **Carry rule APPROVED:** among arms passing gates G1-G5, an arm is carried if at least two of (a), (b), (c) improve and none is worse. Ranking between carried arms remains Elchin's call.
 - Unchanged and still PROVISIONAL elsewhere in this document: B4 lower bound 0.2, winter RHSOM bracket, B2 (now planned as B2a/B2b, regs94/PLAN_B2_rethink_s94.md, nothing implemented), gaseous loss not approved. The open [U] on whether yearly AVLN is an annual mean or a year-end value still stands.
+
+## 10. Section 96 (Elchin, widget t318s2668, Dec 1 2026): two coupling candidates carried forward
+- **Carried as candidates (not adopted):**
+  - (1) **T1 r=0.3, no budget** (n_avln_perc 1, avln_perc_r 0.3). Scored in §95 against P0 (yrs 201-300): (a) +3.3 % neutral, (b) 0.948 improved, (c) 1.32 improved; gates pass, **G4 now checked in §96: vegetation first changes on day 151, physics on day 181 (pass)**; 0 safety-net events. [CE] calls it the simpler default.
+  - (2) **T1 r=0.3 + T2 + n_sink_budget 1** (tau 0.2). Scored in §95: (a) -1.4 % neutral, (b) 0.923 improved, (c) 1.98 improved; all gates pass; 0 events.
+    - It runs with the ORGN fallback. §96 measured the fallback at 5.5 mg N m-2 yr-1 (80 % root extraction, L2 June).
+    - **The result depends on tau:** at tau 0.5, (a) is -7.8 % (worse) and the arm is not carried. tau also sets the G1 limiter of n_rescale_mode 1, so the test is confounded.
+- Both candidates were scored against the gate-0 control P0. Rescoring on the gate-on control (d2m_transfer_gate 1) is not approved and is listed as a decision in sec96.
