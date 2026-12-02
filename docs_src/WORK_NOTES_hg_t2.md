@@ -8113,3 +8113,81 @@ Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no o
 - regs101/src: prep101.py, run101.sh, bk101.sh, an101.py, gen101.py, mkpatchD101.py, patchD101.py, buildD101.sh, cmpD101.py, B2Warm101.h, patchW101.py, test_b2w_s101.cpp, buildW101.sh, a101w.py, fig101.py.
 - regs101/data: dataN101_s8_G3I.json, dataN101_hand_diff.json, dataN101_s8_A21.json, dataN101_b2a_A21.json, dataN101_b2_warm_record_A21.json, ut101.log.
 - Figs 201-202.
+
+# Section 102 (Elchin, widget t320s2716, approved Dec 2 2026): G2 2 % tolerance + rescore, restart fixes F1/F2, B2a arms L7-L8 (C:N 21) and C:N 24.6 active-only
+
+Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no overwritten outputs; ≤ 4 cores (-j1 builds, the two 300-yr arms ran in parallel = 2 cores); no push, no adoption, nothing in production; new switches default-off, bit-identical, tested. Narrow process control: no pkill (none used). Every VM run/analysis second booked (exceptions under slips). Times ET (UTC-5); VM clock UTC.
+
+## Core-h
+
+| item | content | used | cap |
+|---|---|---|---|
+| 0 | G2 2 % tolerance (PREREG §14) + rescore of G3I and A21 from §101 JSON (box) | **0** | – |
+| 1 | ⅓ build (6.82 s), F chain prep/runs (1.84 s), cmp + 2 diagnostics (0.55 s) | **0.0026** (9.21 s) | 0.005 |
+| 2 | ⅓ build (6.82 s), ½ site prep (0.04 s), identity 10 yr + cmp (2.77 s), arm 300 yr (79.42 s), scoring (4.36 s) | **0.0259** (93.41 s) | 0.055 |
+| 3 | ⅓ build (6.82 s), ½ site prep (0.04 s), arm 300 yr (82.29 s), scoring (3.10 s), fig-data extract (0.89 s) | **0.0259** (93.14 s) | 0.055 |
+| total | | **0.0544** (195.77 s) | 0.115 |
+
+## 0. G2 DIN tolerance (PREREG §14) and rescore (existing output only)
+- G2 passes when arm DIN ≤ ref DIN × 1.02 (yrs 201-300). Recorded in regs88/PREREG_stageB_s88.md §14; implemented in an102.py.
+- G3I vs gate-3 CK: +0.84 % → G2 passes now, no gate fails, but 0 metrics improved → **not carried (unchanged)**.
+- §101 A21 vs REF: +4.46 % → G2 still fails (plus G3 NPP, G3 GPP, G5 mineral) → **not carried (unchanged)**.
+- **No verdict changes.**
+
+## 1. Item 1: restart fixes F1/F2 (binR102) and confirmation
+**Code** (tree b102 = b101 + include/Restart102.h, patchW102.py; binR102 md5 72fa191c…):
+- `restart_thermal_memory` 0/1 (F1, default 0): at restart write, a sidecar `<restart>.thermal.txt` ("THERMAL1 have h", %.17g) next to restart-eq.nc. At restart read, if present: `enth_init_pending = false`, restore `enth_have_last`, `enth_h_last` (skips the Option C re-projection). Missing sidecar → current behaviour (Option C); a bad header is rejected (unit-tested).
+- `restart_pft_frozen` 0/1 (F2, default 0): after `soilenv.set_state_from_restartdata`, copy edall monthsfrozen / rtfrozendays / rtunfrozendays to ed[ip] for every PFT with vegcov > 0.
+  - **F2 stays behind its switch**: the in-process eq→sp transition calls the same `set_state_from_restartdata`, so identity for continuous multi-stage runs is not proven.
+- `b2_top_min` (≥ 0, default 0; needs n_b2_warm 1): zeroes the B2a addition in layers whose top is above b2_top_min (used by item 2).
+- Tests: suite rst_s102 (4 cases: parse/FATALs, ModelData routing, thermal sidecar round trip / missing / bad header, topMask). Full set 128 cases, 167953 assertions, all pass (b2w_s101 not run, see slips).
+- **Identity, switches off:** binR102 10 yr from a G3T copy vs the first 10 yr of the §101 REF (binR101): bit-identical (cmp100). This is why the §101 REF is reused.
+
+**Confirmation:** gate-3 config from the CK copy, F1+F2 on: L (3 yr continuous), A (2 yr) → B (1 yr from A's restart; read A's sidecar "THERMAL1 1 -1012247037.039…").
+- **2+1 chain still differs** (18 of 53 variables, from month 0). The 50+50 chain was **not run** (pointless while 2+1 fails).
+- Month-0 TLAYER max |Δ| 2.7e-5 K (§101 D chain 3.3e-5 K), decaying with depth from the top; GPP/NPP/VEGC first differ in month 5.
+
+**Diagnosis (read-only, from energy_daily.csv; dataN102_chain_energy.json; fig 204):**
+- **F1 works as intended:** the restart "init" re-projection term (147.35 J m-2 on day 0 in §101) is gone; day-0 h0 and h1 of the restarted run are now bit-equal to the continuous run (in §101 they were off by 147 J).
+- **Remaining cause = the Jan-1 snow-layer change (nsnow 2→3).** On day 0 the continuous run books it as bsnow −6,942,578 J with a snow remap flux rsnow +488,393 J; the restarted run books the same −6.94 MJ as *unattributed* with rsnow 0. From the day 0→1 boundary the restarted column is −261 J off (the continuous run's day-1 bsnow +277 J is missing) and the difference persists all year (max |ΔH| 574 J; year sums: bsnow −42.93 vs −35.98 MJ, rsnow −0.39 vs −0.88 MJ; 243 vs 241 bsnow days).
+- Surface forcing (tsurf), snow presence and nsnow are identical every day → the snow *remap memory* (the previous-day snow-layer state that `enthRemapSnow(es, tdrv)` compares against) is not carried across the restart. n-factor selection is not the cause (tdrv resets every month start in both runs).
+- **F3 proposal (needs approval, ≈ 0.004 incl. 2+1 and 50+50):** extend the F1 sidecar (THERMAL2) with the snow-remap memory (`es`: previous snow-layer count, thickness, ice/liq and enthalpy), restore it on read, keep THERMAL1 readable. If 2+1 is then still not bitwise, add the layer-derived-property refresh (§101 F3 text: z, tcond, frozenfrac, maxliq/maxice) after the restart load.
+- No code beyond F1/F2 was written (diagnostics only, per brief).
+
+## 2. Item 2: B2a L7-L8 only (C:N 21), continuous from a G3T copy, vs §101 REF (binR101, reused)
+- binR102, n_b2_warm 1, cn_min_target 21, b2_band 2, b2_maxald 0.75, **b2_top_min 0.5** → layers 7-8 only, **+181.11 g N m-2**; output spec b2; 300 yr, EXIT 0.
+- **§8 (yrs 201-300, G2 2 %):** (a) uptake −0.4 % neutral; (b) CN_org ratio 1.000 neutral; (c) org µg/g ratio 0.982 **worse**. Gates fail: **G5 band no worse, G5 mineral ≤ 2x**. G2 passes (DIN 0.4727 vs 0.4724, +0.06 %), G3 NPP −0.3 %, GPP −0.1 %. → **not carried.**
+- **NPP pulse:** NPP is **bit-identical to REF for yrs 1-226** (added N in L7-L8 not reached by roots/uptake), then diverges; 10-yr running-mean ratio max 1.04 (annual max 1.107, yr 295); never outside ±10 % (running mean).
+- **Stranding flag RAISED:** active-mineral AVLN 2.33x REF in 201-300 (1.64x in yrs 1-20); organic band 1.00x.
+- **C:N drift (201-300):** L7 −0.72, L8 −0.56 %/100 yr (REF −2.6, −1.4); C:N 21.0 → 20.7 at yr 300. Within limits.
+- **N retained:** +180.6 of 181.1 g N (99.7 %) at yr 300. X3 band: NPP 122.4 inside (109-181).
+- Events: 0 safety-net, 0 give-up rows.
+
+## 3. Item 3: B2a C:N 24.6 active-only (+655 g N), same design
+- binR102, n_b2_warm 1, cn_min_target 24.6, b2_band 2, b2_maxald 0.75 → layers 4-8, **+655.25 g N m-2**; 300 yr, EXIT 0.
+- **§8 (yrs 201-300, G2 2 %):** (a) uptake +38.0 % improved; (b) CN_org ratio 0.530 improved; (c) org µg/g ratio 2.21 improved. Gates fail: **G2 DIN (0.4983 vs 0.4724, +5.5 % > 2 %), G3 GPP (+10.2 %)**. G3 NPP +9.8 % passes (just), G5 passes. → **not carried.**
+- **NPP pulse:** running-mean ratio max 1.26 (annual 1.49, yr 259); outside ±10 % repeatedly; settles only at yr 293. G3 NPP +9.8 % (1-100) and +9.8 % (201-300).
+- **Stranding:** active-mineral AVLN 1.89x (flag not raised, < 2x), organic band 1.22x.
+- **C:N drift:** flag raised in all 5 layers. C:N 24.6 → 43.7/43.6/41.5/40.5/28.9 (L4-L8) at yr 300; 201-300 slopes −5.0/−5.9/+2.0/−5.1/−3.6 %/100 yr (REF −1.0/−0.0/+0.3/−2.6/−1.4). Per-index C:N spikes when the layer structure shifts (fig 203c).
+- **N retained:** +626.9 of 655.2 g N (95.7 %) at yr 300. X3 band: NPP 134.8 inside. DON leaching 0.119 vs 0.041; net N gain −0.018 vs +0.087 g N m-2 yr-1.
+- Events: 2 safety-net, 2 give-up rows.
+
+**Comparison with §101 A21 (+814 g N, L4-L8):** A246 cuts the NPP overshoot (G3 NPP +11.6 → +9.8 %) and stranding (2.81x → 1.89x) but GPP (+10.2 %) and DIN (+5.5 %) still fail. L7-L8 only gives no NPP response for 226 yr and strands N in the active mineral layers.
+
+## Slips
+1. Short VM reads not booked: `ls`/`head` of time files, logs and outputs, two grep/sed reads of Cohort.cpp (n-factor, tdrv), creation of an102.py by sed (each < 1 s; total well under 0.0002 core-h).
+2. The full unit run re-executes the §100 frz100 suite, which rewrites its own scratch file in b100/tests/unit (test artefact, as in §101).
+3. b2w_s101 is linked but not run: its guard sidecar from §101 already exists in b101/tests/unit, so a rerun would FATAL by design (documented in buildW102.sh).
+4. buildW102.sh first attempt stopped at its own assertion (replacement order on "binR101"); fixed by reordering, nothing built twice beyond the booked compile.
+5. On the box, fig203 was regenerated once in place by the figure script (byte-identical md5 5b88dae4…); the first fig204 (title cut) was moved to nloss/s102/_aside.
+6. No rm, no pkill.
+
+## Decisions needed
+1. Item 1: approve F3 (snow-remap memory in the thermal sidecar, THERMAL2; ≈ 0.004 with 2+1 and 50+50)?
+2. B2a: neither arm carries. Options: (i) C:N 24.6 on L4-L6 only (avoid the stranded L7-L8 part, ≈ +470 g N); (ii) staged addition (e.g. ⅓ per 100 yr); (iii) accept G3 GPP at +10.2 % as marginal? (iv) stop B2a. GPP and DIN fail before the stranding flag does.
+3. A21L78 shows NPP identical for 226 yr: should the scoring window for deep-layer arms include a "response year" criterion?
+
+## Files
+- regs102/src: Restart102.h, patchW102.py, test_rst_s102.cpp, buildW102.sh, prep102.py, run102.sh, bk102.sh, an102.py, fx102.py, fig102.py.
+- regs102/data: dataN102_s8_A21L78.json, dataN102_s8_A246.json, dataN102_b2a_A21L78.json, dataN102_b2a_A246.json, dataN102_b2_warm_record_{A21L78,A246}.json, dataN102_fig203.json, dataN102_chain_energy.json, an102_*.log, a101w_*.log, ut102.log, rescore102.json.
+- Figs 203 (B2a arms) and 204 (restart chain), regs102 + figures_hg_t2 + /workspace/hg/nloss/figs.

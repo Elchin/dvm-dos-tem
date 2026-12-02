@@ -1,0 +1,26 @@
+{
+ "tol": 0.02,
+ "G3I": {
+  "DIN": 0.4776,
+  "ref": 0.4736,
+  "rel": 0.0084,
+  "G2_pass": true,
+  "other_gates_fail": [],
+  "metrics_improved": 0,
+  "carried": false
+ },
+ "A21": {
+  "DIN": 0.4935,
+  "ref": 0.4724,
+  "rel": 0.0446,
+  "G2_pass": false,
+  "other_gates_fail": [
+   "G3_NPP",
+   "G3_GPP",
+   "G5_mineral"
+  ],
+  "metrics_improved": 3,
+  "carried": false
+ },
+ "verdict_changes": 0
+}
