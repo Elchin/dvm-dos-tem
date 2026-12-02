@@ -8376,3 +8376,105 @@ No other `clear()`-inside-loop or 12-vs-10 restore was found in these paths.
 - regs104/data: dataN104_chain_F4.json, dataN104_diag2.json, dataN104_growingttime.json, ut104.log, r104_*.log, times/.
 - regs104/sec104.md, ledger104_lines.txt.
 - Fig 207: regs104, figures_hg_t2, /workspace/hg/nloss/figs/hg_t2_fig207_s104_restart_chain_F4.png.
+
+# Section 105 (Elchin, widget t326s2751, approved 7:54 AM ET Dec 2 2026): F5 restart_growingttime, 2+1 chain; 50+50 only if bitwise
+
+Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; fresh output dirs; ≤ 4 cores (-j1 build; two 1-core runs in parallel); local commit only, no push; nothing in production; the new switch is default-off, bit-identical when off, and tested. No pkill, no recursive greps, no stray dirs outside the worktree (timing scratch and figure parts in regs105/_aside). Every VM run/analysis second booked (exceptions under slips). Times ET (UTC-5); VM clock UTC. Staged B2a held. No new B2a arm. No C:N-hold diagnosis. restart_bgc_queue parse not moved into ModelData.cpp. LEDGER.txt not appended. Other queues not touched. No messages to any agent (the §104 send to the Calibration-expert was done by the parent).
+
+## Core-h
+
+| item | content | used | cap |
+|---|---|---|---|
+| 1 | code reads (0.12 s) + build/test (8.58 s) + prep (0.08 s) + 2 runs (0.74 s) + compares/values (1.03 s) + 50+50 feasibility check (1.63 s) | **0.00338** (12.18 s) | 0.004 (14.40 s) |
+| 50+50 | not run: no valid 100-yr continuous reference exists, and making one is not approved (see §3) | **0** | 0.016 extra |
+
+The docs + local commit step is booked separately as N2_T_R105_D_commit.time (see the ledger line / report). The figure was rendered on the box (0 VM s).
+
+## 1. Diagnosis (code read, booked)
+
+- `Vegetation::phenology` (Vegetation.cpp ~362–395): at `currmind == 0` it sets `growingttime[ip] = ed[ip]->m_soid.rtdpgdd`. In later months it keeps the running maximum, `if (growingttime < rtdpgdd) growingttime = rtdpgdd`.
+- `EnvData::grnd_endOfDay` (EnvData.cpp 655–706): `rtdpgdd` is the root-zone growing degree-day accumulator.
+  - It is reset to 0 at grow start (5 unfrozen days) and again at grow end (`rtfrozendays >= 5`).
+  - It accumulates only between those two points.
+  - So at the end of a year, after grow end, the continuous value is **0**.
+- `Soil_Env::set_state_from_restartdata` (Soil_Env.cpp 278): `ed->d_soid.rtdpgdd = rdata.growingttime[0]`. The restart has no rtdpgdd field, so it seeds the accumulator with last year's phenology maximum, **279.0969**.
+- **Result after a restart:** rtdpgdd stays at 279.1 until next spring's grow start. January's phenology therefore sets growingttime = 279.1. The year-3 maximum, 255.2174, never exceeds it, so 279.1 is written and pushed into prvgrowingttimeque.
+- **Why only this field differed in §104:** rtdpgdd is reset at grow start, so after that the accumulator, and everything it feeds within year 3, is identical. Only the stale annual maximum survives.
+- **The restore loops are not the bug.** Vegetation restores the current value and the 10-entry queue correctly. They were not edited.
+
+## 2. F5: `restart_growingttime` (binR105 md5 9a345cf040890fa6cdaddf5f1c2e209f)
+
+**Code.** Tree b105 = b104 Cohort.cpp patched by patchW105.py, plus include/Restart105.h. Link set as §104, with Cohort.o from b105.
+- **Key:** `model_settings.restart_growingttime`, 0/1, default 0. Anything else is FATAL (bool, string, 2, −1, 0.5).
+- **Parsing:** read from the run's config.js at restart load by `rst5::parseFromSite(md->output_dir)`, the same way as F4. ModelData.cpp is not patched, so ModelData.o (b102) is reused. **This is a cap decision.**
+- **Hook location:** in `Cohort::set_state_from_restartdata`, after `solprntenv.set_state_from_restartdata`, i.e. after soilenv has seeded rtdpgdd.
+- **When the switch is 1:** `s = rst5::seedRtdpgdd(upstream, edall->rtfrozendays, 1)`. That is 0 if the restored `rtfrozendays >= 5` (the grow-end rule: the season is over), otherwise the upstream seed. `s` is written to edall and every ed[ip], in both d_soid and m_soid.
+- **When the switch is 0:** nothing is assigned. Only a stderr log line is written: `S105 F5=… rtfrozendays=… rtdpgdd upstream=… used=…`.
+- **Limitation:** if a restart is written while the root zone is unfrozen (rtfrozendays < 5), the upstream seed is kept, because the true accumulator cannot be known from the restart. Not the case here: rtfrozendays = 110.
+
+**Tests:** standalone `test_rst_s105`: **18/18 pass**.
+- Parse: default, 0, 1, 1.0, rejects 2 / −1 / true / "1" / 0.5, ignores other keys.
+- seedRtdpgdd: off returns the upstream value for any frozen count; on returns 0 for ≥ 5 frozen days and the upstream value for < 5.
+- The full Boost suite was not relinked (cap).
+
+**Switch-off identity** (pattern of §104):
+- N2_T_R105_F_ID0: 1 yr from a *copy* of the §103 F_A restart, gate-3, F1–F4 on, F5 = 0, binR105.
+- Compared with §104 F_Bon (binR104, same setup): **IDENTICAL**.
+  - cmp100: 123 compared, 0 different, including restart-eq.nc.
+  - energy_daily.csv: 365 rows, all 31 non-day columns identical.
+- In-run log: F5=0, upstream rtdpgdd = used = 279.09694412021122.
+- The 10-yr identity vs §101 REF was not repeated; the brief allows "and/or" and the cap was tight.
+
+## 3. 2+1 result: **bitwise**
+
+- **A-leg:** §103 F_A, 2 yr from CK, F1–F3. Copied restart md5 e1a3c1ae9b89d7a3bca50bdfbd39b9fc.
+- **B-leg:** N2_T_R105_F_Bon5, 1 yr, gate-3, F1+F2+F3+F4+F5 on, binR105. Log: F5=1, rtfrozendays=110, rtdpgdd upstream 279.09694412021122 → used 0.
+- **Reference:** §102 F_L, continuous 3 yr from CK, year 3.
+- **Every output netCDF variable and restart-eq.nc: identical** (cmp100 tail: 123 compared, 0 different, IDENTICAL).
+- **energy_daily.csv: identical** in all 31 non-day columns over 365 days. Only the day index differs (0..364 vs 730..1094), the known exception.
+
+growingttime values, taken from restart-eq.nc (7 PFTs with vegcov, all equal):
+
+| run | growingttime | growingttimeA front |
+|---|---|---|
+| §103 F_A (end yr 2) | 279.0969 | 279.097 |
+| §102 F_L (continuous, end yr 3) | **255.2174** | 255.217 |
+| §104 F_Bon (F4 on) | 279.0969 | 279.097 |
+| §105 F_ID0 (F5 off) | 279.0969 | 279.097 |
+| §105 F_Bon5 (F5 on) | **255.2174** | 255.217 |
+
+The full growingttimeA queue of Bon5 equals F_L's, because restart-eq.nc is identical (fig 208, right panel).
+
+**F5 on would also change a run that is continuous from CK.** CK is itself an end-of-year restart and gets the same seed. F_L was run with F5 off, so F_L's own year 1 has the stale-seed behaviour. It no longer matters by year 3, which is why the chain matches. This was not run; a new continuous F4/F5-on reference is not approved.
+
+## 4. 50+50: not run
+
+- The 2+1 was bitwise, so 50+50 was allowed (extra cap 0.016).
+- A 50+50 check needs a 100-yr continuous reference from CK with the A-leg settings (gate-3 + F1–F3). The booked check found none:
+  - R100 A0/B0 are 50+50 *legs* (gate-3, no F switches);
+  - Z3 is 10 yr;
+  - D_L and F_L are 3 yr.
+- The F switches act at CK load. §104 showed F4 on from CK differs from §103 F_A, so a no-F reference is not valid either.
+- A new 100-yr continuous run is not approved, so **50+50 was not run** and 0 of the 0.016 was used.
+- **The restart hand-over is NOT called fixed.** Only 2+1 (one year after the hand-over) is bitwise.
+
+## Slips
+
+- The first code-read grep (0.02 s) was booked with bk104.sh as `out/N2_T_R104_G_read1.time` (wrong prefix). It is counted in the §105 total.
+- Unbooked tiny VM commands, each about 0.01–0.02 s and not counted:
+  - 7 source uploads (put81 heredocs);
+  - 1 `cat` of two booking files plus a figures listing;
+  - 1 `cat` pulling dataN105_2p1.json to the box.
+- The two booked existence checks (ls1 0.70 s, ls2 0.91 s) cost more than expected, because each ran a python call per site.
+
+## Decisions needed (Elchin)
+
+1. 50+50 can only be exact-tested with a 100-yr continuous gate-3 + F1–F3 reference from CK (~37 s for A+B plus ~37 s for L, about 0.02 core-h in total). Approve making that reference, or leave the hand-over at "2+1 bitwise, 50+50 untested"?
+2. Should F5 also be on in future continuous runs from CK? It changes their first-year growingttime.
+
+## Files
+
+- regs105/src: Restart105.h, patchW105.py, test_rst_s105.cpp, buildW105.sh, prep105.py, run105.sh, bk105.sh, fig105.py.
+- regs105/data: dataN105_2p1.json, ut105.log, r105_*.log (run logs), times/.
+- regs105/sec105.md, ledger105_lines.txt.
+- Fig 208: regs105, figures_hg_t2, /workspace/hg/nloss/figs/hg_t2_fig208_s105_growingttime_F5.png (md5 a39c13ed47880cd50f675b94fd9354db).

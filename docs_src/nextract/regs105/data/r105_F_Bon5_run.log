@@ -1,0 +1,51 @@
+Setting up logging...
+S102: restart_thermal_memory 1, restart_pft_frozen 1, b2_top_min 0
+NORG: CMT06 active kn_mult=3 q10=2 phi=0.2 repay=1
+NSTARVE restart sidecar read: 10 PFTs from /home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R105_F_Bon5/restart_in/restart-eq.nc.nstarve_y0_x0.txt
+S103 F1/F3: thermal memory restored (THERMAL2, have 1), no re-projection
+S105 F5=1 rtfrozendays=110 rtdpgdd upstream=279.09694412021122 used=0
+S104 F4: prvltrfcnque rebuilt from 12 restart entries
+S104 prvltrfcnque lens (F4=1): L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=2 L20=2 L21=2
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=4 L20=4 L21=4
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=6 L20=6 L21=6
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=8 L20=8 L21=8
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=10 L20=10 L21=10
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+NSTARVE y=1 ip=0 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=0 strncut=6.79252338e-05 nneut=6.79252338e-05 crem=0.00397576813 cres=0 gres=-7.97212124e-07 have0=0
+NORG y=1 ip=0 norg=0.180477 bf=0.00829171 repay=0 uptake=0.182945 ndebt=0
+NSTARVE y=1 ip=1 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=1 strncut=0 nneut=0 crem=0 cres=0 gres=1.1920929e-06 have0=0
+NORG y=1 ip=1 norg=0.521215 bf=0.0225518 repay=0 uptake=0.52782 ndebt=0
+NSTARVE y=1 ip=2 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=2 strncut=4.64410446e-05 nneut=2.23912031e-05 crem=0.00129328225 cres=0 gres=-5.06639481e-07 have0=0
+NORG y=1 ip=2 norg=0.434754 bf=0.0161772 repay=0 uptake=0.439263 ndebt=0
+NSTARVE y=1 ip=3 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=3 strncut=0.000265088488 nneut=0.000265088488 crem=0.00863123459 cres=0 gres=2.67988071e-07 have0=0
+NORG y=1 ip=3 norg=0.286529 bf=0.0390312 repay=0 uptake=0.296462 ndebt=0
+NSTARVE y=1 ip=4 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=4 strncut=0.014602541 nneut=0.014602541 crem=0.798436141 cres=0 gres=1.15483999e-07 have0=0
+NORG y=1 ip=4 norg=0 bf=0 repay=0 uptake=0.057185 ndebt=0
+NSTARVE y=1 ip=5 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=5 strncut=0 nneut=0 crem=0 cres=0 gres=-3.57627869e-07 have0=0
+NORG y=1 ip=5 norg=0 bf=0 repay=0 uptake=0.107571 ndebt=0
+NSTARVE y=1 ip=6 ndebt=0 borrow=0 repay=0 grow_years=0 flagged=0
+CNN y=1 ip=6 strncut=0.0397617823 nneut=0.0397617823 crem=3.03198214 cres=0 gres=-2.98023224e-08 have0=0
+NORG y=1 ip=6 norg=0 bf=0 repay=0 uptake=0.0164512 ndebt=0
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+Integrator safety net summary: stage=eq-run cell(y,x)=(0,0) soil_safetynet_events=0 veg_integrator_giveups=0
+Richards substep summary: stage=eq-run richards_calls=109 richards_rejections=1018 richards_reject_days=100 richards_dt_fix=1 richards_mass_guard=0 richards_sat_deriv_fix=0 richards_ksat_harmonic=1 richards_lowsat_deriv_fix=1 richards_guard_days_cum=0
+NEXTRACT shared-cap summary: mode=3 stage=eq-run months=12 bound_months=4 demand_gm2=0.429318 allocated_gm2=0.204723
+NSTARVE summary: stage=eq-run veg_giveups_pft=0,0,0,0,0,0,0,0,0,0 ndebt_pft=0,0,0,0,0,0,0,0,0,0 flagged_pft=0,0,0,0,0,0,0,0,0,0 flags_total=0
+NORG summary: stage=eq-run norg_pft=0.180477,0.521215,0.434754,0.286529,0,0,0,0,0,0 backfill_tot=0.0860519 repay_tot=0 orgcut_tot=0 soil_guard=0
+Soil integrator v5n summary (cumulative over the run): stage=eq-run retries=0 retry_failures=0 forced_months=0 rkf45_calls=31
+S104 prvltrfcnque write lens: L0=12 L1=12 L2=12 L3=12 L4=12 L5=12 L6=12 L7=12 L8=12 L9=12 L10=12 L11=12 L12=12 L13=12 L14=12 L15=12 L16=12 L17=12 L18=12 L19=12 L20=12 L21=12
+cell 0, 0 complete.
+Total Seconds: 0
+EXIT=0
