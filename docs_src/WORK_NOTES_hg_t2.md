@@ -8191,3 +8191,6 @@ Rules: no rm anywhere (mkdir -p / mv only); vm.sh only; copies of restarts; no o
 - regs102/src: Restart102.h, patchW102.py, test_rst_s102.cpp, buildW102.sh, prep102.py, run102.sh, bk102.sh, an102.py, fx102.py, fig102.py.
 - regs102/data: dataN102_s8_A21L78.json, dataN102_s8_A246.json, dataN102_b2a_A21L78.json, dataN102_b2a_A246.json, dataN102_b2_warm_record_{A21L78,A246}.json, dataN102_fig203.json, dataN102_chain_energy.json, an102_*.log, a101w_*.log, ut102.log, rescore102.json.
 - Figs 203 (B2a arms) and 204 (restart chain), regs102 + figures_hg_t2 + /workspace/hg/nloss/figs.
+
+### §102 slip addendum
+7. Stray read booked after the fact: a recursive `grep -rl` over ~/tem-dev/hg_t2 (used to locate the docs tree) ran ~38 s on one core before I killed it by exact PID (3269187 grep, 3269182 its bash); booked as out/N2_T_R102_X_straygrep.time (WALL 38.0, estimated from etimes) = 0.0106 core-h, outside the item caps. Section total incl. this: 0.0649 of 0.115.
