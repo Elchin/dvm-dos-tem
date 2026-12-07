@@ -8831,3 +8831,11 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - RI (R t25 + re-init 55) passes all gates: L1–L3 64/65/62, rise ≤17.6% vs 55, AVLN 3.0 µg/g, NPP +7.4%, ALD −1%, SN 2, (a) +5.6% (b) 0.67 (c) 2.23. e-fold ~450–500 yr. Carry candidate.
 - R t20: no gain over R t25 (ALD −12%). Respired-C proxy: Rh +1.2%. L4–L6 SOC −2.8 to −3.0%.
 - Baseline failures (REF too): L1–L3 range and AVLN ~1.4 µg/g. 0.0215 core-h. Details in regs110/sec110.md and fig 214.
+
+# §111 — RI 200 yr + 50+50 chain (Dec 6 2026, 9:31–9:40 PM ET)
+- binR110, R t25 + re-init 55. Cap: 200 yr instead of 300; score window y101–200 vs REF200 (binR110, switches off).
+- 50+50 (F1–F5, re-init carried): B = L, 101 compared, restart identical.
+- an102: G1–G5 all pass (G2 DIN +1.2% within 2%). §8 (a) +16.6%, (b) 0.715, (c) 1.54, so CARRIED under the locked rule.
+- L1–L3 65.3/66.4/66.8 at y200 (in 36–79). Rise from 55 is +20.9% bulk: marginal fail by y200.
+- NPP +4.3%, GPP +3.4%, ALD +1.4%, Rh +6.3%, L4–L6 SOC −3.1%. Organic AVLN 1.63 (an102) or 2.02 µg/g, vs REF 1.06 / 1.96.
+- 0.042 core-h. Fig 215. regs111/sec111.md.
