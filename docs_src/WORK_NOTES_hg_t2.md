@@ -8739,3 +8739,76 @@ This targets the flux that step 2 identifies as setting the attractor (input/tra
 - regs107/data: dataN107_T1_5050.json, dataN107_L46_budget.json, suite107.log tail, ut107.log, r107_*_record.json, times/.
 - regs107/sec107.md, ledger107_lines.txt.
 - Fig 210 (restart prechecks) and Fig 211 (L4–L6 budget): regs107, figures_hg_t2, /workspace/hg/nloss/figs/.
+
+# Section 108 (Elchin standing permission t331u, 9:04 PM ET Dec 6 2026): d2m_transfer_cn + stale test fix
+
+Rules: as §107. Default-off changes only; no push, no adoption, LEDGER.txt untouched, no staged B2a, parameters/ untouched, hooks kept. Runs 02:08–02:10 UTC Dec 7 = 9:08–9:10 PM ET Dec 6.
+
+**Core-h:** 111.1 s = **0.031** of 0.05.
+- build/tests 22.7 s;
+- runs 82.8 s (300-yr arm 78.8 s);
+- prep/analysis 5.6 s;
+- docs/commit booked as D_commit.
+
+## Code
+- **binR108** md5 641c41b901da238e266f364b9cdd1043. Tree b108 = b100 Soil_Bgc.cpp + patchW108.py + include/Restart108.h; Cohort.o from b107.
+- **Switch:** `d2m_transfer_cn` 0/1 (default 0), with `d2m_transfer_cn_alpha` in [0,1] (default 0) and `d2m_transfer_cn_target` > 0 (default 25).
+  - Read lazily from the run's config.js at the first transfer (no config.js means off). ModelData.cpp is untouched.
+- **What it does:** in the gate-1/3 d2m donor loop, the N moved = C/CN_src + α·max(0, C/CN_tgt − C/CN_src).
+  - The extra N is taken from the donor's organic N, capped at half of what the donor keeps.
+  - Receivers get w·mn, so column N is conserved.
+- **AVLN-first was not implemented:** del_sois.avln is assigned later in the step, and donor AVLN (≈0.003–0.03 g/m²) is negligible next to ORGN. AVLN-only draw remains an **open choice** (Calibration-expert).
+- **Target 25:** this is the brief's default. It is close to the B2a observation-based 24.6 and below nmincnsoil 29.73 (§107), so transferred matter is "humified" toward the decomposition attractor. cn_target 20 is an open choice.
+- **Not done:** the per-layer N flux diagnostic (not cheap: it needs Cohort/output plumbing).
+- **Stale test fixed:** test_d2mgate_v5q now accepts gate 3 as valid and rejects 4; its other checks are kept.
+
+## Tests and checks
+- **test_d2mcn_s108: 12/12 pass.** Covers parse/rejects, α = 0 giving exactly the legacy value, α = 1 moving N at the target C:N, linearity in α, no extra N when the donor is already below target, the supply cap, and column-N conservation.
+- **Full doctest suite relinked: 664/664 cases pass.** 8 known may-fail assertions; the 1 stale failure from §107 is gone.
+- **Off-identity:** 10 yr from a copy of G3T, switch absent, vs §101 REF: **IDENTICAL** (61 variables).
+- **2+1 with the switch on:**
+  - L3 and A2 from CK with gate-3 + F1–F3 + switch;
+  - B1 from a copy of A2's restart with F1–F5 + switch;
+  - B1 vs L3 tail: **IDENTICAL**, 123 variables including the restart.
+
+## 300-yr arm
+N2_T_R108_X_ARM, from a copy of CK: gate-3 + T1 r=0.3 + F1–F3 + switch (α 0.5, target 25), spec b2. Compared at y201–300 with G3T (gate-3 CK ref) and R03G3 (T1 r=0.3 + g3).
+
+| metric | arm | G3T | R03G3 |
+|---|---|---|---|
+| C:N L4/L5/L6 (y300, restart) | 239 / 252 / 121 | 312 / 355 / 167 | 296 / 327 / 159 |
+| C:N fibric L1/L2 | 81.8 / 83.5 | 81.1 / 82.6 | 76.1 / 77.6 |
+| C:N humic L3 (donor) | **138.8** | 94.5 | 88.8 |
+| organic AVLN (g/m²) | 0.0301 | 0.0308 | 0.0398 |
+| soil-N drift (%/100 yr) | 0.006 | 0.004 | 0.005 |
+| soil-N gain y1–300 (g/m²) | 41.3 | 25.9 | 37.9 |
+| NPP (g C/m²/yr) | 119.6 (−2.0 % vs G3T, −4.5 % vs R03G3) | 122.0 | 125.3 |
+| ALD (m) | 0.706 (+1.5 %) | 0.695 | 0.683 |
+| NLOST / DONLOST | 0.459 / 0.035 | 0.513 / 0.039 | 0.473 / 0.043 |
+| safety-net/give-up log lines | 12 | 2 | 2 |
+
+Notes on the comparison:
+- In the CK family, L4–L6 are mineral layers with C:N about 300. The §107 41–44 figure came from the B2a warm-start arm, a different state.
+- GPP is not in these outputs.
+- Prereg §8 (a)/(b)/(c) were not recomputed (cap/usage). The NPP G3 gate (±10 %) and the drift gate (≤ 0.5 %/100 yr) pass.
+- The log-line counts are not comparable: G3T and R03G3 were run with older binaries.
+
+**Reading:**
+- The term moves deep C:N in the intended direction (−19 to −29 % in L4–L6) at small cost to NPP and ALD, with N conserved and losses slightly lower.
+- The side effect is real: the humic donor L3 C:N rises by +47 %.
+- Nothing is adopted.
+
+## Slips
+- The first §108 code read was booked with bk107.sh (`N2_T_R107_G_s108r1`).
+- The first standalone-test compile failed on -Werror misleading-indentation (0.78 s). I fixed the header style only; the binary is unaffected (same code).
+- A broken continuation script (buildW108b) ran the gate-test compile (5.44 s, kept) but failed its link steps (0 s). It was replaced by buildW108c.
+- One restart C:N read used the wrong axis (4.06 s, wasted).
+- Tiny unbooked uploads.
+
+## Next step (recommended)
+Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and add a donor guard (cap the donor C:N rise) before any 300-yr rerun. Then score them with prereg §8 (a)–(c).
+
+## Files
+- regs108/src: patch, header, tests, build scripts, an108.py, fig108.py.
+- regs108/data: dataN108_arm.json, dataN108_restartCN.json, records, times.
+- Fig 212: hg_t2_fig212_s108_d2m_transfer_cn.png.

@@ -1,0 +1,20 @@
+{
+ "src": "N2_T_R108_R_A2",
+ "restart_site": "N2_T_R108_R_A2",
+ "ph": "R",
+ "tag": "B1",
+ "extra": {
+  "nleach_split_out": 1,
+  "d2m_transfer_gate": 3,
+  "restart_thermal_memory": 1,
+  "restart_pft_frozen": 1,
+  "restart_bgc_queue": 1,
+  "restart_growingttime": 1,
+  "d2m_transfer_cn": 1,
+  "d2m_transfer_cn_alpha": 0.5,
+  "d2m_transfer_cn_target": 25
+ },
+ "overrode_source_values": {},
+ "spec": "tl",
+ "restart_md5": "8c22e28d352096c3b37128771e69a7ee"
+}
