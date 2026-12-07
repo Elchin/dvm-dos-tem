@@ -8839,3 +8839,10 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - L1–L3 65.3/66.4/66.8 at y200 (in 36–79). Rise from 55 is +20.9% bulk: marginal fail by y200.
 - NPP +4.3%, GPP +3.4%, ALD +1.4%, Rh +6.3%, L4–L6 SOC −3.1%. Organic AVLN 1.63 (an102) or 2.02 µg/g, vs REF 1.06 / 1.96.
 - 0.042 core-h. Fig 215. regs111/sec111.md.
+
+# §112 — RI/REF extended to yr 300 (Dec 6 2026, 9:35–9:40 PM ET)
+- 100 yr from copies of the R111 yr-200 restarts (F1–F5, re-init carried), binR110. The first 200 yr used F1–F3 (no F4/F5 sidecars), so the result is close to, not proven equal to, a continuous run.
+- y201–300 vs REF300: G1–G5 pass. (a) +2.4% neutral (output uptake), (b) 0.789 improved, (c) 1.37 improved, so CARRIED under the locked rule.
+- L1–L3 67.2/68.2/69.9 (in 36–79). Rise from 55 is +25.8% bulk: FAIL.
+- NPP +3.3%, GPP +2.5%, ALD −0.6%, Rh +5.5%, L4–L6 SOC −4.5%.
+- 0.014 core-h. Fig 216. regs112/sec112.md.
