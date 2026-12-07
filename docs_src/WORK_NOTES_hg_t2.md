@@ -8538,3 +8538,204 @@ L and A logged `S105 F5=0 rtfrozendays=111 rtdpgdd upstream=270.9637 used=270.96
 - regs106/data: dataN106_5050.json, r106_*_record.json, r106_B50 run log, times/.
 - regs106/sec106.md, ledger106_lines.txt.
 - Fig 209: regs106, figures_hg_t2, /workspace/hg/nloss/figs/hg_t2_fig209_s106_5050_chain.png (md5 30bd362220dfed0e4145f98b74930dd3).
+
+# Section 107 (Elchin, widget t330s2782, approved 8:30 PM ET Dec 6 2026): steps 1 + 2 — item 6 restart prechecks (cap 0.04) and no-run L4–L6 N budget + literature
+
+Rules: no rm (mkdir -p / mv only); vm.sh only; worktree ~/tem-dev/nextract/wt, branch feat/hg-nextract; local commit, hooks not skipped, no push; LEDGER.txt not appended; production v5q-gpp-fleaf2 untouched; restarts and output dirs never reused (fresh N2_T_R107_* sites, copies of restarts); parameters/ not edited; n ≤ 100 yr only for the approved 50+50 mirror (≤ 4 cores, -j1 build); every VM second booked; figure parts in regs107/_aside. F4/F5 parse not moved into ModelData.cpp; nothing adopted. Staged B2a held. No agent messaged. Step 3 not started. Times ET (UTC−5); VM clock UTC (runs 01:33–01:34 UTC Dec 7 = 8:33–8:34 PM ET Dec 6).
+
+## Core-h (step 1)
+
+| part | content | s |
+|---|---|---|
+| 6c build | patch + Cohort compile 6.95 + link 0.76 + standalone test 0.77 + prep 0.31 | 8.79 |
+| 6a suite | relink 1.36 + run 8.18 + failure read 0.48 | 10.02 |
+| reads | code/setup reads (G read1–4) | 0.21 |
+| 6b | prep 0.17 + runs 2.22 + 0.37 + 2.12 + 2.12 + compares 1.49 | 8.49 |
+| 6d | prep 0.14 + L100 22.46 + A50 11.29 + B50 11.44 + compares/values 2.16 | 47.49 |
+| **total step 1** | | **75.00 s = 0.0208 core-h** (cap 0.04 = 144 s) |
+
+Step-2 analysis CPU (no model runs) and the docs/commit step are booked separately: N_* and D_commit in regs107/data/times. The figures were rendered on the box (0 VM s). The 6d estimate before starting was 200 model-yr × 6.7e-5 ≈ 0.0134 core-h; it used 0.0125 for its runs.
+
+## Step 1 results
+
+**binR107** (md5 8bbbb625a6b6669a059df231cf1bd64a): tree b107 = b105 Cohort.cpp + patchW107.py + include/Restart107.h. Link set as §105 (b85 objects; b96 Integrator, b100 Soil_Bgc, b102 ModelData, b87 RestartData), Cohort.o from b107.
+
+**6a, full unit suite (doctest, Boost-linked).**
+- Built from the existing b85 test objects (59, built against the unchanged b85 core headers; all §86–§105 headers are new add-on headers) relinked against the b107 model objects. Run in the b107 tree.
+- **664 test cases: 663 passed, 1 failed, 0 skipped. Assertions: 4,811,977, of which 9 failed.**
+- **The 1 failed case** is `test_d2mgate_v5q.cpp:78`, "d2m_transfer_gate validation: integers 0/1/2 only, anything else FATAL". It expects gate 3 to be FATAL, but gate 3 was added deliberately in §98. This is a stale test, not a regression. It was not edited (no code beyond the approved scope).
+- The ERROR lines also include the 2 known-bug `[KNOWN BUG: xfail]` svp checks in test_climate.cpp (may-fail, case counted as passed).
+- The standalone F4/F5/debug tests are not in this suite. They run separately: test_rst_s107 12/12 (below), test_rst_s105 18/18, test_rst_s104 33/33.
+
+**6c, debug-log gate.**
+- New key `model_settings.restart_debug_log` (0/1, default 0; anything else FATAL). It is read from config.js at restart load like F4/F5 (`rst7::parseFromSite`); ModelData.cpp is not touched.
+- Lines now behind it:
+  - `S104 prvltrfcnque lens` (restore);
+  - `S104 prvltrfcnque write lens` (written every year at restart-data write; this was the noisy one, ~1800 lines per 100-yr run);
+  - `S104 F4: prvltrfcnque rebuilt …`;
+  - `S105 F5=… rtfrozendays … rtdpgdd …`.
+- The lines are stderr only, so output is bit-identical (6b). Confirmed in runs: all §107 runs with the flag off logged 0 S104/S105 lines; B50 with the flag on logged them.
+- F1–F3 messages (S102/S103) were not changed.
+- **Tests:** test_rst_s107 **12/12 pass**:
+  - default off;
+  - accepts 0 / 1;
+  - rejects 2, true, "1", 0.5;
+  - F4/F5 keys do not turn logging on, and the debug key does not turn F4 or F5 on;
+  - F5 seed on/off, including the documented frozen-days < 5 limit.
+
+**6b, identities (binR107).**
+
+| run | setup | reference | result |
+|---|---|---|---|
+| N2_T_R107_W_ID10 | 10 yr from a copy of G3T; gate-3; restart_thermal_memory 0, restart_pft_frozen 0, restart_bgc_queue 0, restart_growingttime 0, restart_debug_log 0 (all explicit) | §101 REF head | **IDENTICAL**: 61 vars; restart skipped, Y0 = 0, as in §104 |
+| N2_T_R107_F_ID1 | 1 yr from a copy of §103 F_A; gate-3; F1–F4 on, F5 0, debug 0 (the §105 ID0 setup) | §104 F_Bon | **IDENTICAL**: 123 vars incl. restart |
+| N2_T_R107_D_U107 (binR107) vs N2_T_R107_D_U85 (binR85, the b85 base build) | 10 yr from a copy of CK; CK default config, extras {} (no gate key, i.e. gate 0; no F keys); spec base | each other | **IDENTICAL**: 106 vars incl. restart |
+
+A note on the §101 REF identity: a run with F1–F4 *on* from G3T is not an identity against REF, because the switches act at G3T load. The identity was therefore run with every new switch explicitly 0. The F1–F4-on path is covered by ID1 against §104 F_Bon.
+
+**6d, T1 r=0.3 + gate 3, 50+50 from CK** (binR107; spec tl; gate-3 + n_avln_perc 1, avln_perc_r 0.3, nleach_split_out 1, the N2_T_R99_V_R03G3 settings):
+
+| dir | source | yr | F1(+F3) | F2 | F4 | F5 | debug |
+|---|---|---|---|---|---|---|---|
+| N2_T_R107_T_L100 | copy of CK | 100 | 1 | 1 | off | off | off |
+| N2_T_R107_T_A50 | copy of CK | 50 | 1 | 1 | off | off | off |
+| N2_T_R107_T_B50 | copy of A's yr-50 restart | 50 | 1 | 1 | 1 | 1 | 1 (stderr only) |
+
+- **A vs L yrs 1–50: IDENTICAL** (53 vars; restart skipped). energy_daily: 31 cols × 18250 d identical.
+- **B vs L yrs 51–100: IDENTICAL** (123 vars incl. restart-eq.nc). energy_daily: 31 cols × 18250 d identical; only the day index differs.
+- **Hand-over:**
+  - rtfrozendays: 111;
+  - rtdpgdd seed: 267.02330701759342, set to 0 (F5);
+  - prvltrfcnque: 12 entries per layer (F4);
+  - growingttime: A end 267.023307; L end = B end = 278.448661.
+
+So the restart hand-over is exact for a second config (T1 r=0.3 + gate 3) as well as §106's gate-3. F5 stayed off for L and A.
+
+**6e, §106 write-up tidy-up (for the Calibration-expert).** These are the two growingttime values in §106 (gate-3 chain):
+- **CK seed at the start of L and A: growingttime[0] = 270.96** (270.96369997527194). With F5 off, Soil_Env seeds rtdpgdd with it. So year 1 of every continuous-from-CK run (L and A alike) starts from this stale seed: January growingttime = 270.96, kept by the running max unless year 1's own maximum exceeds it. This is identical in L and A, so it does not break the chain. It is a property of continuous-from-CK runs, which Elchin chose to leave as is (F5 off).
+- **Hand-over seed = A's end-of-yr-50 growingttime = 254.548** (254.54822698169554). This is what Soil_Env seeds at B's load; F5 replaces it with 0 because rtfrozendays = 111 ≥ 5. B's end growingttime = L's = 275.668603.
+- T1 chain (§107 6d): CK seed 270.96 (same CK); hand-over 267.023 → 0; end 278.449.
+
+**Documented limit of F5.** F5 zeroes rtdpgdd only when the restored root-zone frozen-day count is ≥ 5, i.e. the grow-end rule has fired and the season is over. A restart written mid-season or while the root zone is thawed (rtfrozendays < 5) keeps the upstream seed (growingttime[0]), because the true accumulator is not in the restart. All restarts so far are end-of-year with rtfrozendays 110–111. Mid-year restarts would need rtdpgdd written to the restart; that is not done and not approved.
+
+## Step 2: L4–L6 N budget from existing output (no runs)
+
+**Data used** (yearly eq output, pixel 0,0; 300 yr each):
+- §103 B2a arm N2_T_R103_V_A246L46 (warm start C:N 24.6; has layered SOM C);
+- gate-3 CK reference N2_T_R98_G_G3T;
+- T1 r=0.3 + gate 3 N2_T_R99_V_R03G3.
+
+Layered outputs are ORGN, AVLN, LAYERDZ, LAYERTYPE, plus SOMRAWC/SOMA/SOMPR/SOMCR for B2a only. Column outputs are NINPUT, NLOST, DONLOST, DEEPC, NUPTAKE{ST,LAB,ORG}, and nleach_split.csv (monthly DIN loss split).
+
+**Limit:** per-layer fluxes (litter N per layer `ltrfln[il]`, `netnmin[il]`, `nimmob[il]`, deepCarbonTransfer/d2m `del_orgn[il]`, root uptake per layer) are **not** in any existing output. The budget below is therefore stocks + column fluxes + code. C:N per layer exists only for B2a. In G3T / T1, L4–L6 are mineral layers with ORGN 13–25 g/m² and roughly steady.
+
+**Findings**
+
+1. **B2a L4–L6 C:N trajectory:**
+   - 24.7 / 24.6 / 24.6 at yr 0;
+   - 27.7 / 27.7 / 25.8 at yr 50;
+   - **43.7 / 43.7 / 41.3 at yr 299**.
+   - Per-index values jump when layers are re-indexed (fig 211, faint lines). The 11-yr running median stays near 25–30 for the first ~150 yr and then climbs.
+2. **Yr-299 profile:**
+   - L1–L3 (fibric) 46.4;
+   - L4–L5 (humic) 43.7;
+   - L6–L7 (mineral) 41.3 / 40.9;
+   - **L8 28.9**;
+   - L9 33.1.
+3. **Decomposition math** (Soil_Bgc::getNetmin / getNimmob, code read):
+   - net min = (N/C − k)·RH, where k = micbnup·nimmob·decay;
+   - when positive it is scaled by (N/C)·nmincnsoil, when negative by (C/N)/nmincnsoil;
+   - with decomposition only, layer C:N converges to **nmincnsoil / (1 + k·nmincnsoil) ≤ nmincnsoil = 29.73** (CMT06);
+   - nimmob = x/(kn2 + x) with x = AVLN·ksoil/h2o, kn2 = 0.0042; micbnup = 2.988; decay = 0.26299 + 1.14757·propftos − 0.42956·propftos² with propftos 0.2.
+
+   So **decomposition, mineralization and immobilization can only pull C:N down toward ≤ 29.7. They cannot hold 41–44.** L8, below the reach of root litter and transfer inputs, sits at 28.9 ≈ nmincnsoil. That is consistent.
+4. **What holds L4–L6 at 41–44 is the C:N of the organic matter entering them:**
+   - deepCarbonTransfer / d2m moves N **in proportion to C**, at the *source* layer's C:N (code: `del_orgn = −tot/totsomc·orgn`), from the fibric layers at 46.4;
+   - plus root litter at high C:N.
+
+   Against that, decomposition's pull toward ≤ 29.7 is slow in cold deep layers. L4–L6 therefore settle just below the source C:N. Immobilization does not help: AVLN in L4–L6 is drawn down to 0.003–0.014 g/m² (B2a) or 0.0003–0.0007 g/m² (G3T, T1) by plant uptake (3.7–4.2 g N/m²/yr, column), so nimmob and k go to 0.
+
+   **The pinning flux is the input/transfer C:N (vertical transfer + root litter), not a loss term.**
+5. **DIN leaching (nleach_split.csv, 300 yr):**
+   - The drainage part is effectively zero: **0.0137 / 0.0110 / 0.0109 g N/m² in 300 yr** (B2a / G3T / T1), about 4e-5 g/m²/yr.
+   - Almost all DIN loss is the **overland part from layer 0**: 148.1 / 141.3 / 128.1 g in 300 yr ≈ 0.49 / 0.47 / 0.43 g/m²/yr.
+   - DON loss is 0.11 / 0.039 / 0.045 g/m²/yr; NLOST 0.60 / 0.52 / 0.47 vs NINPUT 0.60.
+   - **Why drainage DIN is ~0** (code: `avlnlost = dzavln/totdzliq·fnloss·fnls::drain·qdrain`, Soil_Bgc.cpp ~2570):
+     - qdrain is near zero under the frozen/impermeable base;
+     - fnloss = 0.01 (CMT06);
+     - deep AVLN is tiny because plant uptake keeps it near zero.
+
+     No cap was seen in the outputs; whether the n_leach_fix 1 supply cap ever binds was not checked. **The model has no DIN loss from the rooting/mineral zone.**
+   - A loss sink would *raise* C:N (removes N), so it is not the lever for the 41–44 attractor. It matters for the column N balance and for the late-season mineral-soil DIN export seen in streams (literature below).
+
+**Lever ranking for the attractor:**
+1. **Input/transfer C:N** (sets it).
+2. Immobilization/mineralization balance (absent because AVLN ≈ 0; only pulls down toward ≤ 29.7).
+3. Missing loss sink (wrong direction for C:N; relevant to the N balance only).
+
+## Literature (real citations; numbers only as stated in the abstracts)
+
+- **Yano, Shaver, Giblin, Rastetter, Nadelhoffer (2010).** "Nitrogen dynamics in a small arctic watershed: retention and downhill movement of 15N." *Ecological Monographs* 80(2): 331–351. https://doi.org/10.1890/08-0773.1. Imnavait Creek hillslope.
+  - Nearly all added 15NH4+ was retained in the moss–detritus–plant layer (> 57 % still there after 2 yr; ≥ 87 % in moss layer + organic soil after 3 seasons, except one high-flux site at 68 %).
+  - Added N moved rapidly into non-extractable/recalcitrant soil N pools.
+  - Leaching losses were highest at high-water-flux and permeable-mineral-soil sites and during snowmelt.
+  - → Strong microbial/organic immobilization near the surface, and little deep DIN loss except under high flow.
+- **Khosh, McClelland, et al. (2017).** "Seasonality of dissolved nitrogen from spring melt to fall freezeup in Alaskan Arctic tundra and mountain streams." *JGR Biogeosciences* 122. https://doi.org/10.1002/2016JG003377. Kuparuk, Imnavait, Oksrukuyik among the sites.
+  - DON is high at snowmelt and then declines.
+  - DIN (mostly nitrate) is low in spring/summer and rises in late summer/fall when thaw is deepest.
+  - The authors suggest water reaching thawed mineral soils and reduced biological assimilation relative to remineralization.
+  - → A late-season mineral-soil DIN loss pathway, which the model lacks (drainage DIN ≈ 0).
+- **McClelland, Stieglitz, Pan, Holmes, Peterson (2007).** "Recent changes in nitrate and dissolved organic carbon export from the upper Kuparuk River, North Slope, Alaska." *JGR* 112, G04S60. https://doi.org/10.1029/2006JG000371. Annual nitrate export rose about 5-fold over 1991–2001 while DOC export roughly halved.
+- **Peterson, Corliss, Kriet, Hobbie (1992).** "Nitrogen and phosphorus concentrations and export for the upper Kuparuk River on the North Slope of Alaska in 1980." *Hydrobiologia* 240: 61–69. https://doi.org/10.1007/BF00013452. Baseline Kuparuk N export.
+- **Weintraub & Schimel (2003).** "Interactions between carbon and nitrogen mineralization and soil organic matter chemistry in arctic tundra soils." *Ecosystems* 6: 129–143. https://doi.org/10.1007/s10021-002-0124-6. Tussock, shrub and wet-meadow organic soils: N mineralization correlated with C mineralization, but varied by soil type. Large potentially mineralizable fraction; decomposition tied to lignin breakdown.
+- **Jonasson, Michelsen, Schmidt (1999).** "Coupling of nutrient cycling and carbon dynamics in the Arctic, integration of soil microbial and plant processes." *Applied Soil Ecology* 11: 135–146. https://doi.org/10.1016/S0929-1393(98)00145-0. A synthesis of nutrient cycling between the soil/microbial and plant compartments in tundra. Its figures show microbial N rising with labile-C (sugar) additions alongside plant responses, i.e. microbial immobilization competing with plants.
+- **Schmidt, Jonasson, Michelsen (1999).** "Mineralization and microbial immobilization of N and P in arctic soils in relation to season, temperature and nutrient amendment." *Applied Soil Ecology* 11: 147–160. https://doi.org/10.1016/S0929-1393(98)00147-4.
+- **Schimel & Chapin (1996).** "Tundra plant uptake of amino acid and NH4+ nitrogen in situ: plants compete well for amino acid N." *Ecology* 77(7): 2142–2147. https://doi.org/10.2307/2265708. Eriophorum and Carex take up amino-acid N at least as well as NH4+ → plants bypass part of mineralization (relevant to how deep AVLN is depleted).
+- **Manzoni, Trofymow, Jackson, Porporato (2010).** "Stoichiometric controls on carbon, nitrogen, and phosphorus dynamics in decomposing litter." *Ecological Monographs* 80: 89–106. https://doi.org/10.1890/09-0179.1. Critical C:N (C/N)_CR = (C/N)_decomposer / CUE; above it litter immobilizes N, below it releases N; (C/N)_CR rises with initial litter C:N. This is the stoichiometric basis of the TEM nmincnsoil fixed point.
+
+## Recommended single default-off term for step 3 (not written; not approved yet)
+
+**`d2m_transfer_cn` (proposed name; default 0 = off): humification of transferred organic matter.**
+
+When deepCarbonTransfer / d2m moves C from layer s to receiving layer r, the N moved with it is currently C_tr / CN_s (source C:N, about 46 from fibric). With the term on, the transferred matter is processed (humified) on the way down:
+- N_tr = C_tr / CN_s + α · max(0, C_tr / CN_h − C_tr / CN_s), where CN_h is a receiving-horizon target (one parameter, e.g. 24.6 to match the B2a target) and α ∈ [0, 1] (one parameter).
+- The extra N is drawn from the source layer, AVLN first, then ORGN, and limited by availability, so column N is exactly conserved.
+- α = 0 is exactly the current code.
+
+This targets the flux that step 2 identifies as setting the attractor (input/transfer C:N). It is grounded in the decay-continuum / critical-C:N concept (Manzoni 2010; Weintraub & Schimel 2003) and the rapid incorporation of N into recalcitrant soil-N pools (Yano 2010).
+
+**Expected side effect:** the source (fibric) layers lose a bit more N and their C:N rises. That is part of what the test must quantify.
+
+**Test plan:**
+1. Unit tests: α = 0 bit-identical; column N conserved to round-off; no negative pools; supply limit respected; monotone in α.
+2. Switch-off identity: 10 yr vs §101 REF, and a 2+1 restart check.
+3. One 300-yr arm vs B2a A246L46 with a single α. Gates:
+   - L4–L6 C:N at yr 299 moves toward 24.6–30;
+   - fibric C:N change reported;
+   - NPP and NUPTAKE within the usual tolerance;
+   - DIN/DON loss within ±10 %.
+4. An output-only per-layer N flux diagnostic (transfer N, netnmin, nimmob, litter N per layer) in the same build, to confirm the attribution that step 2 could only infer.
+
+**Alternative levers, for Elchin's choice instead of the above:**
+- **Microbial N retention term:** net-min reduction when C:N > target. It only strengthens the downward pull and needs to be strong to beat the inputs.
+- **Root litter C:N parameter test:** copies, no code.
+- **Mineral-zone DIN drainage term:** fixes the missing late-season DIN export, but raises C:N.
+
+## Slips
+
+- **§105 hooks skip** was already disclosed in sec106.md (§106 addendum). In §107 hooks were not skipped. The worktree has no hooksPath and no non-sample hooks.
+- Unbooked tiny VM commands (about 0.01–0.02 s each): 7 script uploads (put81 heredocs), plus the doc/figure uploads and base64 chunks at the end.
+- The 6a suite run (8.18 s) was more than half of the non-run step-1 cost. Expected; inside the cap.
+
+## Decisions needed (Elchin)
+
+1. Step 3: approve the single default-off term `d2m_transfer_cn` (shape and test plan above), or one of the alternatives.
+2. The stale unit test `test_d2mgate_v5q` (expects gate 3 FATAL): update it to accept gate 3 (test-only change), or leave it as the 1 known failure?
+3. Adoption of F1–F5 + restart_debug_log as the restart set remains open. Nothing is adopted.
+
+## Files
+
+- regs107/src: Restart107.h, patchW107.py, test_rst_s107.cpp, buildW107.sh, prep107.py, run107.sh, bk107.sh, fig107.py.
+- regs107/data: dataN107_T1_5050.json, dataN107_L46_budget.json, suite107.log tail, ut107.log, r107_*_record.json, times/.
+- regs107/sec107.md, ledger107_lines.txt.
+- Fig 210 (restart prechecks) and Fig 211 (L4–L6 budget): regs107, figures_hg_t2, /workspace/hg/nloss/figs/.

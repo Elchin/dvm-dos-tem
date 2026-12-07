@@ -1,0 +1,20 @@
+{
+ "src": "N2_T_R107_T_A50",
+ "restart_site": "N2_T_R107_T_A50",
+ "ph": "T",
+ "tag": "B50",
+ "extra": {
+  "nleach_split_out": 1,
+  "n_avln_perc": 1,
+  "avln_perc_r": 0.3,
+  "d2m_transfer_gate": 3,
+  "restart_thermal_memory": 1,
+  "restart_pft_frozen": 1,
+  "restart_bgc_queue": 1,
+  "restart_growingttime": 1,
+  "restart_debug_log": 1
+ },
+ "overrode_source_values": {},
+ "spec": "tl",
+ "restart_md5": "f6eb04d7d49e07d29fc3efa95f91b4bd"
+}

@@ -1,0 +1,18 @@
+{
+ "src": "N2_T_R98_G_G3T",
+ "restart_site": "N2_T_R98_G_G3T",
+ "ph": "W",
+ "tag": "ID10",
+ "extra": {
+  "nleach_split_out": 1,
+  "d2m_transfer_gate": 3,
+  "restart_thermal_memory": 0,
+  "restart_pft_frozen": 0,
+  "restart_bgc_queue": 0,
+  "restart_growingttime": 0,
+  "restart_debug_log": 0
+ },
+ "overrode_source_values": {},
+ "spec": "b2",
+ "restart_md5": "f6a995e9fd5a0b37ecc910966d6d7fc2"
+}

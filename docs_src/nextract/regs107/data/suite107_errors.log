@@ -1,0 +1,8 @@
+6:TEST CASE:  svp at -20 C matches WMO over ice (103.2 Pa) within 2% [KNOWN BUG: xfail]
+8:test_climate.cpp:47: ERROR: CHECK( v == doctest::Approx(wmo_ei(-20.0)).epsilon(0.02) ) is NOT correct!
+15:TEST CASE:  svp at -20 C is at least within WMO over-water value +-5% [KNOWN BUG: xfail]
+17:test_climate.cpp:52: ERROR: CHECK( v == doctest::Approx(wmo_ew(-20.0)).epsilon(0.05) ) is NOT correct!
+25:TEST CASE:  d2m_transfer_gate validation: integers 0/1/2 only, anything else FATAL
+27:test_d2mgate_v5q.cpp:78: ERROR: CHECK( ut::exit_status_of([] { ModelData m(msg(3)); }) == 1 ) is NOT correct!
+33:TEST CASE:  enthalpy NCZ: Neumann analytical freezing front (water, dz 5 mm, dt 1 h)
+39:TEST CASE:  enthalpy NCZ: energy conservation <= 1e-6 W m-2 per daily step for a year (sfcc 0 and 1, with sources)
