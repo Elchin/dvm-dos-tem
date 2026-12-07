@@ -8824,3 +8824,10 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
   - R t25: 82.7/84.6/104.1
 - Gates: all arms fail 36–79 (REF too). Rise ≤20% passes for all. SOC within 0.2% of REF. AVLN 1.4–1.6 µg/g (below range). NPP within 0.3%. ALD: R −0.3%, G −4 to −10%.
 - R t25 is the carry candidate. 0.0387 core-h. Details in regs109/sec109.md and fig 213.
+
+# §110 — R t20, organic re-init, prereg fix (Dec 6 2026, 9:24–9:45 PM ET)
+- binR110 ea05b47f: guard default 1.20. Organic re-init keys `org_reinit_cn` / `org_reinit_cn_target` (55): a booked one-time external N adjustment (86.33 g/m² on CK) at restart load, chain-safe sidecar. test_s110 10/10.
+- Identities: ID10 vs REF identical (31). 2+1 with re-init + R identical (101, restart).
+- RI (R t25 + re-init 55) passes all gates: L1–L3 64/65/62, rise ≤17.6% vs 55, AVLN 3.0 µg/g, NPP +7.4%, ALD −1%, SN 2, (a) +5.6% (b) 0.67 (c) 2.23. e-fold ~450–500 yr. Carry candidate.
+- R t20: no gain over R t25 (ALD −12%). Respired-C proxy: Rh +1.2%. L4–L6 SOC −2.8 to −3.0%.
+- Baseline failures (REF too): L1–L3 range and AVLN ~1.4 µg/g. 0.0215 core-h. Details in regs110/sec110.md and fig 214.
