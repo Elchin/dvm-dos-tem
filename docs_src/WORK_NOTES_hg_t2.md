@@ -8812,3 +8812,15 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - regs108/src: patch, header, tests, build scripts, an108.py, fig108.py.
 - regs108/data: dataN108_arm.json, dataN108_restartCN.json, records, times.
 - Fig 212: hg_t2_fig212_s108_d2m_transfer_cn.png.
+
+# §109 — guard/respire modes for d2m_transfer_cn (Dec 6 2026, 9:15–9:40 PM ET)
+- Limit raised to 20% by Elchin (t333u, 9:19 PM ET). §108 still fails (L3 +47%).
+- Code: `d2m_transfer_cn_mode` 1 = G (guard key `d2m_transfer_cn_guard`, built-in default still 1.10), 2 = R (respire to Rh). Binaries binR109 aba20685 and binR109b b0c7e045. Unit test 12/12.
+- Off identity ID10 = REF (31 compared plus yearly 25/25). 2+1 with F1–F5 + G: identical (101, restart). The sidecar carry was fixed in binR109b (B1b).
+- 100-yr arms (L1–L3 C:N at y100; REF100 80.8/82.3/100.2):
+  - G1.10 t25: 82.1/83.8/116.9
+  - G1.20 t25: 83.2/84.9/127.5
+  - G1.10 t20: 82.6/84.4/117.0 (SN 3)
+  - R t25: 82.7/84.6/104.1
+- Gates: all arms fail 36–79 (REF too). Rise ≤20% passes for all. SOC within 0.2% of REF. AVLN 1.4–1.6 µg/g (below range). NPP within 0.3%. ALD: R −0.3%, G −4 to −10%.
+- R t25 is the carry candidate. 0.0387 core-h. Details in regs109/sec109.md and fig 213.
