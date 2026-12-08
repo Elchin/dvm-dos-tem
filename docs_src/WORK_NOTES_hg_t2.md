@@ -9017,3 +9017,21 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
   - So item 2 for L4-L6 depends on item 7.
 - **Next step:** read-only L4-L6 per-layer C:N from existing INITA/INITM/F1 output (is 19-23 held for the eq?).
 - **Cost:** about 0.011 core-h. regs125/sec125.md, Fig 228. Nothing adopted.
+
+## §126 - item 2 follow-up: L4-L6 individually in existing cold-start eq runs (read-only)
+- **Comparison:** the probes (F1 config, binP29/binP71, 1,000-yr eq) have 3 fibric + 2 humic layers, so the RI L4-L6 equivalent is probe idx6-8 (the first three mineral layers, about 0.32-0.63 m).
+- **Mineral C:N, start → end:**
+  - F1 83.8 → 52.8 / 54.0 / 52.3
+  - P1 52.8 → 35.2 / 36.8 / 33.2
+  - **INITA 24.3 → 16.9 / 21.1 / 15.9** (y100 23.1 / 22.9 / 21.9)
+  - INITM → 16.4 / 19.8 / 15.5
+  - A start near 24 keeps only the middle layer in 19-23; two layers fall below it.
+- **End ≈ 0.59 × start + 3.7:** the start sets it, and a start near 29 (26-33) would land in the band.
+- **INITA side effects:**
+  - Fibric about 40 (in 36-79), but humic 26 (below 36).
+  - Organic AVLN about 3× (0.25 vs 0.08 g m-2), plus a stranded 3.5 g unrooted pool (removed by mode 1, which costs net mineralisation).
+  - NPP +7% (eq) / +13% (sp); SOC drift −9.9 vs −5.4. ALD not output.
+- **Provenance:** F1 = the CMT06/55 initsoln state (2206, uniform start 84.2). P1, INITA and INITM are probes; their parameter copies equal RI's except initsoln. Using them would change the record's initial state; not done.
+- **Koyama depth** (on disk, §93 plan): top 5 cm of the mineral horizon. Only the top of RI's L4 matches; L5-L6 have no measured band.
+- **Implications:** item 2 is not resolved, and L4 is the measured test. Item 7 needs a mineral-only start (§93 `init_nmin_mode` design, not implemented) near C:N 29, because a uniform initsoln change pushes the humic layers below 36.
+- **Cost:** about 0.004 core-h. regs126/sec126.md, Fig 229.
