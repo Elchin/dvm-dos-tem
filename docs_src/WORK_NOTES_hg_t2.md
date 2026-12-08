@@ -8854,3 +8854,12 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - 300 yr (F1–F5 throughout), y201–300 vs REF300: RI CARRIED, layer A 68/69/78.7 (L3 marginal). C45 CARRIED 3/3, layer A 69.4/70.4/68.7, no exit above 79. C45 costs NPP −2.5% vs REF (−5.3% vs RI) and L4–L6 SOC −7.1%.
 - Continuous F1–F5 RI agrees with the §112 chain: exactness caveat closed. Nothing adopted.
 - 0.069 core-h. Fig 217. regs113/sec113.md.
+
+# §114 — cnevenbr 46/47/48/52 screen, C46 to 300 yr (Dec 7 2026, 9:19–9:30 PM ET)
+- an102 windows are 1-based inclusive. §113 used Y0 = 50 for "y51–150", so its window was y50–150. Fixed with guards in an102_s114.py and re-scored: C45 G2 +1.72%, C50 +2.04%, RI +2.27%, C40 +2.35%. Verdicts are unchanged.
+- Screen y51–150 vs REF200: C46 carries (G2 +1.76%, NPP +3.0%, L4–L6 SOC −4.6%). C47 +2.16%, C48 +2.08%, C50 +2.04% and C52 +2.15% fail G2. C45 carries (+1.72%).
+- 300 yr (continuous F1–F5), y201–300 vs REF300: C46 G2 +2.002% (fail by 0.002 points), NPP −1.0%, L4–L6 SOC −6.8%, L3 fit A 70.3. C45 G2 +1.994% (pass), NPP −2.3%, SOC −7.1%, L3 A 68.7. RI: G2 +0.89%, NPP +3.2%, SOC −4.5%, L3 A 78.7. No value in 45–48 meets the deep-SOC ±5% gate. The trade-off is reported, not forced.
+- 50+50 chain vs continuous C46: 131 variables, 0 different. Unit suite 664/664, no code changed.
+- Root C:N: observed Toolik live roots are 34±5 (tussock) and 36±3 (heath) (Gough 2012). The model's effective sedge-root C:N is 67 (default), 53.1 (C46) and 51.9 (C45). The range stays outside the observation, so this is tuning, not calibration. Hobbie 1996 does cover roots (live, qualitative only here). The mechanism of the NPP cost is zero resorption, so tissue C:N = litter C:N.
+- 20% rise limit: a diagnostic for re-initialised arms (Elchin, Dec 6). RI crossed it at about yr 190.
+- 0.078 core-h. Fig 218. regs114/sec114.md. Nothing adopted.

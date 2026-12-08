@@ -1,0 +1,41 @@
+{
+ "src": "N2_T_R89_C_K",
+ "restart_site": "",
+ "ph": "S",
+ "tag": "C46",
+ "extra": {
+  "nleach_split_out": 1,
+  "d2m_transfer_gate": 3,
+  "n_avln_perc": 1,
+  "avln_perc_r": 0.3,
+  "restart_thermal_memory": 1,
+  "restart_pft_frozen": 1,
+  "restart_bgc_queue": 1,
+  "restart_growingttime": 1,
+  "d2m_transfer_cn": 1,
+  "d2m_transfer_cn_target": 25,
+  "d2m_transfer_cn_mode": 2,
+  "org_reinit_cn": 1,
+  "org_reinit_cn_target": 55
+ },
+ "overrode_source_values": {},
+ "spec": "b2",
+ "restart_md5": "6cb576da475c7a12e765ab88f2a3894a",
+ "cnevenbr_edit": {
+  "line": 243,
+  "old_sedge_grass": [
+   "58.1",
+   "58.1"
+  ],
+  "new": [
+   "46.00",
+   "46.00"
+  ],
+  "text": "53.71  46.00  46.00  28.22  0  0  0  0.00  0.00  0.00        //cnevenbr:"
+ },
+ "bgcveg_md5": "725556590f662408ad5617e3b33312fd",
+ "sidecars": [
+  "restart-eq.nc",
+  "restart-eq.nc.nstarve_y0_x0.txt"
+ ]
+}
