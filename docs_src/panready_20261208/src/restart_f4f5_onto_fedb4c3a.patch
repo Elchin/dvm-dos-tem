@@ -1,0 +1,236 @@
+diff -ruN a/include/Restart104.h b/include/Restart104.h
+--- a/include/Restart104.h	1970-01-01 00:00:00.000000000 +0000
++++ b/include/Restart104.h	2026-12-08 19:11:27.977488278 +0000
+@@ -0,0 +1,36 @@
++#ifndef RESTART104_H_
++#define RESTART104_H_
++/* Section 104 (S104) F4: model_settings.restart_bgc_queue 0/1, default 0 (no effect, bit-identical).
++ * When 1, after Soil_Bgc::set_state_from_restartdata, rebuild bdall->prvltrfcnque[il] from all 12
++ * non-MISSING restartdata.prvltrfcnA[i][il] entries in written order (i = 0 first = deque front),
++ * then copy the queue to bd[ip] for every PFT with restart vegcov > 0 (as assignSoilBd2pfts_monthly).
++ * This fixes, behind the switch only, the upstream restore in Soil_Bgc (loop i < 10, and
++ * prvltrfcnque[il].clear() *inside* the loop), which leaves at most the last of the first 10 entries.
++ * Section 116: the switch is parsed by ModelData.cpp from model_settings (with the other switches; key, default
++ * and validation unchanged). The former read of the run's config.js at restart load (Cohort) is removed. */
++#include <string>
++#include <deque>
++#include <fstream>
++#include <json/json.h>
++namespace rst4 {
++inline int bgc_queue = 0;
++inline std::string parse(const Json::Value& ms) {
++  bgc_queue = 0;
++  auto isint01 = [](const Json::Value& v) { return !v.isBool() && v.isNumeric() && (v.asDouble() == 0.0 || v.asDouble() == 1.0); };
++  const Json::Value a = ms.get("restart_bgc_queue", 0);
++  if (!isint01(a)) return "FATAL: model_settings.restart_bgc_queue must be 0 or 1";
++  bgc_queue = a.asInt(); return "";
++}
++// fill q from 12 written entries (index 0 = deque front); skip missing. Returns the new length.
++inline int fillFrom12(std::deque<double>& q, const double* v, const double missing = -9999.) {
++  q.clear();
++  for (int i = 0; i < 12; i++) { if (v[i] != missing) q.push_back(v[i]); }
++  return (int)q.size();
++}
++// the upstream restore (i < 10, clear inside the loop) — for the unit test only
++inline int fillBuggy10(std::deque<double>& q, const double* v, const double missing = -9999.) {
++  for (int i = 0; i < 10; i++) { q.clear(); if (v[i] != missing) q.push_back(v[i]); }
++  return (int)q.size();
++}
++}  // namespace rst4
++#endif
+diff -ruN a/include/Restart105.h b/include/Restart105.h
+--- a/include/Restart105.h	1970-01-01 00:00:00.000000000 +0000
++++ b/include/Restart105.h	2026-12-08 19:11:27.981488637 +0000
+@@ -0,0 +1,34 @@
++#ifndef RESTART105_H_
++#define RESTART105_H_
++/* Section 105 (S105) F5: model_settings.restart_growingttime 0/1, default 0 (no effect, bit-identical).
++ * Diagnosis (code read, §105): Soil_Env::set_state_from_restartdata seeds the root-zone growing degree-day
++ * accumulator from the restart's annual phenology maximum: ed->d_soid.rtdpgdd = rdata.growingttime[0].
++ * In a continuous run rtdpgdd is reset to 0 when the growing season ends (EnvData::grnd_endOfDay:
++ * rtfrozendays >= 5 after a grow start) and only accumulates between grow start and grow end, so at the
++ * end of a year (after grow end) it is 0. After a restart it is 279.1 (yr-2 maximum) until next spring's
++ * grow start. Vegetation::phenology at currmind == 0 sets growingttime = ed[ip]->m_soid.rtdpgdd (279.1)
++ * and later months keep the running max, so the yr-3 maximum (255.2) never replaces it: the stale value is
++ * written and pushed into prvgrowingttimeque.
++ * Fix behind the switch only: after the module restores, if the restored root-zone frozen-day count is
++ * >= 5 (the grow-end condition, i.e. the season is over), set rtdpgdd = 0 in edall and every ed[ip]
++ * (d_ and m_), as in the continuous run. Otherwise keep the upstream seed (cannot be known from the restart).
++ * Section 116: the switch is parsed by ModelData.cpp from model_settings, as F4 (key, default and validation
++ * unchanged). The former read of the run's config.js at restart load (Cohort) is removed. */
++#include <string>
++#include <fstream>
++#include <json/json.h>
++namespace rst5 {
++inline int growingttime = 0;
++inline std::string parse(const Json::Value& ms) {
++  growingttime = 0;
++  auto isint01 = [](const Json::Value& v) { return !v.isBool() && v.isNumeric() && (v.asDouble() == 0.0 || v.asDouble() == 1.0); };
++  const Json::Value a = ms.get("restart_growingttime", 0);
++  if (!isint01(a)) return "FATAL: model_settings.restart_growingttime must be 0 or 1";
++  growingttime = a.asInt(); return "";
++}
++// the rtdpgdd value to use at restart load: 0 when on and the season is over (rtfrozendays >= 5), else the upstream seed
++inline double seedRtdpgdd(const double upstream, const int rtfrozendays, const int on) {
++  return (on == 1 && rtfrozendays >= 5) ? 0.0 : upstream;
++}
++}  // namespace rst5
++#endif
+diff -ruN a/src/Cohort.cpp b/src/Cohort.cpp
+--- a/src/Cohort.cpp	2026-12-08 18:59:33.000000000 +0000
++++ b/src/Cohort.cpp	2026-12-08 19:11:28.005490792 +0000
+@@ -30,6 +30,8 @@
+ #include "../include/RhmoistfrozenOverride.h"
+ #include "../include/NFactorSelect.h"
+ #include "../include/DailyWaterOut.h"
++#include "../include/Restart104.h"   // F4 restart_bgc_queue (port from feat/n-ri-candidate 4b6701aa, S104/S116)
++#include "../include/Restart105.h"   // F5 restart_growingttime (port from feat/n-ri-candidate 4b6701aa, S105/S116)
+ #include <limits>
+ 
+ extern src::severity_logger< severity_level > glg;
+@@ -2337,7 +2339,16 @@
+   if (md->snow_scheme == 1) { ground.stratifySnowLayers(false); } // depth-hoar k for the first day
+   soilenv.set_state_from_restartdata(this->restartdata);
+   solprntenv.set_state_from_restartdata(this->restartdata);
++  if (rst5::growingttime == 1) {   // F5 (default 0, not reached): rtdpgdd seed = 0 when the restored season is over
++    const double s = rst5::seedRtdpgdd(edall->d_soid.rtdpgdd, edall->rtfrozendays, rst5::growingttime);
++    edall->d_soid.rtdpgdd = s; edall->m_soid.rtdpgdd = s;
++    for (int ip = 0; ip < NUM_PFT; ip++) { ed[ip].d_soid.rtdpgdd = s; ed[ip].m_soid.rtdpgdd = s; }
++  }
+   soilbgc.set_state_from_restartdata(this->restartdata);
++  if (rst4::bgc_queue == 1) {   // F4 (default 0, not reached): rebuild the 12-entry litterfall C:N queue (written order)
++    for (int il = 0; il < MAX_SOI_LAY; il++) { double v[12]; for (int i = 0; i < 12; i++) { v[i] = restartdata.prvltrfcnA[i][il]; } rst4::fillFrom12(bdall->prvltrfcnque[il], v, MISSING_D); }
++    for (int ip = 0; ip < NUM_PFT; ip++) { if (restartdata.vegcov[ip] > 0.0) { for (int il = 0; il < MAX_SOI_LAY; il++) { bd[ip].prvltrfcnque[il] = bdall->prvltrfcnque[il]; } } }
++  }
+   fire.set_state_from_restartdata(this->restartdata);
+   // v5q-d2m-gate: previous-year ALD (absent in old restarts -> MISSING -> 0)
+   cd.d2m_ald_prevyr = (restartdata.d2m_ald_prevyr >= 0.0) ? restartdata.d2m_ald_prevyr : 0.0;
+diff -ruN a/src/ModelData.cpp b/src/ModelData.cpp
+--- a/src/ModelData.cpp	2026-12-08 18:59:33.000000000 +0000
++++ b/src/ModelData.cpp	2026-12-08 19:11:28.005490792 +0000
+@@ -11,6 +11,8 @@
+ #include "../include/TEMLogger.h"
+ #include "../include/TEMUtilityFunctions.h"
+ #include <cmath>
++#include "../include/Restart104.h"   // F4 restart_bgc_queue
++#include "../include/Restart105.h"   // F5 restart_growingttime
+ 
+ extern src::severity_logger< severity_level > glg;
+ 
+@@ -129,6 +131,8 @@
+   caldata_tree_loc  = controldata["calibration-IO"]["caldata_tree_loc"].asString();
+ 
+   cell_timelimit = controldata["model_settings"]["cell_timelimit"].asInt();
++  { const std::string e104 = rst4::parse(controldata["model_settings"]); if (!e104.empty()) { std::cerr << e104 << std::endl; exit(EXIT_FAILURE); } }   // F4 restart_bgc_queue 0/1, default 0
++  { const std::string e105 = rst5::parse(controldata["model_settings"]); if (!e105.empty()) { std::cerr << e105 << std::endl; exit(EXIT_FAILURE); } }   // F5 restart_growingttime 0/1, default 0
+   dynamic_LAI       = controldata["model_settings"]["dynamic_lai"].asInt(); // checked in Cohort::updateMonthly_DIMVeg
+   baseline_start = controldata["model_settings"]["baseline_start"].asInt();
+   baseline_end   = controldata["model_settings"]["baseline_end"].asInt();
+diff -ruN a/tests/standalone_restart/test_rst_s104.cpp b/tests/standalone_restart/test_rst_s104.cpp
+--- a/tests/standalone_restart/test_rst_s104.cpp	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/standalone_restart/test_rst_s104.cpp	2026-12-08 19:11:27.981488637 +0000
+@@ -0,0 +1,35 @@
++// S104 unit test (standalone): 12-entry prvltrfcnque round trip vs the upstream i<10 / clear-inside-loop restore.
++#include "Restart104.h"
++#include <cstdio>
++#include <cstring>
++#include <cmath>
++static int fails = 0, checks = 0;
++#define CHECK(c) do { checks++; if (!(c)) { fails++; std::printf("FAIL line %d: %s\n", __LINE__, #c); } } while (0)
++static bool same(double a, double b) { return std::memcmp(&a, &b, sizeof a) == 0; }
++int main() {
++  const double M = -9999.;
++  double a[12]; for (int i = 0; i < 12; i++) a[i] = 10.0 + 0.1 * i;
++  std::deque<double> q, b;
++  CHECK(rst4::fillFrom12(q, a, M) == 12);
++  CHECK(rst4::fillBuggy10(b, a, M) == 1);
++  for (int i = 0; i < 12; i++) CHECK(same(q[i], a[i]));
++  CHECK(same(b[0], a[9]));
++  // trailing MISSING: 8 real values (as a short queue)
++  double c[12]; for (int i = 0; i < 12; i++) c[i] = (i < 8) ? (20.0 + i) : M;
++  CHECK(rst4::fillFrom12(q, c, M) == 8);
++  CHECK(rst4::fillBuggy10(b, c, M) == 0);  // last of the first 10 is MISSING, clear leaves empty
++  for (int i = 0; i < 8; i++) CHECK(same(q[i], c[i]));
++  // hole in the middle plus entries 10 and 11 (the two the i<10 loop never sees)
++  double d[12]; for (int i = 0; i < 12; i++) d[i] = 30.0 + i; d[4] = M;
++  CHECK(rst4::fillFrom12(q, d, M) == 11);
++  CHECK(q[3] == 33.0 && q[4] == 35.0 && q[10] == 41.0);
++  CHECK(rst4::fillBuggy10(b, d, M) == 1 && same(b[0], d[9]));
++  // parse: default 0, 1 accepted, bad rejected (and bgc_queue left 0 after a failed parse? parse resets then may fail before set)
++  Json::Value ms; ms["restart_bgc_queue"] = 0; CHECK(rst4::parse(ms).empty() && rst4::bgc_queue == 0);
++  ms["restart_bgc_queue"] = 1; CHECK(rst4::parse(ms).empty() && rst4::bgc_queue == 1);
++  ms["restart_bgc_queue"] = 2; CHECK(!rst4::parse(ms).empty());
++  ms["restart_bgc_queue"] = 0.5; CHECK(!rst4::parse(ms).empty());
++  Json::Value empty; CHECK(rst4::parse(empty).empty() && rst4::bgc_queue == 0);
++  std::printf("rst_s104: %d checks, %d failed\n", checks, fails);
++  return fails ? 1 : 0;
++}
+diff -ruN a/tests/standalone_restart/test_rst_s105.cpp b/tests/standalone_restart/test_rst_s105.cpp
+--- a/tests/standalone_restart/test_rst_s105.cpp	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/standalone_restart/test_rst_s105.cpp	2026-12-08 19:11:27.981488637 +0000
+@@ -0,0 +1,32 @@
++// S105 standalone unit test for Restart105.h (rst5::parse, rst5::seedRtdpgdd)
++#include "Restart105.h"
++#include <iostream>
++#include <sstream>
++static int nf = 0, nc = 0;
++#define CHECK(c) do { nc++; if (!(c)) { nf++; std::cerr << "FAIL line " << __LINE__ << ": " #c << std::endl; } } while (0)
++static Json::Value J(const std::string& s) { Json::Value v; std::istringstream is(s); is >> v; return v; }
++int main() {
++  CHECK(rst5::parse(J("{}")) == "" && rst5::growingttime == 0);            // default off
++  CHECK(rst5::parse(J("{\"restart_growingttime\":0}")) == "" && rst5::growingttime == 0);
++  CHECK(rst5::parse(J("{\"restart_growingttime\":1}")) == "" && rst5::growingttime == 1);
++  CHECK(rst5::parse(J("{\"restart_growingttime\":1.0}")) == "" && rst5::growingttime == 1);
++  CHECK(rst5::parse(J("{\"restart_growingttime\":2}")) != "" && rst5::growingttime == 0);
++  CHECK(rst5::parse(J("{\"restart_growingttime\":-1}")) != "");
++  CHECK(rst5::parse(J("{\"restart_growingttime\":true}")) != "");
++  CHECK(rst5::parse(J("{\"restart_growingttime\":\"1\"}")) != "");
++  CHECK(rst5::parse(J("{\"restart_growingttime\":0.5}")) != "");
++  CHECK(rst5::parse(J("{\"other\":1}")) == "" && rst5::growingttime == 0); // other keys ignored
++  // seed: off -> upstream bit-identical, whatever the frozen count
++  const double up = 279.0969441;
++  CHECK(rst5::seedRtdpgdd(up, 0, 0) == up);
++  CHECK(rst5::seedRtdpgdd(up, 5, 0) == up);
++  CHECK(rst5::seedRtdpgdd(up, 200, 0) == up);
++  // on: season over (>= 5 frozen days, the grow-end rule) -> 0; else upstream kept
++  CHECK(rst5::seedRtdpgdd(up, 5, 1) == 0.0);
++  CHECK(rst5::seedRtdpgdd(up, 90, 1) == 0.0);
++  CHECK(rst5::seedRtdpgdd(up, 4, 1) == up);
++  CHECK(rst5::seedRtdpgdd(up, 0, 1) == up);
++  CHECK(rst5::seedRtdpgdd(0.0, 90, 1) == 0.0);
++  std::cout << "test_rst_s105: " << (nc - nf) << "/" << nc << " pass" << std::endl;
++  return nf ? 1 : 0;
++}
+diff -ruN a/tests/unit/test_rst_f4f5_parse.cpp b/tests/unit/test_rst_f4f5_parse.cpp
+--- a/tests/unit/test_rst_f4f5_parse.cpp	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/unit/test_rst_f4f5_parse.cpp	2026-12-08 19:11:28.005490792 +0000
+@@ -0,0 +1,29 @@
++// F4/F5 restart switches (restart_bgc_queue, restart_growingttime) parsed by ModelData from model_settings.
++// Port of tests/unit/test_rst_parse_s116.cpp (feat/n-ri-candidate 4b6701aa) without the S107 debug-log case.
++#include "doctest.h"
++#include "test_helpers.h"
++#include "../../include/ModelData.h"
++#include "../../include/Restart104.h"
++#include "../../include/Restart105.h"
++namespace {
++Json::Value msf(const char* k, const Json::Value& v) { Json::Value c; c["model_settings"]["cell_timelimit"] = 0; if (k) c["model_settings"][k] = v; return c; }
++}
++TEST_CASE("F4/F5 parsed in ModelData: absent = 0, 1 accepted, independent") {
++  rst4::bgc_queue = 1; rst5::growingttime = 1;
++  { ModelData m(msf(nullptr, 0)); CHECK(rst4::bgc_queue == 0); CHECK(rst5::growingttime == 0); }
++  { ModelData m(msf("restart_bgc_queue", 1)); CHECK(rst4::bgc_queue == 1); CHECK(rst5::growingttime == 0); }
++  { ModelData m(msf("restart_growingttime", 1)); CHECK(rst4::bgc_queue == 0); CHECK(rst5::growingttime == 1); }
++  { Json::Value c = msf("restart_bgc_queue", 1); c["model_settings"]["restart_growingttime"] = 1; ModelData m(c);
++    CHECK(rst4::bgc_queue == 1); CHECK(rst5::growingttime == 1); }
++  rst4::bgc_queue = 0; rst5::growingttime = 0;
++}
++TEST_CASE("F4/F5 validation in ModelData: anything but integer 0/1 is FATAL") {
++  for (const char* k : {"restart_bgc_queue", "restart_growingttime"}) {
++    CHECK(ut::exit_status_of([k] { ModelData m(msf(k, 2)); }) == EXIT_FAILURE);
++    CHECK(ut::exit_status_of([k] { ModelData m(msf(k, -1)); }) == EXIT_FAILURE);
++    CHECK(ut::exit_status_of([k] { ModelData m(msf(k, 0.5)); }) == EXIT_FAILURE);
++    CHECK(ut::exit_status_of([k] { ModelData m(msf(k, true)); }) == EXIT_FAILURE);
++    CHECK(ut::exit_status_of([k] { ModelData m(msf(k, "1")); }) == EXIT_FAILURE);
++  }
++  rst4::bgc_queue = 0; rst5::growingttime = 0;
++}

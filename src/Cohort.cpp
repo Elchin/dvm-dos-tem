@@ -30,6 +30,8 @@
 #include "../include/RhmoistfrozenOverride.h"
 #include "../include/NFactorSelect.h"
 #include "../include/DailyWaterOut.h"
+#include "../include/Restart104.h"   // F4 restart_bgc_queue (port from feat/n-ri-candidate 4b6701aa, S104/S116)
+#include "../include/Restart105.h"   // F5 restart_growingttime (port from feat/n-ri-candidate 4b6701aa, S105/S116)
 #include <limits>
 
 extern src::severity_logger< severity_level > glg;
@@ -2341,7 +2343,16 @@ void Cohort::set_state_from_restartdata() {
   if (md->snow_scheme == 1) { ground.stratifySnowLayers(false); } // depth-hoar k for the first day
   soilenv.set_state_from_restartdata(this->restartdata);
   solprntenv.set_state_from_restartdata(this->restartdata);
+  if (rst5::growingttime == 1) {   // F5 (default 0, not reached): rtdpgdd seed = 0 when the restored season is over
+    const double s = rst5::seedRtdpgdd(edall->d_soid.rtdpgdd, edall->rtfrozendays, rst5::growingttime);
+    edall->d_soid.rtdpgdd = s; edall->m_soid.rtdpgdd = s;
+    for (int ip = 0; ip < NUM_PFT; ip++) { ed[ip].d_soid.rtdpgdd = s; ed[ip].m_soid.rtdpgdd = s; }
+  }
   soilbgc.set_state_from_restartdata(this->restartdata);
+  if (rst4::bgc_queue == 1) {   // F4 (default 0, not reached): rebuild the 12-entry litterfall C:N queue (written order)
+    for (int il = 0; il < MAX_SOI_LAY; il++) { double v[12]; for (int i = 0; i < 12; i++) { v[i] = restartdata.prvltrfcnA[i][il]; } rst4::fillFrom12(bdall->prvltrfcnque[il], v, MISSING_D); }
+    for (int ip = 0; ip < NUM_PFT; ip++) { if (restartdata.vegcov[ip] > 0.0) { for (int il = 0; il < MAX_SOI_LAY; il++) { bd[ip].prvltrfcnque[il] = bdall->prvltrfcnque[il]; } } }
+  }
   fire.set_state_from_restartdata(this->restartdata);
   // v5q-d2m-gate: previous-year ALD (absent in old restarts -> MISSING -> 0)
   cd.d2m_ald_prevyr = (restartdata.d2m_ald_prevyr >= 0.0) ? restartdata.d2m_ald_prevyr : 0.0;

@@ -11,6 +11,8 @@
 #include "../include/TEMLogger.h"
 #include "../include/TEMUtilityFunctions.h"
 #include <cmath>
+#include "../include/Restart104.h"   // F4 restart_bgc_queue
+#include "../include/Restart105.h"   // F5 restart_growingttime
 
 extern src::severity_logger< severity_level > glg;
 
@@ -129,6 +131,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   caldata_tree_loc  = controldata["calibration-IO"]["caldata_tree_loc"].asString();
 
   cell_timelimit = controldata["model_settings"]["cell_timelimit"].asInt();
+  { const std::string e104 = rst4::parse(controldata["model_settings"]); if (!e104.empty()) { std::cerr << e104 << std::endl; exit(EXIT_FAILURE); } }   // F4 restart_bgc_queue 0/1, default 0
+  { const std::string e105 = rst5::parse(controldata["model_settings"]); if (!e105.empty()) { std::cerr << e105 << std::endl; exit(EXIT_FAILURE); } }   // F5 restart_growingttime 0/1, default 0
   dynamic_LAI       = controldata["model_settings"]["dynamic_lai"].asInt(); // checked in Cohort::updateMonthly_DIMVeg
   baseline_start = controldata["model_settings"]["baseline_start"].asInt();
   baseline_end   = controldata["model_settings"]["baseline_end"].asInt();

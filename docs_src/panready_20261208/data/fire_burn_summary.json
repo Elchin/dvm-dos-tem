@@ -1,0 +1,33 @@
+{
+ "F1p_pre-merge binFC": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "total": 1793.6052136214885
+ },
+ "F1p_merged binHMg": {
+  "burn_years": [],
+  "total": 0.0
+ },
+ "F1c_pre-merge binFC": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "total": 1531.7468399036154
+ },
+ "F1c_merged binHMg": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "total": 1770.8598606853234
+ }
+}

@@ -1,0 +1,17 @@
+diff -r params_merged_85ebb030_UNSCALED/parameters/cmt_bgcsoil.txt params_merged_85ebb030_readingA/parameters/cmt_bgcsoil.txt
+148c148
+< 2206.0            // initsoln: Updated
+---
+> 7564            // initsoln: Updated
+316c316
+< 4138              // initsoln: Updated
+---
+> 10209              // initsoln: Updated
+442c442
+< 2206.0            // initsoln: Updated
+---
+> 7564            // initsoln: Updated
+526c526
+< 4138              // initsoln: Updated
+---
+> 10209              // initsoln: Updated

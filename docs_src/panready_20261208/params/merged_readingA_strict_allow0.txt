@@ -1,0 +1,44 @@
+start C:N = (initshlwc + initdeepc + initminec) / initsoln   source: params_merged_85ebb030_readingA/parameters/cmt_bgcsoil.txt
+plausible range 8-40; allowed: 0
+ CMT  name                                     shlwc       deepc       minec       soln       C:N          flag
+   0  BARE GROUND OPEN WATER SNOW AND IC      1783.0      5021.0      9000.0      363.0     43.54  HIGH(allowed)
+   1  Boreal Black Spruce                      782.7      3448.5     41665.0     2145.9     21.39              
+   2  Boreal White Spruce Forest              1156.0      4254.0     11005.0      699.8     23.46              
+   3  Boreal Deciduous Forest                  528.2     16553.5     25915.0     1513.1     28.42              
+   4  Shrub Tundra                            2340.0      5853.0     37022.0     1843.0     24.53              
+   5  Tussock Tundra                          3000.0      7700.0     43000.0     2200.0     24.41              
+   6  Wet sedge tundra                        3079.0      7703.0    175000.0     7564.0     24.56              
+   7  Heath Tundra                            1065.0      1071.0     32640.0     1405.0     24.75              
+  12  Lowland Boreal Wet Shrubland            3745.5      7672.6     24235.1     2177.9     16.37              
+  13  Black Spruce Peatland                   4362.2     22396.0     45220.4     2748.4     26.19              
+  14  Boreal Birch Forest                      728.6      2307.0     33481.0     1876.0     19.47              
+  15  Boreal Black Spruce Forest              2768.1      8765.6     63294.0     2981.0     25.10              
+  20  EML Shrub Tundra                        4365.7     12814.1     36329.5     1904.1     28.10              
+  21  EML Tussock Tundra                      4365.7     12814.1     43417.0     1998.4     30.32              
+  31  Boreal Bog                              8731.9     24092.0    200000.0    10209.0     22.81              
+  32  Boreal Fen                               158.0     56300.0    215000.0     7135.0     38.05              
+  44  Shrub Tundra Kougarok                   2340.0      5853.0     37022.0     1843.0     24.53              
+  50  Shrub Tundra TVC                        4000.0      7944.0     38121.0     1880.0     26.63              
+  51  Tussock Tundra TVC                      8000.0      9629.0     38120.0     2788.0     20.00              
+  52  Heath-lichen                            1400.0      2252.0     38120.0     3209.0     13.02              
+  55  Arctic Fen                              3079.0      7703.0    175000.0     7564.0     24.56              
+  56  Mixed Tundra                            2745.0     10892.0     14000.0     1340.9     20.61              
+  57  Heath Tundra Daring Lake                1885.7      2828.6     14000.0      700.3     26.72              
+  60  Peat Plateau                            3329.0     11106.0     55667.0     2561.0     27.37              
+  61  Scotty creek Bog - bonanza calibra      8731.9     24092.0    200000.0    10209.0     22.81              
+  65  Mature Aspen                            2590.0      5239.0     11707.0     1405.5     13.90              
+  66  Mature Jack Pine                         516.0       758.0      2973.0      157.0     27.05              
+  67  Mixed Forest-Groundhog River             736.7      1473.0     15840.0      624.0     28.93              
+  69  Black Spruce BOREAS                     1792.3      3257.1      9227.8      490.3     29.12              
+  70  Dwarf Shrub-Chokurdakh                  1240.0      6430.0     27385.0     2123.7     16.51              
+  71  Larch Forest - Yakutsk Spasskaya P      1013.3      1520.0     10012.4      529.6     23.69              
+  73  Tussock Tundra-Cherskii                 4740.0     10870.0     34750.0     3450.0     14.60              
+  74  Scots Pine-Zotino                        274.0       548.0      3793.0      189.5     24.35              
+  75  Bog-Igarka                              2352.0      4758.0     30410.0     1852.0     20.26              
+  76  Shrub Tundra-Seida                      4050.0      4950.0     19928.6     1211.9     23.87              
+  82  ScotsPine-Fennosc                        475.8      1203.7      7061.5      431.6     20.25              
+  90  Heath-Zachenberg                         266.7       533.3     16500.0     1175.2     14.72              
+  92  Bog- Abisko                             9433.3     18870.0     23120.0     2357.5     21.81              
+  93  WetSedgeTundra-Aventdalen                299.1      1233.1      2084.7      124.0     29.17              
+39 CMT(s) checked, 0 flagged outside 8-40 (not allowed)
+strict_exit=0

@@ -1,0 +1,17 @@
+# Pan-Arctic science run checklist (no run launched; Elchin sets up and tests the run himself)
+
+- [ ] **Pin the commit**: feat/hg-panarctic-ready at the commit adding this file (`git -C <wt> log -1 --format=%H -- docs_src/panready_20261208/RUN_CHECKLIST.md`).
+      Rebuild from that clean commit with `~/tem-dev/build.sh` so the netCDF Git_SHA attribute has no "-dirty". The test binaries binPR0/binPR1 were built from a dirty tree.
+- [ ] **cell_timelimit**: `model_settings.cell_timelimit` 86400 (October retry value) or 0 (no limit). The repo config.js default is 0 (config/config.js:220). Do not use a short limit.
+- [ ] **Per-cell timer reset** present: `git grep -n "this->md.cell_stime = time(0)" -- src/Runner.cpp` (line 35 on 85ebb030).
+- [ ] **Start C:N on the parameter copy**: `IO.parameter_dir` points to a copy whose cmt_bgcsoil.txt passes
+      `python3 check_init_soil_cn.py --file <copy>/cmt_bgcsoil.txt --strict --allow 0` (exit 0). The checker is at docs_src/panready_20261208/src/check_init_soil_cn.py.
+      The repo parameters/ file is unchanged and **fails** this check.
+- [ ] **layer N remap decision** with reading A + deep_carbon 1: `layer_n_remap_fix 1` + `layer_bookkeep_fix 1`, or record why not (PANREADY §1.4).
+- [ ] **Fresh pr + eq** (restart_from ""). No restart from before the initsoln change: it carries per-layer ORGN.
+- [ ] **Restart-switch decision**: if the run is chained through restarts, set `restart_bgc_queue` / `restart_growingttime` (default 0) as decided.
+      With thermal_solver 1 the chain is not bitwise without F1-F3 (not on this branch). Run stages straight through, or accept and record the difference. Mid-season restarts are untested.
+- [ ] **Process-fire caveat**: do not use `fire_process_wildfire` true. Fireweed 45fbc5c truncates fuel loadings to int and fuel beds < 1 kg m-2 never burn (PANREADY §3). Classic fire is OK.
+      `fire_wiemip_fixes` default -1 follows `fire`.
+- [ ] Hg off (default) for a carbon science run. Do not set hg_t2 alone (that gives the 5d preset, not T3K).
+- [ ] Fresh output directories. Never reuse or overwrite restarts or outputs. ≤ the agreed cores.
