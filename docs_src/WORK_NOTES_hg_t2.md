@@ -8966,3 +8966,19 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Caveats:** the C:N band 36-79 is undefined for the bulk at TVC (bulk 33 already below 36; humic layers C:N 11-20). The AVLN band 2-24 ug/g is Toolik-only. The site is N-saturated, so the uptake criterion is near zero in both arms.
 - **Checks:** K0 switches-off vs existing S22 output: 0 of 730 variables differ. REF vs REF0 1e-6. Chain == single 300 yr, bit-identical.
 - **Cost:** 0.107 core-h of 0.30. regs122/sec122.md, Fig 226.
+
+## §123 - item 1 (column N stops drifting), Toolik CMT06: budget and loss paths, no runs - unchanged
+- **Bar:** small net change vs input AND losses that scale with added N. Drift alone (RI 0.41 %/100 yr) does not count.
+- **Budget, y201-300** (exact closure; NLOST includes DON):
+  - Input is BNF 0.600 (scheme 3 at bnf_asym 0.6).
+  - Losses: DIN overland 0.434, DIN drainage 4e-5, DON 0.058.
+  - **Gain 0.108 g N m-2 yr-1 = 18 % of input** (REF 0.127 = 21 %). Over y1-300: 0.105 (17 %).
+- **Added N:** 90.5 % of the 86.3 g re-init N is still in the column at y300 (moved down into deeper ORGN). 9.5 % was lost: DON 6.0 %, DIN 3.5 %. The excess leaves at about 2.3e-4 /yr.
+- **Scaling (RI/REF):**
+  - DIN overland 1.009 against organic N 1.225: flat (layer-0 AVLN).
+  - Drainage is negligible.
+  - DON 1.34 scales, but its rate is only 3.8e-4 /yr, and at 0.058 it is already 1.2x the Kuparuk basin DON export (0.048).
+  - No gaseous term in the code.
+- **No screen:** closing the gain by DON needs n_don_sol of about 0.063 (DON 3.5x observed), so no run was made.
+- **Next step:** design note (no code) for a default-off first-order organic-N loss, sized against gain at most 5 % and excess e-folding of a few hundred years, with the export implied vs observation. Quantify the bnf_asym alternative in the same note.
+- **Cost:** about 0.006 core-h. regs123/sec123.md, Fig 227.
