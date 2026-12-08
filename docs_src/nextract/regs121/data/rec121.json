@@ -1,0 +1,603 @@
+{
+ "records": [
+  {
+   "label": "Toolik CMT06 CK (X3 lineage, RI test base)",
+   "config": "~/tem-dev/hg_t2/sites2/N2_T_R89_C_K/config.js",
+   "restart": "~/tem-dev/hg_t2/sites2/N2_T_R89_C_K/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    10,
+    10
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 3,
+     "bulk": 99.9,
+     "L1_3": [
+      86.9,
+      89.1,
+      106.3
+     ],
+     "orgC": 10559.0,
+     "avln_col": -29996.672,
+     "cmt": 6,
+     "latlon": [
+      68.63,
+      -149.59
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Toolik CMT05 T5_K (\u00a7116)",
+   "config": "~/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/config.js",
+   "restart": "~/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    10,
+    10
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 3,
+     "bulk": 50.8,
+     "L1_3": [
+      586.6,
+      550.6,
+      35.2
+     ],
+     "orgC": 6038.0,
+     "avln_col": -29458.831,
+     "cmt": 5,
+     "latlon": [
+      68.63,
+      -149.59
+     ]
+    }
+   ]
+  },
+  {
+   "label": "HPC S21H Warming_nfeed (restart0 = spinP2 B/L08)",
+   "config": "~/tem-dev/fixab_check/cs_base/HPC_Warming_nfeed/spinup/config/config.js",
+   "restart": "~/tem-dev/fixab_check/cs_base/HPC_Warming_nfeed/restart0.nc",
+   "deep_carbon": "absent (default 0)",
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 4,
+     "bulk": 30.5,
+     "L1_3": [
+      48.0,
+      37.7,
+      29.4
+     ],
+     "orgC": 8856.0,
+     "avln_col": -19995.619,
+     "cmt": 1,
+     "latlon": [
+      68.3,
+      -133.52
+     ]
+    }
+   ]
+  },
+  {
+   "label": "HPC S21H NoWarming_nonfeed",
+   "config": "~/tem-dev/fixab_check/cs_base/HPC_NoWarming_nonfeed/spinup/config/config.js",
+   "restart": "~/tem-dev/fixab_check/cs_base/HPC_NoWarming_nonfeed/restart0.nc",
+   "deep_carbon": "absent (default 0)",
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 3,
+     "bulk": 32.7,
+     "L1_3": [
+      22.5,
+      35.1,
+      34.9
+     ],
+     "orgC": 6459.0,
+     "avln_col": -29996.659,
+     "cmt": 1,
+     "latlon": [
+      68.3,
+      -133.52
+     ]
+    }
+   ]
+  },
+  {
+   "label": "TVC S22 Warming_nfeed (restart0 = spinP2 end)",
+   "config": "~/tem-dev/fixab_check/cs_base/TVC_Warming_nfeed/spinup/config/config.js",
+   "restart": "~/tem-dev/fixab_check/cs_base/TVC_Warming_nfeed/restart0.nc",
+   "deep_carbon": "absent (default 0)",
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 32.7,
+     "L1_3": [
+      266.1,
+      234.5,
+      236.3
+     ],
+     "orgC": 15787.0,
+     "avln_col": -9989.987,
+     "cmt": 51,
+     "latlon": [
+      68.74,
+      -133.56
+     ]
+    }
+   ]
+  },
+  {
+   "label": "TVC S22 NoWarming_nonfeed",
+   "config": "~/tem-dev/fixab_check/cs_base/TVC_NoWarming_nonfeed/spinup/config/config.js",
+   "restart": "~/tem-dev/fixab_check/cs_base/TVC_NoWarming_nonfeed/restart0.nc",
+   "deep_carbon": "absent (default 0)",
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 12.7,
+     "L1_3": [
+      11.2,
+      10.1,
+      10.1
+     ],
+     "orgC": 11204.0,
+     "avln_col": -9998.862,
+     "cmt": 51,
+     "latlon": [
+      68.74,
+      -133.56
+     ]
+    }
+   ]
+  },
+  {
+   "label": "TVC MIP set (tvc_hpc_mip)",
+   "config": "~/tvc_hpc_mip/dvm-dos-tem/TVC_Warming_nfeed/config/config.js",
+   "restart": "~/tvc_hpc_mip/dvm-dos-tem/TVC_Warming_nfeed/output/restart-eq.nc",
+   "deep_carbon": "absent (default 0)",
+   "cfg_err": "[Errno 2] No such file or directory: '/work/TVC_Warming_nfeed/input/vegetation.n",
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 30.0,
+     "L1_3": [
+      196.1,
+      1846.8,
+      1571.0
+     ],
+     "orgC": 55333.0,
+     "avln_col": -9998.94
+    }
+   ]
+  },
+  {
+   "label": "Betty Pingo W2 e1000 (stageE)",
+   "config": "~/stageE_wetland/runs/W2_runonoff_e1000_a/config.js",
+   "restart": "~/stageE_wetland/runs/W2_runonoff_e1000_a/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    10,
+    10
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      5
+     ],
+     "n_org": 3,
+     "bulk": 220.6,
+     "L1_3": [
+      89.9,
+      105.1,
+      460.8
+     ],
+     "orgC": 9901.0,
+     "avln_col": -29997.0,
+     "cmt": 6,
+     "latlon": [
+      70.28,
+      -148.78
+     ]
+    },
+    {
+     "yx": [
+      0,
+      8
+     ],
+     "n_org": 3,
+     "bulk": 227.5,
+     "L1_3": [
+      93.5,
+      108.2,
+      472.6
+     ],
+     "orgC": 9876.0,
+     "avln_col": -29997.0,
+     "cmt": 6,
+     "latlon": [
+      70.27,
+      -148.7
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Betty Pingo W4x (stageE, later)",
+   "config": "~/stageE_wetland/runs/W4x_ps0_if0/config.js",
+   "restart": "~/stageE_wetland/runs/W4x_ps0_if0/output/restart-eq.nc",
+   "deep_carbon": 0,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 4,
+     "bulk": 35.7,
+     "L1_3": [
+      56.4,
+      201.8,
+      164.8
+     ],
+     "orgC": 50656.0,
+     "avln_col": -19997.958,
+     "cmt": 1,
+     "latlon": [
+      64.7,
+      -148.32
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Gydan CMT70 rmf1 B1 rmf0.05 k1",
+   "config": "~/cal-gydan/rmf1/runs/B1_e2000_rmf0.05_k1/config.js",
+   "restart": "~/cal-gydan/rmf1/runs/B1_e2000_rmf0.05_k1/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 999.8,
+     "L1_3": [
+      470.8,
+      12660.4,
+      1055.7
+     ],
+     "orgC": 6302.0,
+     "avln_col": -9998.98,
+     "cmt": 70,
+     "latlon": [
+      70.25,
+      78.25
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GT-ALT C3 North Head NWT (cru1)",
+   "config": "~/tem-gt-alt-sites/c3_cru1/full_eq_sp_tr/config/config.js",
+   "restart": "~/tem-gt-alt-sites/c3_cru1/full_eq_sp_tr/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 3,
+     "bulk": 136.9,
+     "L1_3": [
+      6315.1,
+      392.5,
+      101.6
+     ],
+     "orgC": 5849.0,
+     "avln_col": -29944.789,
+     "cmt": 5,
+     "latlon": [
+      69.72,
+      -134.46
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GT-ALT C3 North Head NWT (era5p)",
+   "config": "~/tem-gt-alt-sites/c3_era5p/full_eq_sp_tr/config/config.js",
+   "restart": "~/tem-gt-alt-sites/c3_era5p/full_eq_sp_tr/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 3,
+     "bulk": 148.1,
+     "L1_3": [
+      7419.5,
+      458.7,
+      109.1
+     ],
+     "orgC": 5877.0,
+     "avln_col": -29947.216,
+     "cmt": 5,
+     "latlon": [
+      69.72,
+      -134.46
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GT-ALT R42 Tuymada Yakutsk",
+   "config": "~/tem-gt-alt-sites/r42_default/full_eq_sp_tr/config/config.js",
+   "restart": "~/tem-gt-alt-sites/r42_default/full_eq_sp_tr/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 4,
+     "bulk": 98.5,
+     "L1_3": [
+      14615.6,
+      3374.6,
+      51.5
+     ],
+     "orgC": 5879.0,
+     "avln_col": -19981.924,
+     "cmt": 5,
+     "latlon": [
+      62.01,
+      129.66
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GT-ALT R42 sand",
+   "config": "~/tem-gt-alt-sites/r42_sand/full_eq_sp_tr/config/config.js",
+   "restart": "~/tem-gt-alt-sites/r42_sand/full_eq_sp_tr/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 4,
+     "bulk": 114.5,
+     "L1_3": [
+      16384.0,
+      5054.1,
+      58.6
+     ],
+     "orgC": 5860.0,
+     "avln_col": -19963.382,
+     "cmt": 5,
+     "latlon": [
+      62.01,
+      129.66
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GT-ALT U8 Franklin Bluffs",
+   "config": "~/tem-gt-alt-sites/u8_franklin_bluffs/headline_full/config/config.js",
+   "restart": "~/tem-gt-alt-sites/u8_franklin_bluffs/headline_full/output/restart-eq.nc",
+   "deep_carbon": 1,
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 4,
+     "bulk": 69.8,
+     "L1_3": [
+      1187.6,
+      546.5,
+      92.9
+     ],
+     "orgC": 7050.0,
+     "avln_col": -19993.403,
+     "cmt": 5,
+     "latlon": [
+      69.67,
+      -148.72
+     ]
+    }
+   ]
+  },
+  {
+   "label": "US-BZB calibrated_site (zenodo)",
+   "config": "~/tem-dev/usbzb/archive/zenodo_archive/workflows/ch4_manuscript_files/calibrated_site/config/config.js",
+   "restart": "~/tem-dev/usbzb/archive/zenodo_archive/workflows/ch4_manuscript_files/calibrated_site/output/restart-eq.nc",
+   "deep_carbon": "absent (default 0)",
+   "cfg_err": "[Errno 2] No such file or directory: '/data/workflows/ch4_manuscript_files/input",
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 34.0,
+     "L1_3": [
+      67.8,
+      548.0,
+      1063.7
+     ],
+     "orgC": 41878.0,
+     "avln_col": -9998.537
+    }
+   ]
+  },
+  {
+   "label": "US-BZB runs/P",
+   "config": "~/tem-dev/usbzb/runs/P/config/config.js",
+   "restart": "~/tem-dev/usbzb/runs/P/output/restart-eq.nc",
+   "deep_carbon": "absent (default 0)",
+   "veg_grid": [
+    1,
+    1
+   ],
+   "cells": [
+    {
+     "yx": [
+      0,
+      0
+     ],
+     "n_org": 5,
+     "bulk": 32.4,
+     "L1_3": [
+      54.0,
+      321.9,
+      676.5
+     ],
+     "orgC": 40190.0,
+     "avln_col": -9996.795,
+     "cmt": 1,
+     "latlon": [
+      64.7,
+      -148.32
+     ]
+    }
+   ]
+  }
+ ],
+ "gydan_rmf1_bulk": [
+  61.407815138454716,
+  63.00176567294005,
+  61.407815138454716,
+  62.54848606057149,
+  64.57794900796722,
+  62.58454114277654,
+  64.55166818184114,
+  63.29700996654163,
+  45.53282349759618,
+  80.53966345831888,
+  74.86302062398703,
+  75.05997228655582,
+  63.559599069121234,
+  88.34920214165251,
+  78.5284504899068,
+  87.64266159271712,
+  703.5855424930799,
+  826.2578276455462,
+  249.7895626044723,
+  1212.1652686892116,
+  1070.6706246402591,
+  674.6658741069314,
+  239.14588146177172,
+  999.7947960124804,
+  954.502536220296,
+  628.5262264873843,
+  203.17333556775088,
+  299.8678746120536,
+  543.9711095940157,
+  772.3811280761075,
+  444.3598285023973,
+  272.08012556398916,
+  444.6558824647662,
+  516.5301152565936,
+  718.8921016401247,
+  374.8759417887516,
+  501.91692803970477,
+  822.648390765715,
+  256.3276149230815,
+  559.1399845333013,
+  1037.7834284170144,
+  234.6132694302612,
+  86.15827626961247,
+  160.24920370416896,
+  61.407815138454716,
+  1070.6706246402591,
+  703.5855424930799,
+  954.502536220296,
+  1037.7834284170144
+ ]
+}

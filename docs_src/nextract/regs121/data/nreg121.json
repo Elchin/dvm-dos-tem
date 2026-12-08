@@ -1,0 +1,176 @@
+{
+ "Toolik CMT06 CK": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 0.3281,
+  "GPP": [
+   267.8654,
+   "GPP_monthly_eq.nc"
+  ],
+  "NPP": [
+   99.9505,
+   "NPP_monthly_eq.nc"
+  ],
+  "AVLN": [
+   0.3538,
+   "AVLN_yearly_eq.nc"
+  ],
+  "NLOST": [
+   0.5038,
+   "NLOST_yearly_eq.nc"
+  ],
+  "NINPUT": [
+   0.6,
+   "NINPUT_yearly_eq.nc"
+  ]
+ },
+ "GT C3 cru1": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 52.2107
+ },
+ "GT C3 era5p": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 49.7838
+ },
+ "GT R42": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 16.0756
+ },
+ "GT R42 sand": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 34.6182
+ },
+ "GT U8 Franklin": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 4.5975
+ },
+ "BP W2": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 0.0,
+  "GPP": [
+   0.0744,
+   "GPP_monthly_tr.nc"
+  ],
+  "NPP": [
+   0.0347,
+   "NPP_monthly_tr.nc"
+  ],
+  "AVLN": [
+   0.0,
+   "AVLN_yearly_tr.nc"
+  ],
+  "NLOST": [
+   0.0,
+   "NLOST_yearly_tr.nc"
+  ],
+  "NINPUT": [
+   0.0,
+   "NINPUT_yearly_tr.nc"
+  ]
+ },
+ "Gydan B1": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": 1,
+  "avln_col_restart-eq.nc": 0.02,
+  "GPP": [
+   236.4523,
+   "GPP_monthly_eq.nc"
+  ],
+  "NPP": [
+   76.3056,
+   "NPP_yearly_eq.nc"
+  ],
+  "AVLN": [
+   0.0205,
+   "AVLN_yearly_eq.nc"
+  ],
+  "NLOST": [
+   0.0,
+   "NLOST_yearly_eq.nc"
+  ],
+  "NINPUT": [
+   0.0,
+   "NINPUT_yearly_eq.nc"
+  ]
+ },
+ "TVC S22 W_nfeed": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": "absent",
+  "avln_col_restart-sc.nc": 9.0119,
+  "GPP": [
+   249.3915,
+   "GPP_monthly_sc.nc"
+  ],
+  "NPP": [
+   97.9134,
+   "NPP_monthly_sc.nc"
+  ],
+  "AVLN": [
+   8.9696,
+   "AVLN_yearly_sc.nc"
+  ]
+ },
+ "HPC S21H W_nfeed": {
+  "nfeed_eq_tr": [
+   true,
+   true,
+   true
+  ],
+  "dc": "absent",
+  "avln_col_restart-sc.nc": 2.378,
+  "GPP": [
+   281.1778,
+   "GPP_monthly_sc.nc"
+  ],
+  "NPP": [
+   165.2687,
+   "NPP_monthly_sc.nc"
+  ],
+  "AVLN": [
+   2.0379,
+   "AVLN_yearly_sc.nc"
+  ]
+ }
+}

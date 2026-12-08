@@ -8936,3 +8936,15 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Checks:** K0 binR117 switches-off vs the existing S21H output: 0 of 748 variables differ. REF vs REF0 differ by 1e-7. Chain S150+E150 equals the single 300-yr run bit for bit; sidecars land in the output dir.
 - **Caveats:** the Toolik C:N band 36-79 and the organic AVLN band 2-24 ug/g do not transfer (HPC: 30.4, 53-62 ug/g in every arm). The S21H spin is a daily-climate sc-stage protocol, not eq.
 - **Cost:** 0.17 core-h of 0.35. regs120/sec120.md, Fig 224. Needs a decision: a site that runs deep_carbon, or RI at HPC with deep_carbon 1 calibrated.
+
+## §121 - where RI could act: existing records with deep_carbon on and organic C:N > 55 (read-only)
+- **TVC S22:** deep_carbon is not on (key absent in all 77 step22 configs, default 0). The same holds for HPC S21H, the TVC MIP set and US-BZB.
+- **Code:** d2m_transfer_cn acts only inside deepCarbonTransfer (called only if deep_carbon == 1), and only when d2m_transfer_gate is 1 or 3. No record sets the gate, so it is default 0; the Toolik arms set gate 3 through T1. org_reinit_cn is independent of deep_carbon: it acts at restart load on organic layers above C:N 55.
+- **Result:** no C/N-calibrated record away from the Toolik cell has deep_carbon on and organic C:N above 55. The deep_carbon-on records off the Toolik cell are:
+  - GT-ALT CALM sites (thermal-only calibration, model commit 4f69f63b);
+  - Gydan (closed N);
+  - Betty Pingo W2 (vegetation collapsed).
+- **Recommendation (closest):** GT-ALT U8 Franklin Bluffs. It is CMT05 tussock on the North Slope at 69.67N 148.72W, with organic bulk C:N 69.8 and AVLN 4.6, and it has EQ/SP/TR restarts. It would need a port and a new spin-up.
+- **Ranks 2-3:** C3 North Head (NWT, AVLN 50) and R42 Tuymada.
+- **Partial option:** TVC S22 W_nfeed has L1-L3 C:N 234-266, so the re-init would act there, but d2m would not.
+- **Cost:** about 17 CPU-s. regs121/sec121.md, Fig 225.
