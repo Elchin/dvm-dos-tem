@@ -9067,3 +9067,21 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Item 7 (revised):** R79_IA (as-written, start 24.4) ends at 44.8/42.0/20.9 and drifts slowly (C:N of the first three layers +3.5% over 300 yr, estimated). A start at 21 would hold about 300 yr, exit about y500 (y250-700). For a 1,000-yr eq the start would have to be about 14 (11-17). This is an initial-condition match, not a process fix.
 - **§127 corrections:** mode-1 candidate wrong; F1-vs-CK is a binary difference, not config; 35-yr exit replaced.
 - **Cost:** about 0.007 core-h. regs128/sec128.md. Nothing adopted; X3 fl0.03 stays the record.
+
+## §129 - isolating test: which as-written key makes the first mineral layer lose N (18 diagnostic arms, fresh pr100 + eq100, binR78)
+- **No existing key stops the L4 loss without wrecking something.**
+  - The loss is the vegetation's N uptake from the rooted layers. With `n_org_uptake` absent the loss is gone, but NPP −86%.
+  - The thermal block is the only large lever: thermal_solver + moss_water_scheme + snowmelt_heat_cap off gives −61% (all nine thermal keys −63%), NPP +4%, SOC −1.5% of starting soil C, but ALD 0.66 → 0.75 m. That reverts X3's thermal fit, and 0.07 g/yr remains.
+  - moss_water_scheme −33%, thawfrac_decomp −24% (NPP −1.1%).
+  - No effect (≤ 6%): n_cut_cn_neutral, soil_negpool_fix, moss_tc_scheme, snowmelt_heat_cap, richards_lowsat_deriv_fix, deep_carbon.
+  - layer_n_remap_fix is a fix (removing it deletes 417 g of column N at the pr → eq remap). veg_rm_n_release and richards_ksat_harmonic help (+31%, +15% loss when removed).
+  - ALD is not the mechanism.
+- **Control reproduces N2_T_R78_FA bit for bit.** All 28 new keys off reproduces F1's direction (L4 C:N 83.8 → 78.5).
+- **L4 holding correction (§128 used the three-layer average):** verified from R79_IA yearly output. L4 C:N is 24.42, 25.24, 26.15, 27.54, 31.00, 44.78 at y1, 100, 200, 300, 500, 1000; L6 stays at 21-24.
+  - A start at 21 is above 23 at y223-314 (additive, ratio, absolute-N methods) and reaches 22.9-24.1 at y300.
+  - 19 holds to y360-625 (band bottom; one analog).
+  - After a long eq L4 drifts +26% per 300 yr, so a tuned start is worse.
+  - §128's "start at 21 holds about 300 yr" is withdrawn.
+- **Item 2:** not resolved; needs a process that supplies N to the rooted mineral (new physics) or an accepted limit.
+- **Item 7:** not resolved by a tuned start.
+- **Cost:** 0.2135 core-h (18 arms, 4 in parallel) plus analysis, about 0.22 in total. regs129/sec129.md, fig 230. Nothing adopted; X3 fl0.03 stays the record.

@@ -1,0 +1,211 @@
+{
+ "N2_T_R129_C0": {
+  "template": "N2_T_R78_FA",
+  "tag": "C0",
+  "removed": {},
+  "set": {}
+ },
+ "N2_T_R129_DC": {
+  "template": "N2_T_R78_FA",
+  "tag": "DC",
+  "removed": {
+   "deep_carbon": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_LG": {
+  "template": "N2_T_R78_FA",
+  "tag": "LG",
+  "removed": {
+   "fire_n_redep_fix": 0,
+   "fire_c_bookkeep_fix": 0,
+   "monthly2daily_mean_preserving": false,
+   "thermokarst": 0,
+   "rts_regrow_n_rate1": 2.2,
+   "rts_regrow_t_active": 1.0,
+   "deep_carbon": 1,
+   "rhmoistfrozen_override": {},
+   "moss_dyn": 0,
+   "wetland": {
+    "enabled": false,
+    "ch4": true,
+    "run_on": false,
+    "groundwater": false,
+    "cmts": [
+     6,
+     31,
+     32,
+     55,
+     61,
+     75,
+     92,
+     93
+    ],
+    "interception_scheme": 0,
+    "runon_energy_mode": 0,
+    "ch4_conserve": 0,
+    "ch4_daily": 0,
+    "reco_ch4ox_output": 0,
+    "keep_expelled_water": 0
+   },
+   "thermokarst_folr": 0.8,
+   "thermokarst_c_resp_frac": 0.1,
+   "thermokarst_veg_remove_frac": 0.99,
+   "thermokarst_thaw_depth": 1.0,
+   "thermokarst_post_drainage": 1,
+   "thermokarst_excess_fraction": 0.3,
+   "thermokarst_excess_top": 0.3,
+   "thermokarst_excess_bottom": 2.0,
+   "thermal_solver": 1,
+   "moss_water_scheme": 1,
+   "moss_tc_scheme": 2,
+   "snowmelt_heat_cap": 1,
+   "richards_mass_guard": 0,
+   "richards_sat_deriv_fix": 0,
+   "richards_ksat_harmonic": 1,
+   "richards_lowsat_deriv_fix": 1,
+   "eq_nunlim_years": 0,
+   "energy_diag": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_NB": {
+  "template": "N2_T_R78_FA",
+  "tag": "NB",
+  "removed": {
+   "layer_n_remap_fix": 1,
+   "n_cut_cn_neutral": 1,
+   "n_org_uptake": 1,
+   "n_uptake_shared_cap": 3,
+   "rh_frozen_mode": 0,
+   "soil_giveup_diag": 1,
+   "soil_negpool_fix": 1,
+   "thawfrac_decomp": 1,
+   "veg_rm_n_release": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_TH": {
+  "template": "N2_T_R78_FA",
+  "tag": "TH",
+  "removed": {
+   "thermal_solver": 1,
+   "moss_water_scheme": 1,
+   "moss_tc_scheme": 2,
+   "moss_dyn": 0,
+   "snowmelt_heat_cap": 1,
+   "richards_mass_guard": 0,
+   "richards_sat_deriv_fix": 0,
+   "richards_ksat_harmonic": 1,
+   "richards_lowsat_deriv_fix": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_mtc": {
+  "template": "N2_T_R78_FA",
+  "tag": "mtc",
+  "removed": {
+   "moss_tc_scheme": 2
+  },
+  "set": {}
+ },
+ "N2_T_R129_mws": {
+  "template": "N2_T_R78_FA",
+  "tag": "mws",
+  "removed": {
+   "moss_water_scheme": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_ncn": {
+  "template": "N2_T_R78_FA",
+  "tag": "ncn",
+  "removed": {
+   "n_cut_cn_neutral": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_nnf": {
+  "template": "N2_T_R78_FA",
+  "tag": "nnf",
+  "removed": {
+   "soil_negpool_fix": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_nou": {
+  "template": "N2_T_R78_FA",
+  "tag": "nou",
+  "removed": {
+   "n_org_uptake": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_nousc": {
+  "template": "N2_T_R78_FA",
+  "tag": "nousc",
+  "removed": {
+   "n_org_uptake": 1,
+   "n_uptake_shared_cap": 3
+  },
+  "set": {}
+ },
+ "N2_T_R129_nrf": {
+  "template": "N2_T_R78_FA",
+  "tag": "nrf",
+  "removed": {
+   "layer_n_remap_fix": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_rkh": {
+  "template": "N2_T_R78_FA",
+  "tag": "rkh",
+  "removed": {
+   "richards_ksat_harmonic": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_rld": {
+  "template": "N2_T_R78_FA",
+  "tag": "rld",
+  "removed": {
+   "richards_lowsat_deriv_fix": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_shc": {
+  "template": "N2_T_R78_FA",
+  "tag": "shc",
+  "removed": {
+   "snowmelt_heat_cap": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_tfd": {
+  "template": "N2_T_R78_FA",
+  "tag": "tfd",
+  "removed": {
+   "thawfrac_decomp": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_tsx": {
+  "template": "N2_T_R78_FA",
+  "tag": "tsx",
+  "removed": {
+   "thermal_solver": 1,
+   "moss_water_scheme": 1,
+   "snowmelt_heat_cap": 1
+  },
+  "set": {}
+ },
+ "N2_T_R129_vrn": {
+  "template": "N2_T_R78_FA",
+  "tag": "vrn",
+  "removed": {
+   "veg_rm_n_release": 1
+  },
+  "set": {}
+ }
+}
