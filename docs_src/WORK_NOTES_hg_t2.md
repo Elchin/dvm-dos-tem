@@ -8982,3 +8982,21 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **No screen:** closing the gain by DON needs n_don_sol of about 0.063 (DON 3.5x observed), so no run was made.
 - **Next step:** design note (no code) for a default-off first-order organic-N loss, sized against gain at most 5 % and excess e-folding of a few hundred years, with the export implied vs observation. Quantify the bnf_asym alternative in the same note.
 - **Cost:** about 0.006 core-h. regs123/sec123.md, Fig 227.
+
+## §124 - item 1 design note: default-off first-order organic-N loss, and the BNF + DIN-overland pair (design only, no code, no runs)
+- **Result:** item 1 is structurally limited under the stream-export constraint. Nothing implemented or adopted; decision for Elchin.
+- **k_on sizing** (RI y201-300; organic-layer ORGN 153 g, all ORGN 2479 g):
+  - Gain ≤ 5% of 0.600 needs +0.078 g N m-2 yr-1: **k_on 5.1e-4 yr-1** (organic layers) or 3.2e-5 (all ORGN). Total export 0.570 = 11.9× the 0.048 figure (§86 search abstract, not opened; the model is already 10.2×, DIN overland 0.434 ≈ 9×).
+  - Excess N e-folding in 300 yr needs **k_on 7.2e-3** (organic only; new term 1.10, total 1.59 = 33×) or 3.3e-3 all ORGN (8.3 g yr-1 = 14× input). **The e-folding target binds** (14× the k_on of the gain target).
+  - The e-folding target is inconsistent with the stock: 2479 g / 0.49 = 5,000 input-years; the excess leaves today with τ ≈ 3,000-4,300 yr.
+- **Input side (existing arms, not re-run):**
+  - BNF 0.15 with the surface leak open: NPP −18%, AVLN −69%, gain 33% of input (§85).
+  - BNF 0.10-0.12 with fnloss cut (B1): NPP −3.5 to −5.7%, gain 58-65% of input.
+  - Fit through the two eq arms: gain/input = 0.18 + 0.023/input, so cutting the pair does not bring the gain share to 5%.
+  - Gain is nearly independent of input (0.06-0.10, §89).
+  - If losses were fixed at 0.49, input 0.518 would give 5% (they are not fixed).
+  - DIN overland would still fail the scaling clause (RI/REF 1.009; code reading, no combined arm).
+- **What would be required:** BNF about 0.15 with DIN overland cut, plus a capped default-off non-stream (gaseous) sink of 0.04-0.07 tied to organic N. N2 is unmeasured, and the NPP cost is −3.5 to −18%. The e-folding target would be dropped or restated.
+- **Recommendation:** do not implement k_on; accept item 1 as limited, or choose the package above.
+- **Side effects to test later:** organic AVLN (item 3: 1.55), L1-L3 and L4-L6 C:N (N loss without C raises C:N), NPP, ALD, deep SOC, budget closure.
+- **Cost:** about 0.0015 core-h. regs124/sec124.md.
