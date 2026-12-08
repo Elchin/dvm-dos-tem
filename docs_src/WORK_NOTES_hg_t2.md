@@ -2770,3 +2770,163 @@ Full note: `docs_src/HG_RESUME_2026-12-08.md`. Sections 29 and 31 are on `feat/h
 - **N-cycle:** wrapped as parked, not solved, on the local `feat/n-ri-candidate` line; not merged into the Hg line, not adopted.
   X3 fl0.03 stays the calibration of record.
 - No runs, code, parameter or config changes in this section; nothing pushed.
+
+## 33. Deep-permafrost Hg check on the T3K state, against published profiles (2026-12-08)
+
+Elchin chose this step on 2026-12-08 ("Start the deep-permafrost Hg check against published profiles"). It is a diagnostic
+check only. No model code, physics, inputs, parameters/ or defaults changed, and no runs were made. The check uses existing
+outputs only, so nothing is booked in LEDGER.txt. f_conn stays a labelled sensitivity (FC1R) and the default stays T3K, b = 0.
+`hg_t2` stays default 0.
+
+Script `docs_src/deep_s33/src/deep_s33.py` (run from the worktree root) writes `docs_src/deep_s33/data/deep_s33.json` and
+figures 59-61.
+
+### 33.1 Inputs
+
+Model outputs (all binT3 / binFC, already on the VM under `~/tem-dev/hg_t2`):
+- T3K, the configuration of record: `out/T3K_{TVC,HPC}_Warming_nfeed/main/output` (1950-2024) and the Toolik proxy
+  `sites2/T3K_proxy_tr/output` (1901-1975, cell 0,0). Through `t2_preset_` these runs have deeproute on, f_deep 1, z_deep 1.5,
+  deepspread 1 and thawrel 1, with f_conn 0.582.
+- FC1R, the f_conn sensitivity (b = 1, f_ref 0.493): `out/FC1R_{TVC,HPC}_Warming_nfeed`, `sites2/FC1R_proxy_tr`.
+- W6 T3K continuations (2025-2099, section 26): `out/W6_T3K_{TVC,HPC}_{ctl,w8}/output`.
+- For reference, the 5d profiles of section 10 (`an2/deep_6a.json`, P5F3).
+
+Observations (open files already on the VM under `~/tem-dev/hg_t0/data`; every observed number below comes from these files
+or from the paper text):
+- Schuster et al. 2018, GRL 45, 1463, doi:10.1002/2017GL075571. Data release: Schuster 2018, USGS, doi:10.5066/F7NC5Z9T
+  (`schuster_cores.csv`, 589 samples from 13 cores). The column labelled "RHgC (mg Hg/g C)" holds values in ug/g C (section 10.1).
+- Azaroff et al. 2026 permafrost Hg-C synthesis, Bolin Centre, https://bolin.su.se/data/azaroff-2026-permafrost-mercury
+  (`azaroff/.../azaroff-2026-permafrost-mercury-1.csv`).
+- Olson et al. 2018, GBC 32, doi:10.1029/2017GB005840 (Toolik active layer). The paper text was re-checked on 2026-12-08:
+  organic 151 +- 7, A 108 +- 10 and B 87 +- 5 ug/kg; the frozen (transient-permafrost) horizon is 56 +- 2 ug/kg and rock is
+  47 +- 1. The active-layer pool is 419 +- 92 g/ha (= 41.9 mg/m2, range 166-1365 g/ha), and the mineral soils are more
+  than 7300 yr old.
+  - Per-sample data: `obrist_toolik_soildata_mercury.xlsx`, sheet "Toolik Soil Mercury". This sheet has 8 pits from 2014
+    with Hg (ug/kg) and C (%) by horizon, to the bottom of the thawed layer, which matches the Olson Toolik pits. The
+    provenance of the file on the VM is not recorded.
+  - The pits stop at the August thaw depth (90 cm at most), so they constrain the transition zone only, not the deep store.
+
+Method notes:
+- The model's layer tops move by about 0.01 m from year to year (organic-layer thickness), and at HPC the organic layer
+  count changes (20 or 21 valid layers). Fixed-depth cuts at 1 m therefore move whole layer fractions across the cut. With
+  those cuts the "rate below 1 m" came out at +1.8 (TVC) and -1.1 (HPC) ug/m2/yr, which is an artefact.
+- The deep stores are therefore tracked as fixed sets of layers, counted from the bottom of the column:
+  - the **permafrost store** is the layers whose top lies below the 1950-2024 maximum ALD at the last December (TVC from
+    0.88 m, HPC 1.09 m, Toolik 1.06 m);
+  - the "> 1 m" store is the layers whose top is at or below 1 m.
+- Model Hg is the sorbed layer Hg (HGSOIL). The dissolved pool is under 1 % and is not split by layer. Model mineral bulk
+  density is not output. The comparison therefore uses the two quantities that compare like for like: Hg:C (ug/g C) and Hg
+  per m of depth (mg/m2 per m, observed = STHg x BD). ng/g is not used.
+
+### 33.2 Profiles and stocks (last December of each run; fig. 59)
+
+| Quantity | Observed | T3K TVC | T3K HPC | T3K Toolik proxy | FC1R TVC / HPC / TLK |
+|---|---|---|---|---|---|
+| Hg:C, permafrost store (ug/g C) | Schuster >= 1 m 1.585 (IQR 0.935-3.09, n 166); TL core >= 1 m 1.53 (1.43-1.80, n 15); Azaroff mineral >= 1 m 1.35 (0.66-2.45; p90 3.80, p99 4.64, n 214) | 1.54 | 1.69 | 1.58 | 1.55 / 1.71 / 1.58 |
+| Hg:C, layers in the deep store | as above | 1.54 (uniform) | 1.59-1.71 | 1.54-1.57; bottom layer 4.46-5.46 m: 4.46 (0.37 kg C, 1.6 mg Hg) | same |
+| Hg per m, > 1 m (mg/m2 per m) | Schuster >= 1 m 21.6 (13.4-30.3, n 153); TL core 54.1 (52.0-64.5) | 33.5-38.6 to 2.18 m, then 0 | 13.8-16.6 to 2.19 m, then 0 | 32-41 to 4.46 m | same within 1 % |
+| Stock 0-1 m (mg/m2) | Olson Toolik active layer 41.9 +- 9.2 (16.6-136.5) | 25.1 | 18.7 | 45.5 | 25.1 / 18.7 / 45.5 |
+| Stock 1-3 m (mg/m2) | about 43 (2 m x 21.6; IQR 27-61); TL about 108 (2 m x 54) | 42.4 | 18.5 | 73.9 | 42.7 / 18.6 / 73.9 |
+| Hg:C, transition zone (0.5-1 m) | Toolik pits B horizon 3.20 (1.28-4.07, n 14); Olson B 87 ug/kg, frozen 56 ug/kg | 1.28-1.59 | 1.69-1.80 | 1.54-1.57 | |
+
+Findings:
+- **Deep Hg:C is consistent.** It is 1.54-1.71 ug/g C at all three sites, between the Schuster and Azaroff medians and well
+  under their p75. The 5d hotspot of section 10 (3.2-3.6 in one 0.3-m layer) is gone, because the T3K preset includes
+  deepspread (6c). FC1R changes deep Hg:C by under 1 %.
+  - The one exception is the Toolik bottom layer (4.46-5.46 m): Hg:C 4.46, just under the Azaroff p99 of 4.64. It holds
+    only 0.37 kg C and 1.6 mg Hg, so it does not affect the stocks. It is low-C mineral at the column bottom, not a routed
+    hotspot.
+- **Deep stock density is consistent at TVC, at the low end at HPC, and low at Toolik against its own core.**
+  - TVC 34-39 is just above the Schuster IQR (13-30). HPC 14-17 is at the low quartile.
+  - Toolik 32-41 is about 30 % under the TL core (54), but inside the all-core range.
+  - TVC and HPC have no soil C, and so no Hg, below about 2.2 m, while the cores and Olson's rock (47 ug/kg) do. Below
+    2.2 m the model deep stock is too low. This comes from the C column, not from f_deep (as already noted in 10.2).
+- **0-1 m stocks are inside the Olson range.** Toolik 45.5 is at the Olson mean of 41.9.
+- **The transition-zone Hg:C is lower than in the Toolik pits.** The model has 1.3-1.8 against a B-horizon median of 3.2.
+  The pits show the high mineral Hg:C that Olson attributes to millennia of accumulation in old mineral soil. This is a
+  shallow-mineral misfit (report-only), not a deep-store one.
+
+### 33.3 Accumulation rate and where the retention goes (figs. 60, 61)
+
+| Run mean (ug/m2/yr) | T3K TVC | T3K HPC | T3K Toolik | FC1R TVC | FC1R HPC | FC1R Toolik |
+|---|---|---|---|---|---|---|
+| Deposition to soil (HG_DEP) | 7.82 | 6.60 | 5.04 | 7.82 | 6.60 | 5.04 |
+| THg export | 0.81 | 0.84 | 0.67 | 0.75 | 0.81 | 0.66 |
+| Flow-path retention | about 0.39 (est.) | about 0.55 (est.) | about 0.38 (est.) | 0.50 (HG_RETAIN) | 0.60 | 0.42 |
+| Column accumulation (0-5 m) | 1.17 | 1.91 | 4.17 | 1.22 | 1.92 | 4.18 |
+| **Permafrost-store accumulation** | **0.56** | **0.58** | **1.52** | 0.61 | 0.60 | 1.54 |
+| Permafrost store / deposition | 7 % | 9 % | 30 % | 8 % | 9 % | 31 % |
+| Permafrost store / column accumulation | 48 % | 30 % | 36 % | 50 % | 31 % | 37 % |
+| Deep Hg:C drift (ug/g C per kyr) | 0.018 | 0.057 | 0.020 | 0.020 | 0.059 | 0.020 |
+
+How the retention row was obtained:
+- For T3K it is estimated as HG_ORGEXP x (1 - 0.582) / 0.582. That counts only the organic-layer share, because T3K does
+  not output the retention.
+- HG_RETAIN (FC1R) does not include the snowmelt-overland retention, which is routed the same way (`retain(xr)`).
+
+Observed accumulation, recomputed from the USGS release: the stock between consecutive 14C-dated samples (trapezoid of
+STHg x BD) divided by the age difference. This reproduces 10.1:
+
+| Core | DH1 0.47-1.05 m | DH1 1.05-1.64 m | NC 0.61-0.85 m | NC 0.85-1.10 m | TL 0.32-0.63 m | TL 0.63-1.02 m |
+|---|---|---|---|---|---|---|
+| Rate (ug/m2/yr) | 4.09 | 0.79 | 2.08 | 5.50 | 6.59 | 9.31 |
+
+Findings:
+- **The rates in the task brief and in sections 20 and 21 belong to the 5c / 5d state and are superseded.** Those were
+  +3.5 / +1.8 below 1 m, and a permafrost sink of 1-2.3 with column storage up 2-3 ug/m2/yr. In 5d the THg export was
+  4.0 / 2.1 and the flow-path retention was correspondingly large. Since DOC step 2, B2F and T3, T3K exports only about 0.8,
+  so the retention is about 0.4-0.6. The T3K permafrost store grows by **0.56 (TVC) and 0.58 (HPC) ug/m2/yr**, which is 3-6x
+  less than in 5d. At Toolik it grows by 1.52.
+- **Nearly all of the flow-path retention ends up in the permafrost store, by construction (f_deep = 1 + deepspread).**
+  - FC1R: permafrost-store gain / HG_RETAIN = 1.22 (TVC), 0.99 (HPC). Values above 1 are the melt-route retention that
+    HG_RETAIN leaves out.
+  - At Toolik the store gains about 1.1 ug/m2/yr more than the retention, while C below 1 m falls by 1.0 kg/m2 over
+    1901-1975. Decay-freed Hg re-sorbs in place (10.3, item 5), and some Hg moves down from the thawed zone. These runs do
+    not separate the two (no layer flux output).
+- **The rates are consistent with observations, at the low end.**
+  - The model permafrost-store rate (0.56-0.61 at TVC / HPC, 1.5 at Toolik) lies at or below the lowest dated interval (0.79).
+  - The model column accumulation (1.2-1.9; Toolik 4.2) lies inside the 0.79-9.31 range.
+  - The dated intervals measure whole-soil (syngenetic) accumulation and include Hg that was then in the active layer. So
+    the column rate is the closer analogue, and the permafrost-store rate is a lower bound to compare against.
+  - Toolik vs its own core (TL: 6.6 and 9.3): column 4.2 and permafrost store 1.5, both lower.
+- **The share reaching permafrost is not too high.** 7-9 % of deposition at TVC / HPC (30 % at Toolik) and 30-50 % of the
+  column gain go to permafrost.
+  - Over 10 kyr at today's rate, the permafrost store would gain 5.6 / 5.8 mg/m2. That is 13 % (TVC) and 31 % (HPC) of the
+    present 1-3 m stocks.
+  - Deep Hg:C would rise by only 0.2 / 0.6 ug/g C (to about 1.7 / 2.3), which stays under the observed p75-p90. So the
+    Holocene-consistency concern of 10.2 (Hg:C above p99 after about 6 kyr) no longer applies on the T3K state.
+- **Warming (W6, T3K, 2025-2099).**
+  - Control: the TVC / HPC permafrost store keeps growing at 0.59 / 0.68.
+  - +8 C, TVC: the 2024 permafrost layers gain until about 2075, then lose Hg as the ALD reaches 1.72 m. The net change is
+    -0.08 ug/m2/yr over 75 yr (-0.24 in the last 25 yr). Thaw-release export (HG_THAWEX) averages 0.39 and HG_THAWEV is 0.
+  - +8 C, HPC (ALD 1.43 m): the store still grows (0.78).
+  - The deep store is small next to the warming-driven active-layer change, as in 6a.
+
+### 33.4 Verdict and recommendation
+
+- **Verdict: consistent**, with the low-end caveats above.
+  - Deep Hg:C (1.54-1.71) sits at the observed medians.
+  - The deep stock density is in range at TVC, low-end at HPC, and about 30 % low at Toolik against the TL core.
+  - The deep accumulation (0.56-0.61 ug/m2/yr at TVC / HPC) is at the low end of the dated-core rates, not above them.
+  - The share of retention reaching permafrost is about 100 % by design, but the retention itself is now small. The deep sink
+    is not too high.
+  - Two parts are **too low or not comparable**:
+    1. The model has no C, and so no Hg, below about 2.2 m at TVC / HPC, a C-column issue.
+    2. The 0.5-1 m mineral Hg:C is under the Toolik pit B horizons (1.3-1.8 vs 3.2). This is a report-only, shallow-mineral
+       item.
+- **f_deep: no reason to reconsider (recommendation only).** On the T3K state the deep-store evidence does not call for a
+  lower f_deep. Lowering it would also mix retention back into the active layer and raise Ro / export (6a: f_deep 0.5 took
+  TVC Ro to 0.49). If anything, the deep sink is on the small side.
+  - Correct the 1.8-3.5 (2-3) ug/m2/yr numbers wherever they are quoted for the current configuration. They are 5c / 5d
+    values. The T3K value is 0.56-0.58 (FC1R 0.60-0.61).
+- Possible later items (not started; each needs Elchin's choice):
+  1. Extend the model C (and so Hg) column below 2.2 m at TVC / HPC, or initialize deep mineral Hg from the observed
+     rock / mineral concentration, for a full 0-5 m stock comparison.
+  2. Output a layer-resolved Hg down-flux to separate retention from re-sorption at Toolik.
+  3. Compare the shallow-mineral Hg:C against the Olson pits once the Toolik carbon recalibration exists.
+
+Nothing was pushed. No PR.
+
+![fig59](figures_hg_t2/hg_t2_fig59_s33_deep_profiles.png)
+![fig60](figures_hg_t2/hg_t2_fig60_s33_deep_rate.png)
+![fig61](figures_hg_t2/hg_t2_fig61_s33_deep_budget.png)
