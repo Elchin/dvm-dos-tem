@@ -1,0 +1,36 @@
+cmt_calparbgc.txt CMT75 DELETE lines 1243-1286: // CMT75 // Igarka Bog - Bonanza Creek Calibration // | KEEP line 1375: // CMT75 // Bog-Igarka //
+cmt_calparbgc.txt CMT92 DELETE lines 1287-1330: // CMT92 // Abisko Bog - Bonanza Creek Calibration // | KEEP line 1460: // CMT92 // Bog // Abisko
+cmt_calparbgc.txt CMT93 DELETE lines 1331-1374: // CMT93 // Adventalen // - imnavait calibration | KEEP line 1481: // CMT93 // WetSedgeTundra-Aventdalen //
+cmt_calparbgc.txt duplicate ids after: [] n_blocks 39
+cmt_calparbgc.txt CMT75 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (20 lines)
+cmt_calparbgc.txt CMT92 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (20 lines)
+cmt_calparbgc.txt CMT93 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (21 lines)
+cmt_bgcvegetation.txt CMT75 DELETE lines 1224-1260: // CMT75 // Igarka Bog - bonanza Calibration | KEEP line 1335: // CMT75 // Bog-Igarka //
+cmt_bgcvegetation.txt CMT92 DELETE lines 1261-1297: // CMT92 // Abisko Bog - bonanza Calibration | KEEP line 1480: // CMT92 // Bog- Abisko //
+cmt_bgcvegetation.txt CMT93 DELETE lines 1298-1334: // CMT93 // Adventalen - imnavait calibration | KEEP line 1516: // CMT93 // WetSedgeTundra-Aventdalen //
+cmt_bgcvegetation.txt duplicate ids after: [] n_blocks 39
+cmt_bgcvegetation.txt CMT75 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (35 lines)
+cmt_bgcvegetation.txt CMT92 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (35 lines)
+cmt_bgcvegetation.txt CMT93 kept block == production 29f26b5d (byte for byte, trailing separator lines ignored): True (36 lines)
+cmt_bgcsoil.txt        blocks=39 dup_ids=[] identical_to_readingA=True
+cmt_bgcvegetation.txt  blocks=39 dup_ids=[] identical_to_readingA=False
+cmt_calparbgc.txt      blocks=39 dup_ids=[] identical_to_readingA=False
+cmt_dimground.txt      blocks=39 dup_ids=[] identical_to_readingA=True
+cmt_dimvegetation.txt  blocks=39 dup_ids=[] identical_to_readingA=True
+cmt_envcanopy.txt      blocks=38 dup_ids=[] identical_to_readingA=True
+cmt_envground.txt      blocks=39 dup_ids=[] identical_to_readingA=True
+cmt_firepar.txt        blocks=39 dup_ids=[] identical_to_readingA=True
+snow_classes.json      blocks=0 dup_ids=[] identical_to_readingA=True
+cmt_calparbgc.txt CMT75 PFT names ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3'] dimveg ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3'] match True
+cmt_calparbgc.txt CMT92 PFT names ['EGrShrub', 'DecidShrub', 'Graminoid', 'Lichen'] dimveg ['EGrShrub', 'DecidShrub', 'Graminoid', 'Lichen'] match True
+cmt_calparbgc.txt CMT93 PFT names ['THIS', 'WAS', 'created', '12/13/25,'] dimveg ['THIS', 'WAS', 'created', '12/13/25,'] match True
+cmt_bgcvegetation.txt CMT75 PFT names ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3'] dimveg ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3'] match True
+cmt_bgcvegetation.txt CMT92 PFT names ['EGrShrub', 'DecidShrub', 'Graminoid', 'Lichen'] dimveg ['EGrShrub', 'DecidShrub', 'Graminoid', 'Lichen'] match True
+cmt_bgcvegetation.txt CMT93 PFT names ['THIS', 'WAS', 'created', '12/13/25,'] dimveg ['THIS', 'WAS', 'created', '12/13/25,'] match True
+ALLOK
+--- PFT name line (header row with PFT4..PFT9) of kept blocks vs cmt_dimvegetation.txt
+CMT75 dimveg ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3', 'PFT4'] {'cmt_bgcvegetation.txt': True, 'cmt_calparbgc.txt': True}
+--- PFT name line (header row with PFT4..PFT9) of kept blocks vs cmt_dimvegetation.txt
+CMT75 dimveg ['Shrubs', 'Sphagnum', 'Lichen', 'PFT3', 'PFT4'] {'cmt_bgcvegetation.txt': True, 'cmt_calparbgc.txt': True}
+CMT92 dimveg ['EGrShrub', 'DecidShrub', 'Graminoid', 'Lichen', 'Moss'] {'cmt_bgcvegetation.txt': True, 'cmt_calparbgc.txt': True}
+CMT93 dimveg ['Moss', 'Shrubs', 'Herbs', 'Grass', 'PFT4'] {'cmt_bgcvegetation.txt': True, 'cmt_calparbgc.txt': True}

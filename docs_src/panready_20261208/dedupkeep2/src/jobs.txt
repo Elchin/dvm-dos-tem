@@ -1,0 +1,12 @@
+DK2_T75K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T75K -p 10 -e 65 --force-cmt 75
+DK2_T75K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T75K_LF -p 10 -e 65 --force-cmt 75
+DK2_W75K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W75K -p 10 -e 65 --force-cmt 75
+DK2_W75K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W75K_LF -p 10 -e 65 --force-cmt 75
+DK2_T92K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T92K -p 10 -e 65 --force-cmt 92
+DK2_T92K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T92K_LF -p 10 -e 65 --force-cmt 92
+DK2_W92K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W92K -p 10 -e 65 --force-cmt 92
+DK2_W92K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W92K_LF -p 10 -e 65 --force-cmt 92
+DK2_T93K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T93K -p 10 -e 65 --force-cmt 93
+DK2_T93K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/T93K_LF -p 10 -e 65 --force-cmt 93
+DK2_W93K /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W93K -p 10 -e 65 --force-cmt 93
+DK2_W93K_LF /home/ejafarov/tem-dev/panarctic_ready/bins/binPR1 /home/ejafarov/tem-dev/panarctic_ready/runs/DK2/W93K_LF -p 10 -e 65 --force-cmt 93
