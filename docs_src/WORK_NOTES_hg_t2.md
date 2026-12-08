@@ -9166,3 +9166,17 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - The earlier status is reproduced (the −4.5% is the year-300 value).
 - **Missing:** the deep-SOC gap levelling (needs a longer continuation, not run) or an accepted tolerance; no organic-N tolerance found in the gate-3 record.
 - Cost 0 core-h of runs, about 10 s VM read. regs137/sec137.md, Fig 234. Nothing adopted; nothing beyond item 5 started.
+
+## §138 - item 5 continued: paired RI / REF continuation to year 600 (2 new diagnostic runs, binR110; nothing adopted)
+- **No existing continuation past year 300** (R115 D = 150-yr diag reruns; R116/R117 = RI chains to y300; R116 T = other start; R120/R122 = HPC/TVC).
+- **New runs:** `N2_T_R138_RI` / `N2_T_R138_REF`, 300 yr from copies of the RI (R113_E_RIcx) and REF (R112_X_REF300) year-300 restarts. Same configs (paths only differ), sidecars carried, ORGREINIT skipped, exit 0. 0 safety-net events, give-ups and debt; N closed (max 5.5e-5).
+- **y501-600, RI vs REF:**
+  - NPP +0.3%, GPP +1.0%.
+  - ALD 0.689 vs 0.698 m (−0.9 cm); T5 −0.009 K.
+  - Organic C +0.17%.
+  - ORGN L1-L3 +11.7% (falling, −3.3% per 100 yr); L4-L6 +65.9% (level since about y370); total +3.0%.
+- **Deep L4-L6 SOC:** −3.85% (y201-300), −5.24%, −6.69%, −7.89% (y501-600), −8.45% at y600. It crosses −5% at y334 and is still widening (−1.19 ± 0.02% per 100 yr). Both arms are still accumulating deep C (REF +222-285, RI +41-64 g per 100 yr); MINEC −1.7%. REF fails the gate85 drift gate on soil N in y301-600.
+- **Verdict:**
+  - Dec 2 wording: **met (resolved)**, local, not adopted. G3 and G4 pass; ALD −0.9 cm; organic-horizon N +11.7%, under the +14.7% accepted for gate 3 (§99). L4-L6 N +66% is noted as outside that acceptance's scope.
+  - **Added ±5% deep-SOC gate: fails**, no levelling by y600.
+- Cost 0.050 core-h (runs 161.5 s + 20 s). regs138/sec138.md, Fig 235.
