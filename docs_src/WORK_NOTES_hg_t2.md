@@ -9141,3 +9141,14 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Options:** n_org_uptake is the source of the 88%; a_p is inert (§65), φ_max never varied; `n_sink_budget 2` + `n_avln_pool 1` (§133) leaves each uptake stream within ±9% but opens a ledger gap of 0.0125 g N/yr (rms 0.014; off arm 2e-8). None makes uptake real without breaking something.
 - **Missing:** a per-PFT N demand output and per-layer litter N / uptake fluxes; a sourced basis or acceptance for the 98% graminoid organic share; a PFT split near the targets; net mineralisation nearer 0.2-1.0.
 - Cost 0 core-h of runs, about 15 s VM read. regs135/sec135.md, Fig 233. Nothing adopted; item 5 not started; X3 fl0.03 stays the record.
+
+## §136 - decision note: item 4 resolved on the Dec 2 wording (local, not adopted); the organic backfill is not the safety net (no runs, no code)
+- **Dec 2 wording:** "The N budget closes without the safety net taking uptake from organic N, and with few or no integrator give-ups. The yearly uptake outputs should match the soil budget."
+- **Result:**
+  - Budget closed (max 5e-5).
+  - 0 soil safety-net events, 0 integrator give-ups, 0 NSTARVE give-ups, flags and debt in RI.
+  - Uptake outputs match the soil budget: mineral 0.248 = implied 0.248 to 2e-8, with NUPTAKEORG as a subset of ST+LAB. The Dec 2 mismatch came from adding ORG as an extra stream.
+- **Backfill check: not the safety net.**
+  - The Dec 2 safety net is `conserveSafetyNetN`: on a soil integrator give-up it debits the rest of the month's extraction from ORGN, then AVLN. It fired 0 times in RI.
+  - The backfill (0.12 g N/yr, 6.6% of ORG) is the designed NORG mode-3 path: mineral cut replaced from ORGN headroom ≤ φ_max·LON. It is booked in NUPTAKEORG and in nextract_org, and lies inside the ledger.
+- **Item 4: resolved on the Dec 2 wording, not adopted.** PFT split, 98% graminoid organic share and the unsourced scheme are recorded limitations that do not reopen it. regs136/sec136.md.
