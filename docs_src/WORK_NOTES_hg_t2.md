@@ -9035,3 +9035,20 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Koyama depth** (on disk, §93 plan): top 5 cm of the mineral horizon. Only the top of RI's L4 matches; L5-L6 have no measured band.
 - **Implications:** item 2 is not resolved, and L4 is the measured test. Item 7 needs a mineral-only start (§93 `init_nmin_mode` design, not implemented) near C:N 29, because a uniform initsoln change pushes the humic layers below 36.
 - **Cost:** about 0.004 core-h. regs126/sec126.md, Fig 229.
+
+## §127 - item 7 design check: mineral-only start (init_nmin_mode / cn_min_init), design only, no runs or code
+- **The F1 relation (end ≈ 0.59 × start + 3.7) does not apply to the record configuration.**
+  - From the same uniform 84.2 start, the record build CK (N2_T_R89_C_K, pr100 + eq2000; n_rescale_mode 1, DON 0.022) ends its first three mineral layers at 311/350/139. F1 ends at 53/54/52.
+  - CK's rooted mineral (0.25-0.55 m) lost 76% of its N (235.6 → 56.3 g) while the frozen mineral gained it (1,842 → 2,201 g). Candidate cause: the mode-1 own-AVLN immobilisation limit (not attributed).
+- **Sizing:**
+  - cn_min_init 21 puts the top of the first mineral layer (Koyama top 5 cm) in 19-23 at the start.
+  - 29 (26-33) only if the F1 relation held.
+  - The record configuration is expected to mine L4 out of the band within about 35 yr (estimate: 0.27% yr-1 relative N loss at 84 in CK; 0.7-1.0 g yr-1 at 21 against RI delivery 0.02-0.08). The attractor is about 170 with RI.
+  - L5-L6: same drift. Frozen layers keep the start value.
+- **N added vs uniform 84:** +3,957 g at 29, +6,255 g at 21 (mineral C 175,000 g). About 89% of it sits below the first three mineral layers, mostly frozen.
+- **Gates:** first mineral 19-23 and holding; L1-L3 36-79; deep SOC ±5%; NPP; organic AVLN; no stranded deep pool; net min; restart chain; closure; paired control.
+- **Switch:** can be default-off and bit-identical (pr-only initializeState; restart carries ORGN).
+- **Test cost:** about 0.49 core-h (3 fresh pr100 + eq2000 builds at 0.133 each + scoring + code/tests); minimal about 0.12 unpaired.
+- **Verdicts:** item 7 can be met in part (inventory and frozen layers). Item 2 for L4 is not closed by the start, because holding fails in the record configuration; new physics would be needed.
+- **Next step:** read-only attribution of the CK L4 mining (mode 1 vs DON vs eq length) from existing §85-§89 builds.
+- **Cost:** about 0.002 core-h. regs127/sec127.md. Nothing adopted; X3 fl0.03 stays the record.
