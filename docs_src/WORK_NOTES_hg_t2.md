@@ -9052,3 +9052,18 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Verdicts:** item 7 can be met in part (inventory and frozen layers). Item 2 for L4 is not closed by the start, because holding fails in the record configuration; new physics would be needed.
 - **Next step:** read-only attribution of the CK L4 mining (mode 1 vs DON vs eq length) from existing §85-§89 builds.
 - **Cost:** about 0.002 core-h. regs127/sec127.md. Nothing adopted; X3 fl0.03 stays the record.
+
+## §128 - which switch makes the first mineral layer lose N (attribution from existing builds; read-only)
+- **Not mode 1, not DON, not primarily run length.** R78_FA (mode 0, no DON) and R86_M_A (mode 1) have the same N3 history within 1 g (103.3 vs 103.6 at eq y1000).
+  - The loss starts in year 1 at 0.46 g N/yr from the first three mineral layers in every as-written build, from pools of 236 g (C:N 84) and 814 g (C:N 24) alike.
+- **F1 (52.7) vs CK (310.8), C:N of the first three mineral layers:**
+  - binary / key set +95 (F1 → R78_FA: identical config and params; F1's binary ignores 28 keys)
+  - mode −0.5
+  - DON about +14 (+4 to +23; N3 −13.6 g at y1000)
+  - run length 1,000 → 2,000 about +80 (+72 to +91; after y700 K and M_A lose N at the same rate)
+  - The key inside the as-written set (thermal, deep_carbon, N-uptake bundle) is not separable from existing outputs.
+- **RI claim:** L4 304 → 178 (fit asymptote 167, τ 124 yr) is consistent as numbers with "about 170". §127's "whatever the start" was overstated: the asymptote is path-dependent, from a high-C:N state with decaying delivery.
+- **Item 2:** not resolved. Not a switch question for the three; the cause is in the as-written key set. Closing it needs an isolating test (fresh pr100 + eq50 per arm, about 0.02 core-h each) or new physics (N supply to the rooted mineral).
+- **Item 7 (revised):** R79_IA (as-written, start 24.4) ends at 44.8/42.0/20.9 and drifts slowly (C:N of the first three layers +3.5% over 300 yr, estimated). A start at 21 would hold about 300 yr, exit about y500 (y250-700). For a 1,000-yr eq the start would have to be about 14 (11-17). This is an initial-condition match, not a process fix.
+- **§127 corrections:** mode-1 candidate wrong; F1-vs-CK is a binary difference, not config; 35-yr exit replaced.
+- **Cost:** about 0.007 core-h. regs128/sec128.md. Nothing adopted; X3 fl0.03 stays the record.
