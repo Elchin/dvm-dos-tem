@@ -8863,3 +8863,10 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - Root C:N: observed Toolik live roots are 34±5 (tussock) and 36±3 (heath) (Gough 2012). The model's effective sedge-root C:N is 67 (default), 53.1 (C46) and 51.9 (C45). The range stays outside the observation, so this is tuning, not calibration. Hobbie 1996 does cover roots (live, qualitative only here). The mechanism of the NPP cost is zero resorption, so tissue C:N = litter C:N.
 - 20% rise limit: a diagnostic for re-initialised arms (Elchin, Dec 6). RI crossed it at about yr 190.
 - 0.078 core-h. Fig 218. regs114/sec114.md. Nothing adopted.
+
+# §115 — Why the root C:N lever costs deep SOC (Dec 7 2026, 9:27–9:36 PM ET)
+- Diag reruns (REF/RI/C45, 150 yr, output-only RHSOM by layer; identical to R113) give an exact L4–L6 budget for y1–150.
+- RI vs REF −324 gC m⁻²: dominated by (iii) d2m respire (−851).
+- C45 vs RI −240: (ii) kd ∝ litter C:N^−0.784 rises ×1.21 in L4–L6 (gross −429; net Rh −38, plus the d2m donor layer −147). (i)+(iv) root input is −56 (root NPP −5%).
+- Dominant term: litter-C:N-dependent decomposition. This is intended model physics (zero resorption means root litter C:N = live root C:N). No lever was screened: restoring root N supply recovers ≤ ~0.4 points, short of the ±5% deep-SOC gate.
+- Plain RI stays the fallback. Nothing changed. 0.032 core-h. Fig 219. regs115/sec115.md.
