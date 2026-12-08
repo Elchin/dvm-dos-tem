@@ -9180,3 +9180,12 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
   - Dec 2 wording: **met (resolved)**, local, not adopted. G3 and G4 pass; ALD −0.9 cm; organic-horizon N +11.7%, under the +14.7% accepted for gate 3 (§99). L4-L6 N +66% is noted as outside that acceptance's scope.
   - **Added ±5% deep-SOC gate: fails**, no levelling by y600.
 - Cost 0.050 core-h (runs 161.5 s + 20 s). regs138/sec138.md, Fig 235.
+
+## §139 - Toolik N-cycle wrap note: items 1-7 parked for now, back to Hg (Elchin t353u/t354u; local, not adopted; no runs, no code)
+- **Wrap, not solved.** Full note: `docs_src/nextract/WRAP_toolik_ncycle_s139.md`. Checklist recommended Dec 2, never locked; one-by-one pass Dec 8 (§123-§138).
+- **Met (local branch only):** item 4 (Dec 2 wording; safety net 0, give-ups 0, mineral 0.248 = implied), item 5 (Dec 2 wording, y501-600; NPP +0.3 %, GPP +1.0 %, ALD −0.9 cm, organic-horizon N +11.7 % < +14.7 %), item 6 (F1-F5 bitwise incl. 50+50; mid-season restart not covered).
+- **Not resolved:** item 1 parked, structurally limited (gain 0.108 = 18 % of input 0.600; DIN overland flat, RI/REF 1.009; no stream-export loss; gaseous loss listed, not built). Item 2 parked for L4-L6 (178/180/94 vs 19-23; L1-L3 67/68/70 pass). Item 3 pooled only (2.42; no layer in 2-24). Item 7 parked with item 2 (start C:N 84).
+- **Caveat:** deep L4-L6 SOC −8.45 % at y600 (crosses −5 % in y334), still widening.
+- **Not accepted by Elchin:** the checklist, §131's "accepted limit" for L4-L6 C:N (recorded as parked), "structurally limited" verdicts, RI, the item 3 candidate, F1-F5.
+- **Correction noted:** item 1 drift is 0.41 %/100 yr on ORGN+AVLN (§123); 0.44 is the §113/§114 metric.
+- Figures referenced (existing): fig227-fig235. 0 core-h. Nothing adopted, nothing pushed by this commit; X3 fl0.03 stays the record.
