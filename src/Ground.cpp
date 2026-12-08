@@ -23,6 +23,16 @@
 
 extern src::severity_logger< severity_level > glg;
 
+// Minimum thickness (m) of a shallow (fibric) organic layer. Organic layer
+// thickness is derived from carbon every month (updateOslThickness5Carbon),
+// and after a fire a new fibric layer is seeded from one month of aboveground
+// litterfall. When vegetation is (nearly) dead that litter can be ~1e-3 gC/m2,
+// giving dz ~ 1e-8 m. Such a layer breaks the soil N integration (NaN), freezes
+// the soil pools for the rest of the run and corrupts the restart file. The
+// layer must still exist (aboveground litter is only deposited into a fibric
+// layer), so its thickness is floored instead.
+static const double MIN_VIABLE_SHLW_THICK = 5.0e-4;
+
 std::string soildesc2tag(const bool val, std::string tag) {
   if (val) {
     std::stringstream ss;
@@ -1476,6 +1486,10 @@ COMBINEBEGIN:
         newc = bk_f * (nextsl->rawc + nextsl->soma + nextsl->sompr + nextsl->somcr);
       }
       double thick = thicknessFromCarbon(newc, soildimpar.coefshlwa, soildimpar.coefshlwb);
+      // Aboveground litter is only deposited into a fibric layer, so the layer
+      // must be created even from a trace of litter; but give it a viable
+      // minimum thickness (see MIN_VIABLE_SHLW_THICK). (WIEMIP4 fire model)
+      if (temutil::wiemip_fire_fixes == 1) { thick = fmax(thick, MIN_VIABLE_SHLW_THICK); }   // gated: fire_wiemip_fixes
       //organic.ShlwThickScheme(MINSLWTHICK);
       organic.ShlwThickScheme(thick);
       OrganicLayer* plnew = new OrganicLayer(organic.shlwdz[0], 1, chtlu);
@@ -2390,6 +2404,17 @@ double Ground::thawToDepth(const double depth, double & drained) {
   return melted;
 }
 
+Layer* Ground::getTopOrganicLayer() const {
+  if (fstshlwl != NULL) {
+    return fstshlwl;
+  }
+  if (fstdeepl != NULL) {
+    return fstdeepl;
+  }
+  return NULL;
+}
+
+
 void Ground::setDrainL() {
 
   draindepth = 0.;
@@ -2650,6 +2675,11 @@ void Ground::getOslThickness5Carbon(SoilLayer* sl, const double &plctop,
   }
 
   sl->dz=plbot-pltop;
+  // Keep a fibric layer numerically viable when it holds only a trace of C
+  // (e.g. right after a fire while vegetation is recovering).
+  if (temutil::wiemip_fire_fixes == 1 && sl->isFibric && sl->dz < MIN_VIABLE_SHLW_THICK) {   // gated: fire_wiemip_fixes
+    sl->dz = MIN_VIABLE_SHLW_THICK;
+  }
   double orgsoil_dz_new = sl->dz;
   //need to adjust 'freezing/thawing front depth', if 'fronts'
   //  depth below 'sl->z'
@@ -2919,10 +2949,10 @@ double Ground::getCarbonForDepthRange(double upperz, double lowerz){
 
   double accumulatedC = 0.0;
 
-  //Ignore moss and start with the first fibric layer
-  Layer *currl = fstshlwl;
+  //Ignore moss and start with the first fibric or deep organic layer
+  Layer *currl = getTopOrganicLayer();
 
-  while(!currl->isRock){
+  while(currl != NULL && !currl->isRock){
     double currl_bottom = currl->z + currl->dz;
 
     // If the layer contains the upper boundary

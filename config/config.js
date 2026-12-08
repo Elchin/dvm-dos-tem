@@ -202,6 +202,10 @@
   "model_settings": {
     "fire": 0,                          // Reburn fire master switch: 0 (default) = no stage burns, whatever stage_settings
                                         //   X.fire/X.dsb say; 1 = burn in stages with X.fire true (X.dsb if no "fire" key).
+    "fire_wiemip_fixes": -1,          // rady/WIEMIP4 robustness changes that act outside fire months too (litter-seeded fibric
+                                        //   layer floor 0.5 mm, litterfall C:N guards, prvltrfcn restart read, restart deadc0/mthsdist,
+                                        //   moss frootfrac reset): -1 (default) = same as "fire", 0 = pre-merge, 1 = on.
+                                        //   docs_src/MERGE_upstream_fire_2026-12-08.md
     "fire_n_redep_fix": 0,              // 0 (default) = legacy; 1 = fire-emitted N re-deposition (BURNAIR2SOILN/12 per month)
                                         //   really enters top-layer soil ORGN. docs/WORK_NOTES_fire_balance.md
     "fire_c_bookkeep_fix": 0,           // 0 (default) = legacy; 1 = standing-dead C/N fall/burn bookkeeping fixes (C, N close).

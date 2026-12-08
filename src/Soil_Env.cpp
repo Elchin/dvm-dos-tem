@@ -766,11 +766,14 @@ void Soil_Env::retrieveDailyFronts() {
 void Soil_Env::updateDailySM(double weighted_veg_tran) {
   // define the soil water module's domain
   //Skip moss for all soil moisture calculations
-  // RTS (thermokarst, after an RTS initiation only; rts-regrow bc19d300): all fibric layers can be
-  // gone until litterfall builds a new one: start the domain at the first non-moss soil layer.
-  // Otherwise (legacy) fstsoill == ground->fstshlwl for the whole function.
-  Layer * fstsoill = (tk_nofibric_fix && ground->fstshlwl == NULL) ?
-                     (ground->fstdeepl ? ground->fstdeepl : ground->fstminel) : ground->fstshlwl;
+  Layer * fstsoill = ground->getTopOrganicLayer();
+  if (fstsoill == NULL) {
+    fstsoill = ground->fstminel;
+  }
+  if (fstsoill == NULL) {
+    BOOST_LOG_SEV(glg, warn) << "No fibric/deep/mineral soil layer for updateDailySM; skipping hydrology.";
+    return;
+  }
   Layer * lstsoill = ground->lstsoill;
   Layer * drainl = ground->drainl;
   double draindepth = ground->draindepth;
@@ -969,7 +972,8 @@ void Soil_Env::updateDailySM(double weighted_veg_tran) {
   // a closed talik, there should be no water exiting other than
   // transpiration, and in the case of an open talik, our equations
   // may need modification. 
-  if(fstsoill->frozen != 1 && ground->fstmossl->frozen != 1){
+  const bool moss_unfrozen = (ground->fstmossl == NULL || ground->fstmossl->frozen != 1);
+  if(fstsoill->frozen != 1 && moss_unfrozen){
     richards.update(fstsoill, drainl, draindepth, baseflow,
                     ed->d_sois.watertab, root_water_up, evap,
                     infil, cd->cell_slope);

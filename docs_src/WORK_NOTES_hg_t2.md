@@ -2950,3 +2950,10 @@ Review material only. `hg_t2` stays default 0; no code, physics, parameters, con
   runs); D keep 0 and add a T3K overlay file; E defer. Review-note reading: A + D is the lowest-risk path; C is the honest way if he wants T3K by default.
 - **N-cycle:** nothing pulled in. `feat/n-ri-candidate` is not an ancestor of this branch. RI not adopted; X3 fl0.03 stays the CMT06 record. f_conn stays
   a labelled sensitivity (b = 0 default).
+
+## 35. Merge of upstream develop bc66555a and the WIEMIP4 fire model into the Hg line (2026-12-08)
+Branch merge/hg-upstream-fire-20261208 (local, not pushed) = feat/hg-t3 4cc7585f + feat/hg-fconn fedb4c3a (ff) +
+upstream/develop bc66555a (pyddt only) + rady/WIEMIP4 144ed082 (Reburn fire model, WIEMIP campaign). Details, conflicts,
+tests and figures: docs_src/MERGE_upstream_fire_2026-12-08.md. New switch model_settings.fire_wiemip_fixes (-1 = follow
+fire) keeps fire-off runs bit-identical: Hg-off 8-case prod PASS, T3K TVC/HPC 0 diffs, unit tests 589/589. Hg defaults
+unchanged (hg_t2 0, f_conn b 0). Open: process fire (F1p) no longer ignites a surface fire with WIEMIP4.

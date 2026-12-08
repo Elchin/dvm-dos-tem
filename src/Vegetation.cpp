@@ -164,6 +164,7 @@ void Vegetation::initializeState() {
 void Vegetation::set_state_from_restartdata(const RestartData & rd) {
 
   cd->yrsdist = rd.yrsdist;
+  if (temutil::wiemip_fire_fixes == 1) { cd->mthsdist = rd.yrsdist * 12; }   // gated: fire_wiemip_fixes (WIEMIP2 restart continuity)
 
   for (int ip=0; ip<NUM_PFT; ip++) {
     cd->m_veg.vegage[ip]      = rd.vegage[ip];

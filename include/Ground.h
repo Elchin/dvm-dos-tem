@@ -298,6 +298,9 @@ public :
 
   void setDrainL();
 
+  /** First fibric layer, or first deep organic layer if fibric was removed. */
+  Layer* getTopOrganicLayer() const;
+
   // soil burning caused soil structure change
   // update mineral soil layers after an RTS (thermokarst only)
   void updateMineralProperties(soistate_dim * soildim);

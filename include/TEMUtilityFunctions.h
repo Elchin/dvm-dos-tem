@@ -33,6 +33,11 @@ enum INTERPOLATIONMETHOD {I_LINEAR = 0, I_LOG10};
 
 namespace temutil {
 
+  // WIEMIP4 fire-model robustness changes that also act outside fire months (merge 2026-12-08):
+  // 1 = on (Rady WIEMIP4 behaviour), 0 = pre-merge (bit-identical). Set by ModelData from
+  // model_settings.fire_wiemip_fixes (-1 default = follow model_settings.fire).
+  extern int wiemip_fire_fixes;
+
   class TEMException : public std::exception {};
 
   class NetCDFDefineModeException : public TEMException {

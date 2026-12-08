@@ -30,11 +30,13 @@
 #include "FireweedMetUtils.h"
 #include "FireweedUtils.h"
 
+#include "../include/FireweedToTEMLogger.h"
 #include "../include/GroundFire.h"
 
 #include <cmath>//For fmin() & isnan().
 #include <iomanip>
 #include <limits>
+#include <stdexcept>
 
 extern src::severity_logger< severity_level > glg;
 
@@ -42,6 +44,9 @@ extern src::severity_logger< severity_level > glg;
 const double c2b = 2.0;//The carbon to biomass multiplier for vegetation on a dry basis.
 //This could vary by PFT but many models use a single value.
 const double gPerKg = 1000;//Move to FireweedUnits.h?
+
+//A global object used to connect the Fireweed's messaging system to DVM-DOS-TEM's native system:
+FWtoTEMMessenger FWtoTEMMsg;
 
 /** Calculate wildfire behavior and effects using the modeled vegetation, fuels, and meteorology.
  *
@@ -65,6 +70,9 @@ double WildFire::ProcessWildfire(const int monthIndex)//Name could change.
   BOOST_LOG_SEV(glg, debug) << "Entering WildFire::ProcessWildfire()...";
 
   double burnDepth = 0.0;//Return value.
+
+  //Connect the Fireweed messaging system into DVM-DOS-TEM:----------------
+  Msg = &FWtoTEMMsg;
 
   //Gather weather and environmental conditions:---------------------------
   double tempAir = GetAirTemperature();
@@ -398,7 +406,22 @@ void WildFire::CohortStatesToFuelLoading(FuelModel& fm, const bool treatMossAsDe
         //needs to be addressed during fuel model selection.
         if (!fm.LiveHerbaceousPresent())
         {
-          BOOST_LOG_SEV(glg, fatal) << "The live herbaceous fuel type is not active in this fuel model.";
+          //Currently one CMT using fuel model TU2/162 has forbs.  For now we allow the herbaceous
+          //component to be ignored.  This is an area for potential refinement:
+          //Note: Other CMTs have moss without a live herbaceous class.  This will only cause
+          //problems if moss is not treated like a dead fuel.
+          if (fm.number == 162)
+          {
+            BOOST_LOG_SEV(glg, warn) <<
+              "Live herbaceous fuel is currently ignored with fuel model TU2/162 for CMT " <<
+              cd->cmttype;
+          }
+          else
+          {
+            throw std::runtime_error("The live herbaceous fuel type is not active in this fuel model: " +
+                                     fm.code + "/" + std::to_string(fm.number) + ", for CMT " +
+                                     std::to_string(cd->cmttype));
+          }
         }
 
         //Include aboveground parts:
@@ -422,7 +445,9 @@ void WildFire::CohortStatesToFuelLoading(FuelModel& fm, const bool treatMossAsDe
           //See notes above.
           if (!fm.LiveHerbaceousPresent())
           {
-            BOOST_LOG_SEV(glg, fatal) << "The live herbaceous fuel type is not active in this fuel model.";
+            throw std::runtime_error("The live herbaceous fuel type is not active in this fuel model: " +
+                                     fm.code + "/" + std::to_string(fm.number) + ", for CMT " +
+                                     std::to_string(cd->cmttype));
           }
 
           fm.w_o_ij[liveHerbIndex] += mossBiomass;
@@ -435,10 +460,23 @@ void WildFire::CohortStatesToFuelLoading(FuelModel& fm, const bool treatMossAsDe
       if (IsShrub(cd->cmttype, pftIndex))
       {
         //If the woody class is not present adding carbon to it will not influence the fire
-        //behavior.  See notes for herbaceous fules above.
-        if (!fm.LiveHerbaceousPresent())
+        //behavior.  See notes for herbaceous fuels above.
+        if (!fm.LiveWoodyPresent())
         {
-          BOOST_LOG_SEV(glg, fatal) << "The live woody fuel type is not active in this fuel model.";
+          //Some CMTs using fuel model GR1/101 have shrubs.  For now we allow the shrub component to
+          //be ignored.  This is an area for potential refinement:
+          if (fm.number == 101)
+          {
+            BOOST_LOG_SEV(glg, warn) <<
+              "Live woody fuel is currently ignored with fuel model GR1/101 for CMT " <<
+              cd->cmttype;
+          }
+          else
+          {
+            throw std::runtime_error("The live woody fuel type is not active in this fuel model: " +
+                                     fm.code + "/" + std::to_string(fm.number) + ", for CMT " +
+                                     std::to_string(cd->cmttype));
+          }
         }
 
         //Include aboveground parts:
@@ -465,7 +503,7 @@ double WildFire::GetLitterRawC() const
 {
   BOOST_LOG_SEV(glg, debug) << "Entering WildFire::GetLitterRawC()...";
 
-  int topFibricIndex;
+  int topFibricIndex = -1;// = The soil layer that contains the litter. -1 indicates the layer wasn't found.
 
   BOOST_LOG_SEV(glg, debug) << "Getting litter carbon.";
 
@@ -482,6 +520,12 @@ double WildFire::GetLitterRawC() const
       topFibricIndex = i;
       break;
     }
+  }
+
+  if (topFibricIndex == -1)
+  {
+    BOOST_LOG_SEV(glg, warn) << "GetLitterRawC: no top fibric index found.";
+    return 0.0;
   }
 
   double topFibricRawC = bdall->m_sois.rawc[topFibricIndex];
@@ -799,7 +843,7 @@ bool IsShrub(const int cmtNumber, const int pftIdx)
       break;
 
     default:
-      BOOST_LOG_SEV(glg, fatal) << "IsShrub() does not know this CMT: " << cmtNumber;
+      throw std::runtime_error("IsShrub() does not know this CMT: " + std::to_string(cmtNumber));
       break;
   }
   return false;
@@ -1138,6 +1182,15 @@ std::vector <double> WildFire::CalculateFuelMoisture(const FuelModel& fm, const 
     //double p_hPa = ?????;
     //...
     //double vpd_hPa = VPDfromRHBuck(tempAir, rh, p_hPa);
+
+    //FW_TEMP:
+    //Rarely the VPD is negative, which is invalid.  The upstream cause has not been identified.
+    //Until a permanent fix is made we will force negative values to 0 to avoid a fatal error.  In
+    //most cases observed negative VPDs are very small.
+    if (vpdPa < 0)
+    {
+      vpdPa = 0.0;
+    }
 
     //temutil::length_of_day gives the day length in hours:
     float dayLengthSec = temutil::length_of_day(lat, dayOfYearIndex) * 60 * 60;
@@ -1578,7 +1631,7 @@ double WildFire::GetLitterBurntFraction() const
     
     if (!ValidProportion(litterBurntFraction))
     {
-      BOOST_LOG_SEV(glg, fatal) << "Invalid litter burnt fraction calculated: " << litterBurntFraction;
+      throw std::runtime_error("Invalid litter burnt fraction calculated: " + std::to_string(litterBurntFraction));
     }
   }
 
@@ -1706,7 +1759,49 @@ GFProfile WildFire::GroundFireGetSoilProfile() const
   BOOST_LOG_SEV(glg, debug) << "Entering GroundFireGetSoilProfile()...";
 
   //Only consider the organic horizon(s):
-  int numOrgLayers =  ground->organic.shlwnum + ground->organic.deepnum;
+  //int numOrgLayers =  ground->organic.shlwnum + ground->organic.deepnum;
+
+  Layer* thisLayer = ground->getTopOrganicLayer();
+//   if (thisLayer == NULL || numOrgLayers <= 0) {
+//     if (numOrgLayers > 0) {
+//       BOOST_LOG_SEV(glg, warn) << "GroundFireGetSoilProfile: no organic layer in "
+//                                << "ground column but numOrgLayers=" << numOrgLayers;
+//     }
+//     return GFProfile(0);
+//   }
+
+  //FW_TEST: Revised approach to getting the number of layers.
+  //Count the organic layers in the layer list:
+  int numOrgLayers = 0;
+  while (thisLayer != NULL)
+  {
+    if (thisLayer->isOrganic)
+    {
+      numOrgLayers += 1;
+      thisLayer = thisLayer->nextl;
+    }
+    else
+    {
+      break;
+    }
+  }
+  thisLayer = ground->getTopOrganicLayer();//Reset.
+  //We do not seem to always get accurate layer counts from ground->organic:
+  if (numOrgLayers != (ground->organic.shlwnum + ground->organic.deepnum))
+  {
+    BOOST_LOG_SEV(glg, warn) << "GroundFireGetSoilProfile(): " << numOrgLayers
+                             << " organic layers counted in the Ground object but organic.shlwnum = "
+                             << ground->organic.shlwnum << "and organic.deepnum = "
+                             << ground->organic.deepnum;
+  }
+  
+  //This is retained from the patch above but is probably dangerous.  The GFProfile should probably
+  //be called without an explicit layer count.  A profile with 0 layer may produced undefined behavior.
+  if (numOrgLayers == 0)
+  {
+    return GFProfile(0);
+  }
+  //FW_TEST_END.
 
   //Create an object to hold the profile data:
   GFProfile gfProfile(numOrgLayers);
@@ -1717,10 +1812,15 @@ GFProfile WildFire::GroundFireGetSoilProfile() const
   properties we need but the temperature and moisture values, which seem to be daily values from the
   end of the month, have been problematic.  edall does not have all the physical properties we need
   but is has both monthly and daily temperature and moisture values.*/
-  Layer* thisLayer = ground->fstshlwl;
   int layerIndex = MAX_MOS_LAY;//Index of the top organic layer, right below the bottom moss layer.
   for (int i = 0; i < numOrgLayers; i++)
   {
+    if (thisLayer == NULL) {
+      BOOST_LOG_SEV(glg, warn) << "GroundFireGetSoilProfile: organic layer chain ended "
+                               << "at index " << i << " (expected " << numOrgLayers << ")";
+      break;
+      //FW_NOTE: Breaking here is problematic.  It will leave the remaining layers uninitialized. 
+    }
     //Copy data from the source layer to the matching layer:
     gfProfile.thickness_cm[i] = thisLayer->dz * 100.0;//Layer thickness (m -> cm).
     gfProfile.layerDepth[i] = thisLayer->z * 100.0;//Depth at top of layer (m -> cm).
@@ -1729,6 +1829,14 @@ GFProfile WildFire::GroundFireGetSoilProfile() const
     //gfProfile.tempC[i] = thisLayer->tem;//Layer temperature in Celcius.
     BOOST_LOG_SEV(glg, debug) << "Soil layer temp (C): ground Layer->tem = " << thisLayer->tem
                               << ", edall->m_sois.ts = " << edall->m_sois.ts[layerIndex];
+
+    //FW_Temp: Temporary check on incoming temperatures:
+    double layerTempC = edall->m_sois.ts[layerIndex];
+    if (layerTempC < -60.0 || layerTempC > 50.0)
+    {
+      BOOST_LOG_SEV(glg, warn) << "GroundFireGetSoilProfile(): Unlikely soil temperature "
+                               << layerTempC << " C for layer index " << layerIndex;
+    }
 
     //The humic layers should probably have higher temperatures of ignition but more research is
     //needed.  The values should parameters or be calculated from the level of decay.  They will be
@@ -1745,7 +1853,7 @@ GFProfile WildFire::GroundFireGetSoilProfile() const
     }
     else//Same as checking !thisLayer->isOrganic.
     {
-      BOOST_LOG_SEV(glg, fatal) << "Layer is not an expected organic type.";
+      throw std::runtime_error("Layer is not an expected organic type.");
     }
 
     gfProfile.bulkDensity[i] = thisLayer->bulkden / gPerKg;//Dry soil mass per volume (g/m^3 -> kg/m^3).
@@ -1836,7 +1944,7 @@ GFProfile WildFire::GroundFireGetSoilProfile() const
   //Check the profile before interpolating:
   if (!gfProfile.Validate())
   {
-    BOOST_LOG_SEV(glg, fatal) << "Translated profile it not valid.";
+    throw std::runtime_error("Translated profile is not valid.");
   }
 
   //Convert to layers of equal thickness and interpolate the values in the original profile:

@@ -723,6 +723,14 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     fire = v.asInt();
   }
+  {   // merge 2026-12-08 (rady/WIEMIP4): -1 (default) = follow 'fire'; 0 = pre-merge behaviour; 1 = WIEMIP4 robustness changes
+    Json::Value v = controldata["model_settings"].get("fire_wiemip_fixes", -1);
+    if (!bnf::valid_int(v, -1, 1)) {
+      std::cerr << "FATAL: model_settings.fire_wiemip_fixes must be -1 (default: same as model_settings.fire), 0 (pre-merge) or 1 (WIEMIP4 changes on)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    temutil::wiemip_fire_fixes = (v.asInt() < 0) ? fire : v.asInt();
+  }
   // fire-balance fixes (0 = legacy, default). Refs: see ModelData.h.
   {
     Json::Value v = controldata["model_settings"].get("fire_n_redep_fix", 0);

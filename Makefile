@@ -115,6 +115,7 @@ SOURCES= 	src/TEM.o \
 		src/SnowClass.o \
 		src/SoilLayer.o \
 		src/FW_Interface.o \
+		src/FireweedToTEMLogger.o \
 		src/GFProfile.o \
 		src/GroundFire.o \
 		external/Fireweed/C++/FireweedCrownFireScottReinhardt.o \
@@ -186,6 +187,7 @@ OBJECTS =	ArgHandler.o \
 		SoilLayer.o \
 		TemperatureUpdator.o \
 		FW_Interface.o \
+		FireweedToTEMLogger.o \
 		GFProfile.o \
 		GroundFire.o \
 		FireweedCrownFireScottReinhardt.o \

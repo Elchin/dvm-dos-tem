@@ -23,6 +23,7 @@
 
 #include <string>
 #include <sstream>
+#include <stdexcept>
 
 #include "../include/WildFire.h"
 
@@ -206,10 +207,25 @@ bool WildFire::should_ignite(const int year, const int midx, const std::string& 
         BOOST_LOG_SEV(glg, debug) << "Determine fire from explicit fire regime.";
 
         if ( this->exp_burn_mask[year] == 1 ){
-          if ( temutil::doy2month(this->exp_jday_of_burn[year]) == midx ) {
-            ignite = true;
+          const int jday = this->exp_jday_of_burn[year];
+          if (jday >= 0 && jday <= 364)
+          {
+            if ( temutil::doy2month(jday) == midx ) {
+              ignite = true;
+            }
+            // do nothing: correct year, wrong month
           }
-          // do nothing: correct year, wrong month
+          else
+          {
+            /*Temporary work arround: This condition should only be possible if the explict fire
+            input file conatains errors.  In that case we can't really know the intention.  Is
+            this a fire that should occur wihout a valid date or should a fire not occur?  This
+            should be (and was) fatal.  This check lowers a fatal error in doy2month() to a warning
+            here.  Followint further testing we hopefully will be able to take this back out.*/
+            BOOST_LOG_SEV(glg, warn) << "Invalid exp_jday_of_burn[" << year
+                                     << "]=" << jday
+                                     << "; skipping explicit fire ignition.";
+          }
         }
         break;
       }
@@ -234,7 +250,9 @@ bool WildFire::should_ignite(const int year, const int midx, const std::string& 
       }
       default:
       {
-        BOOST_LOG_SEV(glg, fatal) << "Undefined ignition mode! (" << stage << ")";
+        throw std::runtime_error("Undefined ignition mode! (stage: " + stage +
+                                 ", fire_ignition_mode: " +  std::to_string(fire_ignition_mode) +
+                                 ")");
         break;
       }
     }
@@ -712,7 +730,7 @@ void WildFire::updateBurntOrgSoil(double burndepth, double& burnedsolc, double& 
     BOOST_LOG_SEV(glg, debug) << "Handling burnt 'litter' carbon...";
 
     // This loop is duplicated from WildFire::GetLitterRawC():
-    int topFibricIndex;// = The soil layer that contains the litter.
+    int topFibricIndex = -1;// = The soil layer that contains the litter. -1 indicates the layer wasn't found.
     for (int i = 0; i < cd->m_soil.numsl; i++)//Assumes we are starting at the top layer.
     {
       if (cd->m_soil.type[i] == 1)//Shallow organic / peat ~ I_FIB
@@ -722,12 +740,15 @@ void WildFire::updateBurntOrgSoil(double burndepth, double& burnedsolc, double& 
       }
     }
 
-    double litterBurntFraction = GetLitterBurntFraction();
+    if (topFibricIndex != -1)
+    {
+      double litterBurntFraction = GetLitterBurntFraction();
 
-    burnedsolc = bdall->m_sois.rawc[topFibricIndex] * litterBurntFraction;//Burnt litter carbon.
-    // FW_NOTE: There is no nitrogen pool equivelent to rawc.  We may need to track litter nitrogen.
+      burnedsolc = bdall->m_sois.rawc[topFibricIndex] * litterBurntFraction;//Burnt litter carbon.
+      // FW_NOTE: There is no nitrogen pool equivelent to rawc.  We may need to track litter nitrogen.
 
-    bdall->m_sois.rawc[topFibricIndex] *= (1.0 - litterBurntFraction);//Unburnt litter carbon.
+      bdall->m_sois.rawc[topFibricIndex] *= (1.0 - litterBurntFraction);//Unburnt litter carbon.
+    }
   }
   // FW_NOTE: The following code will treat any remain litter as burnable by the ground fire model.
   // We need to decide if the remaining litter, which will be skewed twords larger sizes, should
@@ -831,8 +852,19 @@ void WildFire::updateBurntOrgSoil(double burndepth, double& burnedsolc, double& 
       rootfracsum += cd->m_soil.frootfrac[il][ip];
     }
 
-    for (int il = 0; il < cd->m_soil.numsl; il++) {
-      cd->m_soil.frootfrac[il][ip] /= rootfracsum;
+    // Guard against 0/0: if the burn consumed every root-bearing layer of
+    // this PFT (or the PFT has no roots), rootfracsum is 0 and dividing
+    // would write NaN into frootfrac. That NaN persists in the moss layer
+    // (never recomputed) and silently zeroes rtlfalfrac for all layers for
+    // the rest of the run (see Cohort::updateMonthly_Bgc).
+    if (rootfracsum > 0.0) {
+      for (int il = 0; il < cd->m_soil.numsl; il++) {
+        cd->m_soil.frootfrac[il][ip] /= rootfracsum;
+      }
+    } else {
+      for (int il = 0; il < cd->m_soil.numsl; il++) {
+        cd->m_soil.frootfrac[il][ip] = 0.0;
+      }
     }
   }
 }

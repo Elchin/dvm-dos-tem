@@ -26,6 +26,7 @@
 #include "../include/TEMLogger.h"
 
 #include "../include/Soil_Bgc.h"
+#include "../include/TEMUtilityFunctions.h"
 #include "../include/SJCurve.h"
 #include "../include/Ground.h"        // v5q-rh-frozen (layer texture, porosity)
 #include "../include/MineralLayer.h"  // v5q-rh-frozen
@@ -34,6 +35,19 @@
 #include <iostream>
 
 extern src::severity_logger< severity_level > glg;
+
+// Safeguards for the litterfall C:N -> decomposition rate (kd) adjustment.
+// kd = kdc * (ltrfcn/lcclnc)^-0.784 has no lower bound on ltrfcn, so a
+// degenerate litter flux (e.g. a dead PFT that still sheds structural N but
+// almost no C, giving C:N ~ 1e-5) can amplify kd by 1e5-1e6 and empty the
+// soil C pools within a few months.
+//
+// MIN_LTRFAL_C_FOR_CN: layer litterfall C flux (gC/m2/month) below which the
+//   litter input is treated as absent for the C:N diagnostic (ltrfcn = 0 ->
+//   default kdc is used, as in months without litterfall).
+// MIN_LTRFAL_CN: lowest litterfall C:N ratio allowed in getKdyrly().
+static const double MIN_LTRFAL_C_FOR_CN = 1.0e-3;
+static const double MIN_LTRFAL_CN = 1.0;
 
 /** New constructor. Build it complete! Build it right! */
 int Soil_Bgc::n_extract_limiter = 0;     // Fix G1 (v5n), default off (legacy)
@@ -1678,7 +1692,7 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
       ltrfln[i] = bd->m_v2soi.rtlfalfrac[i] * blwlfn;
     }
 
-    if (ltrflc[i]>0. && ltrfln[i]> 0.) {
+    if (ltrflc[i] > ((temutil::wiemip_fire_fixes == 1) ? MIN_LTRFAL_C_FOR_CN : 0.) && ltrfln[i] > 0.) {   // gated: fire_wiemip_fixes (0: legacy > 0.)
       bd->m_soid.ltrfcn[i] = ltrflc[i]/ltrfln[i];
     } else {
       bd->m_soid.ltrfcn[i] = 0.0;
@@ -1953,8 +1967,12 @@ void Soil_Bgc::set_state_from_restartdata(const RestartData & rdata) {
       bd->m_sois.avln[il] = 0;
     }
 
-    for(int i=0; i<10; i++) {
-      bd->prvltrfcnque[il].clear();
+    // gated: fire_wiemip_fixes 1 = WIEMIP4 (clear once, read all 12 months); 0 = legacy (clear inside the
+    //   loop over 10, so only month 10 survives; kept for bit-identity)
+    const int nq_rd = (temutil::wiemip_fire_fixes == 1) ? 12 : 10;
+    if (temutil::wiemip_fire_fixes == 1) { bd->prvltrfcnque[il].clear(); }
+    for(int i=0; i<nq_rd; i++) {
+      if (temutil::wiemip_fire_fixes != 1) { bd->prvltrfcnque[il].clear(); }
       double tmpcn = rdata.prvltrfcnA[i][il];
 
       if(tmpcn!=MISSING_D) {
@@ -2951,7 +2969,9 @@ void Soil_Bgc::updateKdyrly4all() {
 double Soil_Bgc::getKdyrly(double & yrltrcn, const double lcclnc,
                            const double & kdc) {
   double kd = kdc;
-  kd = kdc * pow( (yrltrcn),-0.784 ) / pow( lcclnc,-0.784 );
+  // Bound the C:N ratio from below so the power law cannot blow up.
+  double cn = (temutil::wiemip_fire_fixes != 1 || yrltrcn > MIN_LTRFAL_CN) ? yrltrcn : MIN_LTRFAL_CN;   // gated: fire_wiemip_fixes
+  kd = kdc * pow( cn,-0.784 ) / pow( lcclnc,-0.784 );
   return kd;
 };
 
