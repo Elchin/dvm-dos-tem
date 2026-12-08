@@ -1,0 +1,42 @@
+{
+ "Z0_vs_C": {
+  "identical": [
+   "ALD_yearly_eq.nc:ALD",
+   "ALD_yearly_eq.nc:albers_conical_equal_area",
+   "AVLN_yearly_eq.nc:AVLN",
+   "..."
+  ],
+  "different": {},
+  "skipped": [
+   "run_status.nc"
+  ],
+  "n_vars": 130,
+  "n_identical": 130
+ },
+ "csv": {
+  "Z0_vs_C bageq_layer.csv": true,
+  "Z0_vs_C nleach_split.csv": true,
+  "Z0_vs_C energy_daily.csv": true,
+  "Z0_vs_C water_daily.csv": true,
+  "Z0_vs_C moss_daily.csv": true
+ },
+ "AB_vs_P100": {
+  "n_vars": 60,
+  "n_identical": 60,
+  "different": {}
+ },
+ "AB_vs_P_first100": {
+  "n_vars": 60,
+  "n_identical": 60,
+  "different": {}
+ },
+ "restart_B50_vs_P100": {
+  "n_vars": 70,
+  "different": {}
+ },
+ "restart_sidecars_equal": {
+  ".nstarve_y0_x0.txt": true,
+  ".orgreinit.txt": true,
+  ".thermal.txt": true
+ }
+}
