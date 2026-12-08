@@ -23,6 +23,7 @@ extern src::severity_logger< severity_level > glg;
 
 #include "../include/Integrator.h"
 #include "../include/NLeachSplit.h"   // NLSPLIT (section 91): default-off output-only
+#include "../include/SinkBudgetDiag.h"   // SBDIAG (section 96): default-off output-only
 #include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
 #include "../include/RoundDiag.h"   // M1RND (section 75): default-off float32 rounding accumulator (TEM_ROUNDDIAG)
 #include <algorithm>
@@ -286,6 +287,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   retry_fired = false;
   if (bageq::on) { bageq::reset(); }   // BAGEQ (section 80)
   if (nlsplit::on) { nlsplit::reset(); }   // NLSPLIT (section 91)
+  if (sbdiag::on) { sbdiag::reset(); }   // SBDIAG (section 96)
   if (soil_giveup_retry == 1) {
     // Fix G2 (v5n): legacy attempt; only if it gives up, redo the month
     // from its start with the G1 extraction limiter (this month only).
@@ -299,6 +301,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
       retry_fired = true;
       if (bageq::on) { bageq::reset(); }   // BAGEQ (section 80)
       if (nlsplit::on) { nlsplit::reset(); }   // NLSPLIT (section 91)
+      if (sbdiag::on) { sbdiag::reset(); }   // SBDIAG (section 96)
       ssl->nx_limiter_active = true;
       adapt(y, NUMEQ_SOI);
       ssl->nx_limiter_active = false;
@@ -309,6 +312,7 @@ void Integrator::updateMonthlySbgc(const int & numsoillayer) {
   }
   if (bageq::on) { bageq::finish(blackhol ? 1 : 0); }   // BAGEQ (section 80)
   if (nlsplit::on) { nlsplit::finish(blackhol ? 1 : 0); }   // NLSPLIT (section 91)
+  if (sbdiag::on) { sbdiag::finish(blackhol ? 1 : 0); }   // SBDIAG (section 96)
   if (blackhol) {
     applySoilSafetyNet();
   }
@@ -642,6 +646,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
             bh_t0 = time;
             if (bageq::on && soibgc) { bageq::snapshot(); }   // BAGEQ (section 80)
             if (nlsplit::on && soibgc) { nlsplit::snapshot(); }   // NLSPLIT (section 91)
+            if (sbdiag::on && soibgc) { sbdiag::snapshot(); }   // SBDIAG (section 96)
           }
 
           ++nintmon;
@@ -652,6 +657,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
           acceptStep(pstate, dum4, ystate_d, yprime, dt, stepok, dacc, numeq);
           if (bageq::on && soibgc && stepok) { bageq::accept(dt, a1, a3, a4, a5); }   // BAGEQ (section 80)
           if (nlsplit::on && soibgc && stepok) { nlsplit::accept(dt, a1, a3, a4, a5); }   // NLSPLIT (section 91)
+          if (sbdiag::on && soibgc && stepok) { sbdiag::accept(dt, a1, a3, a4, a5); }   // SBDIAG (section 96)
 
           time += dt;
 
@@ -678,6 +684,7 @@ int Integrator::adapt(float pstate[], const int & numeq) {
           if (dacc) { for (i = 0; i < numeq; i++) { ystate_d[i] = oldstate_d[i]; } }
           if (bageq::on && soibgc) { bageq::restore(); }   // BAGEQ (section 80)
           if (nlsplit::on && soibgc) { nlsplit::restore(); }   // NLSPLIT (section 91)
+          if (sbdiag::on && soibgc) { sbdiag::restore(); }   // SBDIAG (section 96)
         }
       } // end while test != accept
     } // end syint loop
@@ -705,6 +712,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   delta(dum4,f11);
   if (bageq::on && soibgc) { bageq::save_stage(0, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   if (nlsplit::on && soibgc) { nlsplit::save_stage(0, ssl->leach_over, ssl->leach_drain, ssl->n_leach_fix, ssl->del_soi2l.avlnlost); }   // NLSPLIT (section 91)
+  if (sbdiag::on && soibgc) { sbdiag::save_stage(0); }   // SBDIAG (section 96)
   step( numeq,yprime,f11,yprime,a1 );
   step( numeq,rk45,f11,rk45,b1 );
   step( numeq,dum4,f11,ydum,ptdt );
@@ -718,6 +726,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   delta(ydum,f2);
   if (bageq::on && soibgc) { bageq::save_stage(1, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   if (nlsplit::on && soibgc) { nlsplit::save_stage(1, ssl->leach_over, ssl->leach_drain, ssl->n_leach_fix, ssl->del_soi2l.avlnlost); }   // NLSPLIT (section 91)
+  if (sbdiag::on && soibgc) { sbdiag::save_stage(1); }   // SBDIAG (section 96)
 
   for ( i = 0; i < numeq; i++ ) {
     f13[i] = a31*f11[i] + a32*f2[i];
@@ -734,6 +743,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   delta(ydum,f3 );
   if (bageq::on && soibgc) { bageq::save_stage(2, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   if (nlsplit::on && soibgc) { nlsplit::save_stage(2, ssl->leach_over, ssl->leach_drain, ssl->n_leach_fix, ssl->del_soi2l.avlnlost); }   // NLSPLIT (section 91)
+  if (sbdiag::on && soibgc) { sbdiag::save_stage(2); }   // SBDIAG (section 96)
   step( numeq,yprime,f3,yprime,a3 );
   step( numeq,rk45,f3,rk45,b3 );
 
@@ -752,6 +762,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   delta(ydum,f4 );
   if (bageq::on && soibgc) { bageq::save_stage(3, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   if (nlsplit::on && soibgc) { nlsplit::save_stage(3, ssl->leach_over, ssl->leach_drain, ssl->n_leach_fix, ssl->del_soi2l.avlnlost); }   // NLSPLIT (section 91)
+  if (sbdiag::on && soibgc) { sbdiag::save_stage(3); }   // SBDIAG (section 96)
   step( numeq,yprime,f4,yprime,a4 );
   step( numeq,rk45,f4,rk45,b4 );
 
@@ -770,6 +781,7 @@ bool Integrator::rkf45( const int& numeq, float pstate[], float& pdt) {
   delta(ydum,f5 );
   if (bageq::on && soibgc) { bageq::save_stage(4, ssl->del_soi2soi.netnmin, numsl); }   // BAGEQ (section 80)
   if (nlsplit::on && soibgc) { nlsplit::save_stage(4, ssl->leach_over, ssl->leach_drain, ssl->n_leach_fix, ssl->del_soi2l.avlnlost); }   // NLSPLIT (section 91)
+  if (sbdiag::on && soibgc) { sbdiag::save_stage(4); }   // SBDIAG (section 96)
   step( numeq,yprime,f5,yprime,a5 );
   step( numeq,rk45,f5,rk45,b5 );
 

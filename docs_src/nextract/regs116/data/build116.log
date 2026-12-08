@@ -1,0 +1,5 @@
+Switched to a new branch 'feat/n-ri-candidate'
+Traceback (most recent call last):
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/patch116.py", line 39, in <module>
+    assert "parseFromSite" not in (W / f).read_text()
+AssertionError

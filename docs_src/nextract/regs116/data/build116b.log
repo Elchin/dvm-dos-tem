@@ -1,0 +1,116 @@
+== source identity (branch vs the objects linked)
+HDR differs from b110: Restart104.h
+HDR differs from b110: Restart105.h
+SRC_OK=1
+cc_ModelData rc=0 WALL=5.73 rc
+cc_Cohort rc=0 WALL=6.94 rc
+link_bin rc=0 WALL=0.74 rc
+390e1994088968da6ba48b5af1f39bf4  /home/ejafarov/tem-dev/hg_t2/bins/binR116
+ea05b47fe29d1bfde20334dd15a1eeb1  /home/ejafarov/tem-dev/hg_t2/bins/binR110
+cc_t_test_sbdiag_s96 rc=0 WALL=0.90 rc
+cc_t_test_sinkbud2_s97 rc=0 WALL=0.92 rc
+cc_t_test_d2mgate_s98 rc=0 WALL=5.50 rc
+cc_t_test_frz98_s98 rc=0 WALL=5.40 rc
+cc_t_test_frz100_s100 rc=0 WALL=5.35 rc
+cc_t_test_b2w_s101 rc=0 WALL=5.36 rc
+cc_t_test_rst_s102 rc=0 WALL=5.32 rc
+cc_t_test_rst_parse_s116 rc=0 WALL=5.17 rc
+link_suite rc=0 WALL=1.39 rc
+rc=1
+[doctest] test cases:     704 |     703 passed | 1 failed | 0 skipped
+[doctest] assertions: 4812653 | 4812644 passed | 9 failed |
+run_suite rc=0 WALL=8.29 rc
+      1 TEST CASE:  combineExtraFronts terminates with several surplus pairs [KNOWN BUG: xfail]
+      1 TEST CASE:  early-return branch: infiltrated water is not lost [KNOWN BUG: xfail]
+      1 TEST CASE:  guard: no restart FATAL; sidecar present FATAL unless allow_reapply
+      1 TEST CASE:  snow albedo never exceeds albmax and is continuous at -10 C [KNOWN BUG: xfail]
+      1 TEST CASE:  svp at -20 C is at least within WMO over-water value +-5% [KNOWN BUG: xfail]
+      1 TEST CASE:  svp at -20 C matches WMO over ice (103.2 Pa) within 2% [KNOWN BUG: xfail]
+      1 test_b2w_s101.cpp:49: ERROR: CHECK( b2w::guard(r, 0).empty() ) is NOT correct!
+      1 test_climate.cpp:47: ERROR: CHECK( v == doctest::Approx(wmo_ei(-20.0)).epsilon(0.02) ) is NOT correct!
+      1 test_climate.cpp:52: ERROR: CHECK( v == doctest::Approx(wmo_ew(-20.0)).epsilon(0.05) ) is NOT correct!
+      1 test_richards_water_energy.cpp:198: ERROR: CHECK( worst < 1e-8 ) is NOT correct!
+      1 test_richards_water_energy.cpp:215: ERROR: CHECK( worst < 1e-6 ) is NOT correct!
+      1 test_seb.cpp:177: ERROR: CHECK( se.getAlbedoVis(-10.001) == doctest::Approx(se.getAlbedoVis(-10.0)).epsilon(1e-3) ) is NOT correct!
+      1 test_seb.cpp:178: ERROR: CHECK( se.getAlbedoVis(-30.0) <= 0.8 ) is NOT correct!
+      1 test_stefan_water.cpp:142: ERROR: CHECK( st_code == 0 ) is NOT correct!
+      1 test_stefan_water.cpp:271: ERROR: CHECK( c.total_water() + out == doctest::Approx(w0 + 5.0) ) is NOT correct!
+In file included from test_rst_s103.cpp:2:
+/home/ejafarov/tem-dev/nextract/wt/include/Restart103.h: In function 'bool rst3::readThermalAny(const std::string&, ThermalMem&)':
+/home/ejafarov/tem-dev/nextract/wt/include/Restart103.h:31:3: error: this 'if' clause does not guard... [-Werror=misleading-indentation]
+   31 |   if (!s || (hv != 0 && hv != 1)) return false; t.have = (hv == 1);
+      |   ^~
+/home/ejafarov/tem-dev/nextract/wt/include/Restart103.h:31:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   31 |   if (!s || (hv != 0 && hv != 1)) return false; t.have = (hv == 1);
+      |                                                 ^
+/home/ejafarov/tem-dev/nextract/wt/include/Restart103.h:35:3: error: this 'if' clause does not guard... [-Werror=misleading-indentation]
+   35 |   if (!s) return false; std::string extra; if (s >> extra) return false;
+      |   ^~
+/home/ejafarov/tem-dev/nextract/wt/include/Restart103.h:35:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   35 |   if (!s) return false; std::string extra; if (s >> extra) return false;
+      |                         ^~~
+cc1plus: all warnings being treated as errors
+cc_sa_test_rst_s103 rc=1 WALL=0.53 rc
+SA COMPILE FAIL test_rst_s103
+cc_sa_test_rst_s104 rc=0 WALL=0.86 rc
+rst_s104: 33 checks, 0 failed
+run_sa_test_rst_s104 rc=0 WALL=0.00 rc
+cc_sa_test_rst_s105 rc=0 WALL=0.74 rc
+test_rst_s105: 18/18 pass
+run_sa_test_rst_s105 rc=0 WALL=0.00 rc
+cc_sa_test_rst_s107 rc=0 WALL=0.77 rc
+test_rst_s107: 12/12 pass
+run_sa_test_rst_s107 rc=0 WALL=0.00 rc
+cc_sa_test_d2mcn_s108 rc=0 WALL=0.83 rc
+test_d2mcn_s108: 12/12 pass
+run_sa_test_d2mcn_s108 rc=0 WALL=0.00 rc
+cc_sa_test_d2mcn_s109 rc=0 WALL=0.84 rc
+test_d2mcn_s109: 11/12 pass
+run_sa_test_d2mcn_s109 rc=1 WALL=0.00 rc
+cc_sa_test_s110 rc=0 WALL=0.85 rc
+test_s110: 10/10 pass
+run_sa_test_s110 rc=0 WALL=0.00 rc
+ M src/Cohort.cpp
+ M src/Integrator.cpp
+ M src/ModelData.cpp
+ M src/Soil_Bgc.cpp
+ M tests/unit/test_d2mgate_v5q.cpp
+?? docs_src/nextract/regs103/_aside/
+?? docs_src/nextract/regs104/_aside/
+?? docs_src/nextract/regs105/_aside/
+?? docs_src/nextract/regs106/_aside/
+?? docs_src/nextract/regs107/_aside/
+?? docs_src/nextract/regs108/_aside/
+?? docs_src/nextract/regs116/
+?? include/B2Warm101.h
+?? include/FrozenGate98.h
+?? include/FrozenRel100.h
+?? include/Restart102.h
+?? include/Restart103.h
+?? include/Restart104.h
+?? include/Restart105.h
+?? include/Restart107.h
+?? include/Restart108.h
+?? include/Restart109.h
+?? include/Restart110.h
+?? include/SinkBudget.h
+?? include/SinkBudget2.h
+?? include/SinkBudgetDiag.h
+?? obj_pre37/
+?? obj_pre40/
+?? obj_pre42/
+?? obj_pre43/
+?? obj_pre44/
+?? tests/standalone_nx/
+?? tests/unit/b2w_unit_s101.nc.b2warm.json
+?? tests/unit/frzhold_unit_s100.nc.frzhold.txt
+?? tests/unit/rst_unit_bad_s102.thermal.txt
+?? tests/unit/rst_unit_s102.nc.thermal.txt
+?? tests/unit/test_b2w_s101.cpp
+?? tests/unit/test_d2mgate_s98.cpp
+?? tests/unit/test_frz100_s100.cpp
+?? tests/unit/test_frz98_s98.cpp
+ src/Soil_Bgc.cpp                | 105 +++++++++++++++++++++++++++++++++++---
+ tests/unit/test_d2mgate_v5q.cpp |   5 +-
+ 5 files changed, 261 insertions(+), 14 deletions(-)
+BUILD116_DONE

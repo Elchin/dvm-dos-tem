@@ -1,0 +1,28 @@
+{"site": "N2_T_R116_T5_K", "cmt": 5, "cell": [0, 0], "drainage": 1, "inputs": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05", "veg_md5": "58cba8de045da58b9a5f6d9140e018d4", "norg": "CMT05 block = CMT06 NORG screen setting (copy)", "config_src": "N2_T_R89_C_K/config.js (model_settings unchanged)", "io": {"parameter_dir": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/params/", "hist_climate_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/historic-climate.nc", "veg_class_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/vegetation.nc", "runmask_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/run-mask.nc", "output_dir": "/home/ejafarov/tem-dev/hg_t2/sites2/
+N2_T_R116_S_RIc2 {"src": "N2_T_R89_C_K",
+S RIc2 EXIT=0 WALL=37.01 03:05:21
+N2_T_R116_E_RIcx2 {"src": "N2_T_R116_S_R
+E RIcx2 EXIT=0 WALL=35.82 03:05:57
+== (a2) production P vs binR116b N2 (switches absent)
+TVC_Warming_nfeed OK
+/home/ejafarov/tem-dev/hg_t2/regr116/P/spin000 vs /home/ejafarov/tem-dev/hg_t2/regr116/N2/spin000: files 93 vars 367 differing 14 DIFF output/HGDEAD_yearly_sc.nc:HGDEAD output/HGSOIL_monthly_sc.nc:HGSOIL output/HGVEG_yearly_sc.nc:HGVEG output/HG_BALERR_yearly_sc.nc:HG_BALERR output/HG_DEP_yearly_sc.nc:HG_DEP output/HG_DOWN_yearly_sc.nc:HG_DOWN output/HG_DRAIN_yearly_sc.nc:HG_DRAIN output/HG_EVASION_yearly_sc.nc:HG_EVASION
+/home/ejafarov/tem-dev/hg_t2/regr116/P/main vs /home/ejafarov/tem-dev/hg_t2/regr116/N2/main: files 99 vars 380 differing 105 DIFF output/ALD_FLAG_yearly_sc.nc:ALD_FLAG output/ALD_yearly_sc.nc:ALD output/AVLN_yearly_sc.nc:AVLN output/DEEPC_monthly_sc.nc:DEEPC output/EET_monthly_sc.nc:EET output/GPP_monthly_sc.nc:GPP output/HGDEAD_yearly_sc.nc:HGDEAD output/HGSOIL_monthly_sc.nc:HGSOIL
+TOTAL_DIFF 122
+== (c2) chain binR116b vs §113
+sites2/N2_T_R116_S_RIc2/output vs sites2/N2_T_R113_S_RIc/output: files 32 vars 132 differing 0 IDENTICAL
+sites2/N2_T_R116_E_RIcx2/output vs sites2/N2_T_R113_E_RIcx/output: files 32 vars 132 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1
+sidecar S_RIc2 restart-eq.nc.nstarve_y0_x0.txt same
+sidecar S_RIc2 restart-eq.nc.orgreinit.txt same
+sidecar S_RIc2 restart-eq.nc.thermal.txt same
+sidecar E_RIcx2 restart-eq.nc.nstarve_y0_x0.txt same
+sidecar E_RIcx2 restart-eq.nc.orgreinit.txt same
+sidecar E_RIcx2 restart-eq.nc.thermal.txt same
+ORGREINIT external N added g/m2 86.3267
+ORGREINIT skipped (applied upstream)
+GO116B_CHECKS_DONE
+cell 0, 0 complete.
+Total Seconds: 236
+EXIT=0
+ALD_yearly_eq.nc AVLN_yearly_eq.nc DEADN_yearly_eq.nc DEEPC_yearly_eq.nc DONLOST_yearly_eq.nc DWDN_yearly_eq.nc GPP_monthly_eq.nc LAI_yearly_eq.nc LAYERDZ_yearly_eq.nc LAYERTYPE_yearly_eq.nc MINEC_yearly_eq.nc NINPUT_yearly_eq.nc NLOST_yearly_eq.nc NPP_monthly_eq.nc ORGN_yearly_eq.nc SHLWC_yearly_eq.nc VEGC_monthly_eq.nc VEGNTOT_yearly_eq.nc bageq_layer.csv config_record.js energy_daily.csv moss_daily.csv restart-eq.nc restart-eq.nc.nstarve_y0_x0.txt restart-pr.nc restart-pr.nc.nstarve_y0_x0.txt run_status.nc water_daily.csv TOTAL116 621.38
+GO116B_DONE

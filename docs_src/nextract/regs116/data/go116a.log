@@ -1,0 +1,37 @@
+31830e916203229e810dabbb0eeefb38  bins/binP29CNN
+390e1994088968da6ba48b5af1f39bf4  bins/binR116
+ea05b47fe29d1bfde20334dd15a1eeb1  bins/binR110
+N2_T_R116_S_RIc {"src": "N2_T_R89_C_K", 
+N2_T_R116_V_bad {"src": "N2_T_R89_C_K", 
+BAD-VALUE: FATAL: model_settings.restart_bgc_queue must be 0 or 1 EXIT=1 
+S RIc EXIT=0 WALL=35.73 03:00:17
+N2_T_R116_E_RIcx {"src": "N2_T_R116_S_RI
+E RIcx EXIT=0 WALL=35.19 03:00:52
+TVC_Warming_nfeed SPIN_FAIL
+EXIT=1
+TVC_Warming_nfeed SPIN_FAIL
+EXIT=1
+TVC_Warming_nfeed OK
+EXIT=0
+ORGREINIT external N added g/m2 86.3267
+ORGREINIT skipped (applied upstream)
+== (a) production vs branch (switches absent)
+/home/ejafarov/tem-dev/hg_t2/regr116/P/spin000 vs /home/ejafarov/tem-dev/hg_t2/regr116/N/spin000: files 93 vars 366 differing 125 DIFF output/ALD_FLAG_yearly_sc.nc:ALD_FLAG output/ALD_yearly_sc.nc:ALD output/AVLN_yearly_sc.nc:AVLN output/DEEPC_monthly_sc.nc:DEEPC output/EET_monthly_sc.nc:EET output/GPP_monthly_sc.nc:GPP output/INGPP_monthly_sc.nc:INGPP output/INNPP_monthly_sc.nc:INNPP
+/home/ejafarov/tem-dev/hg_t2/regr116/P/main vs /home/ejafarov/tem-dev/hg_t2/regr116/N/main: files 99 vars 0 differing 0 DIFF filesets differ: only A [PosixPath('input/climate_cnst.nc'), PosixPath('input/climate_dyn.nc'), PosixPath('input/co2_cnst.nc'), PosixPath('input/co2_dyn.nc'), PosixPath('input/drainage.nc')] only B []
+TOTAL_DIFF 127
+== production re-run vs §71 A (reproducibility)
+/home/ejafarov/tem-dev/hg_t2/regr116/P/spin000 vs /home/ejafarov/tem-dev/hg_t2/regr71/A/spin000: files 93 vars 367 differing 0 IDENTICAL
+/home/ejafarov/tem-dev/hg_t2/regr116/P/main vs /home/ejafarov/tem-dev/hg_t2/regr71/A/main: files 99 vars 380 differing 1 DIFF output/run_status.nc:total_runtime
+TOTAL_DIFF 1
+== (c) §116 chain vs §113 chain
+sites2/N2_T_R116_S_RIc/output vs sites2/N2_T_R113_S_RIc/output: files 32 vars 132 differing 1 DIFF run_status.nc:total_runtime
+sites2/N2_T_R116_E_RIcx/output vs sites2/N2_T_R113_E_RIcx/output: files 32 vars 132 differing 0 IDENTICAL
+TOTAL_DIFF 1
+sidecar S_RIc restart-eq.nc.nstarve_y0_x0.txt same
+sidecar S_RIc restart-eq.nc.orgreinit.txt same
+sidecar S_RIc restart-eq.nc.thermal.txt same
+sidecar E_RIcx restart-eq.nc.nstarve_y0_x0.txt same
+sidecar E_RIcx restart-eq.nc.orgreinit.txt same
+sidecar E_RIcx restart-eq.nc.thermal.txt same
+TOTAL116 180.14
+GO116A_DONE

@@ -34,9 +34,17 @@
 #include "../include/BagEq.h"   // BAGEQ (section 80): default-off output-only diagnostic
 #include "../include/WinterNmin.h"   // WINTERN (section 83): default-off frozen-layer N mineralisation
 #include "../include/RescaleMode.h"   // RESC (section 85): default-off per-layer immobilisation limit
+#include "../include/Restart108.h"   // S108
+#include "../include/Restart109.h"   // S109
+#include "../include/Restart110.h"   // S110
 #include "../include/FnlossSplit.h"   // FNSPLIT (section 90, T4): fnloss overland / drainage factors (default 1 = legacy)
 #include "../include/AvlnPerc.h"      // AVLNPERC (section 90, T1): AVLN advection between layers (default off)
 #include "../include/AvlnPool.h"      // AVLNPOOL (section 90, T2): pooled organic-horizon immobilisation limit (default off)
+#include "../include/SinkBudget.h"    // SINKBUD (section 94): shared per-layer AVLN sink budget (default off)
+#include "../include/SinkBudgetDiag.h"   // SBDIAG (section 96): output-only counter of the budget ORGN fallback (default off)
+#include "../include/SinkBudget2.h"   // SINKBUD2 (section 97): sink_budget_tau, n_sink_budget 2 (default off)
+#include "../include/FrozenGate98.h"   // S98: d2m_transfer_gate 3, rh_deep_frozen_mode, rh_frozen_nrelease (default off)
+#include "../include/FrozenRel100.h"   // S100: rh_frozen_nrelease 2 (default off)
 static_assert(avlnpool::NX >= MAX_SOI_LAY, "avlnpool::NX must cover MAX_SOI_LAY");
 
 #include <iostream>
@@ -1845,6 +1853,35 @@ void Soil_Bgc::setFireNRedepInput() {
 }
 
 void Soil_Bgc::afterIntegration() {
+  if (frzrh::nrel == 2 && this->nfeed == 1) {   // S100 FRZRH v2: frozen-part net N (winter_nmin expressions) above the table -> held pool; to AVLN at thaw
+    const int nl = std::min(cd->m_soil.numsl, (int)frzrh::NL);
+    const double zt = rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr);
+    for (int i = 0; i < nl; i++) {
+      if (ed->m_sois.ts[i] > 0.0) { if (frzrh::hold[i] != 0.0) { bd->m_sois.avln[i] += frzrh::hold[i]; frzrh::yout += frzrh::hold[i]; frzrh::hold[i] = 0.0; } continue; }
+      const double rhs = bd->m_soi2a.rhrawc[i] + bd->m_soi2a.rhsoma[i] + bd->m_soi2a.rhsompr[i] + bd->m_soi2a.rhsomcr[i];
+      const double fz = rhs * (1.0 - fmin(1.0, fmax(0.0, tfd_thawshare[i]))) * fmin(1.0, fmax(0.0, fracAboveDepth(cd->m_soil.z[i], cd->m_soil.dz[i], zt)));
+      if (!(fz > 0.0)) { continue; }
+      const double c = bd->m_sois.rawc[i] + bd->m_sois.soma[i] + bd->m_sois.sompr[i] + bd->m_sois.somcr[i];
+      const double ksn = winn::nimmobKsoil(winn::nimmob_mode, bd->m_soid.knmoist[i], bgcpar.rhmoistfrozen);
+      const double h2o = winn::nimmobWater(winn::nimmob_mode, ed->m_sois.liq[i], ed->m_sois.ice[i]);
+      const double nim = getNimmob(h2o, c, bd->m_sois.orgn[i], bd->m_sois.avln[i], ksn, bgcpar.kn2);
+      const double net = getNetmin(nim, c, bd->m_sois.orgn[i], fz, bgcpar.nmincnsoil, decay, calpar.micbnup, 1.0);
+      const double h0 = frzrh::hold[i];
+      frz2::applyNet(net, bd->m_sois.orgn[i], frzrh::hold[i], bd->m_sois.avln[i]);
+      if (frzrh::hold[i] > h0) { frzrh::yin += frzrh::hold[i] - h0; } else { frzrh::yout += h0 - frzrh::hold[i]; }
+    }
+    for (int i = nl; i < frzrh::NL; i++) { if (frzrh::hold[i] != 0.0 && nl > 0) { bd->m_sois.avln[nl - 1] += frzrh::hold[i]; frzrh::yout += frzrh::hold[i]; frzrh::hold[i] = 0.0; } }   // removed layers: held N to the deepest AVLN
+  }
+  if (frzrh::nrel == 1 && this->nfeed == 1) {   // S98 FRZRH (ii): frozen-part RH above the table releases N (pool N:C) into a held pool; to AVLN at thaw
+    const int nl = std::min(cd->m_soil.numsl, (int)frzrh::NL);
+    const double zt = rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr);
+    for (int i = 0; i < nl; i++) {
+      const double rh = bd->m_soi2a.rhrawc[i] + bd->m_soi2a.rhsoma[i] + bd->m_soi2a.rhsompr[i] + bd->m_soi2a.rhsomcr[i];
+      const double c = bd->m_sois.rawc[i] + bd->m_sois.soma[i] + bd->m_sois.sompr[i] + bd->m_sois.somcr[i];
+      frzrh::nrelLayer(rh, tfd_thawshare[i], fracAboveDepth(cd->m_soil.z[i], cd->m_soil.dz[i], zt), c, bd->m_sois.orgn[i], frzrh::hold[i], bd->m_sois.avln[i], ed->m_sois.ts[i] > 0.0);
+    }
+    for (int i = nl; i < frzrh::NL; i++) { if (frzrh::hold[i] != 0.0 && nl > 0) { bd->m_sois.avln[nl - 1] += frzrh::hold[i]; frzrh::yout += frzrh::hold[i]; frzrh::hold[i] = 0.0; } }   // removed layers: held N to the deepest AVLN
+  }
 
   // Update layer values here instead of Integrator::y2cstate_soi()
   //  due to variable access.
@@ -2028,6 +2065,7 @@ void Soil_Bgc::set_state_from_restartdata(const RestartData & rdata) {
 
   bd->m_sois.wdebrisc = rdata.wdebrisc;
   bd->m_sois.wdebrisn = rdata.wdebrisn;
+  orgri::atRestart(rdata.TYPEsoil, bd->m_sois.rawc, bd->m_sois.soma, bd->m_sois.sompr, bd->m_sois.somcr, bd->m_sois.orgn, MAX_SOI_LAY);   // S110
   assignCarbonBd2LayerMonthly();
 
   bnf_memory_from_restart(rdata);   // restart-state-carry
@@ -2280,6 +2318,8 @@ void Soil_Bgc::deltac() {
   // v5q-rh-frozen (rh_frozen_mode 1): permafrost table depth, see Soil_Bgc.h
   const double rhf_zt = (rh_frozen_mode == 1)
                         ? rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr) : 0.0;
+  static_assert(MAX_SOI_LAY <= frzrh::NL, "FrozenGate98.h NL");
+  const double frz_zt = (frzrh::deep_mode == 1) ? rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr) : 0.0;   // S98 FRZRH (i): permafrost table
 
   for (int il =0; il<cd->m_soil.numsl; il++) {
     //HG: 01122023 - this condition allows for winter respiration
@@ -2307,6 +2347,11 @@ void Soil_Bgc::deltac() {
                              w_al, efr_al);
       } else {
         E = thawfracModifier(fthaw, ed->m_sois.ts[il], ed->m_soid.sws[il], tfd_thawshare[il]);
+      }
+      if (frzrh::deep_mode == 1) {   // S98 FRZRH (i): no frozen respiration in the part of the layer below the permafrost table
+        const double wab = fracAboveDepth(cd->m_soil.z[il], cd->m_soil.dz[il], frz_zt);
+        const double efr_leg = bgcpar.rhmoistfrozen * getRhq10(fmin(ed->m_sois.ts[il], 0.0));
+        E = frzrh::stopBelow(E, fthaw, wab, efr_leg, tfd_thawshare[il]);
       }
       bd->m_soid.rhmoist[il] = E / bd->m_soid.rhq10[il];   // rhq10 = Q10^(ts/10) > 0
     }
@@ -2826,11 +2871,12 @@ void Soil_Bgc::deltastate() {
   //   doi:10.1029/2018MS001583: vertical SOM transport only within the active layer, gated on
   //   max(altmax, altmax_lastyear), none where ALT = 0 (CTSM SoilBiogeochemLittVertTransp code).
   //   The f-scaling of the dvmdostem transfer and the restart variable: no published source.
-  if (d2m_transfer_gate == 1) {
+  if (d2m_transfer_gate == 1 || d2m_transfer_gate == 3) {   // S98: gate 3 uses the gate-1 receivers, full donor amount
     double w[MAX_SOI_LAY];
     const double zgate = d2mGateDepth(ed->y_soid.ald, cd->d2m_ald_prevyr);
     const double f = d2mGateReceivers(cd->m_soil.numsl, cd->m_soil.type, cd->m_soil.z,
                                       cd->m_soil.dz, xtopmlthick, zgate, w);
+    const double fd = frzrh::donorFactor(d2m_transfer_gate, f);   // S98 GATE3
     double mc = 0.0, mn = 0.0;
     if (f > 0.0) {
       for (int il = 0; il < cd->m_soil.numsl; il++) {
@@ -2838,12 +2884,12 @@ void Soil_Bgc::deltastate() {
         const double rhsum = del_soi2a.rhrawc[il] + del_soi2a.rhsoma[il]
                              + del_soi2a.rhsompr[il] + del_soi2a.rhsomcr[il];
         if (!(rhsum > 0.0)) { continue; }
-        const double totmobile = f*rhsum*mobiletoco2;
+        const double totmobile = fd*rhsum*mobiletoco2;
         const double totsomc = tmp_sois.rawc[il] + tmp_sois.soma[il]
                                + tmp_sois.sompr[il] + tmp_sois.somcr[il];
         if (!(totsomc > totmobile)) { continue; }   // C and N together or nothing
-        const double cr = f*del_soi2a.rhrawc[il]*mobiletoco2, ca = f*del_soi2a.rhsoma[il]*mobiletoco2;
-        const double cp = f*del_soi2a.rhsompr[il]*mobiletoco2, cc = f*del_soi2a.rhsomcr[il]*mobiletoco2;
+        const double cr = fd*del_soi2a.rhrawc[il]*mobiletoco2, ca = fd*del_soi2a.rhsoma[il]*mobiletoco2;
+        const double cp = fd*del_soi2a.rhsompr[il]*mobiletoco2, cc = fd*del_soi2a.rhsomcr[il]*mobiletoco2;
         del_sois.rawc[il] -= cr; del_sois.soma[il] -= ca;
         del_sois.sompr[il] -= cp; del_sois.somcr[il] -= cc;
         mc += cr + ca + cp + cc;
@@ -2895,12 +2941,35 @@ void Soil_Bgc::deltastate() {
                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
     }
     double perc_d[MAX_SOI_LAY] = {0.0};   // AVLNPERC (section 90, T1): AVLN advection with infiltration water (see include/AvlnPerc.h)
+    double perc_f[MAX_SOI_LAY] = {0.0};   // SINKBUD (section 94): T1 outflow per layer (only filled with n_sink_budget 1)
     if (avlnperc::mode == 1) {
       const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
       bool unf[MAX_SOI_LAY]; double zt[MAX_SOI_LAY], pf[MAX_SOI_LAY];
       for (int i = 0; i < nsl; i++) { unf[i] = (ed->m_sois.ts[i] > 0.0) || (thawfrac_decomp == 1 && tfd_thawshare[i] > 0.0); zt[i] = cd->m_soil.z[i]; }
       avlnperc::fluxes(nsl, tmp_sois.avln, ed->m_sois.liq, unf, zt, ed->m_soi2l.qinfl, ed->m_soi2l.qover, avlnperc::r, avlnperc::maxdepth, pf);
       avlnperc::layerDelta(nsl, pf, perc_d);
+      if (sinkbud::mode >= 1) { for (int i = 0; i < nsl; i++) { perc_f[i] = pf[i]; } }   // SINKBUD (section 94; mode 2 section 97)
+    }
+    double sb_phi[MAX_SOI_LAY] = {0.0}, sb_rx[MAX_SOI_LAY] = {0.0}, sb_d2[MAX_SOI_LAY] = {0.0};   // SINKBUD (section 94, see include/SinkBudget.h)
+    if (sbdiag::on) { sbdiag::zero_cur(); }   // SBDIAG (section 96, output only)
+    if (sinkbud::mode >= 1) {   // SINKBUD2 (section 97): mode 2 uses the same budget
+      const int nsl = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
+      bool inp[MAX_SOI_LAY] = {false};
+      if (avlnpool::mode == 1) {   // same pool membership as deltan (AvlnPool.h poolMask, same inputs)
+        bool unf[MAX_SOI_LAY]; double zt[MAX_SOI_LAY];
+        for (int i = 0; i < nsl; i++) { unf[i] = (ed->m_sois.ts[i] > 0.0) || (thawfrac_decomp == 1 && tfd_thawshare[i] > 0.0); zt[i] = cd->m_soil.z[i]; }
+        avlnpool::poolMask(nsl, cd->m_soil.type, unf, zt, avlnpool::maxdepth, inp);
+      }
+      double sb_a[MAX_SOI_LAY];
+      for (int i = 0; i < nsl; i++) {
+        sb_a[i] = tmp_sois.avln[i];
+        if (bd->m_v2soi.rtlfalfrac[i] > 0. || n_rootless_fix == 2) {   // the layers where the loop below takes the extraction from AVLN
+          sb_rx[i] = nxLimiterOn() ? limitedExtraction(rtnextract[i], tmp_sois.avln[i], n_extract_tau) : rtnextract[i];
+        }
+        if (inp[i] && i < avlnpool::NX) { const double v = del_soi2soi.netnmin[i] + avlnpool::xfer[i]; if (v < 0.0) { sb_d2[i] = -v; } }
+      }
+      sinkbud::budget(nsl, sb_a, sb_rx, sb_d2, perc_f, sb_phi, sinkbud2::tauFor(n_extract_tau));   // perc_f scaled in place; SINKBUD2: sink_budget_tau if set
+      if (avlnperc::mode == 1) { avlnperc::layerDelta(nsl, perc_f, perc_d); }   // scaled T1 transfer (still sums to 0)
     }
     double nsb_nin = 0.0, nsb_ndr = 0.0;   // VEGLEAK2 diag
     for(int il = 0; il<cd->m_soil.numsl; il++) {
@@ -2987,6 +3056,17 @@ void Soil_Bgc::deltastate() {
       }
       if (avlnperc::mode == 1 && perc_d[il] != 0.0) { del_sois.avln[il] += perc_d[il]; }   // AVLNPERC (section 90, T1): between-layer transfer (sums to 0)
       if (avlnpool::mode == 1 && il < avlnpool::NX && avlnpool::xfer[il] != 0.0) { del_sois.avln[il] += avlnpool::xfer[il]; }   // AVLNPOOL (section 90, T2): within-pool AVLN draw (sums to 0)
+      if (sinkbud::mode == 2 && il < MAX_SOI_LAY) {   // SINKBUD2 (section 97, option a): unpaid extraction stays in AVLN (vegetation cut after the soil step), unpaid T2 draw reduces immobilisation (capped)
+        const double brx = sinkbud2::backRx(sb_phi[il], sb_rx[il]);
+        const double bd2 = sinkbud2::backD2(sb_phi[il], sb_d2[il], del_soi2soi.netnmin[il]);
+        if (brx != 0.0 || bd2 != 0.0) { del_sois.avln[il] += brx + bd2; del_sois.orgn[il] -= bd2; }
+        sbdiag::cur[0][il] = brx; sbdiag::cur[1][il] = bd2;   // integrated by the SBDIAG hooks (sbdiag::on >= 1 with mode 2)
+      }
+      if (sinkbud::mode == 1 && il < MAX_SOI_LAY) {   // SINKBUD (section 94): unpaid extraction + T2 draw stay in AVLN, taken from ORGN of the layer
+        const double back = sinkbud::payback(sb_phi[il], sb_rx[il], sb_d2[il]);
+        if (sbdiag::on && sb_phi[il] < 1.0) { sbdiag::cur[0][il] = (1.0 - sb_phi[il]) * sb_rx[il]; sbdiag::cur[1][il] = (1.0 - sb_phi[il]) * sb_d2[il]; }   // SBDIAG (section 96)
+        if (back != 0.0) { del_sois.avln[il] += back; del_sois.orgn[il] -= back; }
+      }
       if (nsb_on) { nsb_nin += ninput; nsb_ndr += ndrain; }   // VEGLEAK2 diag
     } // end of soil layer loop
 
@@ -3430,7 +3510,7 @@ void Soil_Bgc::deepCarbonTransfer(double del_orgn[]) {
       if (!d2m_on) { continue; }
       double amt[4] = {0.0, 0.0, 0.0, 0.0};
       for (int k = 0; k < 4; k++) { if (*dp[k] > 0.) { amt[k] = *dp[k] * deepc_d2mf[k]; } }
-      if (d2m_transfer_gate == 1) {
+      if (d2m_transfer_gate == 1 || d2m_transfer_gate == 3) {   // S98: gate 3 donors as gate 1
         for (int k = 0; k < 4; k++) { dnr[il][k] = amt[k]; }
         continue;
       }
@@ -3464,23 +3544,32 @@ void Soil_Bgc::deepCarbonTransfer(double del_orgn[]) {
   }
   moved_n = d2m_orgn;
 
-  if (d2m_on && d2m_transfer_gate == 1) {   // v5q thaw gate applied to the deep-C transfer
+  d2mcn::parseOnce();   // S108
+  d2mcn::parseOnce109();   // S109
+  if (d2m_on && (d2m_transfer_gate == 1 || d2m_transfer_gate == 3)) {   // v5q thaw gate applied to the deep-C transfer (S98: gate 3 = full donor amount)
     double w[MAX_SOI_LAY];
     const double zgate = d2mGateDepth(ed->y_soid.ald, cd->d2m_ald_prevyr);
     const double f = d2mGateReceivers(numsl, cd->m_soil.type, cd->m_soil.z, cd->m_soil.dz, xtopmlthick, zgate, w);
+    const double fd = frzrh::donorFactor(d2m_transfer_gate, f);   // S98 GATE3
     double mc[4] = {0.0, 0.0, 0.0, 0.0}, mn = 0.0;
     if (f > 0.0) {
       for (int il = 0; il < numsl; il++) {
         const double dsum = dnr[il][0] + dnr[il][1] + dnr[il][2] + dnr[il][3];
         if (!(dsum > 0.0)) { continue; }
-        const double totmobile = f * dsum;
+        const double totmobile = fd * dsum;
         const double totsomc = tmp_sois.rawc[il] + tmp_sois.soma[il] + tmp_sois.sompr[il] + tmp_sois.somcr[il];
         if (!(totsomc > totmobile)) { continue; }   // C and N together or nothing
         dp[0] = &del_sois.rawc[il]; dp[1] = &del_sois.soma[il]; dp[2] = &del_sois.sompr[il]; dp[3] = &del_sois.somcr[il];
-        for (int k = 0; k < 4; k++) { const double c = f * dnr[il][k]; *dp[k] -= c; mc[k] += c; }
+        const double fr109 = (d2mcn::on == 1 && d2mcn::mode == 2) ? d2mcn::respFrac(totsomc, fmax(tmp_sois.orgn[il], 0.0), d2mcn::cn_tgt) : 0.0;   // S109 R
+        if (fr109 > 0.0) { double* rp[4] = {&del_soi2a.rhrawc[il], &del_soi2a.rhsoma[il], &del_soi2a.rhsompr[il], &del_soi2a.rhsomcr[il]};
+          for (int k = 0; k < 4; k++) { const double c = fd * dnr[il][k]; *dp[k] -= c; mc[k] += c * (1.0 - fr109); *rp[k] += c * fr109; } }
+        else { for (int k = 0; k < 4; k++) { const double c = fd * dnr[il][k]; *dp[k] -= c; mc[k] += c; } }
         if (this->nfeed == 1) {
           const double dn = totmobile / totsomc * fmax(tmp_sois.orgn[il], 0.0);
           del_orgn[il] -= dn; mn += dn;
+          if (d2mcn::on == 1 && d2mcn::mode != 2) { double ex = d2mcn::extraN(totmobile, dn, fmax(tmp_sois.orgn[il], 0.0), d2mcn::alpha, d2mcn::cn_tgt);   // S108
+            if (d2mcn::mode == 1) { ex = d2mcn::guardCap(il, totsomc, totmobile, fmax(tmp_sois.orgn[il], 0.0), dn, ex); if (d2mcn::ref_dirty) d2mcn::saveRefs("output/restart-eq.nc.d2mcn.txt"); }   // S109 G
+            del_orgn[il] -= ex; mn += ex; }
         }
       }
       for (int il = 0; il < numsl; il++) {

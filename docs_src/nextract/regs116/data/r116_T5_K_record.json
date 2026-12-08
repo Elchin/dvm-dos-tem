@@ -1,0 +1,23 @@
+{
+ "site": "N2_T_R116_T5_K",
+ "cmt": 5,
+ "cell": [
+  0,
+  0
+ ],
+ "drainage": 1,
+ "inputs": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05",
+ "veg_md5": "58cba8de045da58b9a5f6d9140e018d4",
+ "norg": "CMT05 block = CMT06 NORG screen setting (copy)",
+ "config_src": "N2_T_R89_C_K/config.js (model_settings unchanged)",
+ "io": {
+  "parameter_dir": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/params/",
+  "hist_climate_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/historic-climate.nc",
+  "veg_class_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/vegetation.nc",
+  "runmask_file": "/home/ejafarov/tem-dev/hg_t2/inputs_r116/toolik05/run-mask.nc",
+  "output_dir": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/output/",
+  "restart_from": "",
+  "output_spec_file": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/spec.csv"
+ },
+ "n_org_param_file": "/home/ejafarov/tem-dev/hg_t2/sites2/N2_T_R116_T5_K/norg/cmt_norg.txt"
+}

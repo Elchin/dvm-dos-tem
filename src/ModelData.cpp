@@ -12,6 +12,16 @@
 #include "../include/FnlossSplit.h"
 #include "../include/AvlnPerc.h"
 #include "../include/AvlnPool.h"
+#include "../include/SinkBudget.h"
+#include "../include/SinkBudgetDiag.h"
+#include "../include/SinkBudget2.h"
+#include "../include/FrozenGate98.h"
+#include "../include/FrozenRel100.h"
+#include "../include/B2Warm101.h"
+#include "../include/Restart102.h"
+#include "../include/Restart104.h"   // S104 F4 restart_bgc_queue (parsed here since section 116)
+#include "../include/Restart105.h"   // S105 F5 restart_growingttime (parsed here since section 116)
+#include "../include/Restart107.h"   // S107 restart_debug_log (parsed here since section 116)
 #include "../include/NLeachSplit.h"
 #include "../include/timeconst.h"
 
@@ -487,8 +497,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   // v5q-d2m-gate: d2m_transfer_gate (0 = legacy, default). Refs: see Soil_Bgc.h.
   {
     Json::Value dg = controldata["model_settings"].get("d2m_transfer_gate", 0);
-    if (!bnf::valid_int(dg, 0, 2)) {
-      std::cerr << "FATAL: model_settings.d2m_transfer_gate must be 0 (legacy), 1 (thaw-gated) or 2 (off)" << std::endl;
+    if (!frzrh::validGate(dg)) {   // S98: 3 = gate-1 receivers with the full gate-0 donor amount
+      std::cerr << "FATAL: model_settings.d2m_transfer_gate must be 0 (legacy), 1 (thaw-gated), 2 (off) or 3 (thaw-gated receivers, full donor amount)" << std::endl;
       exit(EXIT_FAILURE);
     }
     d2m_transfer_gate = dg.asInt();
@@ -643,12 +653,45 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     std::string err = fnls::parse(controldata["model_settings"], fnls::over, fnls::drain);
     if (err.empty()) { err = avlnperc::parse(controldata["model_settings"], avlnperc::mode, avlnperc::r, avlnperc::qmode, avlnperc::maxdepth); }
     if (err.empty()) { err = avlnpool::parse(controldata["model_settings"], resc::mode, avlnpool::mode, avlnpool::maxdepth); }
+    if (err.empty()) {   // SINKBUD (section 94); SINKBUD2 (section 97): value 2 parsed by sinkbud2::parseMode, 0/1 by the unchanged sinkbud::parse
+      const Json::Value nsbv = controldata["model_settings"].get("n_sink_budget", 0);
+      if (sinkbud2::vint(nsbv, 2, 2)) { err = sinkbud2::parseMode(controldata["model_settings"], avlnperc::mode, avlnpool::mode, n_uptake_shared_cap, sinkbud::mode); }
+      else { err = sinkbud::parse(controldata["model_settings"], avlnperc::mode, avlnpool::mode, sinkbud::mode); }
+    }
+    if (err.empty()) { err = sinkbud2::parseTau(controldata["model_settings"], sinkbud::mode, sinkbud2::tau); }   // SINKBUD2 (section 97)
+    if (err.empty() && sinkbud::mode == 2) { std::cerr << "SINKBUD2 (section 97): n_sink_budget 2 (unpaid extraction -> vegetation uptake cut, unpaid T2 draw -> less immobilisation)" << std::endl; }
+    if (err.empty() && sinkbud2::tau > 0.0) { std::cerr << "SINKBUD2 (section 97): sink_budget_tau " << sinkbud2::tau << " (n_extract_tau " << n_extract_tau << " unchanged)" << std::endl; }
+    {   // S98 FRZRH: rh_deep_frozen_mode, rh_frozen_nrelease (default 0)
+      bool on100 = false; const std::string e100 = frz2::parse(controldata["model_settings"], thawfrac_decomp, winn::mode, on100);   // S100: value 2
+      if (!e100.empty()) { std::cerr << e100 << std::endl; exit(EXIT_FAILURE); }
+      Json::Value ms98 = controldata["model_settings"]; if (on100) { ms98.removeMember("rh_frozen_nrelease"); }
+      const std::string e98 = frzrh::parse(ms98, thawfrac_decomp, frzrh::deep_mode, frzrh::nrel);
+      if (e98.empty() && on100) { frzrh::nrel = 2; std::cerr << "FRZRH v2 (section 100): rh_frozen_nrelease 2 (frozen-part net N held, to AVLN at thaw; held pool in <restart>.frzhold.txt)" << std::endl; }
+      frz2::imm_from_hold = frz2::imm_from_avln = frz2::imm_short = 0.0;
+      { const std::string e101 = b2w::parse(controldata["model_settings"]); if (!e101.empty()) { std::cerr << e101 << std::endl; exit(EXIT_FAILURE); }   // S101 B2a
+        { const std::string e102 = rst2::parse(controldata["model_settings"], b2w::mode); if (!e102.empty()) { std::cerr << e102 << std::endl; exit(EXIT_FAILURE); }   // S102
+          if (rst2::thermal_memory || rst2::pft_frozen || rst2::b2_top_min > 0.0) { std::cerr << "S102: restart_thermal_memory " << rst2::thermal_memory << ", restart_pft_frozen " << rst2::pft_frozen << ", b2_top_min " << rst2::b2_top_min << std::endl; } }
+          { const std::string e104 = rst4::parse(controldata["model_settings"]); if (!e104.empty()) { std::cerr << e104 << std::endl; exit(EXIT_FAILURE); } }   // S104 F4 (section 116: moved from Cohort config.js read)
+          { const std::string e105 = rst5::parse(controldata["model_settings"]); if (!e105.empty()) { std::cerr << e105 << std::endl; exit(EXIT_FAILURE); } }   // S105 F5 (section 116: moved from Cohort config.js read)
+          { const std::string e107 = rst7::parse(controldata["model_settings"]); if (!e107.empty()) { std::cerr << e107 << std::endl; exit(EXIT_FAILURE); } }   // S107 (section 116: moved from Cohort config.js read)
+        if (b2w::mode == 1) { std::cerr << "B2 warm start (section 101): n_b2_warm 1, cn_min_target " << b2w::target << ", b2_band " << b2w::band << ", b2_maxald " << b2w::maxald << ", depth below " << b2w::depth << std::endl; } }
+      if (!e98.empty()) { std::cerr << e98 << std::endl; exit(EXIT_FAILURE); }
+      for (int i = 0; i < frzrh::NL; i++) { frzrh::hold[i] = 0.0; } frzrh::yin = frzrh::yout = 0.0; frzrh::yrs = 0;
+      if (frzrh::deep_mode == 1) { std::cerr << "FRZRH (section 98): rh_deep_frozen_mode 1 (no frozen respiration below the permafrost table)" << std::endl; }
+      if (frzrh::nrel == 1) { std::cerr << "FRZRH (section 98): rh_frozen_nrelease 1 (frozen-part N held, to AVLN at thaw; held pool not in the restart)" << std::endl; }
+    }
+    if (err.empty() && sinkbud::mode == 1) { std::cerr << "SINKBUD (section 94): n_sink_budget 1 (shared per-layer AVLN sink budget, tau = n_extract_tau)" << std::endl; }
     if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
     if (fnls::over != 1.0 || fnls::drain != 1.0) { std::cerr << fnls::report(fnls::over, fnls::drain) << std::endl; }   // T4: both factors reported
   }
   {  // NLSPLIT (section 91): output-only monthly overland / drainage N leaching CSV, default 0 (see include/NLeachSplit.h)
     const std::string err = nlsplit::parse(controldata["model_settings"], nlsplit::on);
     if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
+  }
+  {  // SBDIAG (section 96): output-only monthly n_sink_budget ORGN-fallback CSV, default 0 (see include/SinkBudgetDiag.h)
+    const std::string err = sbdiag::parse(controldata["model_settings"], sinkbud::mode >= 1 ? 1 : 0, sbdiag::on);
+    if (!err.empty()) { std::cerr << err << std::endl; exit(EXIT_FAILURE); }
+    if (sinkbud::mode == 2 && sbdiag::on == 0) { sbdiag::on = 2; }   // SINKBUD2 (section 97): accumulate the unpaid extraction (no CSV unless sink_budget_diag 1)
   }
   // v5q-gpp-fleaf: gpp_fleaf_mode (0 = legacy, default; 1 = GPP x fleaf, all PFTs; 2 = non-woody PFTs only).
   // Refs: Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219; see ModelData.h.

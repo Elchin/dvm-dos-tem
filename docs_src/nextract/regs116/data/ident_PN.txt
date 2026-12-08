@@ -1,0 +1,3 @@
+/home/ejafarov/tem-dev/hg_t2/regr116/P/spin000 vs /home/ejafarov/tem-dev/hg_t2/regr116/N/spin000: files 93 vars 366 differing 125 DIFF output/ALD_FLAG_yearly_sc.nc:ALD_FLAG output/ALD_yearly_sc.nc:ALD output/AVLN_yearly_sc.nc:AVLN output/DEEPC_monthly_sc.nc:DEEPC output/EET_monthly_sc.nc:EET output/GPP_monthly_sc.nc:GPP output/INGPP_monthly_sc.nc:INGPP output/INNPP_monthly_sc.nc:INNPP
+/home/ejafarov/tem-dev/hg_t2/regr116/P/main vs /home/ejafarov/tem-dev/hg_t2/regr116/N/main: files 99 vars 0 differing 0 DIFF filesets differ: only A [PosixPath('input/climate_cnst.nc'), PosixPath('input/climate_dyn.nc'), PosixPath('input/co2_cnst.nc'), PosixPath('input/co2_dyn.nc'), PosixPath('input/drainage.nc')] only B []
+TOTAL_DIFF 127

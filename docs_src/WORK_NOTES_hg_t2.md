@@ -8870,3 +8870,23 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - C45 vs RI −240: (ii) kd ∝ litter C:N^−0.784 rises ×1.21 in L4–L6 (gross −429; net Rh −38, plus the d2m donor layer −147). (i)+(iv) root input is −56 (root NPP −5%).
 - Dominant term: litter-C:N-dependent decomposition. This is intended model physics (zero resorption means root litter C:N = live root C:N). No lever was screened: restoring root N supply recovers ≤ ~0.4 points, short of the ±5% deep-SOC gate.
 - Plain RI stays the fallback. Nothing changed. 0.032 core-h. Fig 219. regs115/sec115.md.
+
+## Section 116: RI candidate on local branch feat/n-ri-candidate, parse move, identity, second-CMT test, B2a retired (Elchin t342u, local, not adopted)
+
+- **Branch:** feat/n-ri-candidate (off 1dc657fd). It now carries the binR110 code: b110 Soil_Bgc, b96 Integrator, b107 Cohort, b102 ModelData, and 14 headers, plus their tests. RI keys default-off and unchanged.
+- **Parse move:** F4/F5 (`restart_bgc_queue`, `restart_growingttime`) and also S107 (`restart_debug_log`) are now parsed in ModelData.cpp. The Cohort-side config.js reads were removed. They had made binR110 FATAL on the standard regression protocol.
+- **Tests:** suite **705/705** (8 known may-fail assertions); 7 standalone tests pass.
+- **Identity:**
+  - RI with F1–F5 (binR116b) reproduces the §113 RIc/RIcx 150+150 chain **bit-for-bit**.
+  - Switches-off is **not** bit-identical to production 29f26b5d (binP29CNN) on the standard regression: 14 Hg variables in the spin, 105 variables in the main run (GPP ≤ 0.18 %).
+  - But it **is** identical to binR91 and binR85, so the difference predates this branch (lineage).
+- **Open hazard:** S108–S110 (the RI keys) still read ./config.js lazily. RI is silently off when there is no config.js in the cwd, and the re-init sidecar path is cwd-relative. Fix before pan-Arctic use.
+- **Second CMT (CMT05 tussock, Toolik cell, same climate, pr100+eq1000, REF vs RI 300 yr): RI fails.**
+  - Not carried: a neutral, b 0.978/0.984 neutral, c worse.
+  - G5 band fails (org AVLN above the band in both arms).
+  - Organic C:N 36–79 fails in both arms (L3 ≈ 15).
+  - NPP and deep SOC ±0.0 %; DIN/DON zero at this cell. Re-init added 32.5 g N, which ends up mostly as mineral AVLN.
+  - Uncalibrated CMT05 in an N-saturated regime, so this is weak evidence. A calibrated tussock or heath site is still needed. Fig 220.
+- **B2a:** retired. PLAN_B2a_staged_s103.md moved with git mv to regs103/_aside/; the code stays default-off.
+- **Scope note:** regs116/SCOPE_litter_tissue_cn_decoupling.md (no code).
+- **Cost:** 0.219 core-h of 0.25. regs116/sec116.md.

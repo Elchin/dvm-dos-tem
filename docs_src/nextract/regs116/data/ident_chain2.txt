@@ -1,0 +1,3 @@
+sites2/N2_T_R116_S_RIc2/output vs sites2/N2_T_R113_S_RIc/output: files 32 vars 132 differing 0 IDENTICAL
+sites2/N2_T_R116_E_RIcx2/output vs sites2/N2_T_R113_E_RIcx/output: files 32 vars 132 differing 1 DIFF run_status.nc:total_runtime
+TOTAL_DIFF 1

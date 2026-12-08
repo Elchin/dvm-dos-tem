@@ -1,0 +1,41 @@
+EXIT=0
+EXIT=0
+prep116c.py ok
+an116.py ok
+an102_s116.py ok
+N2_T_R116_T_REF {"src": "N2_T_R116_T5_K"
+N2_T_R116_T_RI {"src": "N2_T_R116_T5_K",
+types [0, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3] dz [0.01, 0.02, 0.028, 0.078, 0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.3]
+LAYERS=1,4,4,7 (Toolik CMT06 CK: 1,4,4,7)
+CK types [0, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+T REF EXIT=0 WALL=77.46 03:10:16
+T RI EXIT=0 WALL=77.50 03:10:16
+EXIT=0
+ORGREINIT external N added g/m2 32.4667
+EXIT=0
+== screen window y51-150 (guarded an102)
+WINDOW arm y51-150 (n=100) ref y51-150 (n=100)
+N2_T_R116_T_RI events {'integrator_safety_net.csv': 0, 'integrator_giveup_diag.csv': 0} score8 {'a_dU_rel': 3.732963373925813e-05, 'a': 'neutral', 'b_CNorg_ratio': 0.9781631136765709, 'b': 'neutral', 'c_orgugg_ratio': 1.0229332736464043, 'c': 'worse', 'carried': False} gates failed ['G5_band_no_worse']
+== final window y201-300 (guarded an102)
+WINDOW arm y201-300 (n=100) ref y201-300 (n=100)
+N2_T_R116_T_RI events {'integrator_safety_net.csv': 0, 'integrator_giveup_diag.csv': 0} score8 {'a_dU_rel': 1.8897430653863623e-05, 'a': 'neutral', 'b_CNorg_ratio': 0.9843195002579328, 'b': 'neutral', 'c_orgugg_ratio': 1.0084617394934103, 'c': 'worse', 'carried': False} gates failed ['G5_band_no_worse']
+== an116 years 51-150
+Traceback (most recent call last):
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 68, in <module>
+    traj_layers_end=list(np.round(xl[-1], 1)), fit=fit(x) if k != "REF" else None, litter=litter(end, r), c2n_root_sedge=float(r["c2n"][2, 1]), fit_layers=[fit(xl[:, i], 10 if k != "REF" else 1) for i in range(O1 - O0)])
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 68, in <listcomp>
+    traj_layers_end=list(np.round(xl[-1], 1)), fit=fit(x) if k != "REF" else None, litter=litter(end, r), c2n_root_sedge=float(r["c2n"][2, 1]), fit_layers=[fit(xl[:, i], 10 if k != "REF" else 1) for i in range(O1 - O0)])
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 52, in fit
+    sse, A, tau, x0 = best; ex = None if (A <= 79 or not up) else float(tau * np.log((A - x0) / (A - 79)))
+TypeError: cannot unpack non-iterable NoneType object
+== an116 years 201-300
+Traceback (most recent call last):
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 68, in <module>
+    traj_layers_end=list(np.round(xl[-1], 1)), fit=fit(x) if k != "REF" else None, litter=litter(end, r), c2n_root_sedge=float(r["c2n"][2, 1]), fit_layers=[fit(xl[:, i], 10 if k != "REF" else 1) for i in range(O1 - O0)])
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 68, in <listcomp>
+    traj_layers_end=list(np.round(xl[-1], 1)), fit=fit(x) if k != "REF" else None, litter=litter(end, r), c2n_root_sedge=float(r["c2n"][2, 1]), fit_layers=[fit(xl[:, i], 10 if k != "REF" else 1) for i in range(O1 - O0)])
+  File "/home/ejafarov/tem-dev/hg_t2/src/init/an116.py", line 52, in fit
+    sse, A, tau, x0 = best; ex = None if (A <= 79 or not up) else float(tau * np.log((A - x0) / (A - 79)))
+TypeError: cannot unpack non-iterable NoneType object
+TOTAL116 782.22
+GO116C_DONE

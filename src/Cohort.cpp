@@ -35,7 +35,19 @@
 #include "../include/DailyWaterOut.h"
 #include "../include/BagEq.h"   // BAGEQ (section 80)
 #include "../include/NLeachSplit.h"   // NLSPLIT (section 91)
+#include "../include/SinkBudgetDiag.h"   // SBDIAG (section 96)
+#include "../include/SinkBudget.h"   // SINKBUD (section 94)
+#include "../include/SinkBudget2.h"   // SINKBUD2 (section 97)
+#include "../include/FrozenGate98.h"   // S98
+#include "../include/FrozenRel100.h"   // S100
+#include "../include/B2Warm101.h"   // S101
+#include "../include/Restart102.h"   // S102
+#include "../include/Restart103.h"   // S103
+#include "../include/Restart104.h"   // S104
+#include "../include/Restart105.h"   // S105
+#include "../include/Restart107.h"   // S107
 void nlsplitWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // NLSPLIT (section 91), defined below
+void sbdiagWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // SBDIAG (section 96), defined below
 #include "../include/WinterNmin.h"   // WINTERN (section 83)
 void bageqWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage);   // BAGEQ (section 80), defined below
 #include <limits>
@@ -755,6 +767,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
     if (md->diag_layer_nstate == 1) { diagLayerNstate(yrcnt, currmind, stage); }   // DIAGP0 (output only)
     if (bageq::on == 1) { bageqWrite(*this, yrcnt, currmind, stage); }   // BAGEQ (section 80, output only)
     if (nlsplit::on == 1) { nlsplitWrite(*this, yrcnt, currmind, stage); }   // NLSPLIT (section 91, output only)
+    if (sbdiag::on == 1) { sbdiagWrite(*this, yrcnt, currmind, stage); }   // SBDIAG (section 96, output only)
 
   }
   if (md->thermal_solver == 1) {
@@ -898,7 +911,7 @@ void Cohort::updateMonthly(const int & yrcnt, const int & currmind,
 
     // v5q-d2m-gate: keep this year's ALD for next year's gate (Refs: see Soil_Bgc.h);
     // v5q-rh-frozen: rh_frozen_mode 1 uses the same previous-year ALD for its permafrost table.
-    if ((md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2) && md->get_envmodule()) {
+    if ((md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2 || frzrh::deep_mode != 0 || frzrh::nrel != 0) && md->get_envmodule()) {
       cd.d2m_ald_prevyr = fmax(0.0, edall->y_soid.ald);
     }
 
@@ -1828,6 +1841,21 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
   if (nsb_on) { nsb_sy2c = nsb_soi(); }   // VEGLEAK2 diag: soil N after y2cstate clamps, before afterIntegration
   soilbgc.afterIntegration();
+  if (frzrh::nrel >= 1 && currmind == 11) { if (frzrh::nrel == 2) { fprintf(stderr, "FRZI %ld %.12g %.12g %.12g\n", frzrh::yrs, frz2::imm_from_hold, frz2::imm_from_avln, frz2::imm_short); frz2::imm_from_hold = frz2::imm_from_avln = frz2::imm_short = 0.0; } fprintf(stderr, "FRZN %ld %.12g %.12g %.12g\n", frzrh::yrs++, frzrh::holdTotal(), frzrh::yin, frzrh::yout); frzrh::yin = 0.0; frzrh::yout = 0.0; }   // S98 FRZRH (ii): year-end held N, in, out
+  if (sinkbud::mode == 2 && md->get_nfeed() && sbdiag::last_blackhole) { sinkbud2::skipped_bh++; }   // SINKBUD2: no cut after an integrator fallback month (state does not hold the refund)
+  if (sinkbud::mode == 2 && md->get_nfeed() && !sbdiag::last_blackhole) {   // SINKBUD2 (section 97, option a): unpaid root extraction of the month -> existing vegetation uptake cut
+    const int nl2 = std::min(cd.m_soil.numsl, (int)MAX_SOI_LAY);
+    double cutp[NUM_PFT] = {0.0};
+    for (int il = 0; il < nl2; il++) {
+      const double u = sbdiag::last[0][il];
+      if (!(u > 0.0)) { continue; }
+      double es = 0.0;
+      for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0. && bd[ip].m_soi2v.nextract[il] > 0.0) { es += bd[ip].m_soi2v.nextract[il]; } }
+      if (!(es > 0.0)) { continue; }
+      for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0. && bd[ip].m_soi2v.nextract[il] > 0.0) { cutp[ip] += u * bd[ip].m_soi2v.nextract[il] / es; } }
+    }
+    for (int ip = 0; ip < NUM_PFT; ip++) { if (cutp[ip] > 0.0 && cd.m_veg.vegcov[ip] > 0.) { vegbgc[ip].applyUptakeCut(cutp[ip]); sinkbud2::cut_total += cutp[ip]; } }
+  }
   if (nsb_on) {   // VEGLEAK diag line
     double up2 = 0.0, litn = 0.0, nex = 0.0, nexo = 0.0, norg = 0.0, vdebt = 0.0;
     for (int ip = 0; ip < NUM_PFT; ip++) { if (cd.m_veg.vegcov[ip] > 0.) {
@@ -2577,16 +2605,60 @@ void Cohort::set_state_from_restartdata() {
   BOOST_LOG_SEV(glg, info) << "Updating this Cohort and CohortData object with "
                            << "values from the RestartData object...";
 
+  // S104/S105 F4/F5 (rst4::bgc_queue, rst5::growingttime): parsed by ModelData.cpp from model_settings (section 116 parse move)
+  // S107 restart_debug_log (rst7::debug_log): parsed by ModelData.cpp from model_settings (section 116 parse move)
+  if (b2w::mode == 1 && !b2w::applied) {   // S101 B2a warm start: once, on the restart values, before any module reads them
+    const std::string g = b2w::guard(md->restart_from, b2w::allow_reapply); if (!g.empty()) { std::cerr << g << std::endl; exit(EXIT_FAILURE); }
+    int nsl = 0; while (nsl < MAX_SOI_LAY && restartdata.DZsoil[nsl] > 0.0 && restartdata.DZsoil[nsl] < 1.0e10) { nsl++; }
+    double C[MAX_SOI_LAY], N0[MAX_SOI_LAY], dN[MAX_SOI_LAY];
+    for (int i = 0; i < nsl; i++) { C[i] = restartdata.rawc[i] + restartdata.soma[i] + restartdata.sompr[i] + restartdata.somcr[i]; N0[i] = restartdata.orgn[i]; }
+    b2w::total = b2w::increments(nsl, restartdata.DZsoil, restartdata.TYPEsoil, C, N0, b2w::maxald, b2w::band, b2w::depth, b2w::target, dN);
+    if (rst2::b2_top_min > 0.0) { b2w::total = rst2::topMask(nsl, restartdata.DZsoil, dN, rst2::b2_top_min); std::cerr << "B2 b2_top_min " << rst2::b2_top_min << " m: layers above it get no N (S102)" << std::endl; }
+    for (int i = 0; i < nsl; i++) { restartdata.orgn[i] += dN[i]; }
+    b2w::applied = true;
+    FILE* f = fopen((md->output_dir + "b2_warm_record.json").c_str(), "w");
+    if (f) { fprintf(f, "{\"target\": %.6g, \"band\": %d, \"maxald\": %.6g, \"depth_below\": %.6g, \"restart_from\": \"%s\", \"total_dN\": %.17g, \"layers\": [", b2w::target, b2w::band, b2w::maxald, b2w::depth, md->restart_from.c_str(), b2w::total);
+      double top = 0.0; for (int i = 0; i < nsl; i++) { fprintf(f, "%s{\"il\": %d, \"top\": %.6f, \"dz\": %.6f, \"type\": %d, \"C\": %.17g, \"orgn_before\": %.17g, \"dN\": %.17g, \"orgn_after\": %.17g}", i ? ", " : "", i, top, restartdata.DZsoil[i], restartdata.TYPEsoil[i], C[i], N0[i], dN[i], restartdata.orgn[i]); top += restartdata.DZsoil[i]; }
+      fprintf(f, "]}\n"); fclose(f); }
+    std::cerr << "B2 warm start applied: +" << b2w::total << " g N m-2 to ORGN (" << nsl << " soil layers; record b2_warm_record.json)" << std::endl;
+  }
   veg.set_state_from_restartdata(this->restartdata);
   ground.set_state_from_restartdata(&cd.d_snow, &cd.m_soil, this->restartdata);
   snowenv.set_state_from_restartdata(this->restartdata);
   if (md->snow_scheme == 1) { ground.stratifySnowLayers(false); } // depth-hoar k for the first day
   soilenv.set_state_from_restartdata(this->restartdata);
+  if (rst2::thermal_memory == 1 && !md->restart_from.empty()) {   // S102 F1: enthalpy memory from the restart sidecar, skip the Option C re-projection
+    rst3::ThermalMem tm;   // S103 F3: THERMAL2 adds the previous-day snow state + pending bookings; THERMAL1 = enthalpy memory only
+    if (rst3::readThermalAny(rst2::thermalName(md->restart_from), tm)) { soilenv.enth_init_pending = false; soilenv.enth_have_last = tm.have; soilenv.enth_h_last = tm.h;
+      if (tm.ver == 2) { edall->d_snws.swesum = tm.swesum; edall->d_snws.snowthick = tm.snowthick; edall->d_snws.extraswe = tm.extraswe;
+        soilenv.enth_bk_snow = tm.bk_snow; soilenv.enth_bk_water = tm.bk_water; soilenv.enth_bk_layer = tm.bk_layer; soilenv.enth_bk_fire = tm.bk_fire;
+        soilenv.enth_rm_snow = tm.rm_snow; soilenv.enth_rm_water = tm.rm_water; soilenv.enth_wk_layer = tm.wk_layer; soilenv.seb_fc_last = tm.fc_last; }
+      std::cerr << "S103 F1/F3: thermal memory restored (THERMAL" << tm.ver << ", have " << tm.have << "), no re-projection" << std::endl; }
+    else { std::cerr << "S102 F1: no thermal sidecar for '" << md->restart_from << "' -> Option C re-projection" << std::endl; }
+  }
+  if (rst2::pft_frozen == 1) {   // S102 F2: restored frozen counters into every PFT (as assignGroundEd2pfts_daily)
+    for (int ip = 0; ip < NUM_PFT; ip++) { if (restartdata.vegcov[ip] > 0.0) { ed[ip].monthsfrozen = edall->monthsfrozen; ed[ip].rtfrozendays = edall->rtfrozendays; ed[ip].rtunfrozendays = edall->rtunfrozendays; } }
+  }
   solprntenv.set_state_from_restartdata(this->restartdata);
+  { const double up = edall->d_soid.rtdpgdd;   // S105 F5: rtdpgdd seed (upstream = growingttime[0])
+    const double s = rst5::seedRtdpgdd(up, edall->rtfrozendays, rst5::growingttime);
+    if (rst5::growingttime == 1) { edall->d_soid.rtdpgdd = s; edall->m_soid.rtdpgdd = s; for (int ip = 0; ip < NUM_PFT; ip++) { ed[ip].d_soid.rtdpgdd = s; ed[ip].m_soid.rtdpgdd = s; } }
+    if (rst7::on()) { const std::streamsize p0 = std::cerr.precision(17); std::cerr << "S105 F5=" << rst5::growingttime << " rtfrozendays=" << edall->rtfrozendays << " rtdpgdd upstream=" << up << " used=" << edall->d_soid.rtdpgdd << std::endl; std::cerr.precision(p0); } }
   soilbgc.set_state_from_restartdata(this->restartdata);
+  if (rst4::bgc_queue == 1) {   // S104 F4: rebuild the 12-entry litterfall C:N queue (written order)
+    for (int il = 0; il < MAX_SOI_LAY; il++) { double v[12]; for (int i = 0; i < 12; i++) { v[i] = restartdata.prvltrfcnA[i][il]; } rst4::fillFrom12(bdall->prvltrfcnque[il], v, MISSING_D); }
+    for (int ip = 0; ip < NUM_PFT; ip++) { if (restartdata.vegcov[ip] > 0.0) { for (int il = 0; il < MAX_SOI_LAY; il++) { bd[ip].prvltrfcnque[il] = bdall->prvltrfcnque[il]; } } }
+    if (rst7::on()) std::cerr << "S104 F4: prvltrfcnque rebuilt from 12 restart entries" << std::endl;
+  }
+  if (rst7::on()) { std::cerr << "S104 prvltrfcnque lens (F4=" << rst4::bgc_queue << "):"; for (int il = 0; il < MAX_SOI_LAY; il++) { if (!bdall->prvltrfcnque[il].empty()) std::cerr << " L" << il << "=" << bdall->prvltrfcnque[il].size(); } std::cerr << std::endl; }
   fire.set_state_from_restartdata(this->restartdata);
   // v5q-d2m-gate: previous-year ALD (absent in old restarts -> MISSING -> 0)
   cd.d2m_ald_prevyr = (restartdata.d2m_ald_prevyr >= 0.0) ? restartdata.d2m_ald_prevyr : 0.0;
+  if (frzrh::nrel == 2) {   // S100: held pool from the restart sidecar (missing -> 0)
+    double ex = 0.0; const int nr = md->restart_from.empty() ? -1 : frz2::readSidecar(frz2::sidecarName(md->restart_from), frzrh::hold, frzrh::NL, &ex);
+    if (nr < 0) { for (int i = 0; i < frzrh::NL; i++) { frzrh::hold[i] = 0.0; } std::cerr << "FRZRH v2: no restart sidecar for '" << md->restart_from << "' -> held N = 0" << std::endl; }
+    else { frzrh::hold[frzrh::NL - 1] += ex; std::cerr << "FRZRH v2: restart sidecar read: " << nr << " layers, held N " << frzrh::holdTotal() << std::endl; }
+  }
 
   for(int ii=0; ii<NUM_PFT; ii++){
     vegbgc[ii].set_state_from_restartdata(this->restartdata);
@@ -2632,6 +2704,20 @@ void Cohort::set_restartdata_from_state() {
 
   // clear the restartdata object
   restartdata.reinitValue();
+  if (rst2::thermal_memory == 1) {   // S102 F1: enthalpy memory sidecar next to the eq restart
+    rst3::ThermalMem tm; tm.have = soilenv.enth_have_last; tm.h = soilenv.enth_h_last;   // S103 F3: THERMAL2
+    tm.swesum = edall->d_snws.swesum; tm.snowthick = edall->d_snws.snowthick; tm.extraswe = edall->d_snws.extraswe;
+    tm.bk_snow = soilenv.enth_bk_snow; tm.bk_water = soilenv.enth_bk_water; tm.bk_layer = soilenv.enth_bk_layer; tm.bk_fire = soilenv.enth_bk_fire;
+    tm.rm_snow = soilenv.enth_rm_snow; tm.rm_water = soilenv.enth_rm_water; tm.wk_layer = soilenv.enth_wk_layer; tm.fc_last = soilenv.seb_fc_last;
+    const std::string fn = rst2::thermalName(md->output_dir + "restart-eq.nc"); if (!rst3::writeThermal2(fn, tm)) { std::cerr << "S103 F3: cannot write " << fn << std::endl; }
+  }
+  if (b2w::applied) {   // S101: B2 guard sidecar next to the eq restart
+    FILE* f = fopen(b2w::sidecarName(md->output_dir + "restart-eq.nc").c_str(), "w"); if (f) { fprintf(f, "{\"n_b2_warm\": 1, \"target\": %.6g, \"band\": %d, \"total_dN\": %.17g}\n", b2w::target, b2w::band, b2w::total); fclose(f); }
+  }
+  if (frzrh::nrel == 2) {   // S100: held pool -> sidecar next to the eq restart
+    const std::string fn = frz2::sidecarName(md->output_dir + "restart-eq.nc");
+    if (!frz2::writeSidecar(fn, frzrh::hold, frzrh::NL)) { std::cerr << "FRZRH v2: cannot write " << fn << std::endl; }
+  }
   if (RestartData::nstarve_sidecar) {   // NSTARVE
     for (int ip = 0; ip < NUM_PFT; ip++) {
       restartdata.ns_debt[ip] = vegbgc[ip].ndebt; restartdata.ns_lastdebt[ip] = vegbgc[ip].ndebt_lastyr;
@@ -2768,7 +2854,7 @@ void Cohort::set_restartdata_from_state() {
   restartdata.monthsfrozen   = edall->monthsfrozen;
   // v5q-d2m-gate: written only when d2m_transfer_gate != 0 (gate 0 restart files unchanged)
   //   (v5q-rh-frozen: also when rh_frozen_mode != 0)
-  restartdata.d2m_ald_prevyr = (md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2) ? cd.d2m_ald_prevyr : MISSING_D;
+  restartdata.d2m_ald_prevyr = (md->d2m_transfer_gate != 0 || md->rh_frozen_mode != 0 || winn::mode == 2 || frzrh::deep_mode != 0 || frzrh::nrel != 0) ? cd.d2m_ald_prevyr : MISSING_D;
   restartdata.rtfrozendays   = edall->rtfrozendays;
   restartdata.rtunfrozendays = edall->rtunfrozendays;
   restartdata.watertab   = edall->d_sois.watertab;
@@ -2819,6 +2905,7 @@ void Cohort::set_restartdata_from_state() {
       restartdata.prvltrfcnA[i][il]= tmpdeque[i];
     }
   }
+  if (rst7::on()) { std::cerr << "S104 prvltrfcnque write lens:"; for (int il = 0; il < MAX_SOI_LAY; il++) { if (!bdall->prvltrfcnque[il].empty()) std::cerr << " L" << il << "=" << bdall->prvltrfcnque[il].size(); } std::cerr << std::endl; }
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -3685,4 +3772,21 @@ void Cohort::diagLayerNstate(const int & yrcnt, const int & currmind, const std:
     fo << b;
   }
   fo.flush();
+}
+
+// SBDIAG (section 96): monthly n_sink_budget ORGN fallback (see include/SinkBudgetDiag.h). Output only (model_settings.sink_budget_diag 1).
+void sbdiagWrite(Cohort & co, const int & yrcnt, const int & currmind, const std::string & stage) {
+  static std::ofstream fo;
+  if (!fo.is_open()) {
+    fo.open((boost::filesystem::path(co.md->output_dir) / "sink_budget_fallback.csv").string().c_str(), std::ios::app);
+    fo << "stage,yr,m,rx_col,d2_col";
+    for (int l = 0; l < sbdiag::NW; l++) { fo << ",rx_L" << l; }
+    for (int l = 0; l < sbdiag::NW; l++) { fo << ",d2_L" << l; }
+    fo << ",blackhole\n";
+  }
+  char b[64];
+  fo << stage.substr(0, 2) << "," << yrcnt << "," << currmind;
+  snprintf(b, sizeof(b), ",%.9g,%.9g", sbdiag::col(0), sbdiag::col(1)); fo << b;
+  for (int q = 0; q < 2; q++) { for (int l = 0; l < sbdiag::NW; l++) { snprintf(b, sizeof(b), ",%.9g", sbdiag::last[q][l]); fo << b; } }
+  fo << "," << sbdiag::last_blackhole << "\n"; fo.flush();
 }

@@ -71,11 +71,12 @@ TEST_CASE("d2m_transfer_gate default 0: ModelData(), ModelData(Json) without the
   CohortData cd; CHECK(cd.d2m_ald_prevyr == 0.0);
 }
 
-TEST_CASE("d2m_transfer_gate validation: integers 0/1/2 only, anything else FATAL") {
+TEST_CASE("d2m_transfer_gate validation: integers 0/1/2/3 only, anything else FATAL") {
   CHECK(ModelData(msg(0)).d2m_transfer_gate == 0);
   CHECK(ModelData(msg(1)).d2m_transfer_gate == 1);
   CHECK(ModelData(msg(2)).d2m_transfer_gate == 2);
-  CHECK(ut::exit_status_of([] { ModelData m(msg(3)); }) == EXIT_FAILURE);
+  CHECK(ModelData(msg(3)).d2m_transfer_gate == 3);   // S108: gate 3 valid since S98
+  CHECK(ut::exit_status_of([] { ModelData m(msg(4)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(msg(-1)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(msg(0.5)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(msg(true)); }) == EXIT_FAILURE);

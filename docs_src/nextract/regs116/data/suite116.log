@@ -1,0 +1,353 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+B2 warm start (section 101): n_b2_warm 1, cn_min_target 21, b2_band 2, b2_maxald 0.75, depth below 0.5
+===============================================================================
+test_climate.cpp:44:
+TEST SUITE: climate
+TEST CASE:  svp at -20 C matches WMO over ice (103.2 Pa) within 2% [KNOWN BUG: xfail]
+
+test_climate.cpp:47: ERROR: CHECK( v == doctest::Approx(wmo_ei(-20.0)).epsilon(0.02) ) is NOT correct!
+  values: CHECK( 155.735 == Approx( 103.261 ) )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_climate.cpp:49:
+TEST SUITE: climate
+TEST CASE:  svp at -20 C is at least within WMO over-water value +-5% [KNOWN BUG: xfail]
+
+test_climate.cpp:52: ERROR: CHECK( v == doctest::Approx(wmo_ew(-20.0)).epsilon(0.05) ) is NOT correct!
+  values: CHECK( 155.735 == Approx( 125.965 ) )
+
+Failed as expected so marking it as not failed
+SC CO2 indexed by calendar year: climate starts 1950, co2 file years 1901-2100, index offset 49. CO2[1950]=350 CO2[2000]=400 CO2[2024]=424
+WARNING: model_settings.stefan_front_resist_fix is ignored with thermal_solver = 1 (no Stefan fronts are integrated)
+===============================================================================
+test_enthalpy_solver.cpp:116:
+TEST CASE:  enthalpy NCZ: Neumann analytical freezing front (water, dz 5 mm, dt 1 h)
+
+test_enthalpy_solver.cpp:131: MESSAGE: Neumann: gamma=0.170387 front after 10 d=0.324527 m, max |error| (days 1-10)=0.00786797 m
+
+===============================================================================
+test_enthalpy_solver.cpp:135:
+TEST CASE:  enthalpy NCZ: energy conservation <= 1e-6 W m-2 per daily step for a year (sfcc 0 and 1, with sources)
+
+test_enthalpy_solver.cpp:145: MESSAGE: sfcc 0: max |daily closure| = 9.07069e-12 W m-2, annual mean = 2.57442e-13
+
+test_enthalpy_solver.cpp:145: MESSAGE: sfcc 1: max |daily closure| = 2.30692e-08 W m-2, annual mean = 1.339e-09
+
+===============================================================================
+test_enthalpy_solver.cpp:150:
+TEST CASE:  enthalpy NCZ: converges for large dt (1 h, 1 d, 10 d); 1 d thaw depth within one cell of 1 h
+
+test_enthalpy_solver.cpp:161: MESSAGE: thaw depth after 120 d: 1h 0.269982 1d 0.269986 10d 0.363423
+
+===============================================================================
+test_enthalpy_solver.cpp:199:
+TEST CASE:  enthalpy Katzenelson (free water) agrees with NCZ; refuses SFCC 1
+
+test_enthalpy_solver.cpp:217: MESSAGE: random columns: mean solves/step NCZ 4.305, Katzenelson 5.895
+
+===============================================================================
+test_enthalpy_solver.cpp:223:
+TEST CASE:  enthalpy microbenchmark: solves per day and us per column-day on a synthetic 31-cell column (3 years)
+
+test_enthalpy_solver.cpp:236: MESSAGE: NCZ sfcc0: mean solves/day 1.43105, max 5, 22.2748 us/column-day (this build)
+
+test_enthalpy_solver.cpp:236: MESSAGE: NCZ sfcc1: mean solves/day 2.82466, max 10, 57.866 us/column-day (this build)
+
+test_enthalpy_solver.cpp:236: MESSAGE: Katz sfcc0: mean solves/day 1.03653, max 3, 15.6334 us/column-day (this build)
+
+WARNING: model_settings.fire = 0 (default): fire is OFF in every stage although stage_settings requests it (pr/eq/sp/tr/sc = 01000). Set model_settings.fire = 1 to burn.
+WARNING: stage_settings.eq.fire (1) and .eq.dsb (0) disagree; using fire
+WARNING: model_settings.fire = 0 (default): fire is OFF in every stage although stage_settings requests it (pr/eq/sp/tr/sc = 01000). Set model_settings.fire = 1 to burn.
+WARNING: model_settings.fire = 0 (default): fire is OFF in every stage although stage_settings requests it (pr/eq/sp/tr/sc = 01000). Set model_settings.fire = 1 to burn.
+WARNING: stage_settings.eq.fire (1) and .eq.dsb (0) disagree; using fire
+WARNING: stage_settings.eq.fire (0) and .eq.dsb (1) disagree; using fire
+WARNING: stage_settings.eq.fire (1) and .eq.dsb (0) disagree; using fire
+WARNING: model_settings.fire = 0 (default): fire is OFF in every stage although stage_settings requests it (pr/eq/sp/tr/sc = 01000). Set model_settings.fire = 1 to burn.
+WARNING: model_settings.fire = 0 (default): fire is OFF in every stage although stage_settings requests it (pr/eq/sp/tr/sc = 10000). Set model_settings.fire = 1 to burn.
+WARNING: process-based wildfire (Reburn) is ON; its parameters are provisional (see docs/WORK_NOTES_reburn.md)
+FRZRH v2 (section 100): rh_frozen_nrelease 2 (frozen-part net N held, to AVLN at thaw; held pool in <restart>.frzhold.txt)
+FRZRH (section 98): rh_frozen_nrelease 1 (frozen-part N held, to AVLN at thaw; held pool not in the restart)
+FRZRH (section 98): rh_deep_frozen_mode 1 (no frozen respiration below the permafrost table)
+FRZRH (section 98): rh_frozen_nrelease 1 (frozen-part N held, to AVLN at thaw; held pool not in the restart)
+===============================================================================
+test_humic_stefan_v5q.cpp:214:
+TEST SUITE: humic_stefan_v5q
+TEST CASE:  legacy splitOneSoilLayer property (documented, not changed): with no front and T neighbours of the other sign, a frozen humic split can lose water
+
+test_humic_stefan_v5q.cpp:222: MESSAGE: no-front inconsistent column, cap 0.15: water change -129.908 kg/m2 (legacy split)
+
+===============================================================================
+test_humic_stefan_v5q.cpp:270:
+TEST SUITE: humic_stefan_v5q
+TEST CASE:  Stefan thaw: fix 1 in a half-thawed 0.34 m layer == two 0.17 m layers split at the front (same latent heat), deeper than legacy; water conserved
+
+test_humic_stefan_v5q.cpp:287: MESSAGE: front after 1 day: legacy one-layer 0.278369, fix 0.282813, fix split 0.282813
+
+===============================================================================
+test_richards_dtfix.cpp:45:
+TEST SUITE: richards_dt_fix
+TEST CASE:  bug R1: with default rejection, dt_fix 0 creates water; dt_fix 1 closes to round-off
+
+test_richards_dtfix.cpp:57: MESSAGE: dt_fix 0: rejections 11 in 1/5 days; worst daily mass error 3.33102 mm, total 3.33102 mm
+  logged: fx := 0
+
+test_richards_dtfix.cpp:57: MESSAGE: dt_fix 1: rejections 11 in 1/5 days; worst daily mass error 2.84217e-14 mm, total 2.84217e-14 mm
+  logged: fx := 1
+
+===============================================================================
+test_richards_dtfix.cpp:66:
+TEST SUITE: richards_dt_fix
+TEST CASE:  bug R1: rejection on vs off agree closely with dt_fix 1 (same physics, finer substeps)
+
+test_richards_dtfix.cpp:73: MESSAGE: max relative layer-liquid difference, rejection on vs off: 5.1702e-06
+
+===============================================================================
+test_richards_dtfix.cpp:77:
+TEST SUITE: richards_dt_fix
+TEST CASE:  bug R1 through Soil_Env (thawed over frozen column, validity check): thermal_solver 0 and 1, dt_fix 0 and 1
+
+test_richards_dtfix.cpp:96: MESSAGE: ts 0 dt_fix 0: rejections 41, worst daily error 5.69907 mm, 5-day error 9.86111 mm
+  logged: ts := 0
+          fx := 0
+
+test_richards_dtfix.cpp:96: MESSAGE: ts 0 dt_fix 1: rejections 31, worst daily error 2.84217e-14 mm, 5-day error -5.68434e-14 mm
+  logged: ts := 0
+          fx := 1
+
+test_richards_dtfix.cpp:96: MESSAGE: ts 1 dt_fix 0: rejections 22, worst daily error 3.33102 mm, 5-day error 6.66204 mm
+  logged: ts := 1
+          fx := 0
+
+test_richards_dtfix.cpp:96: MESSAGE: ts 1 dt_fix 1: rejections 22, worst daily error 2.84217e-14 mm, 5-day error -5.68434e-14 mm
+  logged: ts := 1
+          fx := 1
+
+===============================================================================
+test_richards_mass_guard.cpp:54:
+TEST SUITE: richards_mass_guard
+TEST CASE:  bug R2 guard: a non-conserving day (legacy R1 path) is rejected and the column liquid restored exactly
+
+test_richards_mass_guard.cpp:62: MESSAGE: legacy (no guard) daily mass error 3.33102 mm; Richards mass_err_mm 3.33102
+
+===============================================================================
+test_richards_mass_guard.cpp:93:
+TEST SUITE: richards_mass_guard
+TEST CASE:  bug R2 guard through Soil_Env: rejected day + re-booking + validity check conserve water (thermal_solver 0 and 1, infil_fix 0 and 1)
+
+test_richards_mass_guard.cpp:109: MESSAGE: ts 0 infil_fix 0: puddle 4 qover 16 error 0 mm
+  logged: ts := 0
+          fx := 0
+
+test_richards_mass_guard.cpp:109: MESSAGE: ts 0 infil_fix 1: puddle 4 qover 16 error 0 mm
+  logged: ts := 0
+          fx := 1
+
+test_richards_mass_guard.cpp:109: MESSAGE: ts 1 infil_fix 0: puddle 4 qover 16 error 0 mm
+  logged: ts := 1
+          fx := 0
+
+test_richards_mass_guard.cpp:109: MESSAGE: ts 1 infil_fix 1: puddle 4 qover 16 error 0 mm
+  logged: ts := 1
+          fx := 1
+
+===============================================================================
+test_richards_r2_fixes.cpp:71:
+TEST SUITE: richards_r2_candidates
+TEST CASE:  R2 candidates on the two real columns: day closure, substeps, floor hits, 30 more days
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C1 2041-05-23 (legacy dump) | legacy | day err 869.699 mm | nsub 8640 | floor hits 6822 | min(liq-minliq) 2.7018 mm | max(liq-maxliq) 789.352 mm | 30d worst |err| 1.27329e-11 | 30d max nsub 8640 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C1 2041-05-23 (legacy dump) | sat_deriv_fix | day err -1.77351e-11 mm | nsub 654 | floor hits 0 | min(liq-minliq) 2.61214 mm | max(liq-maxliq) 338.968 mm | 30d worst |err| 9.09495e-13 | 30d max nsub 64 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C1 2041-05-23 (legacy dump) | A ksat_harmonic | day err 9.09495e-13 mm | nsub 250 | floor hits 0 | min(liq-minliq) 2.76357 mm | max(liq-maxliq) 334.415 mm | 30d worst |err| 4.54747e-13 | 30d max nsub 64 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C1 2041-05-23 (legacy dump) | B lowsat_deriv_fix | day err 4.54747e-12 mm | nsub 599 | floor hits 0 | min(liq-minliq) 2.61163 mm | max(liq-maxliq) 337.584 mm | 30d worst |err| 4.54747e-13 | 30d max nsub 65 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C1 2041-05-23 (legacy dump) | A+B | day err 0 mm | nsub 157 | floor hits 0 | min(liq-minliq) 2.76264 mm | max(liq-maxliq) 331.454 mm | 30d worst |err| 4.54747e-13 | 30d max nsub 65 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C2 2041-05-09 (sat_deriv_fix dump) | legacy | day err -1.21909e-08 mm | nsub 3272 | floor hits 7336 | min(liq-minliq) -14.907 mm | max(liq-maxliq) 365.998 mm | 30d worst |err| 1.36424e-12 | 30d max nsub 112 | 30d floor hits 224
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C2 2041-05-09 (sat_deriv_fix dump) | sat_deriv_fix | day err -1.27388e-08 mm | nsub 3262 | floor hits 7326 | min(liq-minliq) -15.581 mm | max(liq-maxliq) 366.738 mm | 30d worst |err| 1.81899e-12 | 30d max nsub 112 | 30d floor hits 233
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C2 2041-05-09 (sat_deriv_fix dump) | A ksat_harmonic | day err -1.81899e-12 mm | nsub 244 | floor hits 0 | min(liq-minliq) 4.66298 mm | max(liq-maxliq) 332.069 mm | 30d worst |err| 9.09495e-13 | 30d max nsub 64 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C2 2041-05-09 (sat_deriv_fix dump) | B lowsat_deriv_fix | day err 3.18323e-12 mm | nsub 450 | floor hits 0 | min(liq-minliq) 4.50552 mm | max(liq-maxliq) 335.498 mm | 30d worst |err| 9.09495e-13 | 30d max nsub 65 | 30d floor hits 0
+
+test_richards_r2_fixes.cpp:76: MESSAGE: R2TABLE | C2 2041-05-09 (sat_deriv_fix dump) | A+B | day err 9.09495e-13 mm | nsub 152 | floor hits 0 | min(liq-minliq) 4.66296 mm | max(liq-maxliq) 329.114 mm | 30d worst |err| 9.09495e-13 | 30d max nsub 65 | 30d floor hits 0
+
+===============================================================================
+test_richards_r2_fixes.cpp:90:
+TEST SUITE: richards_r2_candidates
+TEST CASE:  R2 candidates on unsaturated columns: B is a no-op (bit-identical), A closes and the size of its change is reported
+
+test_richards_r2_fixes.cpp:98: MESSAGE: R2UNSAT | column 1 at 60% of its liquid, 2 mm/d infil, 10 days | B bit-identical true | A worst |err| 2.27374e-13 mm, max |layer liq A - legacy| 2.09629 mm, max nsub legacy 46 A 48
+
+test_richards_r2_fixes.cpp:98: MESSAGE: R2UNSAT | column 2 at 60% of its liquid, 2 mm/d infil, 10 days | B bit-identical true | A worst |err| 4.54747e-13 mm, max |layer liq A - legacy| 1.98905 mm, max nsub legacy 33 A 47
+
+test_richards_r2_fixes.cpp:108: MESSAGE: R2UNSAT | uniform column: max |A - legacy| 0 mm
+
+===============================================================================
+test_richards_r2_repro.cpp:45:
+TEST SUITE: richards_r2
+TEST CASE:  bug R2: one 10 s substep of the real column - linear system, conservation, coefficients
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 1 dz 20 vol 0.18932 lporo 0.887103 s2 0.213414 hk 0.0074994 smp -647.291 qin 0 qout -0.121227 dqidw0 0 dqidw1 0 dqodw1 0.386843 dqodw2 -2.1829 | a 0 b -1.19342 c 1.09145 r -0.0606135 dtheta 2.36147
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 2 dz 40 vol 0.340822 lporo 0.887103 s2 0.384197 hk 8.69308 smp -132.344 qin -0.121227 qout -15.3951 dqidw0 0.386843 dqidw1 -2.1829 dqodw1 101.109 dqodw2 -111.307 | a 0.0967108 b -26.8231 c 27.8268 r -3.81846 dtheta 2.52656
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 3 dz 48.3044 vol 0.887103 lporo 0.887103 s2 1 hk 191.321 smp -10 qin -15.3951 qout 199.162 dqidw0 101.109 dqidw1 -111.307 dqodw1 1062.26 dqodw2 518.89 | a 20.9317 b -243.953 c -107.421 r 44.4178 dtheta 2.29
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 4 dz 49.2935 vol 0.886703 lporo 0.886703 s2 1 hk 0.0103872 smp -12 qin 199.162 qout 0.0103872 dqidw0 1062.26 dqidw1 518.89 dqodw1 0.126496 dqodw2 0.0960778 | a 215.498 b 104.24 c -0.019491 r -40.4012 dtheta -5.12177
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 5 dz 98.5871 vol 0.886702 lporo 0.886703 s2 0.999999 hk 0.0103872 smp -12.0001 qin 0.0103872 qout 0.0277691 dqidw0 0.126496 dqidw1 0.0960778 dqodw1 0.30884 dqodw2 0.433415 | a 0.0128309 b -1.02158 c -0.0439627 r 0.0017631 dtheta -0.0660651
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 6 dz 100 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.0277691 qout 0.00500493 dqidw0 0.30884 dqidw1 0.433415 dqodw1 0.153666 dqodw2 -0.0207334 | a 0.030884 b -0.972025 c 0.00207334 r -0.00227642 dtheta 0.000242863
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 7 dz 100 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.153666 dqidw1 -0.0207334 dqodw1 0.153666 dqodw2 -0.0207334 | a 0.0153666 b -1.01744 c 0.00207334 r -0 dtheta 3.66812e-06
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 8 dz 100 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.153666 dqidw1 -0.0207334 dqodw1 0.153666 dqodw2 -0.0207334 | a 0.0153666 b -1.01744 c 0.00207334 r -0 dtheta 5.54022e-08
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 9 dz 100 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.153666 dqidw1 -0.0207334 dqodw1 0.1246 dqodw2 0.00833319 | a 0.0153666 b -1.01453 c -0.000833319 r -0 dtheta 8.39145e-10
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 10 dz 200 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.1246 dqidw1 0.00833319 dqodw1 0.110066 dqodw2 0.0228665 | a 0.00622998 b -1.00509 c -0.00114332 r -0 dtheta 5.20136e-12
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 11 dz 200 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.110066 dqidw1 0.0228665 dqodw1 0.110067 dqodw2 0.0228654 | a 0.00550331 b -1.00436 c -0.00114327 r -0 dtheta 2.85003e-14
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 12 dz 200 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.110067 dqidw1 0.0228654 dqodw1 0.101346 dqodw2 0.0315865 | a 0.00550337 b -1.00392 c -0.00157932 r -0 dtheta 1.56234e-16
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 13 dz 300 vol 0.428483 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.101346 dqidw1 0.0315865 dqodw1 0.095533 dqodw2 0.0373998 | a 0.00337821 b -1.00213 c -0.00124666 r -0 dtheta 5.26666e-19
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 14 dz 300 vol 0.428483 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.095533 dqidw1 0.0373998 dqodw1 0.095533 dqodw2 0.0373998 | a 0.00318443 b -1.00194 c -0.00124666 r -0 dtheta 1.74533e-21
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 15 dz 300 vol 0.428483 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.095533 dqidw1 0.0373998 dqodw1 0.095533 dqodw2 0.0373998 | a 0.00318443 b -1.00194 c -0.00124666 r -0 dtheta -5.74201e-20
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 16 dz 300 vol 0.428483 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.095533 dqidw1 0.0373998 dqodw1 0.0882663 dqodw2 0.0446664 | a 0.00318443 b -1.0017 c -0.00148888 r -0 dtheta 4.61528e-17
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 17 dz 500 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.0882663 dqidw1 0.0446664 dqodw1 0.0839064 dqodw2 0.0490264 | a 0.00176533 b -1.00078 c -0.000980529 r -0 dtheta -3.1051e-14
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 18 dz 500 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.0839064 dqidw1 0.0490264 dqodw1 0.078093 dqodw2 0.0548398 | a 0.00167813 b -1.00058 c -0.0010968 r -0 dtheta 3.16926e-11
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 19 dz 1000 vol 0.428482 lporo 0.428482 s2 1 hk 0.00500493 smp -178.157 qin 0.00500493 qout 0.00500493 dqidw0 0.078093 dqidw1 0.0548398 dqodw1 0.0751864 dqodw2 0.0577464 | a 0.00078093 b -1.0002 c -0.000577464 r -0 dtheta -2.89125e-08
+
+test_richards_r2_repro.cpp:67: MESSAGE: row 20 dz 1000 vol 0.428482 lporo 0.428482 s2 1 hk 1.87709e-06 smp -178.157 qin 0.00500493 qout 0 dqidw0 0.0751864 dqidw1 0.0577464 dqodw1 0 dqodw2 0 | a 0.000751864 b -0.999423 c 0 r -5.00493e-05 dtheta 5.00782e-05
+
+test_richards_r2_repro.cpp:73: MESSAGE: info 0 sum(dz*dtheta) 1.32769e-12 mm (expected 0), max row residual 5.47509e-14, coefficient telescoping mismatch 0
+
+===============================================================================
+test_richards_r2_repro.cpp:77:
+TEST SUITE: richards_r2
+TEST CASE:  bug R2: the real column does not close in legacy; richards_mass_guard 1 rejects the day
+
+test_richards_r2_repro.cpp:80: MESSAGE: legacy (dt_fix 1, no guard): mass_err 869.699 mm, column change 869.699 mm, substeps 8640
+
+===============================================================================
+test_richards_r2_repro.cpp:98:
+TEST SUITE: richards_r2_fix
+TEST CASE:  bug R2 root cause: with richards_sat_deriv_fix 1 the real column closes, stays physical and needs few substeps
+
+test_richards_r2_repro.cpp:102: MESSAGE: sat_deriv_fix 1: mass_err -1.77351e-11 mm, column change -1.77351e-11 mm, substeps 654, min(liq - minliq) 4.74681 mm, max(liq - maxliq) 338.968 mm
+
+test_richards_r2_repro.cpp:109: MESSAGE: 30 more days: worst |mass_err| 9.09495e-13 mm
+
+===============================================================================
+test_richards_water_energy.cpp:188:
+TEST SUITE: richards_analytic
+TEST CASE:  bug R1 (documented): default substep rejection breaks Richards mass conservation
+
+test_richards_water_energy.cpp:196: MESSAGE: Richards infiltration 20 mm/d x 5 d, rejection 0x55c70ba78f12: worst daily mass error 2.84217e-14 mm, total 2.84217e-14 mm
+  logged: rej := 0
+
+test_richards_water_energy.cpp:196: MESSAGE: Richards infiltration 20 mm/d x 5 d, rejection 0x55c70ba78ef8: worst daily mass error 3.33102 mm, total 3.33102 mm
+  logged: rej := 1
+
+test_richards_water_energy.cpp:198: ERROR: CHECK( worst < 1e-8 ) is NOT correct!
+  values: CHECK( 3.33102 <  1e-08 )
+  logged: rej := 1
+
+Allowed to fail so marking it as not failed
+===============================================================================
+test_richards_water_energy.cpp:202:
+TEST SUITE: richards_analytic
+TEST CASE:  Richards with a frozen (frozen = 1) layer above the drainage layer (documented, not a model path)
+
+test_richards_water_energy.cpp:214: MESSAGE: frozen-lens Richards worst daily mass error (mm): 5, num_al = 5
+
+test_richards_water_energy.cpp:215: ERROR: CHECK( worst < 1e-6 ) is NOT correct!
+  values: CHECK( 5 <  1e-06 )
+
+Allowed to fail so marking it as not failed
+===============================================================================
+test_richards_water_energy.cpp:272:
+TEST SUITE: water_energy_combined
+TEST CASE:  freeze-up of a wet column with Richards on: daily energy budget < 1e-6 W m-2, water conserved, L_f * dIce consistent, unfrozen water kept
+
+test_richards_water_energy.cpp:343: MESSAGE: sfcc 0: worst thermal 6.18403e-11 W/m2, worst day 6.18403e-11 W/m2, worst dW 1.13687e-13 kg/m2, Richards days 16, liquid moved 163.329 kg/m2, ice end 428.218
+  logged: sf := 0
+
+test_richards_water_energy.cpp:355: MESSAGE: sfcc 0: max(liq - minliq) in frozen cells below -0.5 C = 0 kg/m2; expelled to puddle/qover 1.80328, pore-cap expelled 25.9792
+  logged: sf := 0
+
+test_richards_water_energy.cpp:343: MESSAGE: sfcc 1: worst thermal 1.14807e-08 W/m2, worst day 1.14807e-08 W/m2, worst dW 1.7053e-13 kg/m2, Richards days 15, liquid moved 160.529 kg/m2, ice end 430.516
+  logged: sf := 1
+
+test_richards_water_energy.cpp:355: MESSAGE: sfcc 1: max(liq - minliq) in frozen cells below -0.5 C = 10.1889 kg/m2; expelled to puddle/qover -5.68434e-14, pore-cap expelled 25.4838
+  logged: sf := 1
+
+===============================================================================
+test_richards_water_energy.cpp:361:
+TEST SUITE: water_energy_combined
+TEST CASE:  unfrozen water ON vs OFF: same column, same forcing; ON stays warmer during early freeze-up (R&O 2000 qualitative)
+
+test_richards_water_energy.cpp:370: MESSAGE: T(0.25 m) after 20 d at -5 C: OFF -2.25353  ON -2.26338; ice OFF 176.842 ON 174.309
+
+S102: restart_thermal_memory 1, restart_pft_frozen 0, b2_top_min 0
+S102: restart_thermal_memory 0, restart_pft_frozen 0, b2_top_min 0.5
+B2 warm start (section 101): n_b2_warm 1, cn_min_target 21, b2_band 1, b2_maxald 0.75, depth below 0.5
+WARNING: thermokarst = 1 with soil_negpool_fix = 0: C/N do not close after an RTS (rts-regrow v0.3 has this fix always on). docs/WORK_NOTES_rts.md
+WARNING: thermokarst = 1 with layer_n_remap_fix = 0: C/N do not close after an RTS (rts-regrow v0.3 has this fix always on). docs/WORK_NOTES_rts.md
+===============================================================================
+test_seb.cpp:174:
+TEST SUITE: snow
+TEST CASE:  snow albedo never exceeds albmax and is continuous at -10 C [KNOWN BUG: xfail]
+
+test_seb.cpp:177: ERROR: CHECK( se.getAlbedoVis(-10.001) == doctest::Approx(se.getAlbedoVis(-10.0)).epsilon(1e-3) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.8 ) )
+
+test_seb.cpp:178: ERROR: CHECK( se.getAlbedoVis(-30.0) <= 0.8 ) is NOT correct!
+  values: CHECK( 0.9 <= 0.8 )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_snowclass.cpp:281:
+TEST SUITE: snow_classes
+TEST CASE:  column: tundra (windy) and taiga (calm) bulk density reach the Table 2 obs within 1 sigma
+
+test_snowclass.cpp:285: MESSAGE: tundra Apr: rho_bulk=310.273 k_bulk=0.241573 D=0.366501 | taiga Mar: rho_bulk=245.319 k_bulk=0.0947077 D=0.516256
+
+===============================================================================
+test_stefan_water.cpp:133:
+TEST SUITE: stefan
+TEST CASE:  combineExtraFronts terminates with several surplus pairs [KNOWN BUG: xfail]
+
+test_stefan_water.cpp:142: ERROR: CHECK( st_code == 0 ) is NOT correct!
+  values: CHECK( 142 == 0 )
+
+Failed as expected so marking it as not failed
+===============================================================================
+test_stefan_water.cpp:262:
+TEST SUITE: richards
+TEST CASE:  early-return branch: infiltrated water is not lost [KNOWN BUG: xfail]
+
+test_stefan_water.cpp:271: ERROR: CHECK( c.total_water() + out == doctest::Approx(w0 + 5.0) ) is NOT correct!
+  values: CHECK( 60 == Approx( 65 ) )
+
+Failed as expected so marking it as not failed
+WARNING: model_settings.ch4 / run-on / groundwater are deprecated; use the model_settings.wetland block
+WARNING: model_settings.ch4 / run-on / groundwater are deprecated; use the model_settings.wetland block
+WARNING: model_settings.ch4 / run-on / groundwater are deprecated; use the model_settings.wetland block (flat keys ignored: wetland block present)
+===============================================================================
+[doctest] test cases:     704 |     704 passed | 0 failed | 0 skipped
+[doctest] assertions: 4812653 | 4812645 passed | 8 failed |
+[doctest] Status: SUCCESS!
