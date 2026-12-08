@@ -8948,3 +8948,21 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Ranks 2-3:** C3 North Head (NWT, AVLN 50) and R42 Tuymada.
 - **Partial option:** TVC S22 W_nfeed has L1-L3 C:N 234-266, so the re-init would act there, but d2m would not.
 - **Cost:** about 17 CPU-s. regs121/sec121.md, Fig 225.
+
+## §122 - organic re-init only at TVC S22 (CMT51): not carried (G2 fails)
+- **Tests the re-init lever only, not the full RI.** d2m stays off; deep_carbon off as in the S22 record.
+- **N added:** 109.15 g N/m2 once at restart load: L1 9.5, L2 28.4, L3 71.2 (fibric C:N 266/235/236 reset to 55); humic and mineral layers got none. The sidecar lands in the output dir; the chain E leg skips it as applied upstream.
+- **Carry rule (OI vs REF):**
+  - (a) uptake neutral.
+  - (b) organic C:N improved (x0.82, 32.9 -> 27.0).
+  - (c) organic AVLN improved (x2.1).
+  - G1, G3-G5, NPP (+0.0%) and deep SOC (-0.0%) pass.
+  - **G2 DIN fails: +46% (y51-150), +42% (y201-300)** against a 2% limit.
+- **Fate of the N (300 yr):** 90% stays in organic N, 9% is lost (extra drainage, NLOST +0.03 g/m2/yr), 0.6 g in AVLN.
+- **C:N after the reset:**
+  - L1-L3 start at 63/54/55 and creep +17-19% in 300 yr (73/64/65), staying inside 36-79.
+  - Bulk 26.6 -> 27.7.
+  - No attractor identifiable in 300 yr.
+- **Caveats:** the C:N band 36-79 is undefined for the bulk at TVC (bulk 33 already below 36; humic layers C:N 11-20). The AVLN band 2-24 ug/g is Toolik-only. The site is N-saturated, so the uptake criterion is near zero in both arms.
+- **Checks:** K0 switches-off vs existing S22 output: 0 of 730 variables differ. REF vs REF0 1e-6. Chain == single 300 yr, bit-identical.
+- **Cost:** 0.107 core-h of 0.30. regs122/sec122.md, Fig 226.
