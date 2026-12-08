@@ -9000,3 +9000,20 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Recommendation:** do not implement k_on; accept item 1 as limited, or choose the package above.
 - **Side effects to test later:** organic AVLN (item 3: 1.55), L1-L3 and L4-L6 C:N (N loss without C raises C:N), NPP, ALD, deep SOC, budget closure.
 - **Cost:** about 0.0015 core-h. regs124/sec124.md.
+
+## §125 - item 2 (soil C:N in the measured bands): diagnosis from existing output, no runs - not resolved, structurally limited at L4-L6
+- **L1-L3 (organic):** 67/68/70, in 36-79. **L4-L6** are mineral layers idx4-6, 0.25-0.55 m, inside the active layer (ALD about 0.7 m), not organic. RI C:N 178/180/94 at y300, still falling −7 to −8 %/100 yr but settling: fits of y151-300 give A = 167/171/83 (τ 106-172 yr). REF 296/327/159 is much slower (τ thousands of years).
+- **Pinning flux:**
+  - REF (confirms §107): the inflow C:N sets it (net accumulation C:N 96/111/408, about the donor's), against a legacy stock that relaxes in about 2,000 yr or more. AVLN in L4-L6 is 0.0002-0.0008 g per layer, so decomposition has no N to pull C:N down, and its pull is only to ≤ 29.7 anyway.
+  - RI: d2m delivers N at C:N 25 and respires the rest of the transferred C (L4-L6 C −215 to −222 g per layer, N +11 to +15 g per layer vs REF). That is the organic-layer N, mostly the one-time 86.3 g pulse (37.4 g now in L4-L6, delivery 0.23 → 0.058 g yr-1, halving per 100 yr), not a source C:N. It does not drift away; it saturates.
+- **Reach of existing levers:**
+  - L4-L6 need +565 g N for C:N 21 (6.6× the pulse, 28× the 20 g spare in L1-L3 at C:N 79, 5,200 yr of the net gain, 940 yr of full input). The whole column would need N doubled.
+  - Best existing combination gives about 115-140.
+  - Costs: d2m t20 no extra gain (ALD −12%); donor guard ALD −4 to −10%; d2m alpha mode 0 −19 to −29% but donor L3 +47%; cnevenbr 45/46 no L4-L6 gain with SOC −7.1/−6.8%; litter decoupling is not implemented and adds no N.
+- **Start state:**
+  - The N inventory (initsoln 2206, uniform C:N 84.2 at start, conserved) sets the column mean.
+  - Cold starts at 83.8 / 52.8 / 24.3 ended at deep C:N 53 / 42 / 26 (§69-§72, "deep" aggregate).
+  - There is an attractor upward (uptake mines N-rich layers; litter C:N 58-67) but none downward without N.
+  - So item 2 for L4-L6 depends on item 7.
+- **Next step:** read-only L4-L6 per-layer C:N from existing INITA/INITM/F1 output (is 19-23 held for the eq?).
+- **Cost:** about 0.011 core-h. regs125/sec125.md, Fig 228. Nothing adopted.
