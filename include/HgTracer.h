@@ -86,7 +86,9 @@
 //       (cd.ch4_on), else saturated fraction (water table) x RH / layer C (proxy); separate k_meth for
 //       the two drivers (k_meth_ch4, k_meth_proxy).
 //   MeHg(t+1) = Meq + (MeHg(t) - Meq) exp(-kd), Meq = P / kd, capped at the layer Hg.
-// T2 phase 1 (hg_t2 = 1, needs hg_tracer = 1; default 0 = T1 unchanged; docs_src/HG_T2_design.md):
+// T2 phase 1 (hg_t2 = 1, needs hg_tracer = 1; docs_src/HG_T2_design.md). Default (2026-12-08): an absent hg_t2 means
+// hg_t2 = T2_DEFAULT = 1 when hg_tracer = 1 (with the phase-5 preset, hg_t2_preset default 1), and is inert (0) when
+// hg_tracer = 0, so the Hg-off default is unchanged. hg_t2 = 0 gives T1. An explicit hg_t2 = 1 without the tracer is an error:
 // atmosphere-surface interface. Diagnostic like T1 (reads LAI, snow, water and radiation; writes nothing).
 //   Foliar uptake (hg_t2_foliar, ORCHIDEE-Hg v1.0 stomate_Hg.f90 l.1046-1056): leaf Hg input of PFT p =
 //     hg_fol_scale x f_fix(LAI_p) x vegcov_p x (1 - f_snow) x (dry Hg(0) + dry Hg(II)), f_fix = hg_fol_fmax x
@@ -284,7 +286,8 @@ struct Params {
   double t_ref      = 10.0;   // hg_t_ref (C)
   // T2 phase 1 (see top). Deposition components from hg_dep_file (ug/m2/yr): wet, dry Hg(II), gross dry Hg(0)
   // (column hg0_dry; if absent hg0_soil / 0.37, the factor of the T1 GEOS-Chem files), soil Hg(0) sink.
-  int    t2          = 0;     // hg_t2: 0 off (default), 1 T2 phase-1 surface interface (needs hg_tracer = 1, hg_dep_file components)
+  int    t2          = 0;     // hg_t2 (effective): 0 T1 / inert, 1 T2 phase-1 surface interface (needs hg_tracer = 1, hg_dep_file
+                              // components). parse(): absent key -> T2_DEFAULT with hg_tracer = 1, 0 with the tracer off
   int    t2_foliar   = 1;     // hg_t2_foliar: LAI-based foliar uptake (with hg_t2)
   int    t2_snow     = 1;     // hg_t2_snow: snowpack Hg pool (with hg_t2)
   int    t2_wetprec  = 1;     // hg_t2_wetprec: wet deposition in proportion to the month's precipitation (with hg_t2)
@@ -565,6 +568,8 @@ inline DepVal dep_at(const Params& p, int year, int month) {
   return d;
 }
 
+constexpr int T2_DEFAULT = 1;   // hg_t2 when absent and hg_tracer = 1 (2026-12-08; was 0)
+
 inline bool num_(const Json::Value& v) { return !v.isBool() && v.isNumeric() && std::isfinite(v.asDouble()); }
 
 // Parse model_settings; returns "" or the FATAL message. Absent keys = defaults; unknown hg_* keys are errors.
@@ -574,7 +579,9 @@ inline std::string parse(const Json::Value& ms, Params& p) {
   // T2 phase 5: with hg_t2 = 1 (and hg_t2_preset absent or 1) the calibrated values replace the component defaults
   // (validated below with the other keys); explicit settings still win
   const auto num1 = [&](const char* k) { return ms.isMember(k) && num_(ms[k]) && ms[k].asDouble() == 1.0; };
-  const bool pre = num1("hg_t2") && (!ms.isMember("hg_t2_preset") || num1("hg_t2_preset"));
+  // hg_t2 default: an absent hg_t2 follows the tracer (T2_DEFAULT with hg_tracer = 1, inert with the tracer off)
+  const bool t2_req = ms.isMember("hg_t2") ? num1("hg_t2") : (num1("hg_tracer") && T2_DEFAULT == 1);
+  const bool pre = t2_req && (!ms.isMember("hg_t2_preset") || num1("hg_t2_preset"));
   if (pre) { t2_preset_(p); }
   const bool mpre = num1("hg_t2_mehg_preset");   // phase M5: MeHg-on preset (default off), after the hg_t2 preset
   if (mpre) { t2_mehg_preset_(p); }
@@ -675,6 +682,7 @@ inline std::string parse(const Json::Value& ms, Params& p) {
     }
     if (!known) { return "model_settings." + key + ": unknown hg_* setting"; }
   }
+  if (!ms.isMember("hg_t2")) { p.t2 = (p.tracer == 1) ? T2_DEFAULT : 0; }   // hg_t2 default (see T2_DEFAULT)
   if (pre) {   // preset options whose prerequisite was switched off explicitly follow it (unless given explicitly too)
     const auto set = [&](const char* k) { return ms.isMember(k); };
     if (p.t2_diss != 1 && !set("hg_t2_meltroute")) { p.t2_meltroute = 0; }
@@ -695,7 +703,7 @@ inline std::string parse(const Json::Value& ms, Params& p) {
   }
   if (p.t2 == 1) {   // T2-only copies of the parameters shared with T1 (the T1 path, hg_t2 = 0, keeps the T1 values)
     for (const char* k : {"hg_r_stem", "hg_r_root", "hg_k_meth_proxy", "hg_k_meth_ch4"}) {
-      if (ms.isMember(k)) { return std::string("model_settings.") + k + " is a T1 setting; with hg_t2 = 1 use hg_t2_" + (k + 3); }
+      if (ms.isMember(k)) { return std::string("model_settings.") + k + " is a T1 setting; with hg_t2 = 1 (the default with hg_tracer = 1) use hg_t2_" + (k + 3) + ", or set hg_t2 = 0 for T1"; }
     }
     p.r_stem = p.t2_r_stem; p.r_root = p.t2_r_root; p.k_meth_proxy = p.t2_k_meth_proxy; p.k_meth_ch4 = p.t2_k_meth_ch4;
   }

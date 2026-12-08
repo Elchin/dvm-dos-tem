@@ -1,0 +1,7 @@
+firefix build rc=0
+D5_binHD EXIT=139
+D4_firefix_scratch EXIT=0
+== runs/FD/D1_binFC ignited=1 cannotdry=0 Igniting fire intensity: 980.11 kW/m^2.
+== runs/FD/D3_PR0_fix0 ignited=0 cannotdry=0 
+== runs/FD/D4_firefix_scratch ignited=1 cannotdry=0 Igniting fire intensity: 980.281 kW/m^2.
+== runs/FD/D5_binHD ignited=0 cannotdry=0 

@@ -29,7 +29,8 @@ TEST_CASE("hg_tracer parse: absent = off, defaults, errors") {
   CHECK(p.f_evade == doctest::Approx(0.02)); CHECK(p.f_export == doctest::Approx(0.005)); CHECK(p.spinup_closure == 0); CHECK(p.k_meth_ch4 == 3250.0); CHECK(p.k_meth_proxy == 87.0); CHECK(p.f_leach == 0.0);
   CHECK(p.spinup == 1); CHECK(p.spinup_cycle == 10); CHECK(p.transport == 1); CHECK(p.log_kd_min == doctest::Approx(3.8)); CHECK(p.dep_file.empty()); CHECK(hgtr::dep_at(p, 2000, 6).rate == 0.0);
   CHECK(p.r_org == doctest::Approx(0.35)); CHECK(p.r_min == doctest::Approx(1.47));
-  Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_r_min"] = 1.6; m["other_switch"] = 3;
+  Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_t2"] = 0; m["hg_r_min"] = 1.6;   // T1 (hg_t2 defaults to 1 with the tracer since 2026-12-08)
+  m["other_switch"] = 3;
   CHECK(hgtr::parse(m, p) == ""); CHECK(p.tracer == 1); CHECK(p.r_min == doctest::Approx(1.6));
   Json::Value b = ms0(); b["hg_tracer"] = 2; CHECK(hgtr::parse(b, p) != "");
   Json::Value c = ms0(); c["hg_trcer"] = 1; CHECK(hgtr::parse(c, p) != "");          // typo guard
@@ -176,7 +177,7 @@ TEST_CASE("hg_mehg: steady state %MeHg = k_meth A / k_demeth at t_ref, capped by
 TEST_CASE("hg_dep_file: CSV parse, annual interpolation, monthly rows, veg_scale, errors") {
   const char* fn = "/tmp/hg_dep_unittest.csv";
   { std::ofstream f(fn); f << "# test\nyear,month,hg2_wet,hg2_dry,hg0_soil,veg_scale\n1850,0,0.1,0.5,0.4,0.4\n1950,0,0.2,1.5,1.3,0.8\n2000,7,1,1,1,2\n"; }
-  hgtr::Params p; Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_dep_file"] = fn; m["hg_dep_soil"] = 9.0;
+  hgtr::Params p; Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_t2"] = 0; m["hg_dep_file"] = fn; m["hg_dep_soil"] = 9.0;
   REQUIRE(hgtr::parse(m, p) == "");
   CHECK(hgtr::dep_at(p, 1800, 1).rate == doctest::Approx(1.0));            // clamped to the first row
   CHECK(hgtr::dep_at(p, 1900, 1).rate == doctest::Approx(2.0));            // (1.0 + 3.0) / 2
@@ -650,7 +651,7 @@ TEST_CASE("hg_t2_diss parse: defaults, needs hg_t2; D7 default keeps sublimated 
   hgtr::Params p; REQUIRE(hgtr::parse(ms0(), p) == "");
   CHECK(p.t2_diss == 0); CHECK(p.t2_log_kd_org == 3.5); CHECK(p.tau_sorb == 0.25); CHECK(p.rho_moss == 30.0); CHECK(p.v_adv == 0.2); CHECK(p.z_runoff == 0.045); CHECK(p.d_cryo == 1e-3); CHECK(p.d_bio == 1e-4);
   CHECK(p.snow_sublim_loss == 0);
-  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_t2_diss"] = 1; CHECK(hgtr::parse(a, p) != "");
+  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_t2"] = 0; a["hg_t2_diss"] = 1; CHECK(hgtr::parse(a, p) != "");
   hgtr::Params q = t2params(); hgtr::State s; hgtr::Snap c = column(5); hgtr::initialize(q, s, c);
   s.snow = 1.0; s.h_init += 1.0; const double so = s.soiltot();
   hgtr::Flux m = t2flux(0.5, 0.0, 40.0, 60.0, 20.0, 0.0); m.dep_wet = 0; m.dep_dry2 = 0; m.dep_dry0 = 0; m.dep_soil0 = 0;
@@ -801,7 +802,7 @@ TEST_CASE("hg_t2 phase 3 parse: defaults off, ranges, dependencies") {
   hgtr::Params p = t2params();
   CHECK(p.t2_evasion == 0); CHECK(p.t2_meltroute == 0); CHECK(p.t2_foliar == 1);
   CHECK(p.fd == 0.053); CHECK(p.ev_z == 0.05); CHECK(p.v_ground == 8.5e-5); CHECK(p.gem == 1.3); CHECK(p.gs_m == 4.0); CHECK(p.gs_eff == 0.75); CHECK(p.gs_ingpp == 1);
-  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_t2_evasion"] = 1; CHECK(hgtr::parse(a, p) != "");          // needs hg_t2
+  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_t2"] = 0; a["hg_t2_evasion"] = 1; CHECK(hgtr::parse(a, p) != "");          // needs hg_t2
   Json::Value b = ms0(); b["hg_tracer"] = 1; b["hg_t2"] = 1; b["hg_dep_file"] = T2DEP; b["hg_t2_preset"] = 0; b["hg_t2_meltroute"] = 1;
   CHECK(hgtr::parse(b, p) != "");                                                                          // needs hg_t2_diss
   b["hg_t2_diss"] = 1; CHECK(hgtr::parse(b, p) == ""); CHECK(p.t2_meltroute == 1);
@@ -933,8 +934,8 @@ hgtr::State scaled(const hgtr::State& s, double k) {
 TEST_CASE("hg_t2 phase 4 parse: defaults off, ranges, dependencies") {
   hgtr::Params p = t2params();
   CHECK(p.fire_ash == 0.0); CHECK(p.t2_rts == 0); CHECK(p.wash == 0.0); CHECK(p.wash_pref == 10.0);
-  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_fire_ash"] = 0.1; CHECK(hgtr::parse(a, p) != "");      // needs hg_t2
-  Json::Value b = ms0(); b["hg_tracer"] = 1; b["hg_t2_rts"] = 1; CHECK(hgtr::parse(b, p) != "");
+  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_t2"] = 0; a["hg_fire_ash"] = 0.1; CHECK(hgtr::parse(a, p) != "");      // needs hg_t2
+  Json::Value b = ms0(); b["hg_tracer"] = 1; b["hg_t2"] = 0; b["hg_t2_rts"] = 1; CHECK(hgtr::parse(b, p) != "");
   Json::Value c = ms0(); c["hg_tracer"] = 1; c["hg_t2"] = 1; c["hg_dep_file"] = T2DEP; c["hg_t2_preset"] = 0; c["hg_fire_ash"] = 0.1; c["hg_t2_rts"] = 1; c["hg_wash"] = 0.5; c["hg_wash_pref"] = 20.0;
   CHECK(hgtr::parse(c, p) == ""); CHECK(p.fire_ash == 0.1); CHECK(p.t2_rts == 1); CHECK(p.wash == 0.5); CHECK(p.wash_pref == 20.0);
   c["hg_t2_foliar"] = 0; CHECK(hgtr::parse(c, p) != "");                                                   // wash-off needs a canopy scheme
@@ -1039,7 +1040,7 @@ TEST_CASE("hg_t2 phase 5 parse: preset with hg_t2 = 1 (explicit wins), hg_t2_pre
   hgtr::Params p = t2params();   // writes T2DEP
   CHECK(p.t2_kdsplit == 0); CHECK(p.t2_xpath == 0); CHECK(p.t2_snowsink == 0); CHECK(p.f_conn == 1.0); CHECK(p.t2_dlog_kd_hum == 0.0);
   CHECK(p.r_stem == 0.02); CHECK(p.r_root == 0.07); CHECK(p.k_meth_proxy == 87.0); CHECK(p.t2_diss == 0);   // preset 0: component defaults
-  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_mehg"] = 1; t1["hg_r_stem"] = 0.01; t1["hg_k_meth_proxy"] = 50.0;
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; t1["hg_mehg"] = 1; t1["hg_r_stem"] = 0.01; t1["hg_k_meth_proxy"] = 50.0;
   hgtr::Params q; REQUIRE(hgtr::parse(t1, q) == "");   // T1 path: T1 names, no preset
   CHECK(q.r_stem == 0.01); CHECK(q.k_meth_proxy == 50.0); CHECK(q.t2_diss == 0); CHECK(q.t2_evasion == 0); CHECK(q.v_ground == 8.5e-5); CHECK(q.t2_log_kd_org == 3.5);
   Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_t2"] = 1; m["hg_dep_file"] = T2DEP;
@@ -1062,7 +1063,7 @@ TEST_CASE("hg_t2 phase 5 parse: preset with hg_t2 = 1 (explicit wins), hg_t2_pre
   Json::Value y = m; y["hg_t2_preset"] = 0; y["hg_t2_snowsink"] = 1; CHECK(hgtr::parse(y, r) != "");   // needs hg_t2_evasion
   y["hg_t2_evasion"] = 1; y["hg_v_snow"] = 3e-4; REQUIRE(hgtr::parse(y, r) == ""); CHECK(r.v_snow == 3e-4);
   Json::Value z = m; z["hg_f_conn"] = 1.5; CHECK(hgtr::parse(z, r) != "");
-  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2_xpath"] = 1; CHECK(hgtr::parse(w, r) != "");    // needs hg_t2
+  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2"] = 0; w["hg_t2_xpath"] = 1; CHECK(hgtr::parse(w, r) != "");    // needs hg_t2
   std::remove(T2DEP);
 }
 
@@ -1157,8 +1158,8 @@ TEST_CASE("hg_t2_deeproute parse: default off, needs hg_t2_xpath, follows an exp
   Json::Value b = m; b["hg_t2_xpath"] = 0; REQUIRE(hgtr::parse(b, r) == ""); CHECK(r.t2_deeproute == 0);   // follows xpath off
   Json::Value c = m; c["hg_f_deep"] = 1.5; CHECK(hgtr::parse(c, r) != "");
   Json::Value d = m; d["hg_z_deep"] = -0.1; CHECK(hgtr::parse(d, r) != "");
-  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2_deeproute"] = 1; CHECK(hgtr::parse(w, r) != "");    // needs hg_t2
-  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_mehg"] = 1; hgtr::Params q; REQUIRE(hgtr::parse(t1, q) == ""); CHECK(q.t2_deeproute == 0);
+  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2"] = 0; w["hg_t2_deeproute"] = 1; CHECK(hgtr::parse(w, r) != "");    // needs hg_t2
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; t1["hg_mehg"] = 1; hgtr::Params q; REQUIRE(hgtr::parse(t1, q) == ""); CHECK(q.t2_deeproute == 0);
   std::remove(T2DEP);
 }
 
@@ -1241,7 +1242,7 @@ TEST_CASE("hg_t2_k_meth_ch4: T2 copy (default 3250 = T1 value), T1 name with hg_
   Json::Value a = m; a["hg_t2_k_meth_ch4"] = 2000.0; REQUIRE(hgtr::parse(a, r) == ""); CHECK(r.k_meth_ch4 == 2000.0); CHECK(r.t2_k_meth_ch4 == 2000.0);
   Json::Value b = m; b["hg_k_meth_ch4"] = 3250.0; CHECK(hgtr::parse(b, r) != "");   // T1 name with hg_t2 = 1
   Json::Value c = m; c["hg_t2_k_meth_ch4"] = -1.0; CHECK(hgtr::parse(c, r) != "");
-  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_mehg"] = 1; t1["hg_k_meth_ch4"] = 1000.0; t1["hg_t2_k_meth_ch4"] = 5000.0;
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; t1["hg_mehg"] = 1; t1["hg_k_meth_ch4"] = 1000.0; t1["hg_t2_k_meth_ch4"] = 5000.0;
   hgtr::Params q; REQUIRE(hgtr::parse(t1, q) == ""); CHECK(q.k_meth_ch4 == 1000.0);   // hg_t2 = 0: T1 name, the copy unused
   // same MeHg as T1 with the default copy: CH4-driven step, hg_t2 = 1 parse vs T1 value
   hgtr::Params s1; hgtr::Params s0; s1.tracer = s0.tracer = 1; s1.mehg = s0.mehg = 1; s1.k_meth_ch4 = r.k_meth_ch4; s0.k_meth_ch4 = 3250.0;
@@ -1267,7 +1268,7 @@ TEST_CASE("hg_t2 phase 6b/6c parse: component defaults off, preset on (6c), Scha
   Json::Value c2 = m; c2["hg_t2_thawrel"] = 1; c2["hg_transport"] = 0; CHECK(hgtr::parse(c2, r) != "");   // needs transport
   Json::Value d = m; d["hg_f_thaw_evade"] = 0.9; d["hg_f_thaw_export"] = 0.2; CHECK(hgtr::parse(d, r) != "");   // sum > 1
   Json::Value e = m; e["hg_f_thaw_evade"] = -0.1; CHECK(hgtr::parse(e, r) != "");
-  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2_thawrel"] = 1; CHECK(hgtr::parse(w, r) != "");   // needs hg_t2
+  Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2"] = 0; w["hg_t2_thawrel"] = 1; CHECK(hgtr::parse(w, r) != "");   // needs hg_t2
   std::remove(T2DEP);
 }
 
@@ -1381,7 +1382,7 @@ TEST_CASE("hg_t2_mehg_subst parse: default 0, range 0-2, needs hg_mehg, hg_t2 an
   Json::Value b = m; b["hg_t2_mehg_subst"] = 3; CHECK(hgtr::parse(b, r) != "");
   Json::Value c = m; c["hg_t2_mehg_subst"] = 1; c["hg_mehg"] = 0; CHECK(hgtr::parse(c, r) != "");   // needs the index
   Json::Value d = m; d["hg_t2_mehg_subst"] = 1; d["hg_t2_diss"] = 0; CHECK(hgtr::parse(d, r) != "");   // needs the dissolved pool
-  Json::Value e = ms0(); e["hg_tracer"] = 1; e["hg_mehg"] = 1; e["hg_t2_mehg_subst"] = 1; CHECK(hgtr::parse(e, r) != "");   // needs hg_t2
+  Json::Value e = ms0(); e["hg_tracer"] = 1; e["hg_t2"] = 0; e["hg_mehg"] = 1; e["hg_t2_mehg_subst"] = 1; CHECK(hgtr::parse(e, r) != "");   // needs hg_t2
   std::remove(T2DEP);
 }
 
@@ -1666,7 +1667,7 @@ TEST_CASE("M5 parse: hg_t2_mehg_preset default off (unchanged), 1 == explicit M4
   Json::Value n = a; n["hg_t2_preset"] = 0; REQUIRE(hgtr::parse(n, r) == "");   // hg_t2 preset off: t2_diss 0, the diss-dependent options off
   CHECK(r.t2_mehg_transport == 0); CHECK(r.t2_mehg_satd == 0); CHECK(r.t2_mehg_frzd == 0); CHECK(r.k_meth_proxy == 99.9);
   Json::Value b = a; b["hg_mehg"] = 0; CHECK(hgtr::parse(b, r) != "");   // needs hg_mehg
-  Json::Value c = ms0(); c["hg_tracer"] = 1; c["hg_mehg"] = 1; c["hg_t2_mehg_preset"] = 1; CHECK(hgtr::parse(c, r) != "");   // needs hg_t2
+  Json::Value c = ms0(); c["hg_tracer"] = 1; c["hg_t2"] = 0; c["hg_mehg"] = 1; c["hg_t2_mehg_preset"] = 1; CHECK(hgtr::parse(c, r) != "");   // needs hg_t2
   Json::Value g = a; g["hg_t2_mehg_preset"] = 2; CHECK(hgtr::parse(g, r) != "");
   std::remove(T2DEP);
 }
@@ -1696,7 +1697,7 @@ TEST_CASE("D1 parse: hg_t2_doc / hg_t2_doc_hg default off, defaults, ranges, dep
   REQUIRE(hgtr::parse(a, r) == ""); CHECK(r.t2_doc == 1); CHECK(r.t2_doc_hg == 1); CHECK(r.doc_beta == 1.0); CHECK(r.doc_cref == 40.0); CHECK(r.doc_fconn == -1.0);
   Json::Value b = m; b["hg_t2_doc_hg"] = 1; CHECK(hgtr::parse(b, r) != "");                       // needs hg_t2_doc
   Json::Value c = m; c["hg_t2_doc"] = 1; c["hg_t2_diss"] = 0; CHECK(hgtr::parse(c, r) != "");     // needs hg_t2_diss
-  Json::Value e = ms0(); e["hg_tracer"] = 1; e["hg_t2_doc"] = 1; CHECK(hgtr::parse(e, r) != "");   // needs hg_t2
+  Json::Value e = ms0(); e["hg_tracer"] = 1; e["hg_t2"] = 0; e["hg_t2_doc"] = 1; CHECK(hgtr::parse(e, r) != "");   // needs hg_t2
   Json::Value g = m; g["hg_t2_doc"] = 1; g["hg_doc_fconn"] = -0.5; CHECK(hgtr::parse(g, r) != "");
   Json::Value h = m; h["hg_t2_doc"] = 1; h["hg_doc_cmin"] = 10; h["hg_doc_cmax"] = 5; CHECK(hgtr::parse(h, r) != "");
   Json::Value i = m; i["hg_doc_dump"] = 1; CHECK(hgtr::parse(i, r) != "");
@@ -1980,7 +1981,7 @@ TEST_CASE("R parse: re-emission switches default off, ranges and dependencies") 
   Json::Value c = m; c["hg_t2_evasion"] = 0; c["hg_t2_ev_air"] = 1; CHECK(hgtr::parse(c, r) != "");
   Json::Value d = m; d["hg_t2_evasion"] = 0; d["hg_ev_q10"] = 2.0; CHECK(hgtr::parse(d, r) != "");
   Json::Value b2 = m; b2["hg_t2_ev_light"] = 1; b2["hg_t2_ev_air"] = 1; REQUIRE(hgtr::parse(b2, r) == ""); CHECK(r.t2_evasion == 1);   // T2 preset: evasion on
-  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2_ev_light"] = 1; CHECK(hgtr::parse(t1, r) != "");          // needs hg_t2
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; t1["hg_t2_ev_light"] = 1; CHECK(hgtr::parse(t1, r) != "");          // needs hg_t2
   Json::Value e = m; e["hg_t2_evasion"] = 1; e["hg_t2_ev_light"] = 1; e["hg_ev_wl"] = 1.2; CHECK(hgtr::parse(e, r) != "");
   Json::Value g = m; g["hg_t2_evasion"] = 1; g["hg_t2_ev_air"] = 1; g["hg_ev_air_b"] = 4.0; CHECK(hgtr::parse(g, r) != "");
   Json::Value h = m; h["hg_t2_evasion"] = 1; h["hg_ev_q10"] = 0.5; CHECK(hgtr::parse(h, r) != "");
@@ -2076,7 +2077,7 @@ TEST_CASE("B parse: evasion-depth switches default off, ranges, dependencies and
   Json::Value a = m; a["hg_t2_ev_diff"] = 1; a["hg_t2_ev_diff_thaw"] = 1; a["hg_ev_lref"] = 0.5; a["hg_ev_tort"] = 0; a["hg_ev_d0"] = 1.2e-5; a["hg_ev_dwh"] = 0.0;
   REQUIRE(hgtr::parse(a, r) == ""); CHECK(r.t2_ev_diff == 1); CHECK(r.t2_ev_diff_thaw == 1); CHECK(r.ev_lref == 0.5); CHECK(r.ev_tort == 0); CHECK(r.ev_d0 == 1.2e-5); CHECK(r.ev_dwh == 0.0);
   Json::Value b = m; b["hg_t2_evasion"] = 0; b["hg_t2_ev_diff"] = 1; CHECK(hgtr::parse(b, r) != "");             // needs evasion
-  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2_ev_diff"] = 1; CHECK(hgtr::parse(t1, r) != "");        // needs hg_t2
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; t1["hg_t2_ev_diff"] = 1; CHECK(hgtr::parse(t1, r) != "");        // needs hg_t2
   Json::Value c = m; c["hg_t2_ev_diff"] = 1; c["hg_t2_ev_air"] = 1; CHECK(hgtr::parse(c, r) != "");            // excludes ev_air
   Json::Value d = m; d["hg_t2_ev_diff_thaw"] = 1; CHECK(hgtr::parse(d, r) != "");                              // needs ev_diff
   Json::Value e = m; e["hg_t2_ev_diff"] = 1; e["hg_t2_ev_diff_thaw"] = 1; e["hg_t2_thawrel"] = 0; CHECK(hgtr::parse(e, r) != "");
@@ -2319,7 +2320,7 @@ TEST_CASE("FCONN parse: default off; hg_fconn_* need hg_t2_fconn_trait; the swit
   Json::Value b = m; b["hg_fconn_b"] = 1.0; CHECK(hgtr::parse(b, r) != "");               // needs the switch
   Json::Value b2 = m; b2["hg_fconn_mode"] = 2; CHECK(hgtr::parse(b2, r) != "");
   Json::Value c = a; c["hg_t2_xpath"] = 0; CHECK(hgtr::parse(c, r) != "");                // needs xpath
-  Json::Value c2 = ms0(); c2["hg_tracer"] = 1; c2["hg_t2_fconn_trait"] = 1; CHECK(hgtr::parse(c2, r) != "");   // needs hg_t2
+  Json::Value c2 = ms0(); c2["hg_tracer"] = 1; c2["hg_t2"] = 0; c2["hg_t2_fconn_trait"] = 1; CHECK(hgtr::parse(c2, r) != "");   // needs hg_t2
   Json::Value d = a; d["hg_fconn_b"] = 1.0; d["hg_fconn_mode"] = 3; d["hg_fconn_slope_ref"] = 2.0; d["hg_fconn_min"] = 0.1; d["hg_fconn_max"] = 0.9;
   REQUIRE(hgtr::parse(d, r) == ""); CHECK(r.fconn_b == 1.0); CHECK(r.fconn_mode == 3); CHECK(r.fconn_min == 0.1); CHECK(r.fconn_max == 0.9);
   Json::Value e = a; e["hg_fconn_min"] = 0.8; e["hg_fconn_max"] = 0.5; CHECK(hgtr::parse(e, r) != "");
@@ -2394,5 +2395,30 @@ TEST_CASE("FCONN F2 b = 1: deeper thaw retains more (export down, HG_DOWN up), r
   CHECK(std::fabs(s.balance_error()) < 1e-8 * std::fmax(1.0, s.total()));
   for (int l = 0; l < MAX_SOI_LAY; l++) { CHECK(s.soil[l] >= 0.0); CHECK(s.diss[l] >= 0.0); CHECK(s.mehg[l] >= 0.0); }
   CHECK(s.cum.fcretain > 0.0); CHECK(s.cum.fcmon == 600.0);
+  std::remove(T2DEP);
+}
+
+// ---------------- hg_t2 default (2026-12-08): absent hg_t2 = T2_DEFAULT = 1 with the tracer, inert with the tracer off ----------------
+TEST_CASE("hg_t2 default: Hg-off default unchanged; tracer on with hg_t2 absent == explicit hg_t2 = 1 (phase-5 preset); T1 by hg_t2 = 0") {
+  CHECK(hgtr::T2_DEFAULT == 1);
+  (void)t2params();   // writes T2DEP
+  hgtr::Params p, q, d;
+  CHECK(hgtr::parse(ms0(), p) == "");                       // default model_settings: Hg off
+  CHECK(p.tracer == 0); CHECK(p.t2 == 0); CHECK(p.t2 == d.t2); CHECK(p.t2_diss == d.t2_diss); CHECK(p.t2_xpath == d.t2_xpath);
+  CHECK(p.t2_evasion == d.t2_evasion); CHECK(p.fire_ash == d.fire_ash); CHECK(p.r_stem == d.r_stem); CHECK(p.k_meth_proxy == d.k_meth_proxy);
+  CHECK(p.t3 == 0); CHECK(p.f_conn == d.f_conn);           // no preset applied with Hg off
+  Json::Value h = ms0(); h["hg_spinup"] = 1; h["hg_t2_preset"] = 1; CHECK(hgtr::parse(h, p) == ""); CHECK(p.t2 == 0);   // still inert
+  Json::Value e = ms0(); e["hg_t2"] = 1; CHECK(hgtr::parse(e, p) != "");                       // explicit hg_t2 = 1 without the tracer: error kept
+  Json::Value a = ms0(); a["hg_tracer"] = 1; a["hg_dep_file"] = T2DEP;
+  CHECK(hgtr::parse(a, p) == ""); CHECK(p.t2 == 1);        // tracer on, hg_t2 absent -> T2
+  CHECK(p.t2_diss == 1); CHECK(p.t2_xpath == 1); CHECK(p.t2_deepspread == 1); CHECK(std::fabs(p.f_conn - 0.53419) < 1e-12);   // phase-5 preset
+  CHECK(p.t3 == 0); CHECK(p.t3_closure == 0); CHECK(p.mehg == 0);                                  // not T3K, no MeHg
+  CHECK(std::fabs(p.r_stem - 0.0044) < 1e-12); CHECK(std::fabs(p.k_meth_proxy - 71.0) < 1e-12);   // T2 copies in use
+  Json::Value b = a; b["hg_t2"] = 1; CHECK(hgtr::parse(b, q) == "");
+  CHECK(q.t2 == p.t2); CHECK(q.t2_diss == p.t2_diss); CHECK(q.t2_evasion == p.t2_evasion); CHECK(q.t2_foliar == p.t2_foliar);
+  CHECK(q.f_conn == p.f_conn); CHECK(q.fd == p.fd); CHECK(q.ev_z == p.ev_z); CHECK(q.r_stem == p.r_stem); CHECK(q.k_meth_ch4 == p.k_meth_ch4);
+  Json::Value c = a; c["hg_t2"] = 0; CHECK(hgtr::parse(c, q) == ""); CHECK(q.t2 == 0); CHECK(q.t2_diss == 0); CHECK(q.r_stem == d.r_stem);   // T1
+  Json::Value n = ms0(); n["hg_tracer"] = 1; CHECK(hgtr::parse(n, q) != "");   // tracer on without deposition components: the T2 default needs hg_dep_file
+  Json::Value t1 = ms0(); t1["hg_tracer"] = 1; t1["hg_t2"] = 0; CHECK(hgtr::parse(t1, q) == ""); CHECK(q.t2 == 0);   // T1 as before
   std::remove(T2DEP);
 }

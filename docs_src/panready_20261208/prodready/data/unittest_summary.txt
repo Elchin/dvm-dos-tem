@@ -1,0 +1,7 @@
+[doctest] test cases:     592 |     592 passed | 0 failed | 0 skipped
+[doctest] assertions: 3188786 | 3188778 passed | 8 failed |
+[doctest] Status: SUCCESS!
+--- before (7f7fbc18):
+[doctest] test cases:     591 |     591 passed | 0 failed | 0 skipped
+[doctest] assertions: 3188741 | 3188733 passed | 8 failed |
+[doctest] Status: SUCCESS!

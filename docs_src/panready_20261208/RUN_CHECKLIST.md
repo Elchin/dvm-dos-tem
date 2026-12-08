@@ -15,3 +15,10 @@
       `fire_wiemip_fixes` default -1 follows `fire`.
 - [ ] Hg off (default) for a carbon science run. Do not set hg_t2 alone (that gives the 5d preset, not T3K).
 - [ ] Fresh output directories. Never reuse or overwrite restarts or outputs. ≤ the agreed cores.
+
+## Update 2026-12-08 (commit adding docs_src/PRODREADY_2026-12-08.md)
+- The repo `parameters/` now carry reading A (CMT06/55 initsoln 7564, CMT31/61 10209) and the CMT75/92/93 duplicate-block fix. A science run can use `IO.parameter_dir` = the repo `parameters/`, and the strict check passes on it.
+- `layer_n_remap_fix` / `layer_bookkeep_fix` are still default 0. **Decide** whether to set both to 1 in the science config (PRODREADY §6.1).
+- Hg: the default is off (`hg_tracer` 0). With `hg_tracer 1`, an absent `hg_t2` now means T2 with the phase-5 preset, and needs an `hg_dep_file` with components. **T3K is not the default**: pass the B2F overlay and the hg_t3 settings explicitly if T3K is wanted.
+- Process fire: still do not use it (the Fireweed pin bug). A double-lambda fix is demonstrated in a scratch build only.
+- Restarts: run straight through.
