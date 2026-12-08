@@ -9097,3 +9097,11 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Cost of the test:** about 7 arms at 0.02-0.06 core-h (estimate) plus one build-and-test session.
 - **Item 7:** stays tied to item 2. D1's bring-up replaces §127's mineral-only start for L4; if D1 fails G2-G4 both are parked.
 - **Cost of §130:** analysis only (about 30 s VM time). regs130/sec130.md. Nothing adopted; X3 fl0.03 stays the record.
+
+## §131 - decision note: item 2 parked as structurally limited for the active mineral (no runs, no code, no parameter edits)
+- **Item 2 parked as structurally limited for L4-L6.** The cause is the vegetation's N uptake from the rooted layers (§129), against canopy litter N that goes to L1.
+- **D1 (§130) is not a resolution; not to be built; `n_don_sol` not to be scaled.** Reasons: it meets the L4 band by construction (servo on C:N 21); its donor (frozen mineral N below 0.85 m, 2,228 g at C:N 36.4) is not a supply the rooted soil receives; it raises DONLOST 0.054 → about 0.089 g/yr (0.136 with L4-L6) and the 0.6 cut of `n_don_sol` would hide that against the item 1 target of 0.048; it is a model device, not a mechanism.
+- **§130 numbers kept:** bring-up L4 to 21 +236 to +245 g (L4-L6 +565 to +591; uniform high start +53 and +132); hold about 0.25 g/yr (L4) and 0.5 (L4-L6); only deep mineral N is large enough; G1-G10 never run.
+- **Item 7 follows item 2:** no start holds L4 in 19-23 for 300 yr (§129); parked with item 2, not closed.
+- **Accepted limit carried:** L4-L6 C:N 296/328/158 (REF y300), 177.5/181/93 (RI y300) against Koyama 19-23 (top 5 cm; L5-L6 no band).
+- **Cost:** 0 core-h. regs131/sec131.md. Nothing adopted; X3 fl0.03 stays the record.
