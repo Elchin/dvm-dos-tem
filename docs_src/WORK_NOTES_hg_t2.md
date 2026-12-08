@@ -9123,3 +9123,8 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Correction to §132:** the CK-era TTB arms used `n_sink_budget 1`; mode 2 had only a 25-yr run.
 - **Verdict:** passes as registered, not a fix for L3; adoption would need a per-layer criterion. Item 2 stays parked; item 4 not started.
 - **Cost:** 0.095 core-h. regs133/sec133.md, fig 232. Nothing adopted; X3 fl0.03 stays the record.
+
+## §134 - decision note: item 3 meets the pooled test only; carried as a candidate, not resolved (no runs, no code, no parameter edits)
+- **Item 3 is not resolved; the candidate (`n_avln_pool 1` + `n_sink_budget 2`) is not adopted.** It passes the registered pooled test (2.41 µg/g y51-100, 2.42 over 300 yr, T1-T8) and is carried as a candidate that meets the pooled test only.
+- **Reason:** the lift is N moved into L1 (top 3 cm): L1 11.4 → 33.9 µg/g (above 24), L2 2.77 → 1.97 (below 2), L3 (83% of the organic mass) 0.67 → 0.52. By layer the control has L1 and L2 in 2-24 and the candidate has none. Immobilisation demand moves from L3 (0.31 → 0.05) to L1 (0.34 → 0.60).
+- Any adoption needs a per-layer criterion that has not been set. regs134/sec134.md.
