@@ -9128,3 +9128,16 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Item 3 is not resolved; the candidate (`n_avln_pool 1` + `n_sink_budget 2`) is not adopted.** It passes the registered pooled test (2.41 µg/g y51-100, 2.42 over 300 yr, T1-T8) and is carried as a candidate that meets the pooled test only.
 - **Reason:** the lift is N moved into L1 (top 3 cm): L1 11.4 → 33.9 µg/g (above 24), L2 2.77 → 1.97 (below 2), L3 (83% of the organic mass) 0.67 → 0.52. By layer the control has L1 and L2 in 2-24 and the candidate has none. Immobilisation demand moves from L3 (0.31 → 0.05) to L1 (0.34 → 0.60).
 - Any adoption needs a per-layer criterion that has not been set. regs134/sec134.md.
+
+## §135 - item 4: uptake real and accounted for at Toolik CMT06; diagnosis from existing RI and REF output (no runs, no code, no parameter edits)
+- **Verdict: partly met. Accounted for: met exactly. Real: not met.**
+- **Definition:** the Dec 2 text is not in the work notes (memory only records that a seven-item checklist was proposed and not locked). I used the recorded gates (§93 U; the Nov 27 Calibration-expert gates: total ~2.33, Sedges 1.76 / Decid 0.04 / Grasses 0.38 / Forbs 0.09, graminoid organic share, 0 debt and give-ups; CMT06 `Nuptake` sum 2.325 in `calibration_targets.py`) as a working definition (A1-A4 accounted, R1-R3 real).
+- **Uptake, RI y201-300 (REF):** ST 1.565 (1.590), LAB 0.517 (0.436), ST+LAB 2.083 (2.026), ORG 1.835 (1.805), mineral 0.248 (0.222). Organic share 0.881 (0.891); graminoid 0.981 (0.986). NPP 129 (125).
+- **By PFT vs target (RI):** Sedge 0.94 vs 1.76 (0.53×); Grass 0.40 vs 0.38; Decid 0.19 vs 0.041 (4.6×); Forb 0.36 vs 0.089 (4.0×); moss 0.20 vs 0.055. Total 0.90× of 2.325.
+- **Budget:** NINPUT 0.600; DIN 0.434, DON 0.058; gain 0.108 = ΔORGN 0.100 + ΔAVLN 0.0007 + ΔVEGN 0.008. Closed (max 5e-5).
+- **No double count, nothing missing:** ORG is a subset of ST+LAB (code: the actual uptake is split into AVLN and ORGN parts). The AVLN budget reproduces the mineral uptake (0.248 vs 0.248) to 2e-8; an additive reading would miss by 1.8. Litter N return 2.075 = uptake 2.083 − ΔVEGN 0.008 (derived; no litterfall output).
+- **Demand:** no demand output. Debt 0, flags 0, give-ups 0, safety-net 0, blackhole 0 in all arms; backfill 0.12 g N/yr (6.6% of ORG).
+- **88% organic path:** 15.6%/yr of the derived labile pool LON (11.7 g N, 0.47% of ORGN 2474); closed loop with litter N; no published source for the scheme, no C moved; net min 0.082 (below 0.2-1.0).
+- **Options:** n_org_uptake is the source of the 88%; a_p is inert (§65), φ_max never varied; `n_sink_budget 2` + `n_avln_pool 1` (§133) leaves each uptake stream within ±9% but opens a ledger gap of 0.0125 g N/yr (rms 0.014; off arm 2e-8). None makes uptake real without breaking something.
+- **Missing:** a per-PFT N demand output and per-layer litter N / uptake fluxes; a sourced basis or acceptance for the 98% graminoid organic share; a PFT split near the targets; net mineralisation nearer 0.2-1.0.
+- Cost 0 core-h of runs, about 15 s VM read. regs135/sec135.md, Fig 233. Nothing adopted; item 5 not started; X3 fl0.03 stays the record.
