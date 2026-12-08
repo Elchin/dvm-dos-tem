@@ -2754,3 +2754,19 @@ unchanged (0.96), so drainage class does not interact with F2 at Toolik.
   b = 0.5 are Elchin's decision.
 - Scripts: src/fconn (repo copy docs_src/fconn_fit/src): kms.sh, ledgerFC2.py, runFC2.sh, chainFP1a / FP1b / FP23 / FP4,
   fcdiag.py, fcfit.py, fcfit2.py, fcscore.sh, mk_fp4.py, an_fp4.py, figs_fp.py; results in docs_src/fconn_fit/data.
+
+## 32. Hg resume note, 2026-12-08 (docs only; no runs)
+
+Full note: `docs_src/HG_RESUME_2026-12-08.md`. Sections 29 and 31 are on `feat/hg-toolik-c`; this branch holds section 30.
+
+- **f_conn decision:** Elchin kept b = 1, f_ref 0.493 (FC1R) as a labelled sensitivity. Default stays T3K with b = 0
+  (`hg_fconn_b` 0, `hg_t2_fconn_trait` off, bitwise T3K). f_conn is not adopted. This supersedes the open wording in 30.6.
+- **Where Hg stopped (2026-11-26):** `feat/hg-t3` 4cc7585f (pushed, T3K adopted); `feat/hg-fconn` c9c7ff17 (local; notes, data and
+  figures); `feat/hg-toolik-c` 1c7d198e (local; Toolik C screen and N diagnostics); switch code abbeb3ea on both.
+- **Open:** f_conn leftovers (fen MeHg 47.8/50, LOSO Toolik 51.64, b = 0.5 vs 1, b = 2 not run, modes 2-3 unfitted); Toolik
+  report-only Hg metrics (Ro, Hg:DOC, net Hg(0), winter share, May-Jun share, DOC) pending a Toolik C recalibration; T3 wetness
+  (`hg_t3_wavail` T4 or wetland CMT), sulfate and f_red unfitted, section 27 sign-off not recorded; D5 hg_t2 default-on review
+  (default stays 0); deep permafrost Hg check; DOC step 2 leftovers.
+- **N-cycle:** wrapped as parked, not solved, on the local `feat/n-ri-candidate` line; not merged into the Hg line, not adopted.
+  X3 fl0.03 stays the calibration of record.
+- No runs, code, parameter or config changes in this section; nothing pushed.
