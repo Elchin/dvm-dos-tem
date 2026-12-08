@@ -9085,3 +9085,15 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **Item 2:** not resolved; needs a process that supplies N to the rooted mineral (new physics) or an accepted limit.
 - **Item 7:** not resolved by a tuned start.
 - **Cost:** 0.2135 core-h (18 arms, 4 in parallel) plus analysis, about 0.22 in total. regs129/sec129.md, fig 230. Nothing adopted; X3 fl0.03 stays the record.
+
+## §130 - design note: an N return to the rooted mineral to hold L4 in C:N 19-23 (no runs, no code, no parameter edits)
+- **Verdict: candidate design D1 for L4 (default-off, not built); L5-L6 parked as structurally limited.** D1 is an N-only, column-conserving return from the frozen deep mineral N (2,228 g at C:N 36.4) to the first mineral layer: a one-time bring-up at restart (like the organic RI) plus a state-driven hold (servo on C:N 21).
+- **Sizing (g N m⁻²):**
+  - **Bring-up L4 to 21:** +245 (RI y1), +236 (RI y300 at C:N 177.5); to 19-23: 213-273. L4-L6: +565 to +591. Uniform high start (24.4): +53 (L4), +132 (L4-L6).
+  - **Hold L4:** about 0.25 g/yr (window 0.21-0.285 over 1,000 yr; 0.155-0.40 over 300 yr), 12% of N uptake. L4-L6 about 0.5. Along RI, L4 gains N (+0.075, then +0.022 g/yr), so the stock cannot come from a flow.
+- **Sources:** root litter already returned, no further gain. Canopy litter (about 0.64-0.88 g/yr): not enough for the bring-up and it pushes L1-L3 past C:N 79 in 30-150 yr (spare 19-58 g). Organic N moved down: 154-192 g in total, spare 8-24% of the need. d2m: no rate key, would add +28-33% to L4 C. Deep mineral N: the only enough-N source (L4 uses 14-22% of it).
+- **Costs:** DONLOST 0.054 → about 0.089 g/yr (L4-L6: 0.136; target 0.048), deep C:N 36 → 42-47. NPP, deep SOC, organic AVLN, thermal and restart identity are gated, not estimated.
+- **Gates G1-G10 pre-registered** (section 4); G1 is met by construction, so G2-G4 (organic C:N 36-79, deep SOC ±5%, NPP ±10%) decide. Any failure of G2-G4 parks item 2.
+- **Cost of the test:** about 7 arms at 0.02-0.06 core-h (estimate) plus one build-and-test session.
+- **Item 7:** stays tied to item 2. D1's bring-up replaces §127's mineral-only start for L4; if D1 fails G2-G4 both are parked.
+- **Cost of §130:** analysis only (about 30 s VM time). regs130/sec130.md. Nothing adopted; X3 fl0.03 stays the record.
