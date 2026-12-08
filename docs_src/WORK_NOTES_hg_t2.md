@@ -8906,3 +8906,14 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
   - The bisect itself was **not run**: ~200-280 CPU-s per step × ~7 steps is more than the budget. Culprit unknown. Suspects by subject only: the Hg T1 default commits 09182928, dc738c44, 4c0d6914.
   - Resume: `bis117.py any 0ddb8952`, ~0.5 core-h.
 - **Cost:** 0.174 core-h of 0.20. regs117/sec117.md, Fig 221.
+
+## §118 - bisect of switches-off vs production 29f26b5d: two separate causes
+- **A (90 non-Hg variables in main, GPP ≤ 0.18 %): 66cfec02** "restart: carry BNF previous-year memory and ponded water across restarts (bug fix)".
+  - Adjacent first-parent steps: e570a3e9 identical to production, 66cfec02 differs in exactly those 90 variables.
+  - Cause: the standard regression runs main from the spin restart. The fork restores the BNF year and the puddle; production loses them.
+  - **Intended bug fix**, documented and tested (split runs == chained, chained == production). No switch. Elchin's approval not found in the sources I opened.
+- **B (14 Hg variables, spin and main): the Hg tracer.** The case config has `hg_tracer 1`; production has no Hg code and writes fill values. The tracer default is off, so this is not a default change. First commit that runs the case with Hg: dc738c44 (c832cc6b and a30a9264 SPIN_FAIL).
+- **Independence:** an Hg-off variant (hg_tracer 0) gives spin 0/0 for e570a3e9, 66cfec02 and 0ddb8952; main 0/0 for e570a3e9, 0/90 for 66cfec02 and 0ddb8952. Hg off removes B; A explains everything else.
+- Older side state: f27dfa6e (merge rts-ch4-b) differs in 89/122 non-Hg variables (deep_carbon default), fixed by e570a3e9; not in b85.
+- **No patch** (neither is an accidental default). The way to get split runs bit-identical to production is for production to adopt 66cfec02.
+- **Cost:** about 0.53 core-h of 0.6. regs118/sec118.md, Fig 222.

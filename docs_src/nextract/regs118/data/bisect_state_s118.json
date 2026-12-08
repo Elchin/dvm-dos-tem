@@ -1,0 +1,408 @@
+{
+ "29f26b5d": {
+  "sha": "29f26b5d",
+  "subject": "docs: v5q-gpp-fleaf2 TVC S22 / HPC S21H MIP candidate version record",
+  "build": "objects 45 hit 0 miss 45 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_29f26b5d ",
+  "build_cpu": 192.06,
+  "run_cpu": 3.4000000000000004,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": null,
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_29f26b5d",
+  "verdict": "same"
+ },
+ "REF": "/home/ejafarov/tem-dev/hg_t2/regr117/run_29f26b5d",
+ "0ddb8952": {
+  "sha": "0ddb8952",
+  "subject": "\u00a785: RMODE, EQ, HAND (n_rescale_mode implemented default-off; F1 eq rebuild with bnf_asym 0.15; eq->sp hand-over code re",
+  "build": "objects 71 hit 0 miss 71 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_0ddb8952 ",
+  "build_cpu": 280.92,
+  "run_cpu": 3.48,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 14,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 14,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_0ddb8952"
+ },
+ "f27dfa6e": {
+  "sha": "f27dfa6e",
+  "subject": "Merge rts-ch4-b (6d49ad57) into moss/rts-integration: CH4 scheme (b) behind thermokarst_ch4_scheme = 2",
+  "build": "objects 71 hit 36 miss 35 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_f27dfa6e ",
+  "build_cpu": 225.35999999999999,
+  "run_cpu": 3.42,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 0,
+    "other": 89,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 0,
+    "other": 122,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_f27dfa6e"
+ },
+ "ed950a56": {
+  "sha": "ed950a56",
+  "subject": "Hg T2 phase M1: hg_t2_mehg_subst (MeHg-index substrate: layer Hg / dissolved / Kd-equilibrium share), HG_KMEFF / HG_KDEF",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_ed950a56 ",
+  "build_cpu": 205.64000000000001,
+  "run_cpu": 3.5,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 14,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 14,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_ed950a56"
+ },
+ "c32cd335": {
+  "sha": "c32cd335",
+  "subject": "feat(hg): T2 phase 2 behind hg_t2_diss (default 0): explicit dissolved pool, daily sorption/overland/lateral/vertical ex",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_c32cd335 ",
+  "build_cpu": 205.17,
+  "run_cpu": 3.5,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 14,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 14,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_c32cd335"
+ },
+ "e570a3e9": {
+  "sha": "e570a3e9",
+  "subject": "deep_carbon: binary default 0 (legacy v5q burial); config \"deep_carbon\": 1 still enables deep C",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_e570a3e9 ",
+  "build_cpu": 202.19,
+  "run_cpu": 3.49,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 0,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 0,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "same",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_e570a3e9"
+ },
+ "a30a9264": {
+  "sha": "a30a9264",
+  "subject": "feat(hg): spin-up, deposition series, evasion default 0.02, optional leaching (T1b)",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_a30a9264 ",
+  "build_cpu": 204.65,
+  "run_cpu": 1.52,
+  "run": "TVC_Warming_nfeed SPIN_FAIL",
+  "verdict": "skip"
+ },
+ "dc738c44": {
+  "sha": "dc738c44",
+  "subject": "feat(hg): T1c downward dissolved-Hg transport (Kd partitioning, layer drainage export), spin-up default on with tracer (",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_dc738c44 ",
+  "build_cpu": 205.78,
+  "run_cpu": 3.5599999999999996,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 14,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 14,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_dc738c44"
+ },
+ "27c723f4": {
+  "sha": "27c723f4",
+  "subject": "Merge upstream develop (c7a9fb27) into fork stack at 66cfec02",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_27c723f4 ",
+  "build_cpu": 202.39000000000001,
+  "run_cpu": 3.51,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 0,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 0,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_27c723f4"
+ },
+ "c832cc6b": {
+  "sha": "c832cc6b",
+  "subject": "feat: optional Hg tracer following C (Schaefer 2020 style) + diagnostic MeHg index",
+  "build": "objects 71 hit 45 miss 26 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_c832cc6b ",
+  "build_cpu": 202.92000000000002,
+  "run_cpu": 1.52,
+  "run": "TVC_Warming_nfeed SPIN_FAIL",
+  "verdict": "skip"
+ },
+ "66cfec02": {
+  "sha": "66cfec02",
+  "subject": "restart: carry BNF previous-year memory and ponded water across restarts (bug fix)",
+  "build": "objects 71 hit 47 miss 24 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_66cfec02 ",
+  "build_cpu": 195.46,
+  "run_cpu": 3.49,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 0,
+    "other": 0,
+    "first_other": [],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 0,
+    "other": 90,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP",
+     "INGPP_monthly_sc.nc:INGPP",
+     "INNPP_monthly_sc.nc:INNPP",
+     "IWCLAYER_monthly_sc.nc:IWCLAYER",
+     "LAYERDEPTH_monthly_sc.nc:LAYERDEPTH",
+     "LAYERDZ_monthly_sc.nc:LAYERDZ",
+     "LFNVC_monthly_sc.nc:LFNVC"
+    ],
+    "first_hg": [],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_66cfec02"
+ }
+}
