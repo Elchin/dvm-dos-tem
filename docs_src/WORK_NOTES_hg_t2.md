@@ -9152,3 +9152,17 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
   - The Dec 2 safety net is `conserveSafetyNetN`: on a soil integrator give-up it debits the rest of the month's extraction from ORGN, then AVLN. It fired 0 times in RI.
   - The backfill (0.12 g N/yr, 6.6% of ORG) is the designed NORG mode-3 path: mineral cut replaced from ORGN headroom ≤ φ_max·LON. It is booked in NUPTAKEORG and in nextract_org, and lies inside the ledger.
 - **Item 4: resolved on the Dec 2 wording, not adopted.** PFT split, 98% graminoid organic share and the unsourced scheme are recorded limitations that do not reopen it. regs136/sec136.md.
+
+## §137 - item 5: C and thermal side, RI vs REF at Toolik CMT06, y201-300 (existing output only; no runs, no code)
+- **Verdict: partly met.**
+- **Settled and passing:**
+  - G3: NPP 129.3 vs 125.3 (+3.2%), GPP 276.2 vs 270.2 (+2.2%).
+  - G4: vegetation first differs day 151, physics day 178.
+  - ALD 0.698 vs 0.683 m (+1.4 cm, ≤ 2 cm); T5 JJA 4.240 vs 4.218 °C (+0.02 K).
+  - Organic C L1-L3 +0.22%; ORGN total +78.6 g (+3.3%, the re-init N).
+- **Not settled:**
+  - Deep L4-L6 SOC −3.85% (mean) and −4.53% (y300), widening at −1.45 ± 0.04% per 100 yr (crosses −5% at about y325-335 if linear). REF's deep SOC rises faster than RI's.
+  - Organic N moving down: L1-L3 +27% falling by 10 g per 100 yr; L4-L6 +61% rising by 5.5 g per 100 yr. MINEC −0.8%, trending.
+- The earlier status is reproduced (the −4.5% is the year-300 value).
+- **Missing:** the deep-SOC gap levelling (needs a longer continuation, not run) or an accepted tolerance; no organic-N tolerance found in the gate-3 record.
+- Cost 0 core-h of runs, about 10 s VM read. regs137/sec137.md, Fig 234. Nothing adopted; nothing beyond item 5 started.
