@@ -8917,3 +8917,13 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - Older side state: f27dfa6e (merge rts-ch4-b) differs in 89/122 non-Hg variables (deep_carbon default), fixed by e570a3e9; not in b85.
 - **No patch** (neither is an accidental default). The way to get split runs bit-identical to production is for production to adopt 66cfec02.
 - **Cost:** about 0.53 core-h of 0.6. regs118/sec118.md, Fig 222.
+
+## §119 - second site for the RI test: inventory of existing runs (no new runs)
+- **Result:** no calibrated tussock or heath site away from the Toolik cell with real N cycling exists in existing runs.
+  - **TVC S22 (CMT51 tussock):** calibrated (thermal, ALD, AmeriFlux GPP) with spin-ups, but N-saturated (INGPP/GPP 1.00, AVLN 6-9) and organic C:N 1108 in the shallow layers.
+  - **HPC S21H (CMT01 boreal black spruce):** calibrated, N-limited (INGPP/GPP 1.29, AVLN 1.5; BNF 0.11, NLOST 0.12 in the doc) with spin-ups, but not tundra.
+- **Recommendation:** HPC S21H if a second CMT is acceptable. For tussock or heath, nothing existing qualifies; TVC S22 would be a stress test only. A calibrated tussock or heath site needs new calibration.
+- **Excluded:** Imnavait CMT6 (poor fit, no restart), Betty Pingo (vegetation collapse, AVLN ≤ 0.003), Gydan CMT70 (thermal fit only), EML21 (SA text only), US-BZB and Schuster (no tundra runs).
+- Of 1517 existing NLOST outputs, only CMT51 and CMT01 have a vegetation map. There are no CMT05, 07, 21, 57, 73 or 90 runs at other locations.
+- **Open:** the S22 doc NLOST (0.07-0.14) differs from my read of fixab_check output (0.01) by 10-15x.
+- **Cost:** about 22 CPU-s. regs119/sec119.md, Fig 223. The RI test was not run.

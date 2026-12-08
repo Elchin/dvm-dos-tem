@@ -1,0 +1,184 @@
+Mode_comparison no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_Chat_basin_104x150 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_Chena_basin_74x160 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_GoodP_basin_74x93 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_Kougarok_b_50x50 no vegetation.nc
+gcm3_MurphyDome_10x10 lat 64.88..64.96 lon -148.39..-148.19 {1: 2, 2: 37, 3: 61}
+cru-ts40_ar5_rcp85_mri-cgcm3_Salcha_basin_105x137 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_Toolik_50x50 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_Utqiagvik_c3_56x135 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_YKD_n_50x50 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_YKD_w_50x50 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_all_four_basins_150x277 no vegetation.nc
+cru-ts40_ar5_rcp85_mri-cgcm3_bonanzacreeklter_10x10 no vegetation.nc
+cru-ts40_ar5_rcp85_ncar-ccsm4_ALPINE_10x10 no vegetation.nc
+rcp85_ncar-ccsm4_BARROW_WEATHER_SERVICE_OFFICE_AIRPORT_10x10 no vegetation.nc
+ccsm4_BNZ-LTER_CRREL_Met_10x10 lat 65.15..65.24 lon -147.48..-147.27 {1: 1, 2: 39, 3: 60}
+ccsm4_BNZ-LTER_FP1A_10x10 lat 64.70..64.79 lon -148.26..-148.06 {0: 5, 1: 1, 2: 65, 3: 29}
+ccsm4_BNZ-LTER_FP2A_10x10 lat 64.70..64.79 lon -148.26..-148.06 {0: 5, 1: 1, 2: 65, 3: 29}
+ccsm4_BNZ-LTER_FP3A_10x10 lat 64.74..64.83 lon -148.15..-147.94 {0: 5, 1: 6, 2: 58, 3: 31}
+ccsm4_BNZ-LTER_FP4A_10x10 lat 64.68..64.77 lon -148.24..-148.04 {0: 5, 1: 14, 2: 60, 3: 21}
+ccsm4_BNZ-LTER_FP5A_10x10 lat 64.68..64.77 lon -148.24..-148.04 {0: 5, 1: 14, 2: 60, 3: 21}
+ccsm4_BNZ-LTER_HELMERS_10x10 lat 65.17..65.25 lon -147.54..-147.33 {2: 36, 3: 64}
+ccsm4_BNZ-LTER_LTER1_10x10 lat 64.74..64.82 lon -148.32..-148.11 {0: 1, 1: 10, 2: 53, 3: 36}
+ccsm4_BNZ-LTER_LTER2_10x10 lat 64.70..64.79 lon -148.26..-148.06 {0: 5, 1: 1, 2: 65, 3: 29}
+ccsm4_BNZ-LTER_UP1A_10x10 lat 64.74..64.82 lon -148.29..-148.09 {0: 1, 1: 3, 2: 60, 3: 36}
+ccsm4_BNZ-LTER_UP2A_10x10 lat 64.69..64.78 lon -148.35..-148.14 {0: 4, 1: 5, 2: 50, 3: 41}
+ccsm4_BNZ-LTER_UP3A_10x10 lat 64.76..64.85 lon -148.27..-148.06 {2: 58, 3: 42}
+ccsm4_CALM_56_Mile_10x10 lat 69.69..69.78 lon -148.67..-148.43 {0: 2, 4: 3, 5: 87, 7: 8}
+ccsm4_CALM_Allakaket_10x10 lat 66.55..66.63 lon -152.65..-152.44 {0: 1, 1: 10, 2: 27, 3: 62}
+ccsm4_CALM_Arctic_Village_10x10 lat 68.12..68.22 lon -145.53..-145.29 {0: 2, 3: 32, 4: 2, 5: 64}
+ccsm4_CALM_Atkasuk_10x10 lat 70.45..70.54 lon -157.42..-157.17 {0: 5, 5: 56, 6: 39}
+ccsm4_CALM_Atqasuk_Met_10x10 lat 70.45..70.54 lon -157.42..-157.17 {0: 5, 5: 56, 6: 39}
+ccsm4_CALM_Awuna_10x10 lat 69.17..69.26 lon -158.04..-157.80 {4: 100}
+ccsm4_CALM_Barrow1_Met_10x10 lat 71.23..71.31 lon -156.61..-156.36 {0: 63, 5: 29, 6: 8}
+ccsm4_CALM_Barrow2_Met_10x10 lat 71.23..71.31 lon -156.61..-156.36 {0: 63, 5: 29, 6: 8}
+ccsm4_CALM_Barrow_10x10 lat 71.23..71.31 lon -156.61..-156.36 {0: 63, 5: 29, 6: 8}
+ccsm4_CALM_Barrow_CRREL_Plots_10x10 lat 71.23..71.31 lon -156.61..-156.36 {0: 63, 5: 29, 6: 8}
+ccsm4_CALM_BettyPingo11_Met_10x10 lat 70.28..70.37 lon -148.90..-148.65 {0: 31, 4: 3, 5: 28, 6: 37, 7: 1}
+ccsm4_CALM_Betty_Pingo_1_km_grid_10x10 lat 70.28..70.37 lon -148.85..-148.60 {0: 30, 4: 3, 5: 19, 6: 47, 7: 1}
+ccsm4_CALM_Betty_Pingo_MNT_10x10 lat 70.28..70.37 lon -148.88..-148.63 {0: 31, 4: 3, 5: 24, 6: 41, 7: 1}
+ccsm4_CALM_Betty_Pingo_WET_10x10 lat 70.27..70.36 lon -148.91..-148.65 {0: 24, 4: 3, 5: 33, 6: 39, 7: 1}
+ccsm4_CALM_Bonanza_Creek_LTER_10x10 lat 64.07..64.16 lon -147.99..-147.79 {1: 11, 2: 1, 3: 87, 4: 1}
+ccsm4_CALM_Chandalar_Shelf_10x10 lat 68.06..68.15 lon -149.59..-149.36 {4: 7, 5: 15, 7: 78}
+ccsm4_CALM_Chevak_10x10 lat 61.53..61.62 lon -165.65..-165.45 {0: 2, 4: 85, 6: 13}
+ccsm4_CALM_Circle_10x10 lat 65.82..65.92 lon -144.08..-143.86 {0: 26, 1: 7, 2: 18, 3: 49}
+ccsm4_CALM_Council_Grid_10x10 lat 64.83..64.93 lon -163.73..-163.51 {3: 58, 4: 24, 5: 3, 6: 15}
+ccsm4_CALM_Deadhorse_10x10 lat 70.17..70.26 lon -148.46..-148.21 {0: 25, 5: 36, 6: 35, 7: 4}
+ccsm4_CALM_Dot_Lake_10x10 lat 63.67..63.76 lon -144.14..-143.93 {0: 9, 1: 17, 2: 57, 3: 17}
+ccsm4_CALM_Drew_Point_10x10 lat 70.84..70.92 lon -153.91..-153.67 {0: 82, 5: 10, 6: 8}
+ccsm4_CALM_Eagle_10x10 lat 64.76..64.85 lon -141.11..-140.88 {0: 4, 1: 3, 2: 42, 3: 43, 5: 8}
+ccsm4_CALM_East_Teshekpuk_10x10 lat 70.58..70.67 lon -152.96..-152.72 {0: 43, 5: 23, 6: 34}
+ccsm4_CALM_Emmonak_10x10 lat 62.78..62.88 lon -164.56..-164.36 {0: 8, 6: 92}
+ccsm4_CALM_Farmers_Loop_10x10 lat 64.13..64.22 lon -147.09..-146.89 {1: 39, 3: 61}
+ccsm4_CALM_Fish_Creek_10x10 lat 70.34..70.42 lon -152.06..-151.82 {0: 14, 5: 72, 6: 14}
+ccsm4_CALM_Fort_Yukon_10x10 lat 66.61..66.70 lon -145.10..-144.88 {0: 3, 1: 1, 2: 38, 3: 58}
+ccsm4_CALM_Franklin_Bluff_10x10 lat 69.68..69.77 lon -148.73..-148.48 {0: 4, 4: 5, 5: 84, 7: 7}
+ccsm4_CALM_Galbraith_Lake_10x10 lat 68.49..68.57 lon -149.49..-149.26 {4: 3, 5: 90, 7: 7}
+ccsm4_CALM_Galena_10x10 lat 64.74..64.83 lon -156.78..-156.58 {1: 11, 2: 26, 3: 63}
+ccsm4_CALM_Happy_Valley_10x10 lat 69.17..69.25 lon -148.84..-148.60 {4: 54, 5: 42, 7: 4}
+ccsm4_CALM_Happy_Valley_1_km_grid_10x10 lat 69.10..69.19 lon -148.51..-148.26 {4: 18, 5: 82}
+ccsm4_CALM_Hess_Creek_10x10 lat 65.65..65.74 lon -149.08..-148.87 {1: 13, 2: 35, 3: 52}
+ccsm4_CALM_Imnavait_Creek_1_km_grid_10x10 lat 68.62..68.70 lon -149.30..-149.06 {5: 100}
+ccsm4_CALM_Imnavait_Creek_MAT_10x10 lat 68.61..68.69 lon -149.30..-149.06 {5: 100}
+ccsm4_CALM_Imnavait_Creek_WET_10x10 lat 68.61..68.69 lon -149.32..-149.09 {5: 100}
+ccsm4_CALM_Inigok_10x10 lat 70.01..70.09 lon -153.09..-152.86 {0: 5, 4: 2, 5: 81, 6: 12}
+ccsm4_CALM_Ivotuk_1_km_grid_10x10 lat 68.49..68.57 lon -155.74..-155.52 {4: 77, 5: 23}
+ccsm4_CALM_Kotlik_10x10 lat 63.02..63.12 lon -163.58..-163.38 {0: 34, 6: 66}
+ccsm4_CALM_Kougarok_10x10 lat 65.45..65.55 lon -164.65..-164.43 {3: 3, 4: 93, 5: 4}
+ccsm4_CALM_Lupine_Hill_10x10 lat 69.12..69.21 lon -148.60..-148.36 {4: 31, 5: 69}
+ccsm4_CALM_Marsh_Creek_10x10 lat 69.77..69.86 lon -144.80..-144.54 {4: 36, 5: 64}
+ccsm4_CALM_Marshall_10x10 lat 61.88..61.97 lon -162.09..-161.89 {3: 57, 4: 33, 5: 2, 6: 8}
+ccsm4_CALM_Nenana_10x10 lat 64.55..64.64 lon -149.09..-148.88 {0: 6, 2: 35, 3: 59}
+ccsm4_CALM_Niguanak_10x10 lat 69.87..69.97 lon -142.98..-142.71 {0: 14, 5: 86}
+ccsm4_CALM_Nome_Creek_10x10 lat 65.37..65.46 lon -147.06..-146.85 {1: 14, 2: 4, 3: 82}
+ccsm4_CALM_Old_Man_10x10 lat 66.03..66.12 lon -150.05..-149.84 {1: 13, 2: 31, 3: 56}
+ccsm4_CALM_Pearl_Creek_10x10 lat 64.08..64.17 lon -147.06..-146.86 {1: 13, 3: 87}
+ccsm4_CALM_Piksiksak_10x10 lat 70.04..70.13 lon -157.10..-156.86 {0: 3, 4: 1, 5: 91, 6: 5}
+ccsm4_CALM_Red_Sheep_Creek_10x10 lat 68.67..68.77 lon -144.82..-144.57 {4: 6, 5: 31, 7: 63}
+ccsm4_CALM_Ruby_10x10 lat 64.73..64.82 lon -155.49..-155.30 {0: 18, 1: 42, 2: 12, 3: 28}
+ccsm4_CALM_Sagwon1_Met_10x10 lat 69.43..69.52 lon -148.66..-148.41 {4: 2, 5: 88, 7: 10}
+ccsm4_CALM_Sagwon2_Met_10x10 lat 69.40..69.49 lon -148.79..-148.55 {4: 7, 5: 90, 7: 3}
+ccsm4_CALM_Sagwon_Hills_MAT_10x10 lat 69.40..69.49 lon -148.81..-148.57 {4: 7, 5: 91, 7: 2}
+ccsm4_CALM_Sagwon_Hills_MNT_10x10 lat 69.44..69.52 lon -148.68..-148.44 {4: 2, 5: 89, 7: 9}
+ccsm4_CALM_South_Meade_10x10 lat 70.64..70.72 lon -156.84..-156.59 {0: 11, 5: 41, 6: 48}
+ccsm4_CALM_StMarys_10x10 lat 62.06..62.15 lon -163.26..-163.06 {3: 37, 4: 49, 6: 14}
+ccsm4_CALM_Toolik_1_km_grid_10x10 lat 68.61..68.70 lon -149.59..-149.36 {4: 3, 5: 97}
+ccsm4_CALM_Toolik_LTER_10x10 lat 68.61..68.70 lon -149.59..-149.36 {4: 3, 5: 97}
+ccsm4_CALM_Toolik_MAT_10x10 lat 68.62..68.71 lon -149.61..-149.38 {4: 1, 5: 99}
+ccsm4_CALM_Toolik_Met_10x10 lat 68.62..68.71 lon -149.61..-149.38 {4: 1, 5: 99}
+ccsm4_CALM_Tunalik_10x10 lat 70.20..70.29 lon -160.10..-159.85 {0: 14, 5: 85, 6: 1}
+ccsm4_CALM_Umiat_10x10 lat 69.40..69.48 lon -152.16..-151.93 {4: 72, 5: 28}
+ccsm4_CALM_Venetie_10x10 lat 67.03..67.12 lon -146.41..-146.18 {0: 4, 2: 31, 3: 65}
+ccsm4_CALM_West_Dock_1_ha_grid_10x10 lat 70.35..70.44 lon -148.60..-148.35 {0: 99, 6: 1}
+ccsm4_CALM_West_Dock_1_km_grid_10x10 lat 70.35..70.44 lon -148.60..-148.35 {0: 99, 6: 1}
+ccsm4_CALM_Westdock7_Met_10x10 lat 70.35..70.44 lon -148.60..-148.35 {0: 99, 6: 1}
+ccsm4_CALM_Westdock8_Met_10x10 lat 70.35..70.44 lon -148.60..-148.35 {0: 99, 6: 1}
+ccsm4_CALM_Wickersham_10x10 lat 65.01..65.10 lon -148.00..-147.80 {1: 25, 2: 26, 3: 49}
+ccsm4_CAPE_LISBURNE_10x10 lat 68.87..68.97 lon -166.17..-165.91 {0: 100}
+ccsm4_CAPE_LISBURNE_AFS_10x10 lat 68.87..68.97 lon -166.17..-165.91 {0: 100}
+ccsm4_CAPE_THOMPSON_10x10 lat 68.11..68.20 lon -165.81..-165.57 {4: 41, 5: 56, 7: 3}
+ccsm4_CHANDALAR_SHELF_DOT_10x10 lat 68.08..68.17 lon -149.56..-149.33 {4: 4, 5: 8, 7: 88}
+ccsm4_Chat_basin_104x150 lat 64.52..65.57 lon -149.34..-145.99 {0: 256, 1: 2557, 2: 4711, 3: 7924, 4: 7, 5: 116, 7: 29}
+ccsm4_Chena_basin_74x160 lat 64.54..65.36 lon -148.20..-144.68 {0: 143, 1: 1486, 2: 3316, 3: 6495, 4: 31, 5: 227, 7: 142}
+ccsm4_EML_study_area_10x10 lat 63.87..63.96 lon -149.24..-149.04 {1: 15, 2: 6, 3: 79}
+ccsm4_GALBRAITH_10x10 lat 68.49..68.57 lon -149.49..-149.26 {4: 3, 5: 90, 7: 7}
+ccsm4_GoodP_basin_74x93 lat 63.96..64.72 lon -145.64..-143.54 {0: 43, 1: 793, 2: 1797, 3: 3488, 4: 60, 5: 335, 7: 366}
+ccsm4_IMNAVIAT_CREEK_10x10 lat 68.62..68.70 lon -149.30..-149.06 {5: 100}
+ccsm4_KUPARUK_10x10 lat 70.33..70.42 lon -149.60..-149.35 {0: 3, 5: 90, 6: 7}
+ccsm4_Kougarok_a_50x50 lat 64.78..65.28 lon -165.63..-164.43 {0: 129, 3: 186, 4: 1514, 5: 165, 6: 264, 7: 242}
+ccsm4_Kougarok_b_50x50 lat 64.73..65.23 lon -165.48..-164.29 {0: 42, 3: 183, 4: 1690, 5: 197, 6: 165, 7: 223}
+ccsm4_LONELY_10x10 lat 70.92..71.01 lon -153.24..-153.00 {0: 100}
+ccsm4_MurphyDome_10x10 lat 64.88..64.96 lon -148.39..-148.19 {1: 2, 2: 37, 3: 61}
+ccsm4_POINT_LAY_10x10 lat 69.74..69.83 lon -163.04..-162.78 {0: 72, 5: 21, 6: 7}
+ccsm4_PRUDHOE_BAY_10x10 lat 70.25..70.34 lon -148.34..-148.08 {0: 83, 5: 2, 6: 12, 7: 3}
+ccsm4_SAGWON_10x10 lat 69.42..69.51 lon -148.68..-148.44 {4: 4, 5: 89, 7: 7}
+ccsm4_SCAN_Aniak_10x10 lat 61.59..61.67 lon -159.59..-159.41 {0: 7, 2: 5, 3: 79, 4: 8, 6: 1}
+ccsm4_SCAN_CanyonLake_10x10 lat 59.43..59.52 lon -161.19..-161.01 {0: 2, 3: 77, 4: 21}
+ccsm4_SCAN_CheckersCreek_10x10 lat 65.40..65.50 lon -164.74..-164.52 {3: 8, 4: 77, 5: 12, 6: 3}
+ccsm4_SCAN_HozatkaLake_10x10 lat 65.20..65.29 lon -156.65..-156.45 {0: 3, 1: 48, 2: 46, 3: 3}
+ccsm4_SCAN_IkalukrokCreek_10x10 lat 68.08..68.17 lon -163.02..-162.78 {3: 11, 4: 66, 5: 23}
+ccsm4_SCAN_InnokoCamp_10x10 lat 63.65..63.73 lon -158.03..-157.84 {1: 22, 2: 45, 3: 33}
+ccsm4_SCAN_KanaryagakCamp_10x10 lat 61.37..61.46 lon -165.15..-164.95 {0: 33, 4: 35, 6: 32}
+ccsm4_SCAN_KanutiLake_10x10 lat 66.18..66.26 lon -151.74..-151.53 {0: 1, 1: 4, 2: 30, 3: 65}
+ccsm4_SCAN_LowerMulchatna_10x10 lat 59.82..59.91 lon -156.99..-156.82 {0: 1, 3: 91, 4: 8}
+ccsm4_SCAN_MooseInc_10x10 lat 59.69..59.78 lon -151.37..-151.21 {0: 25, 2: 6, 3: 68, 6: 1}
+ccsm4_SCAN_NaknekRiver_10x10 lat 58.68..58.76 lon -156.58..-156.42 {0: 3, 2: 3, 3: 69, 4: 24, 6: 1}
+ccsm4_SCAN_Nenana_10x10 lat 64.68..64.76 lon -148.92..-148.71 {1: 35, 2: 49, 3: 16}
+ccsm4_SCAN_SchorGarden_10x10 lat 59.69..59.78 lon -151.37..-151.21 {0: 25, 2: 6, 3: 68, 6: 1}
+ccsm4_SCAN_Tok_10x10 lat 63.34..63.43 lon -142.97..-142.76 {0: 6, 1: 5, 2: 67, 3: 22}
+ccsm4_SCAN_Unalakleet_10x10 lat 63.92..64.01 lon -160.76..-160.56 {0: 1, 2: 26, 3: 67, 4: 2, 6: 4}
+ccsm4_SCAN_WardFarm_10x10 lat 63.95..64.04 lon -145.06..-144.85 {0: 33, 1: 27, 2: 28, 3: 12}
+ccsm4_SCAN_WearyLake_10x10 lat 59.13..59.22 lon -159.10..-158.93 {0: 3, 1: 2, 2: 3, 3: 73, 4: 3, 6: 16}
+ccsm4_SNOTEL_ANCHORRIVERDIVIDE_10x10 lat 59.86..59.95 lon -151.33..-151.16 {0: 1, 1: 12, 2: 3, 3: 84}
+ccsm4_SNOTEL_ATIGUNPASS_10x10 lat 68.13..68.22 lon -149.48..-149.25 {4: 5, 5: 10, 7: 85}
+ccsm4_SNOTEL_COLDFOOT_10x10 lat 67.25..67.34 lon -150.19..-149.97 {1: 3, 2: 9, 3: 64, 4: 10, 5: 14}
+ccsm4_SNOTEL_EAGLESUMMIT_10x10 lat 65.49..65.58 lon -145.40..-145.19 {1: 4, 2: 1, 3: 93, 5: 2}
+ccsm4_SNOTEL_EXITGLACIER_10x10 lat 60.19..60.28 lon -149.61..-149.44 {0: 39, 4: 34, 9: 12, 10: 5, 11: 10}
+ccsm4_SNOTEL_GOBBLERSKNOB_10x10 lat 66.75..66.84 lon -150.67..-150.46 {1: 31, 2: 11, 3: 56, 4: 2}
+ccsm4_SNOTEL_GRANITECRK_10x10 lat 63.92..64.01 lon -145.39..-145.19 {0: 60, 1: 22, 3: 18}
+ccsm4_SNOTEL_IKALUKROKCREEK_10x10 lat 68.08..68.17 lon -163.02..-162.78 {3: 11, 4: 66, 5: 23}
+ccsm4_SNOTEL_IMNAVIATCREEK_10x10 lat 68.62..68.70 lon -149.30..-149.06 {5: 100}
+ccsm4_SNOTEL_KELLYSTATION_10x10 lat 67.94..68.03 lon -162.30..-162.06 {0: 3, 3: 55, 4: 34, 5: 2, 7: 6}
+ccsm4_SNOTEL_KENAIMOOSEPENS_10x10 lat 60.73..60.81 lon -150.48..-150.31 {1: 25, 2: 65, 3: 10}
+ccsm4_SNOTEL_LITTLECHENARIDGE_10x10 lat 65.12..65.21 lon -146.72..-146.51 {1: 1, 2: 1, 3: 98}
+ccsm4_SNOTEL_MONAHANFLAT_10x10 lat 63.31..63.39 lon -147.65..-147.45 {2: 1, 3: 73, 4: 2, 5: 3, 7: 21}
+ccsm4_SNOTEL_MONUMENTCREEK_10x10 lat 65.08..65.17 lon -145.87..-145.66 {0: 1, 1: 20, 2: 1, 3: 75, 5: 3}
+ccsm4_SNOTEL_MOORECREEKBRIDGE_10x10 lat 59.57..59.67 lon -135.21..-135.01 {0: 16, 2: 9, 4: 6, 5: 13, 7: 34, 11: 22}
+ccsm4_SNOTEL_MTRYAN_10x10 lat 65.24..65.33 lon -146.15..-145.93 {0: 1, 1: 5, 2: 30, 3: 63, 5: 1}
+ccsm4_SNOTEL_MUNSONRIDGE_10x10 lat 64.84..64.93 lon -146.22..-146.01 {1: 16, 3: 84}
+ccsm4_SNOTEL_McNeilRiverSGS_10x10 lat 59.09..59.17 lon -154.28..-154.12 {0: 67, 3: 32, 6: 1}
+ccsm4_SNOTEL_NUKAGLACIER_10x10 lat 59.70..59.79 lon -150.71..-150.54 {0: 74, 4: 26}
+ccsm4_SNOTEL_POINTMACKENZIE_10x10 lat 61.39..61.47 lon -150.03..-149.85 {0: 4, 2: 7, 3: 64, 6: 25}
+ccsm4_SNOTEL_PORTGRAHAM_10x10 lat 59.34..59.43 lon -151.84..-151.68 {0: 15, 9: 22, 11: 63}
+ccsm4_SNOTEL_PRUDHOEBAY_10x10 lat 70.26..70.35 lon -148.57..-148.32 {0: 67, 5: 16, 6: 16, 7: 1}
+ccsm4_SNOTEL_ROCKYPOINT_10x10 lat 64.54..64.63 lon -163.44..-163.23 {0: 46, 3: 1, 4: 23, 5: 1, 6: 29}
+ccsm4_SNOTEL_SUMMITCREEK_10x10 lat 60.62..60.70 lon -149.54..-149.36 {0: 14, 2: 2, 4: 83, 12: 1}
+ccsm4_SNOTEL_SUSITNAVALLEYHIGH_10x10 lat 62.13..62.21 lon -150.03..-149.85 {0: 1, 2: 20, 3: 76, 6: 3}
+ccsm4_SNOTEL_TOKOSITNAVALLEY_10x10 lat 62.63..62.72 lon -150.79..-150.60 {0: 1, 3: 58, 4: 8, 5: 1, 7: 32}
+ccsm4_SNOTEL_UPPERNOMECREEK_10x10 lat 65.37..65.46 lon -146.59..-146.37 {3: 48, 5: 42, 7: 10}
+ccsm4_SNOTEL_UPPERTSAINARIVER_10x10 lat 61.19..61.28 lon -145.65..-145.46 {0: 60, 2: 2, 4: 29, 12: 9}
+ccsm4_Salcha_basin_105x137 lat 64.19..65.27 lon -147.00..-143.89 {0: 33, 1: 1917, 2: 3987, 3: 7330, 4: 143, 5: 556, 7: 419}
+ccsm4_TOOLIK_FIELD_STATION_10x10 lat 68.62..68.71 lon -149.59..-149.35 {4: 1, 5: 99}
+ccsm4_Toolik_50x50 lat 68.25..68.72 lon -150.54..-149.28 {0: 3, 4: 209, 5: 1630, 7: 658}
+ccsm4_UMIAT_AIRPORT_10x10 lat 69.37..69.45 lon -152.14..-151.90 {0: 1, 4: 84, 5: 12, 6: 1, 7: 2}
+ccsm4_USCRN_Kenai-29-ENE_10x10 lat 60.73..60.81 lon -150.44..-150.27 {0: 1, 1: 21, 2: 60, 3: 15, 6: 3}
+ccsm4_Utqiagvik_a_50x50 lat 70.47..70.94 lon -157.59..-156.23 {0: 238, 5: 920, 6: 1340, 7: 2}
+ccsm4_Utqiagvik_b_100x25 lat 70.03..70.94 lon -156.92..-156.19 {0: 398, 5: 986, 6: 1114, 7: 2}
+ccsm4_Utqiagvik_c2_50x100 lat 70.86..71.34 lon -157.73..-155.01 {0: 3199, 1: 1, 5: 980, 6: 816, 7: 4}
+ccsm4_Utqiagvik_c3_50x135 lat 70.86..71.35 lon -157.73..-154.07 {0: 4871, 1: 1, 5: 1031, 6: 838, 7: 9}
+ccsm4_Utqiagvik_c3_56x135 lat 70.80..71.35 lon -158.11..-154.45 {0: 5180, 1: 1, 5: 1245, 6: 1125, 7: 9}
+ccsm4_Utqiagvik_c_75x100 lat 70.60..71.32 lon -158.27..-155.53 {0: 3674, 1: 1, 5: 1767, 6: 2052, 7: 6}
+ccsm4_Utqiagvik_d_100x25 lat 69.57..70.48 lon -156.86..-156.14 {0: 289, 4: 608, 5: 1204, 6: 399}
+ccsm4_Utqiagvik_f_100x25 lat 70.41..71.32 lon -156.97..-156.22 {0: 476, 5: 949, 6: 1070, 7: 5}
+ccsm4_WAINWRIGHT_AIRPORT_10x10 lat 70.65..70.74 lon -160.01..-159.75 {0: 68, 5: 31, 6: 1}
+ccsm4_YKD_n_50x50 lat 62.41..62.91 lon -164.85..-163.76 {0: 395, 3: 17, 4: 295, 6: 1791, 7: 2}
+ccsm4_YKD_w_50x50 lat 61.19..61.70 lon -165.90..-164.84 {0: 507, 3: 1, 4: 861, 5: 9, 6: 1122}
+ccsm4_all_four_basins_150x277 lat 63.96..65.57 lon -149.43..-143.31 {0: 472, 1: 8460, 2: 9669, 3: 20356, 4: 280, 5: 1269, 7: 1044}
+ccsm4_bonanzacreeklter_10x10 lat 64.85..64.94 lon -147.85..-147.64 {0: 10, 1: 1, 2: 39, 3: 50}
+ccsm4_dhs_site_1_10x10 lat 67.01..67.10 lon -150.29..-150.08 {0: 1, 1: 34, 2: 14, 3: 51}
+ccsm4_dhs_site_2_10x10 lat 67.38..67.46 lon -150.10..-149.88 {1: 8, 2: 16, 3: 61, 4: 7, 5: 4, 7: 4}
+ccsm4_dhs_site_3_10x10 lat 67.82..67.91 lon -149.82..-149.60 {2: 2, 3: 8, 4: 22, 5: 13, 7: 55}
+ccsm4_dhs_site_4_10x10 lat 69.00..69.09 lon -148.82..-148.59 {4: 17, 5: 83}
+ccsm4_dhs_site_5_10x10 lat 69.34..69.42 lon -148.73..-148.48 {4: 15, 5: 81, 7: 4}
+ccsm4_kougarok_hillslope_10x10 lat 65.17..65.26 lon -164.86..-164.64 {3: 22, 4: 69, 5: 3, 6: 6}
