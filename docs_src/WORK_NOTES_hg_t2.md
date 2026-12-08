@@ -8927,3 +8927,12 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - Of 1517 existing NLOST outputs, only CMT51 and CMT01 have a vegetation map. There are no CMT05, 07, 21, 57, 73 or 90 runs at other locations.
 - **Open:** the S22 doc NLOST (0.07-0.14) differs from my read of fixab_check output (0.01) by 10-15x.
 - **Cost:** about 22 CPU-s. regs119/sec119.md, Fig 223. The RI test was not run.
+
+## §120 - RI test at HPC S21H (Havikpak, CMT01): not carried, RI is inert there
+- **Result:** RI (d2m mode 2 target 25 + org re-init 55) leaves the S21H state bit-identical to REF over 300 yr (restart md5 equal). The carry rule fails: 0 of 3 criteria improve, 0 worsen; G1-G5, NPP and deep SOC all pass because nothing changes. The test could not discriminate.
+- **Why:** org re-init adds 0 g N (organic C:N 29-48, already below 55). The d2m lever acts only inside deepCarbonTransfer; the S21H record has no deep_carbon (Toolik CK has it). Probe: target 5 for 300 yr is also bit-identical to REF.
+- **Attractor/L3:** organic C:N is flat at 30.4 (no attractor to fit); L1 48.1, L2 37.8, L3 29.5.
+- **Exploratory (deep_carbon 1, not the record):** RI acts weakly in the wrong direction: organic C:N +0.3%, uptake -0.7%, NPP -0.3%, DIN -1.0%; still 0 improve, not carried.
+- **Checks:** K0 binR117 switches-off vs the existing S21H output: 0 of 748 variables differ. REF vs REF0 differ by 1e-7. Chain S150+E150 equals the single 300-yr run bit for bit; sidecars land in the output dir.
+- **Caveats:** the Toolik C:N band 36-79 and the organic AVLN band 2-24 ug/g do not transfer (HPC: 30.4, 53-62 ug/g in every arm). The S21H spin is a daily-climate sc-stage protocol, not eq.
+- **Cost:** 0.17 core-h of 0.35. regs120/sec120.md, Fig 224. Needs a decision: a site that runs deep_carbon, or RI at HPC with deep_carbon 1 calibrated.
