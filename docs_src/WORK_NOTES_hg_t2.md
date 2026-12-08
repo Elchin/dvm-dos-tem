@@ -2930,3 +2930,23 @@ Nothing was pushed. No PR.
 ![fig59](figures_hg_t2/hg_t2_fig59_s33_deep_profiles.png)
 ![fig60](figures_hg_t2/hg_t2_fig60_s33_deep_rate.png)
 ![fig61](figures_hg_t2/hg_t2_fig61_s33_deep_budget.png)
+
+## 34. hg_t2 default-on review (D5), prepared 2026-12-08 (docs only; no runs)
+
+Elchin asked for "what you think is more appropriate" after the deep-permafrost check. Full note: `docs_src/HG_T2_DEFAULT_REVIEW_2026-12-08.md`.
+Review material only. `hg_t2` stays default 0; no code, physics, parameters, config or default changed; nothing pushed; no LEDGER append.
+
+- **Code today** (`include/HgTracer.h`): `hg_tracer` 0, `hg_t2` 0, `hg_t2_preset` 1 (acts only with `hg_t2` 1), `hg_t3` 0, `hg_t3_closure` 0,
+  `hg_t2_fconn_trait` 0, `hg_fconn_b` 0.0. `hg_t2` 1 without `hg_tracer` 1 is a parse error (l.706), so "default-on" can only mean "on
+  whenever the tracer is on".
+- **Flipping `hg_t2` alone gives the 5d preset (WN 9), not T3K.** T3K lives in an overlay (B2F + `hg_t3` 1, `hg_t3_closure` 1, k 99.97 / 6324).
+  There is no T3K overlay file on the branch.
+- **T3K is not diagnostic-only:** it inherits `hg_doc_c_loss` 1, which lowers RHSOM / NEP of tracer-on runs by about 2 g C/m2/yr at TVC / HPC
+  (WN 20). GPP, NPP, SOC, N and water stay identical.
+- **Scores:** T3K 9/9 Hg bands, MeHg 7/7 (WN 25.1); deep store consistent (WN 33). Open: five Toolik report-only metrics (WN 22, 29.5),
+  restart dependence of thaw release (WN 11-12), three-site calibration scope, no paired Hg-on / off cost measurement.
+- **Bit-identical off:** documented for Hg off (8-case prod PASS), `hg_t2` 0, `hg_t3` at defaults, f_conn `b` 0 (WN 12, 24.2, 28.3).
+- **Options for Elchin (not decided):** A keep 0; B flip with presets unchanged (gives 5d); C flip and re-point presets to T3K (code + identity
+  runs); D keep 0 and add a T3K overlay file; E defer. Review-note reading: A + D is the lowest-risk path; C is the honest way if he wants T3K by default.
+- **N-cycle:** nothing pulled in. `feat/n-ri-candidate` is not an ancestor of this branch. RI not adopted; X3 fl0.03 stays the CMT06 record. f_conn stays
+  a labelled sensitivity (b = 0 default).
