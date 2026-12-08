@@ -5,7 +5,8 @@
  * organic N (capped at half of what the donor keeps), so column N is conserved (receivers get w*mn, sum w = 1).
  * AVLN-first was not implemented: del_sois.avln is assigned later in the step, and donor AVLN is ~0.003-0.014 g/m2
  * vs ORGN ~10-200 g/m2 (S107), so it is immaterial; AVLN-only remains an open choice.
- * Read lazily from ./config.js (the run's cwd) at the first transfer; no config.js -> off. ModelData.cpp untouched. */
+ * Section 117: parsed by ModelData.cpp from model_settings (keys, defaults and validation unchanged); the former lazy read of
+ * ./config.js at the first transfer (no config.js in the cwd -> silently off) is removed. Paths come from the IO block (setPaths). */
 #include <string>
 #include <fstream>
 #include <cmath>
@@ -14,6 +15,9 @@
 #include <json/json.h>
 namespace d2mcn {
 inline int on = 0; inline double alpha = 0.0, cn_tgt = 25.0; inline bool parsed = false;
+inline std::string out_dir = "output/", restart_from = "";   // S117: set by ModelData from IO.output_dir / IO.restart_from
+inline void setPaths(const std::string& od, const std::string& rf) { out_dir = od; if (!out_dir.empty() && out_dir.back() != '/') out_dir += "/"; restart_from = rf; }
+inline std::string sidecar() { return out_dir + "restart-eq.nc.d2mcn.txt"; }   // S109 refs sidecar (was cwd-relative output/...)
 inline std::string parse(const Json::Value& ms) {
   on = 0; alpha = 0.0; cn_tgt = 25.0;
   const Json::Value a = ms.get("d2m_transfer_cn", 0), b = ms.get("d2m_transfer_cn_alpha", 0.0), c = ms.get("d2m_transfer_cn_target", 25.0);
@@ -24,10 +28,7 @@ inline std::string parse(const Json::Value& ms) {
 }
 inline void parseOnce() {
   if (parsed) { return; }
-  parsed = true;
-  std::ifstream in("config.js"); if (!in) return;
-  Json::Value root; if (!(in >> root)) return;
-  const std::string e = parse(root["model_settings"]); if (!e.empty()) { std::cerr << e << std::endl; std::exit(EXIT_FAILURE); }
+  parsed = true;   // S117: values already parsed by ModelData (no config.js read)
 }
 // extra N moved with mobile C cmob from a donor whose own share is dn (= cmob/CN_src) and organic N orgn
 inline double extraN(double cmob, double dn, double orgn, double a, double cnt) {

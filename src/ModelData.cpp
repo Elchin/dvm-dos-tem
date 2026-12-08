@@ -22,6 +22,8 @@
 #include "../include/Restart104.h"   // S104 F4 restart_bgc_queue (parsed here since section 116)
 #include "../include/Restart105.h"   // S105 F5 restart_growingttime (parsed here since section 116)
 #include "../include/Restart107.h"   // S107 restart_debug_log (parsed here since section 116)
+#include "../include/Restart109.h"   // S108/S109 d2m_transfer_cn* (includes Restart108.h; parsed here since section 117)
+#include "../include/Restart110.h"   // S110 org_reinit_cn* (parsed here since section 117)
 #include "../include/NLeachSplit.h"
 #include "../include/timeconst.h"
 
@@ -674,6 +676,10 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
           { const std::string e104 = rst4::parse(controldata["model_settings"]); if (!e104.empty()) { std::cerr << e104 << std::endl; exit(EXIT_FAILURE); } }   // S104 F4 (section 116: moved from Cohort config.js read)
           { const std::string e105 = rst5::parse(controldata["model_settings"]); if (!e105.empty()) { std::cerr << e105 << std::endl; exit(EXIT_FAILURE); } }   // S105 F5 (section 116: moved from Cohort config.js read)
           { const std::string e107 = rst7::parse(controldata["model_settings"]); if (!e107.empty()) { std::cerr << e107 << std::endl; exit(EXIT_FAILURE); } }   // S107 (section 116: moved from Cohort config.js read)
+          { const std::string e108 = d2mcn::parse(controldata["model_settings"]); if (!e108.empty()) { std::cerr << e108 << std::endl; exit(EXIT_FAILURE); } }   // S108 (section 117: moved from the lazy ./config.js read)
+          { const std::string e109 = d2mcn::parse109(controldata["model_settings"]); if (!e109.empty()) { std::cerr << e109 << std::endl; exit(EXIT_FAILURE); } }   // S109 (section 117)
+          { const std::string e110 = orgri::parse(controldata["model_settings"]); if (!e110.empty()) { std::cerr << e110 << std::endl; exit(EXIT_FAILURE); } }   // S110 (section 117)
+          { const std::string od117 = controldata["IO"]["output_dir"].asString(), rf117 = controldata["IO"]["restart_from"].asString(); d2mcn::setPaths(od117, rf117); orgri::setPaths(od117, rf117); }   // S117: sidecars follow IO.output_dir
         if (b2w::mode == 1) { std::cerr << "B2 warm start (section 101): n_b2_warm 1, cn_min_target " << b2w::target << ", b2_band " << b2w::band << ", b2_maxald " << b2w::maxald << ", depth below " << b2w::depth << std::endl; } }
       if (!e98.empty()) { std::cerr << e98 << std::endl; exit(EXIT_FAILURE); }
       for (int i = 0; i < frzrh::NL; i++) { frzrh::hold[i] = 0.0; } frzrh::yin = frzrh::yout = 0.0; frzrh::yrs = 0;

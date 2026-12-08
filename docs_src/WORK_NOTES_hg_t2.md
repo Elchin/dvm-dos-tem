@@ -8890,3 +8890,19 @@ Run α and target variants (target 20, AVLN-only draw) on copies at 100 yr, and 
 - **B2a:** retired. PLAN_B2a_staged_s103.md moved with git mv to regs103/_aside/; the code stays default-off.
 - **Scope note:** regs116/SCOPE_litter_tissue_cn_decoupling.md (no code).
 - **Cost:** 0.219 core-h of 0.25. regs116/sec116.md.
+
+## §117 - RI parse move; production-difference bisect set up (not finished)
+- **RI keys parsed in ModelData.cpp:** `d2m_transfer_cn*` and `org_reinit_cn*` (S108-S110) are parsed after S107; FATAL on error.
+  - The re-init sidecars follow the output dir; readers follow restart_from.
+  - No ./config.js reads remain. The §116 hazard is closed.
+- **Tests:** suite **709/709** (8 known may-fail); test_rst_parse_s117 (4 cases); s108/s109/s110 standalone pass.
+- **Identity:**
+  - RI-on chain run from empty cwd folders is **IDENTICAL** to §113 and §116. The sidecars are in the output dir; nothing is written to the cwd.
+  - Switches-off binR117 == binR116b.
+- **Bisect (switches-off vs production 29f26b5d):**
+  - Short case TVC_SHORT (2+2 yr) shows the difference.
+  - Clean 29f26b5d build == production binP29CNN, so the dirty prod tree is not the cause.
+  - The 0ddb8952 bisect build reproduces the binR85 difference.
+  - The bisect itself was **not run**: ~200-280 CPU-s per step × ~7 steps is more than the budget. Culprit unknown. Suspects by subject only: the Hg T1 default commits 09182928, dc738c44, 4c0d6914.
+  - Resume: `bis117.py any 0ddb8952`, ~0.5 core-h.
+- **Cost:** 0.174 core-h of 0.20. regs117/sec117.md, Fig 221.

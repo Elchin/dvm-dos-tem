@@ -14,6 +14,9 @@
 #include <cmath>
 namespace orgri {
 inline int on = 0; inline double cn_tgt = 55.0; inline bool done = false; inline double added = 0.0;
+inline std::string out_dir = "output/", restart_from = "";   // S117: set by ModelData from IO.output_dir / IO.restart_from
+inline void setPaths(const std::string& od, const std::string& rf) { out_dir = od; if (!out_dir.empty() && out_dir.back() != '/') out_dir += "/"; restart_from = rf; }
+inline std::string sidecar() { return out_dir + "restart-eq.nc.orgreinit.txt"; }   // S110 re-init record (was cwd-relative output/...)
 inline std::string parse(const Json::Value& ms) {
   on = 0; cn_tgt = 55.0;
   const Json::Value o = ms.get("org_reinit_cn", 0), t = ms.get("org_reinit_cn_target", 55.0);
@@ -35,12 +38,9 @@ inline double apply(const int* type, const double* c, double* orgn, int n, doubl
 }
 inline void atRestart(const int* type, const double* rawc, const double* soma, const double* sompr, const double* somcr, double* orgn, int n) {
   if (done) { return; }
-  done = true;
-  std::ifstream in("config.js"); if (!in) { return; }
-  Json::Value root; if (!(in >> root)) { return; }
-  const std::string e = parse(root["model_settings"]); if (!e.empty()) { std::cerr << e << std::endl; std::exit(EXIT_FAILURE); }
+  done = true;   // S117: on / cn_tgt parsed by ModelData; paths from IO (setPaths)
   if (on != 1) { return; }
-  const std::string rf = root["IO"].get("restart_from", "").asString(), mk = "output/restart-eq.nc.orgreinit.txt";
+  const std::string rf = restart_from, mk = sidecar();
   std::ifstream prev(rf + ".orgreinit.txt");
   if (prev) { std::ofstream o(mk); o << prev.rdbuf(); std::cerr << "ORGREINIT skipped (applied upstream)" << std::endl; return; }
   double c[64], add[64]; const int m = n < 64 ? n : 64;

@@ -1,0 +1,62 @@
+{
+ "29f26b5d": {
+  "sha": "29f26b5d",
+  "subject": "docs: v5q-gpp-fleaf2 TVC S22 / HPC S21H MIP candidate version record",
+  "build": "objects 45 hit 0 miss 45 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_29f26b5d ",
+  "build_cpu": 192.06,
+  "run_cpu": 3.4000000000000004,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": null,
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_29f26b5d",
+  "verdict": "same"
+ },
+ "REF": "/home/ejafarov/tem-dev/hg_t2/regr117/run_29f26b5d",
+ "0ddb8952": {
+  "sha": "0ddb8952",
+  "subject": "\u00a785: RMODE, EQ, HAND (n_rescale_mode implemented default-off; F1 eq rebuild with bnf_asym 0.15; eq->sp hand-over code re",
+  "build": "objects 71 hit 0 miss 71 failed 0\nBIN /home/ejafarov/tem-dev/hg_t2/bins117/bin_0ddb8952 ",
+  "build_cpu": 280.92,
+  "run_cpu": 3.48,
+  "run": "TVC_Warming_nfeed OK",
+  "cmp_vs_clean29": {
+   "spin000": {
+    "nvars": 365,
+    "hg": 12,
+    "other": 2,
+    "first_other": [
+     "MEHGPROD_yearly_sc.nc:MEHGPROD",
+     "MEHGSOIL_monthly_sc.nc:MEHGSOIL"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   },
+   "main": {
+    "nvars": 378,
+    "hg": 12,
+    "other": 92,
+    "first_other": [
+     "ALD_FLAG_yearly_sc.nc:ALD_FLAG",
+     "ALD_yearly_sc.nc:ALD",
+     "AVLN_yearly_sc.nc:AVLN",
+     "DEEPC_monthly_sc.nc:DEEPC",
+     "EET_monthly_sc.nc:EET",
+     "GPP_monthly_sc.nc:GPP"
+    ],
+    "first_hg": [
+     "HGDEAD_yearly_sc.nc:HGDEAD",
+     "HGSOIL_monthly_sc.nc:HGSOIL",
+     "HGVEG_yearly_sc.nc:HGVEG"
+    ],
+    "only_a": 0,
+    "only_b": 0
+   }
+  },
+  "verdict": "diff",
+  "rundir": "/home/ejafarov/tem-dev/hg_t2/regr117/run_0ddb8952"
+ }
+}

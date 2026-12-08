@@ -29,11 +29,8 @@ inline void saveRefs(const std::string& fn) {
 }
 inline void parseOnce109() {   // after Restart108 parseOnce; same config.js
   static bool done = false; if (done) { return; }
-  done = true; refInit();
-  std::ifstream in("config.js"); if (!in) { return; }
-  Json::Value root; if (!(in >> root)) { return; }
-  const std::string e = parse109(root["model_settings"]); if (!e.empty()) { std::cerr << e << std::endl; std::exit(EXIT_FAILURE); }
-  const std::string rf = root["IO"].get("restart_from", "").asString(); if (on == 1 && mode == 1 && !rf.empty()) loadRefs(rf + ".d2mcn.txt");
+  done = true; refInit();   // S117: mode/guard parsed by ModelData; restart_from from IO (setPaths)
+  if (on == 1 && mode == 1 && !restart_from.empty()) loadRefs(restart_from + ".d2mcn.txt");
 }
 // mode 1: capture the reference once, then cap the extra so donor C:N after the move <= guard*ref
 inline double guardCap(int il, double totsomc, double cmob, double orgn, double dn, double ex) {

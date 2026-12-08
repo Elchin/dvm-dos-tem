@@ -3568,7 +3568,7 @@ void Soil_Bgc::deepCarbonTransfer(double del_orgn[]) {
           const double dn = totmobile / totsomc * fmax(tmp_sois.orgn[il], 0.0);
           del_orgn[il] -= dn; mn += dn;
           if (d2mcn::on == 1 && d2mcn::mode != 2) { double ex = d2mcn::extraN(totmobile, dn, fmax(tmp_sois.orgn[il], 0.0), d2mcn::alpha, d2mcn::cn_tgt);   // S108
-            if (d2mcn::mode == 1) { ex = d2mcn::guardCap(il, totsomc, totmobile, fmax(tmp_sois.orgn[il], 0.0), dn, ex); if (d2mcn::ref_dirty) d2mcn::saveRefs("output/restart-eq.nc.d2mcn.txt"); }   // S109 G
+            if (d2mcn::mode == 1) { ex = d2mcn::guardCap(il, totsomc, totmobile, fmax(tmp_sois.orgn[il], 0.0), dn, ex); if (d2mcn::ref_dirty) d2mcn::saveRefs(d2mcn::sidecar()); }   // S109 G
             del_orgn[il] -= ex; mn += ex; }
         }
       }
