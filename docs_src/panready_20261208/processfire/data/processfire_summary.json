@@ -1,0 +1,103 @@
+{
+ "F1p pre-merge binFC (hgmerge, Fireweed 31051b0)": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "burned_soilC_per_fire": [
+   497.07,
+   470.38,
+   359.68,
+   466.47
+  ],
+  "total": 1793.6052136214885,
+  "burned_vegC_total": 238.13815360882748,
+  "SOC_last": 54122.49216857732
+ },
+ "F1p current binHD (1b755f08, unpatched a3391c0)": {
+  "burn_years": [],
+  "burned_soilC_per_fire": [],
+  "total": 0.0,
+  "burned_vegC_total": 0.0,
+  "SOC_last": 54700.460895337594
+ },
+ "F1p fixed binFW (patched a3391c0)": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "burned_soilC_per_fire": [
+   498.42,
+   468.73,
+   413.4,
+   484.58
+  ],
+  "total": 1865.1211129023961,
+  "burned_vegC_total": 244.01455113030318,
+  "SOC_last": 52796.825722449306
+ },
+ "F1c classic binHD": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "total": 1770.8598606853234
+ },
+ "F1c classic binFW": {
+  "burn_years": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "total": 1770.8598606853234
+ },
+ "F1c classic binFW==binHD spin000": {
+  "n_files": 77,
+  "differing": []
+ },
+ "F1c classic binFW==binHD main": {
+  "n_files": 104,
+  "differing": [
+   "run_status.nc:total_runtime"
+  ]
+ },
+ "debug_runs_n17": {
+  "D1 pre-merge binFC": {
+   "ignited": 1,
+   "igniting_kW_m2": 980.11,
+   "cannot_dry": 0,
+   "segfault_marker": false
+  },
+  "D5 current binHD": {
+   "ignited": 0,
+   "igniting_kW_m2": null,
+   "cannot_dry": 0,
+   "segfault_marker": true
+  },
+  "D4 scratch fix binFF": {
+   "ignited": 1,
+   "igniting_kW_m2": 980.281,
+   "cannot_dry": 0,
+   "segfault_marker": false
+  },
+  "PF fixed binFW": {
+   "ignited": 1,
+   "igniting_kW_m2": 980.281,
+   "cannot_dry": 0,
+   "segfault_marker": false
+  }
+ },
+ "debug binFW == scratch binFF outputs": {
+  "n_files": 104,
+  "differing": [
+   "run_status.nc:total_runtime"
+  ]
+ }
+}

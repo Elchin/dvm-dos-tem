@@ -1,0 +1,18 @@
+A=/home/ejafarov/tem-dev/panarctic_ready/bins/binFW (43b93c28bab6dd31f5b96a3c08651b61)
+B=/home/ejafarov/tem-dev/panarctic_ready/bins/binHD (c6d84fe13663067a18a01c628c15c47d)
+expect A==B bit-identical: True; determinism check: False
+
+case                        A    B  A==B  B==R   W%P(B)     Cmax    Nmean     Nmax   NLOST  sn A/B   W%P(A)  Nmean(A)    E(B)    E(A)   Ef(B) Erms(B)
+HPC_NoWarming_nfeed        OK   OK  True     -  -0.1269   0.0022   0.0000   0.0001  0.0000     0/0  -0.1269    0.0000       -       -       -       -
+HPC_NoWarming_nonfeed      OK   OK  True     -  -0.3414   0.0033   0.0000   0.0000  0.0000     0/0  -0.3414    0.0000       -       -       -       -
+HPC_Warming_nfeed          OK   OK  True     -  -0.0038   0.0033   0.0000   0.0001  0.0000     0/0  -0.0038    0.0000       -       -       -       -
+HPC_Warming_nonfeed        OK   OK  True     -  -0.2536   0.0029   0.0000   0.0000  0.0000     0/0  -0.2536    0.0000       -       -       -       -
+TVC_NoWarming_nfeed        OK   OK  True     -  -0.1899   0.0018  -0.0001   0.0002  0.0000     0/0  -0.1899   -0.0001       -       -       -       -
+TVC_NoWarming_nonfeed      OK   OK  True     -  -0.2018   0.0021   0.0000   0.0000  0.0000     0/0  -0.2018    0.0000       -       -       -       -
+TVC_Warming_nfeed          OK   OK  True     -  -0.2727   0.0016  -0.0000   0.0002  0.0000     0/0  -0.2727   -0.0000       -       -       -       -
+TVC_Warming_nonfeed        OK   OK  True     -  -0.2419   0.0021   0.0000   0.0000  0.0000     0/0  -0.2419    0.0000       -       -       -       -
+
+E = energy closure of the daily thermal step (energy_diag 1): mean residual W/m2 (Ef: front days only; Erms: daily RMS); '-' = diagnostic off
+
+RESULT: PASS
+rc=0

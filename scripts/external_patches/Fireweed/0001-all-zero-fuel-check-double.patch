@@ -1,0 +1,18 @@
+Fireweed a3391c0 (45fbc5c): the all-zero fuel-loading check took w_o_ij as int, so every loading
+below 1 kg m-2 counted as zero and SpreadCalcsRothermelAlbini_Het returned R = I_R = 0 (tundra fuel
+beds never ignite under fire_process_wildfire). Take the loadings as double. Applied by scripts/get_external.sh.
+Upstream: JoshuaRady/Fireweed (not reported/pushed from here).
+
+diff --git a/C++/FireweedRAFireSpread.cpp b/C++/FireweedRAFireSpread.cpp
+index ded810b..64f2261 100644
+--- a/C++/FireweedRAFireSpread.cpp
++++ b/C++/FireweedRAFireSpread.cpp
+@@ -2116,7 +2116,7 @@ SpreadCalcs SpreadCalcsRothermelAlbini_Het(std::vector <double> SAV_ij,
+ 
+ 	//If the fuel loadings are all zero there can be no fire and the spread rate will be 0.  Return
+ 	//the spread rate and a few other values without going through all the calculations:
+-	if (std::all_of(w_o_ij.begin(), w_o_ij.end(), [](int i) { return i == 0.0; }))
++	if (std::all_of(w_o_ij.begin(), w_o_ij.end(), [](double w) { return w == 0.0; }))
+ 	{
+ 		calcs.units = units;
+ 		calcs.homogeneous = false;
