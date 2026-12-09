@@ -28,6 +28,7 @@ regression baseline and was not requested), record both values in the run config
    `n_leach_fix` 1, `n_leach_curn_fix` 1, `eq_nunlim_years` 0, `energy_diag` 1, `richards_ksat_harmonic` 1, `richards_lowsat_deriv_fix` 1,
    `richards_sat_deriv_fix` 0, `richards_mass_guard` 0, the `thermokarst_*` parameter keys (read only when `thermokarst` = 1, which stays 0),
    and three changed repo values: `n_safetynet_conserve` 2 -> 1, `baseline_start` 1901 -> 1940, `baseline_end` 1931 -> 1970 (each marked `SCIENCE override`).
+   **Superseded 2026-12-09:** the baseline override was dropped; the science config now uses `baseline_start` 1901 / `baseline_end` 1931 (exclusive end, so the 1901–1930 mean, same as `config/config.js`). See `docs_src/panready_20261209/PROD_FOLLOWUP_NOTES.md`.
    These are the Toolik calibration template's settings. **They are not calibrated for other CMTs or regions**; review them per site before a pan-Arctic run.
 3. Nothing else differs from `config/config.js`. Run-specific `IO` paths are the repo template (relative `demo-data/...` paths, `output/`): the file is a
    template, so copy it and set `parameter_dir`, the input files, `output_dir`, `output_spec_file`, `restart_from ""` and the `output_nc_*` flags for the run.

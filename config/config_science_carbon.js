@@ -271,8 +271,8 @@
     "moss_dyn": 0,                    // live moss: 0 legacy static 0.01 m (default), 1 regrowth dmax*t/(t+moss_t_half) after fire/RTS, 2 from moss PFT C / (moss_bulkden*moss_cfrac); moss_dmax -1 = DOS-TEM 0.04 upland / 0.06 lowland by drainage class, moss_min_thick 0.001; moss_tc_scheme 1 = Chadburn 2015 moss conductivity, 2 = Johansen/Farouki (moss_tc_ksolid 0.25) (0 default); moss_water_scheme 1 = own moss water/ice (Chadburn 2015 Eq. 1, moss_thetasat -1 = porosity, frozen-moss refreeze; needs thermal_solver 1; forces richards_infil_fix 1 + richards_dt_fix 1). docs/moss_dyn_worknotes.md
     "n_nonvasc_extract": 1,             // N3 fix (v5o default 1; 0 = legacy: moss N uptake not extracted from soil)
     "daily_c_split": 0,                 // v5p: statistical daily split of the monthly C fluxes, output only (0 off, 1 on; the *_DS outputs need 1)
-    "baseline_start": 1940,  // SCIENCE override (repo config.js default: 1901)
-    "baseline_end": 1970,  // SCIENCE override (repo config.js default: 1931)
+    "baseline_start": 1901,  // SCIENCE = repo config.js default 1901 (Toolik-template 1940 override dropped, Elchin 2026-12-09)
+    "baseline_end": 1931,  // SCIENCE = repo config.js default 1931 (Toolik-template 1970 override dropped, Elchin 2026-12-09)
     // Wetland bundle (regional_wetland_deepc merge, phase 3). OFF by default; enabled = false is
     // bit-identical to the pre-merge fork. The old flat keys "ch4", "run-on", "groundwater"
     // are deprecated aliases (used only if this block is absent).
