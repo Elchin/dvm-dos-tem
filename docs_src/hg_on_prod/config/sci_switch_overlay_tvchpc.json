@@ -1,0 +1,21 @@
+{
+ "_comment": "Arm (b) science switches applied to the TVC / HPC D4 cases (physics part of config_science_carbon.js; Toolik-template org_tc / bnf / thermokarst values left out). HG_ON_PROD_2026-12-11.",
+ "model_settings": {
+  "layer_n_remap_fix": 1,
+  "layer_bookkeep_fix": 1,
+  "thermal_solver": 1,
+  "moss_tc_scheme": 2,
+  "moss_water_scheme": 1,
+  "snowmelt_heat_cap": 1,
+  "n_safetynet_conserve": 1,
+  "n_leach_fix": 1,
+  "n_leach_curn_fix": 1,
+  "richards_ksat_harmonic": 1,
+  "richards_lowsat_deriv_fix": 1,
+  "richards_mass_guard": 0,
+  "richards_sat_deriv_fix": 0,
+  "eq_nunlim_years": 0,
+  "baseline_start": 1901,
+  "baseline_end": 1931
+ }
+}

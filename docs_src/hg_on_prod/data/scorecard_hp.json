@@ -1,0 +1,212 @@
+{
+ "scorecard": {
+  "T3K": {
+   "scored9": 9,
+   "bands9": {
+    "TVC:Ro": 0.4025,
+    "HPC:Ro": 0.2998,
+    "TVC:Rm": 1.3039,
+    "HPC:Rm": 1.5912,
+    "TLK_proxy:Rm": 1.4796,
+    "TVC:export": 0.875,
+    "HPC:export": 0.983,
+    "TLK_proxy:export": 0.7133,
+    "TLK_proxy:uptake": 4.0637
+   },
+   "mehg7": 7,
+   "mehg": {
+    "TVC %MeHg": 0.747255381698025,
+    "HPC %MeHg": 0.093453216679717,
+    "TVC/HPC ratio": 7.996037035932318,
+    "fen %MeHg": 2.220041167846042,
+    "HPC MeHg exp": 38.05321526754688,
+    "TVC MeHg exp": 23.294995145620828,
+    "fen MeHg exp": 42.23135085811285
+   }
+  },
+  "HPA": {
+   "scored9": 9,
+   "bands9": {
+    "TVC:Ro": 0.4025,
+    "HPC:Ro": 0.2998,
+    "TVC:Rm": 1.3039,
+    "HPC:Rm": 1.5912,
+    "TLK_proxy:Rm": 1.4796,
+    "TVC:export": 0.875,
+    "HPC:export": 0.983,
+    "TLK_proxy:export": 0.7133,
+    "TLK_proxy:uptake": 4.0637
+   },
+   "mehg7": 7,
+   "mehg": {
+    "TVC %MeHg": 0.747255381698025,
+    "HPC %MeHg": 0.093453216679717,
+    "TVC/HPC ratio": 7.996037035932318,
+    "fen %MeHg": 2.220041167846042,
+    "HPC MeHg exp": 38.05321526754688,
+    "TVC MeHg exp": 23.294995145620828,
+    "fen MeHg exp": 42.23135085811285
+   }
+  },
+  "HPT": {
+   "scored9": 9,
+   "bands9": {
+    "TVC:Ro": 0.4043,
+    "HPC:Ro": 0.2935,
+    "TVC:Rm": 1.3499,
+    "HPC:Rm": 1.5711,
+    "TLK_proxy:Rm": 1.4796,
+    "TVC:export": 0.8689,
+    "HPC:export": 0.9697,
+    "TLK_proxy:export": 0.7133,
+    "TLK_proxy:uptake": 4.0637
+   },
+   "mehg7": 4,
+   "mehg": {
+    "TVC %MeHg": 0.41559309059381555,
+    "HPC %MeHg": 0.12880465732423876,
+    "TVC/HPC ratio": 3.226537760569068,
+    "fen %MeHg": 2.220041167846042,
+    "HPC MeHg exp": 26.7534198942074,
+    "TVC MeHg exp": 7.097092292531373,
+    "fen MeHg exp": 42.23135085811285
+   }
+  },
+  "HPL": {
+   "scored9": 9,
+   "bands9": {
+    "TVC:Ro": 0.4025,
+    "HPC:Ro": 0.2998,
+    "TVC:Rm": 1.3039,
+    "HPC:Rm": 1.5912,
+    "TLK_proxy:Rm": 1.4796,
+    "TVC:export": 0.875,
+    "HPC:export": 0.9831,
+    "TLK_proxy:export": 0.7133,
+    "TLK_proxy:uptake": 4.0637
+   },
+   "mehg7": 7,
+   "mehg": {
+    "TVC %MeHg": 0.747255381698025,
+    "HPC %MeHg": 0.09345631017298528,
+    "TVC/HPC ratio": 7.9957723594573125,
+    "fen %MeHg": 2.220041167846042,
+    "HPC MeHg exp": 38.055091755386385,
+    "TVC MeHg exp": 23.294995145620828,
+    "fen MeHg exp": 42.23135085811285
+   }
+  },
+  "HPS": {
+   "scored9": 7,
+   "bands9": {
+    "TVC:Ro": 0.4043,
+    "HPC:Ro": 0.2861,
+    "TVC:Rm": 1.3499,
+    "HPC:Rm": 1.5778,
+    "TLK_proxy:Rm": 1.3414,
+    "TVC:export": 0.8689,
+    "HPC:export": 0.8682,
+    "TLK_proxy:export": 1.1244,
+    "TLK_proxy:uptake": 6.7694
+   },
+   "mehg7": 3,
+   "mehg": {
+    "TVC %MeHg": 0.41559309059381555,
+    "HPC %MeHg": 0.12992548406449403,
+    "TVC/HPC ratio": 3.198703422859816,
+    "fen %MeHg": 10.171546239158618,
+    "HPC MeHg exp": 29.504454417278872,
+    "TVC MeHg exp": 7.097092292531373,
+    "fen MeHg exp": 6.262436171057664
+   }
+  },
+  "HPK": {
+   "scored9": 8,
+   "bands9": {
+    "TVC:Ro": 0.4043,
+    "HPC:Ro": 0.2861,
+    "TVC:Rm": 1.3499,
+    "HPC:Rm": 1.5778,
+    "TLK_proxy:Rm": 1.4748,
+    "TVC:export": 0.8689,
+    "HPC:export": 0.8682,
+    "TLK_proxy:export": 0.7114,
+    "TLK_proxy:uptake": 4.0329
+   },
+   "mehg7": 4,
+   "mehg": {
+    "TVC %MeHg": 0.41559309059381555,
+    "HPC %MeHg": 0.12992548406449403,
+    "TVC/HPC ratio": 3.198703422859816,
+    "fen %MeHg": 2.297722359643546,
+    "HPC MeHg exp": 29.504454417278872,
+    "TVC MeHg exp": 7.097092292531373,
+    "fen MeHg exp": 40.54142597837246
+   }
+  },
+  "HPR": {
+   "scored9": 7,
+   "bands9": {
+    "TVC:Ro": 0.4043,
+    "HPC:Ro": 0.2861,
+    "TVC:Rm": 1.3499,
+    "HPC:Rm": 1.5778,
+    "TLK_proxy:Rm": 1.4436,
+    "TVC:export": 0.8689,
+    "HPC:export": 0.8682,
+    "TLK_proxy:export": 0.8597,
+    "TLK_proxy:uptake": 6.5275
+   },
+   "mehg7": 2,
+   "mehg": {
+    "TVC %MeHg": 0.41559309059381555,
+    "HPC %MeHg": 0.12992548406449403,
+    "TVC/HPC ratio": 3.198703422859816,
+    "fen %MeHg": 4.679776135826016,
+    "HPC MeHg exp": 29.504454417278872,
+    "TVC MeHg exp": 7.097092292531373,
+    "fen MeHg exp": 0.06156551130012786
+   }
+  }
+ },
+ "toolik_report_only": {
+  "T3K": {
+   "Ro": 1.0581,
+   "Hg:DOC": 0.8615429983745675,
+   "net Hg(0)": 5.0031,
+   "winter share": 0.4802,
+   "May-Jun share": 0.6529969561736081,
+   "DOC export": 0.5770511368902431,
+   "stream DOC": 5.0364305478000695
+  },
+  "HPK": {
+   "Ro": 1.0505,
+   "Hg:DOC": 0.8652176005432378,
+   "net Hg(0)": 4.9544,
+   "winter share": 0.4843,
+   "May-Jun share": 0.6503609820597347,
+   "DOC export": 0.5728180259295843,
+   "stream DOC": 5.03715104592517,
+   "ALD_last20": 0.6846088608245833
+  },
+  "HPR": {
+   "Ro": 0.8029,
+   "Hg:DOC": 0.5966990458560806,
+   "net Hg(0)": 4.9905,
+   "winter share": 0.5028,
+   "May-Jun share": 0.5661262750060204,
+   "DOC export": 1.1115729906220786,
+   "stream DOC": 5.205543163786346,
+   "ALD_last20": 5.507953625002928
+  },
+  "HPS": {
+   "Ro": 0.8232,
+   "Hg:DOC": 0.5585846102608621,
+   "net Hg(0)": 4.4817,
+   "winter share": 0.5621,
+   "May-Jun share": 0.5503146964319864,
+   "DOC export": 1.659687456981486,
+   "stream DOC": 7.833543917229764
+  }
+ }
+}

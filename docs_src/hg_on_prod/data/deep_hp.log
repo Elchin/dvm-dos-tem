@@ -1,0 +1,140 @@
+  valid-layer counts over run A_TVC [20]
+A_TVC           [1950, 2024] zmax 0.78 Hg0-1 25.1 Hg1-3 42.4 >1m 39.2 pf 47.3 HgC1-3 1.542 HgCpf 1.542 pftop 0.8794033441321514 dHgC/kyr 0.0184 ret 0.392 sh_ret 1.44 sh_dep 0.072 sh_col 0.48 | rate>1 0.47 (l25 0.51) pf 0.56 col 1.17 0-1 -0.66 dC>1 0.00
+   flux {'HG_DEP': 7.817, 'HG_EXPORT': 0.807, 'HG_EVASION': 10.664, 'HG_UPTAKE': 4.852, 'HG_DOWN': 1.512, 'HG_MIXDOWN': -1.956, 'HG_ORGEXP': 0.545, 'HG_DRAIN': 0.254, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 4.606, 'HG_SINK0': 3.454}
+  valid-layer counts over run A_HPC [20, 21]
+A_HPC           [1950, 2024] zmax 0.99 Hg0-1 18.7 Hg1-3 18.5 >1m 17.1 pf 17.1 HgC1-3 1.691 HgCpf 1.691 pftop 1.0870049864040388 dHgC/kyr 0.0574 ret 0.552 sh_ret 1.05 sh_dep 0.088 sh_col 0.30 | rate>1 0.58 (l25 0.62) pf 0.58 col 1.91 0-1 3.04 dC>1 -0.01
+   flux {'HG_DEP': 6.601, 'HG_EXPORT': 0.844, 'HG_EVASION': 7.333, 'HG_UPTAKE': 3.644, 'HG_DOWN': 0.805, 'HG_MIXDOWN': -1.7, 'HG_ORGEXP': 0.769, 'HG_DRAIN': 0.587, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 3.528, 'HG_SINK0': 3.278}
+  valid-layer counts over run A_TLK [21]
+A_TLK           [1901, 1975] zmax 0.87 Hg0-1 45.5 Hg1-3 73.9 >1m 120.3 pf 120.3 HgC1-3 1.562 HgCpf 1.578 pftop 1.062823701644198 dHgC/kyr 0.0199 ret 0.377 sh_ret 4.03 sh_dep 0.302 sh_col 0.36 | rate>1 1.52 (l25 1.73) pf 1.52 col 4.17 0-1 2.03 dC>1 -1.00
+   flux {'HG_DEP': 5.038, 'HG_EXPORT': 0.673, 'HG_EVASION': 2.927, 'HG_UPTAKE': 3.011, 'HG_DOWN': 0.827, 'HG_MIXDOWN': -0.513, 'HG_ORGEXP': 0.525, 'HG_DRAIN': 0.0, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 2.986, 'HG_SINK0': 3.084}
+  valid-layer counts over run B_TVC [20]
+B_TVC           [1950, 2024] zmax 0.69 Hg0-1 27.5 Hg1-3 42.5 >1m 39.1 pf 47.3 HgC1-3 1.539 HgCpf 1.539 pftop 0.8827450231161083 dHgC/kyr 0.0162 ret 0.418 sh_ret 1.19 sh_dep 0.063 sh_col 0.43 | rate>1 0.41 (l25 0.44) pf 0.50 col 1.16 0-1 -1.52 dC>1 0.00
+   flux {'HG_DEP': 7.835, 'HG_EXPORT': 0.843, 'HG_EVASION': 10.403, 'HG_UPTAKE': 4.595, 'HG_DOWN': 1.234, 'HG_MIXDOWN': -2.265, 'HG_ORGEXP': 0.582, 'HG_DRAIN': 0.39, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 4.398, 'HG_SINK0': 3.464}
+  valid-layer counts over run B_HPC [20, 21]
+B_HPC           [1950, 2024] zmax 0.52 Hg0-1 19.0 Hg1-3 17.7 >1m 16.4 pf 24.9 HgC1-3 1.623 HgCpf 1.624 pftop 0.5864480068733752 dHgC/kyr 0.0339 ret 0.531 sh_ret 0.98 sh_dep 0.078 sh_col 0.19 | rate>1 0.34 (l25 0.35) pf 0.52 col 2.78 0-1 3.24 dC>1 -0.01
+   flux {'HG_DEP': 6.643, 'HG_EXPORT': 0.81, 'HG_EVASION': 6.335, 'HG_UPTAKE': 3.344, 'HG_DOWN': 0.666, 'HG_MIXDOWN': -6.735, 'HG_ORGEXP': 0.739, 'HG_DRAIN': 0.535, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 3.279, 'HG_SINK0': 3.308}
+  valid-layer counts over run B_TLK [21]
+B_TLK           [1901, 1975] zmax 0.87 Hg0-1 45.1 Hg1-3 73.7 >1m 120.0 pf 120.0 HgC1-3 1.560 HgCpf 1.576 pftop 1.0588882251347587 dHgC/kyr 0.0175 ret 0.361 sh_ret 3.69 sh_dep 0.264 sh_col 0.32 | rate>1 1.33 (l25 1.55) pf 1.33 col 4.21 0-1 3.40 dC>1 -1.07
+   flux {'HG_DEP': 5.041, 'HG_EXPORT': 0.649, 'HG_EVASION': 2.886, 'HG_UPTAKE': 2.993, 'HG_DOWN': 0.798, 'HG_MIXDOWN': 0.029, 'HG_ORGEXP': 0.502, 'HG_DRAIN': 0.0, 'HG_THAWEV': 0.0, 'HG_THAWEX': 0.0, 'HG_FOLIAR': 2.971, 'HG_SINK0': 3.084}
+{
+"schuster_all": {
+"STHg": [
+36.2975,
+44.144999999999996,
+95.76249999999999,
+588
+],
+"RHgC": [
+0.915,
+1.64,
+2.9299999999999997,
+587
+],
+"n": 589
+},
+"schuster_ge1m": {
+"STHg": [
+34.9175,
+47.89,
+97.34,
+166
+],
+"RHgC": [
+0.935,
+1.585,
+3.09,
+166
+],
+"BD": [
+0.25,
+0.44,
+0.66,
+153
+],
+"Hg_per_m": [
+13.388,
+21.582,
+30.3079,
+153
+]
+},
+"schuster_1_3m": {
+"Hg_per_m": [
+13.388,
+21.582,
+30.3079,
+153
+],
+"RHgC": [
+0.935,
+1.585,
+3.09,
+166
+]
+},
+"schuster_TL_ge1m": {
+"STHg": [
+105.75,
+112.76,
+119.11,
+15
+],
+"RHgC": [
+1.43,
+1.53,
+1.795,
+15
+],
+"Hg_per_m": [
+51.9569,
+54.1006,
+64.54345,
+15
+]
+},
+"azaroff_min_ge1m": {
+"RHgC": [
+0.663844,
+1.354429,
+2.452,
+3.8009000000000004,
+4.09655,
+4.6372,
+214
+],
+"STHg": [
+23.06675,
+38.087,
+91.13825,
+214
+]
+},
+"toolik_pits": {
+"n": 34,
+"HgC_B": [
+1.2835225144292448,
+3.196685323915525,
+4.071839201230995,
+14
+],
+"HgC_O": [
+0.34397701911352097,
+0.3920990948562302,
+0.4325839051132784,
+16
+],
+"Hg_B": [
+87.41075,
+94.85000000000001,
+98.84462500000001,
+14
+]
+}
+}
+acc DH1 0.47 1.05 2400.0 7825.0 22.17 4.09
+acc DH1 1.05 1.64 7825.0 22900.0 11.86 0.79
+acc NC 0.61 0.85 12125.0 16540.0 9.19 2.08
+acc NC 0.85 1.1 16540.0 18140.0 8.8 5.5
+acc TL 0.32 0.63 320.0 2840.0 16.61 6.59
+acc TL 0.63 1.02 2840.0 6010.0 29.52 9.31
+figs written

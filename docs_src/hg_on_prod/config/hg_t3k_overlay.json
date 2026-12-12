@@ -1,0 +1,31 @@
+{
+ "_comment": "T3K configuration of record (WORK_NOTES_hg_t2 25.1) as a model_settings overlay; copy for HG_ON_PROD_2026-12-11, not a repo config. Per-site keys: hg_dep_file, hg_sc_year0 (see config/hg_t2_overlay_B2F.json).",
+ "model_settings": {
+  "hg_tracer": 1,
+  "hg_spinup": 1,
+  "hg_mehg": 1,
+  "hg_t2": 1,
+  "hg_t2_mehg_preset": 1,
+  "hg_t2_doc": 1,
+  "hg_doc_fp": 0.1,
+  "hg_doc_tau": 160,
+  "hg_doc_frz": 0.1,
+  "hg_t2_doc_hg": 1,
+  "hg_doc_cref": -1,
+  "hg_doc_beta": 0.6,
+  "hg_t2_log_kd_org": 3.296,
+  "hg_f_conn": 0.582,
+  "hg_doc_c_loss": 1,
+  "hg_t2_doc_hglim": 1,
+  "hg_doc_kdoc": 4,
+  "hg_t2_ev_light": 1,
+  "hg_ev_wl": 1.0,
+  "hg_fd": 0.215,
+  "hg_t2_ev_diff": 1,
+  "hg_t2_ev_diff_thaw": 1,
+  "hg_t3": 1,
+  "hg_t3_closure": 1,
+  "hg_t2_k_meth_proxy": 99.97,
+  "hg_t2_k_meth_ch4": 6324
+ }
+}

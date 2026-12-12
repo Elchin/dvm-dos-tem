@@ -1,0 +1,67 @@
+{
+ "TVC_spin000": {
+  "files_common": 121,
+  "only_new": [],
+  "only_old": [],
+  "vars": 371,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TVC_main": {
+  "files_common": 127,
+  "only_new": [],
+  "only_old": [],
+  "vars": 386,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "HPC_spin000": {
+  "files_common": 121,
+  "only_new": [],
+  "only_old": [],
+  "vars": 364,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "HPC_main": {
+  "files_common": 127,
+  "only_new": [],
+  "only_old": [],
+  "vars": 386,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_proxy_sp": {
+  "files_common": 2,
+  "only_new": [],
+  "only_old": [],
+  "vars": 73,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_proxy_tr": {
+  "files_common": 107,
+  "only_new": [],
+  "only_old": [],
+  "vars": 386,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_ch4_sp": {
+  "files_common": 2,
+  "only_new": [],
+  "only_old": [],
+  "vars": 74,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_ch4_tr": {
+  "files_common": 107,
+  "only_new": [],
+  "only_old": [],
+  "vars": 387,
+  "ndiff": 0,
+  "diffs": []
+ }
+}
+SUMMARY {'TVC_spin000': (121, 371, 0), 'TVC_main': (127, 386, 0), 'HPC_spin000': (121, 364, 0), 'HPC_main': (127, 386, 0), 'TLK_proxy_sp': (2, 73, 0), 'TLK_proxy_tr': (107, 386, 0), 'TLK_ch4_sp': (2, 74, 0), 'TLK_ch4_tr': (107, 387, 0)} not run: []
