@@ -145,3 +145,73 @@ TEST_CASE("deep_carbon: explicit 1 in config still enables deep C and reaches So
   ModelData m0(msg(0)); CHECK(m0.deep_carbon == 0);
   Soil_Bgc sb; sb.deep_carbon = m1.deep_carbon; CHECK(sb.deep_carbon == 1);   // Cohort.cpp: soilbgc.deep_carbon = md->deep_carbon
 }
+
+
+// ---- recal-fixes item 5 (2026-12-12): per-CMT deep_carbon_v2 parameters + configurable receiver thickness / seed depth ----
+namespace {
+Json::Value dcs(int dc, const char* k, Json::Value v) { Json::Value c; c["model_settings"]["deep_carbon"] = dc; c["model_settings"][k] = v; return c; }
+}
+
+TEST_CASE("deep_carbon_v2_params: defaults off (5.2 m, 5.0 m), also without the keys and for the Soil_Bgc members") {
+  ModelData md; CHECK(md.deep_carbon_v2_params == 0); CHECK(md.deep_carbon_xtopmlthick == 5.2); CHECK(md.deep_carbon_minec_maxdepth == 5.0);
+  Json::Value c; c["model_settings"]["svp_ice_fix"] = 0; ModelData mj(c);
+  CHECK(mj.deep_carbon_v2_params == 0); CHECK(mj.deep_carbon_xtopmlthick == 5.2); CHECK(mj.deep_carbon_minec_maxdepth == 5.0);
+  ModelData m1(msg(1)); CHECK(m1.deep_carbon_v2_params == 0); CHECK(m1.deep_carbon_xtopmlthick == 5.2); CHECK(m1.deep_carbon_minec_maxdepth == 5.0);
+}
+
+TEST_CASE("deep_carbon_v2_params validation: 0/1 integer, thicknesses numbers in (0,60], all need deep_carbon 1") {
+  CHECK(ModelData(dcs(1, "deep_carbon_v2_params", 1)).deep_carbon_v2_params == 1);
+  CHECK(ModelData(dcs(1, "deep_carbon_xtopmlthick", 2.5)).deep_carbon_xtopmlthick == doctest::Approx(2.5));
+  CHECK(ModelData(dcs(1, "deep_carbon_minec_maxdepth", 3)).deep_carbon_minec_maxdepth == doctest::Approx(3.0));
+  CHECK(ModelData(dcs(0, "deep_carbon_v2_params", 0)).deep_carbon_v2_params == 0);        // explicit defaults are fine with deep_carbon 0
+  CHECK(ModelData(dcs(0, "deep_carbon_xtopmlthick", 5.2)).deep_carbon_xtopmlthick == 5.2);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_v2_params", 2)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_v2_params", 0.5)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_v2_params", "1")); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_xtopmlthick", 0)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_xtopmlthick", -1)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_xtopmlthick", 61)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_xtopmlthick", "5.2")); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_minec_maxdepth", 0)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(1, "deep_carbon_minec_maxdepth", 100)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(0, "deep_carbon_v2_params", 1)); }) == EXIT_FAILURE);   // would be a silent no-op
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(0, "deep_carbon_xtopmlthick", 2.0)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(dcs(0, "deep_carbon_minec_maxdepth", 2.0)); }) == EXIT_FAILURE);
+}
+
+TEST_CASE("setDeepCarbonFractions: all eight in [0,1] and finite, else nothing changes") {
+  Soil_Bgc sb;
+  const double a[4] = {0.25, 0.5, 0.75, 1.0}, b[4] = {0.0, 0.1, 0.2, 0.3};
+  CHECK(sb.setDeepCarbonFractions(a, b));
+  for (int k = 0; k < 4; ++k) { CHECK(sb.deepc_s2df[k] == a[k]); CHECK(sb.deepc_d2mf[k] == b[k]); }
+  const double bad1[4] = {0.25, 1.01, 0.75, 1.0}, bad2[4] = {0.0, -0.1, 0.2, 0.3}, bad3[4] = {0.0, NAN, 0.2, 0.3}, bad4[4] = {0.0, 0.1, INFINITY, 0.3};
+  CHECK_FALSE(sb.setDeepCarbonFractions(bad1, b)); CHECK_FALSE(sb.setDeepCarbonFractions(a, bad2));
+  CHECK_FALSE(sb.setDeepCarbonFractions(a, bad3)); CHECK_FALSE(sb.setDeepCarbonFractions(bad4, b));
+  for (int k = 0; k < 4; ++k) { CHECK(sb.deepc_s2df[k] == a[k]); CHECK(sb.deepc_d2mf[k] == b[k]); }
+  const double s0[4] = {0.5, 1, 1, 1};
+  CHECK(sb.setDeepCarbonFractions(s0, s0));   // the hard-coded values are valid
+}
+
+TEST_CASE("deep_carbon_v2_params: the hard-coded values set through the setter reproduce the default transfer exactly; other values stay conservative") {
+  DcSoil d(1, 0); d.step();
+  DcSoil e(1, 0); const double s0[4] = {0.5, 1.0, 1.0, 1.0}; REQUIRE(e.sb.setDeepCarbonFractions(s0, s0)); e.step();
+  for (int i = 0; i < d.n; ++i) { CAPTURE(i); for (int k = 0; k < 4; ++k) CHECK(d.p(k, i) == e.p(k, i)); CHECK(d.sb.del_sois.orgn[i] == e.sb.del_sois.orgn[i]); }
+  // a CMT-like set (lower rawc/soma fractions) changes the layer distribution but conserves column C and N
+  DcSoil z(1, 0); z.noop().step();
+  DcSoil g(1, 0); const double a[4] = {0.25, 0.8, 0.9, 0.99}, b[4] = {0.11, 0.67, 0.99, 0.58}; REQUIRE(g.sb.setDeepCarbonFractions(a, b)); g.step();
+  CHECK(g.sumc() == doctest::Approx(z.sumc()).epsilon(1e-13));
+  CHECK(g.sumn() == doctest::Approx(z.sumn()).epsilon(1e-13));
+  double dmax = 0; for (int i = 0; i < d.n; ++i) for (int k = 0; k < 4; ++k) dmax = std::max(dmax, std::fabs(g.p(k, i) - d.p(k, i)));
+  CHECK(dmax > 0.0);   // different fractions give a different layer distribution
+}
+
+TEST_CASE("deepc_xtopmlthick: only the top xtopmlthick of the mineral column receives; C and N conserved") {
+  DcSoil z(1, 0); z.noop().step();
+  DcSoil g(1, 0); g.sb.deepc_xtopmlthick = 0.3; g.step();     // mineral layers 3..8 are 0.1 m each: only 3,4,5 receive
+  DcSoil o(1, 0); o.step();                                   // 5.2 m: all six receive
+  for (int i = 6; i < g.n; ++i) { for (int k = 0; k < 4; ++k) CHECK(g.p(k, i) == z.p(k, i)); }
+  for (int i = 3; i <= 5; ++i) { for (int k = 0; k < 4; ++k) CHECK(g.p(k, i) >= z.p(k, i)); }
+  CHECK(g.p(2, 3) - z.p(2, 3) == doctest::Approx(2.0 * (o.p(2, 3) - z.p(2, 3))).epsilon(1e-12));   // 3 receivers instead of 6
+  CHECK(g.sumc() == doctest::Approx(z.sumc()).epsilon(1e-13));
+  CHECK(g.sumn() == doctest::Approx(z.sumn()).epsilon(1e-13));
+}

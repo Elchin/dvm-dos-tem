@@ -487,6 +487,19 @@ void Cohort::initialize_state_parameters() {
   }
   soilenv.snowenvp      = &snowenv;
   soilbgc.initializeParameter();
+  // recal-fixes item 5 (deep_carbon 1 only; all defaults = the hard-coded deep_carbon_v2 values)
+  soilbgc.deepc_xtopmlthick = md->deep_carbon_xtopmlthick;
+  soilbgc.deepc_minec_maxdepth = md->deep_carbon_minec_maxdepth;
+  if (md->deep_carbon == 1 && md->deep_carbon_v2_params == 1) {
+    const double s2df[4] = {chtlu.s2df_rawc, chtlu.s2df_soma, chtlu.s2df_sompr, chtlu.s2df_somcr};
+    const double d2mf[4] = {chtlu.d2mf_rawc, chtlu.d2mf_soma, chtlu.d2mf_sompr, chtlu.d2mf_somcr};
+    if (!soilbgc.setDeepCarbonFractions(s2df, d2mf)) {
+      std::cerr << "FATAL: deep_carbon_v2_params 1: s2df_*/d2mf_* of " << chtlu.cmtcode << " (cmt_calparbgc.txt) must be numbers in [0, 1]" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    BOOST_LOG_SEV(glg, info) << "deep_carbon_v2_params: " << chtlu.cmtcode << " s2df(rawc,soma,sompr,somcr)=" << s2df[0] << "," << s2df[1] << "," << s2df[2] << "," << s2df[3]
+                             << " d2mf=" << d2mf[0] << "," << d2mf[1] << "," << d2mf[2] << "," << d2mf[3];
+  }
 
   ground.initDimension();   // read-in snow/soil structure from 'chtlu', does not appear to touch Layer objects...?
 

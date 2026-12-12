@@ -345,6 +345,15 @@ public:
   // BINARY DEFAULT since prod/deepc-default-off, E. Jafarov 2026-11-20 "Flip the deep_carbon binary default to 0"). Integers
   // 0/1 only; see Soil_Bgc.h (deep_carbon) for the scheme and references.
   int deep_carbon;
+  // recal-fixes item 5: deep_carbon_v2 parameters from the CMT files (all default off, bit-identical to
+  // the hard-coded deep_carbon_v2 values when off; only valid together with deep_carbon 1).
+  //   deep_carbon_v2_params 0/1: 1 = use the per-CMT s2df_*/d2mf_* (cmt_calparbgc.txt; CMTs without those
+  //     rows keep the hard-coded {0.5,1,1,1}) in Soil_Bgc::deepCarbonTransfer instead of the hard-coded values.
+  //   deep_carbon_xtopmlthick: receiving mineral thickness of the humic->mineral transfer [m], default 5.2.
+  //   deep_carbon_minec_maxdepth: depth to which initMslayerCarbon seeds mineral SOM [m], default 5.0.
+  int deep_carbon_v2_params;
+  double deep_carbon_xtopmlthick;
+  double deep_carbon_minec_maxdepth;
   // model_settings.rhmoistfrozen_override: per-CMT override of cmt_bgcsoil rhmoistfrozen (CMT number -> value in [0,1]);
   // empty (default) = parameter-file values, bit-identical. See include/RhmoistfrozenOverride.h.
   std::map<int, double> rhmoistfrozen_override;

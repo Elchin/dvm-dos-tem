@@ -180,6 +180,9 @@ public:
   double deepc_d2mf[4] = {0.5, 1.0, 1.0, 1.0};   // rawc, soma, sompr, somcr (deep_carbon_v2 d2mf_*)
   double deepc_xtopmlthick = 5.2;                // m (deep_carbon_v2 xtopmlthick)
   double deepc_minec_maxdepth = 5.0;             // m, initMslayerCarbon (legacy 2.0)
+  // recal-fixes item 5: set the four s2df and four d2mf fractions (order rawc, soma, sompr, somcr).
+  // Returns false (and changes nothing) unless every value is a finite number in [0, 1].
+  bool setDeepCarbonFractions(const double s2df[4], const double d2mf[4]);
   // deep_carbon 1: the burial part of deltastate() step (II); adds the moved organic N to del_orgn.
   void deepCarbonTransfer(double del_orgn[]);
   double d2m_moved_c = 0.0, d2m_moved_n = 0.0, d2m_f = 0.0;   // gate 1: last deltastate() (diagnostic)

@@ -444,6 +444,33 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     deep_carbon = dc.asInt();
   }
+  // recal-fixes item 5: deep_carbon_v2_params (0/1), deep_carbon_xtopmlthick, deep_carbon_minec_maxdepth (m, (0,60]).
+  // All three need deep_carbon 1 (FATAL otherwise when set to a non-default value: they would be silent no-ops).
+  {
+    Json::Value ms = controldata["model_settings"];
+    Json::Value pv = ms.get("deep_carbon_v2_params", 0);
+    if (!bnf::valid_int(pv, 0, 1)) {
+      std::cerr << "FATAL: model_settings.deep_carbon_v2_params must be 0 (hard-coded deep_carbon_v2 fractions, default) or 1 (per-CMT s2df_*/d2mf_*)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    Json::Value tv = ms.get("deep_carbon_xtopmlthick", 5.2);
+    Json::Value dv = ms.get("deep_carbon_minec_maxdepth", 5.0);
+    if (!tv.isNumeric() || !(tv.asDouble() > 0.0) || tv.asDouble() > 60.0) {
+      std::cerr << "FATAL: model_settings.deep_carbon_xtopmlthick must be a number in (0, 60] m (default 5.2)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    if (!dv.isNumeric() || !(dv.asDouble() > 0.0) || dv.asDouble() > 60.0) {
+      std::cerr << "FATAL: model_settings.deep_carbon_minec_maxdepth must be a number in (0, 60] m (default 5.0)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    deep_carbon_v2_params = pv.asInt();
+    deep_carbon_xtopmlthick = tv.asDouble();
+    deep_carbon_minec_maxdepth = dv.asDouble();
+    if (deep_carbon == 0 && (deep_carbon_v2_params != 0 || deep_carbon_xtopmlthick != 5.2 || deep_carbon_minec_maxdepth != 5.0)) {
+      std::cerr << "FATAL: model_settings.deep_carbon_v2_params / deep_carbon_xtopmlthick / deep_carbon_minec_maxdepth need deep_carbon 1" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
   // rhmoistfrozen_override (absent/{} = none, default). See include/RhmoistfrozenOverride.h.
   {
     std::string err;
@@ -946,6 +973,7 @@ ModelData::ModelData():force_cmt(-1) {
   n_leach_fix = 0; // v5q-ndrain (off)
   soil_negpool_fix = 0; // v5q-negpool (off)
   d2m_transfer_gate = 0; // v5q-d2m-gate (legacy)
+  deep_carbon_v2_params = 0; deep_carbon_xtopmlthick = 5.2; deep_carbon_minec_maxdepth = 5.0; // recal-fixes item 5 (off)
   deep_carbon = 0; // wetland_deep_C phase 2 (binary default 0 = legacy v5q burial; config.js sets 1 to enable deep C)
   layer_n_remap_fix = 0; // v5q-layern-fix (legacy)
   layer_bookkeep_fix = 0; // v5q-layer-bookkeep (legacy)

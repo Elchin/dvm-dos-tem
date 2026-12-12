@@ -3246,6 +3246,15 @@ void Soil_Bgc::bnfRecordMonth(const int m, const double npp, const double et) {
 // deep-C burial scheme (model_settings.deep_carbon 1), see Soil_Bgc.h. Ported from upstream
 // deep_carbon_v2 (7f607479) with the fork's conservation fix (a59ce891, generalised) and the
 // v5q switches (n_som_move_fix, d2m_transfer_gate) applied to it.
+bool Soil_Bgc::setDeepCarbonFractions(const double s2df[4], const double d2mf[4]) {
+  for (int k = 0; k < 4; k++) {
+    if (!std::isfinite(s2df[k]) || s2df[k] < 0.0 || s2df[k] > 1.0) { return false; }
+    if (!std::isfinite(d2mf[k]) || d2mf[k] < 0.0 || d2mf[k] > 1.0) { return false; }
+  }
+  for (int k = 0; k < 4; k++) { deepc_s2df[k] = s2df[k]; deepc_d2mf[k] = d2mf[k]; }
+  return true;
+}
+
 void Soil_Bgc::deepCarbonTransfer(double del_orgn[]) {
   const int numsl = cd->m_soil.numsl;
   const double xtopdlthick = cd->m_soil.deepthick;   // whole humic horizon
