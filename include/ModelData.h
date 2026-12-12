@@ -305,7 +305,7 @@ public:
   // v5n, all OFF by default (0 = legacy): G1 n_extract_limiter (+ n_extract_tau),
   // see Soil_Bgc.h; G2 soil_giveup_retry and soil_giveup_diag, see Integrator.h.
   int n_extract_limiter, soil_giveup_retry, soil_giveup_diag;
-  int n_netnmin_rescale_guard;  // G3, see Soil_Bgc.h
+  int n_netnmin_rescale_guard;  // G3 (1) / F1 (2, recal item 6), see Soil_Bgc.h; n_extract_limiter 2 = F3
   double n_extract_tau;
   // Refs (L1): no published source for the fix; N mass conservation of the TEM N cycle (McGuire et al. 1992, doi:10.1029/92GB00219; Yuan et al. 2012, doi:10.1890/11-1957.1); organic N as donor (Nasholm et al. 1998, doi:10.1038/31921); see docs/daily-mode-REFERENCES.md.
   // Refs (C1): no published source for the fix; standard restored: step-size error scaled by a magnitude that cannot pass through zero (Press et al. 2007, Numerical Recipes 3rd ed., sec. 17.2; Hairer, Norsett & Wanner 1993, doi:10.1007/978-3-540-78862-1).

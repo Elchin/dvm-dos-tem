@@ -323,9 +323,35 @@ public:
   static int n_netnmin_rescale_guard;
   // G3 helper (pure, unit-tested): the legacy rescale; returns the raw nscale
   // (1.0 if not computed); with guard == 1 a negative nscale is not applied.
+  // Fix F1 (recal item 6), n_netnmin_rescale_guard 2, OFF by default. The rescale above exists
+  // only to cap the booked leaching avlnlost at the inorganic N supply. Design: (a) fnloss == 0
+  // (no leaching; all 39 CMTs): nothing can be leached, so the cap and the rescale are skipped
+  // entirely (net mineralisation unchanged, avlnlost stays 0); (b) fnloss > 0: the supply in the
+  // cap uses the current AVLN of the layers where extraction applies (rooted, or all with
+  // n_rootless_fix 2) instead of the month-start drainage-zone AVLN, and nscale is applied only
+  // when 0 <= nscale <= 1 (never flips the sign, never inflates mineralisation). Per-layer
+  // over-extraction is then the job of the limiter (n_extract_limiter 1/2).
+  // Refs (F1): no published source (code: Soil_Bgc::deltan budget rescale inherited from TEM);
+  // see docs_src/RECAL_ITEM6_AVLN_F1F3_2026-12-12.md and AVLN_NEG_DIAGNOSIS.md.
   static double rescaleNetNmin(double netnmin[], const int n, const double nminadj,
                                const double totnetnmin, const int guard);
   // v5n diagnostics (written by every deltan(); read only by the give-up diag)
+  // Fix F3 (recal item 6), n_extract_limiter 2, OFF by default: G1 made joint and bounded.
+  // In every layer where extraction acts on AVLN (rooted, or n_rootless_fix 2), the AVLN sinks
+  // s = max(rtnextract,0) + immobilisation (max(0,-netnmin)) are limited together by the G1 knee:
+  // AVLN supplies s*k with k = limitedExtraction(s, AVLN, tau)/s (k = 1 exactly while
+  // AVLN >= tau*s, so it is bit-identical there); an immobilising netnmin is scaled by k (the
+  // ORGN gain shrinks by the same amount, N conserved). The extraction remainder r*(1-k) is
+  // taken from ORGN of the same layer, capped by the same knee on that layer's ORGN
+  // (limitedExtraction(rem, ORGN, tau)), so the limiter can never drive ORGN negative; what a
+  // layer's ORGN cannot supply is moved to the ORGN of the other active layers in proportion
+  // to their headroom ORGN/tau - draw (still within each layer's cap). Only if the whole
+  // column's ORGN headroom is exhausted does the rest stay on AVLN (returned as dg_f3_resid).
+  // Total extraction (= vegetation uptake) and N mass are unchanged. Refs: as G1 (Soil_Bgc.h).
+  static double f3JointLimit(const int n, const bool active[], const double r[], double nm[],
+                             const double A[], const double O[], const double tau,
+                             double rx[], double ro[]);
+  double dg_f3_resid = 0.0;   // F3 diagnostics only (g N/m2/month left on AVLN, last call)
   double dg_nscale = 1.0, dg_totnetnmin_raw = 0.0, dg_totnextract = 0.0, dg_totdzavln = 0.0;
   // Refs (G1/G2): plant N uptake is a saturating (Michaelis-Menten) function of soil available N in TEM (Raich et al. 1991, doi:10.2307/1941899; McGuire et al. 1992, doi:10.1029/92GB00219); demand-based uptake is down-regulated when soil mineral N cannot supply it (Thornton et al. 2007, doi:10.1029/2006GB002868); arctic/boreal plants also take up organic N (Nasholm et al. 1998, doi:10.1038/31921; Schimel & Bennett 2004, doi:10.1890/03-8002); a zero-order sink drives a non-negative ODE state below zero in finite time, which no step-size reduction can avoid, positivity needs a state-dependent sink (Shampine et al. 2005, doi:10.1016/j.amc.2004.12.011; Burchard et al. 2003, doi:10.1016/S0168-9274(03)00101-6).
   // v5p daily_c_split (output only, see DailyCSplit.h): daily RH weight of a

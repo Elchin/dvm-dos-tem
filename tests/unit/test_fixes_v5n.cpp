@@ -63,7 +63,7 @@ TEST_CASE("v5n defaults are legacy (0) in the statics and ModelData(); ModelData
   CHECK(ModelData(ms("soil_giveup_retry", 1)).soil_giveup_retry == 1);
   CHECK(ModelData(ms("soil_giveup_diag", 1)).soil_giveup_diag == 1);
   CHECK(ModelData(ms("n_extract_tau", 0.2)).n_extract_tau == 0.2);
-  CHECK(ut::exit_status_of([] { ModelData m(ms("n_extract_limiter", 2)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(ms("n_extract_limiter", 3)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(ms("soil_giveup_retry", -1)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(ms("soil_giveup_diag", 3)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(ms("n_extract_tau", 0.0)); }) == EXIT_FAILURE);
@@ -168,7 +168,7 @@ TEST_CASE("G3 default off; parses; invalid exits") {
   CHECK(Soil_Bgc::n_netnmin_rescale_guard == 0);
   CHECK(ModelData().n_netnmin_rescale_guard == 0);
   CHECK(ModelData(ms("n_netnmin_rescale_guard", 1)).n_netnmin_rescale_guard == 1);
-  CHECK(ut::exit_status_of([] { ModelData m(ms("n_netnmin_rescale_guard", 2)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(ms("n_netnmin_rescale_guard", 3)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(ms("n_netnmin_rescale_guard", -1)); }) == EXIT_FAILURE);
 }
 

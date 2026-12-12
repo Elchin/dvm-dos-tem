@@ -65,6 +65,9 @@ double Soil_Bgc::rescaleNetNmin(double netnmin[], const int n, const double nmin
       if (guard == 1 && nscale < 0.0) {
         return nscale;   // G3: do not flip the sign of net mineralisation
       }
+      if (guard == 2 && !(nscale >= 0.0 && nscale <= 1.0)) {
+        return nscale;   // F1 (recal item 6): only 0 <= nscale <= 1 is applied
+      }
       for(int i=0; i<n; i++) {
         netnmin[i] *= nscale;
       }
@@ -156,6 +159,54 @@ double Soil_Bgc::limitedExtraction(const double r, const double A, const double 
     return 0.0;
   }
   return r * (A / cap);
+}
+
+// Fix F3 (recal item 6), n_extract_limiter 2. Refs: see Soil_Bgc.h (f3JointLimit).
+double Soil_Bgc::f3JointLimit(const int n, const bool active[], const double r[], double nm[],
+                              const double A[], const double O[], const double tau,
+                              double rx[], double ro[]) {
+  double need[MAX_SOI_LAY] = {0.0}, head[MAX_SOI_LAY] = {0.0};
+  double un = 0.0, H = 0.0, tneed = 0.0;
+  for (int i = 0; i < n && i < MAX_SOI_LAY; i++) {
+    rx[i] = r[i]; ro[i] = 0.0;
+    if (!active[i]) { continue; }
+    const double rp = (r[i] > 0.0) ? r[i] : 0.0;
+    const double imm = (nm[i] < 0.0) ? -nm[i] : 0.0;
+    const double s = rp + imm;
+    if (s > 0.0) {
+      const double sav = limitedExtraction(s, A[i], tau);
+      if (sav < s) {
+        const double k = sav / s;
+        rx[i] = (r[i] > 0.0) ? r[i] * k : r[i];
+        if (nm[i] < 0.0) { nm[i] *= k; }
+      }
+    }
+    const double Op = (O[i] > 0.0) ? O[i] : 0.0;
+    need[i] = (r[i] > 0.0) ? r[i] - rx[i] : 0.0;
+    if (need[i] > 0.0) {
+      ro[i] = limitedExtraction(need[i], Op, tau);
+      un += need[i] - ro[i];
+      tneed += need[i];
+    }
+    head[i] = Op / tau - ro[i];
+    if (head[i] < 0.0) { head[i] = 0.0; }
+    H += head[i];
+  }
+  if (un > 0.0 && H > 0.0) {
+    const double m = (un < H) ? un : H;
+    for (int i = 0; i < n && i < MAX_SOI_LAY; i++) {
+      if (active[i] && head[i] > 0.0) { ro[i] += m * head[i] / H; }
+    }
+    un -= m;
+  }
+  if (un > 0.0 && tneed > 0.0) {   // column ORGN headroom exhausted: rest stays on AVLN
+    for (int i = 0; i < n && i < MAX_SOI_LAY; i++) {
+      if (active[i] && need[i] > 0.0) { rx[i] += un * need[i] / tneed; }
+    }
+  } else {
+    un = 0.0;
+  }
+  return un;
 }
 
 Soil_Bgc::Soil_Bgc(): nfeed(false), avlnflg(false), baseline(false),
@@ -2482,6 +2533,25 @@ void Soil_Bgc::deltan() {
       }
       const double raw_over = del_soi2l.avlnlost - raw_drain;
 
+      if (n_netnmin_rescale_guard == 2) {
+        // Fix F1 (recal item 6): see Soil_Bgc.h. fnloss == 0: no leaching, no cap, no rescale.
+        if (bgcpar.fnloss > 0.0) {
+          double rzavln = 0.0;
+          for (int il=0; il<cd->m_soil.numsl; il++) {
+            if (bd->m_v2soi.rtlfalfrac[il] > 0. || n_rootless_fix == 2) {
+              rzavln += fmax(0., tmp_sois.avln[il]);
+            }
+          }
+          const double supply = rzavln - totnextract + totnetnmin + bd->m_a2soi.avlninput;
+          if (del_soi2l.avlnlost > supply) { del_soi2l.avlnlost = supply; }
+          if (del_soi2l.avlnlost < 0) {
+            del_soi2l.avlnlost = 0.0;
+            const double nminadj = totnextract - bd->m_a2soi.avlninput - rzavln;
+            dg_nscale = rescaleNetNmin(del_soi2soi.netnmin, cd->m_soil.numsl, nminadj,
+                                       totnetnmin, 2);
+          }
+        }
+      } else {
       if( del_soi2l.avlnlost > totdzavln - totnextract
           + totnetnmin + bd->m_a2soi.avlninput) {
         del_soi2l.avlnlost = totdzavln - totnextract
@@ -2501,6 +2571,7 @@ void Soil_Bgc::deltan() {
         dg_nscale = rescaleNetNmin(del_soi2soi.netnmin, cd->m_soil.numsl, nminadj,
                                    totnetnmin, n_netnmin_rescale_guard);
       }
+      } // end legacy / G3 cap (n_netnmin_rescale_guard 0/1)
       if (n_leach_fix == 1) {   // v5q-ndrain: split the booked (capped) loss into drain / overland parts
         const double raw = raw_drain + raw_over;
         leach_over = (raw > 0.0) ? raw_over * (del_soi2l.avlnlost / raw) : 0.0;
@@ -2811,6 +2882,18 @@ void Soil_Bgc::deltastate() {
       leachLayers(cd->m_soil.numsl, cd->m_soil.z, cd->m_soil.dz, ed->m_sois.liq, tmp_sois.avln,
                   ed->m_sois.draindepth, leach_drain, leach_over, leach_nd);
     }
+    // Fix F3 (recal item 6, n_extract_limiter 2): joint limiter, computed before the ORGN
+    // update because it may scale an immobilising netnmin. Refs: see Soil_Bgc.h (f3JointLimit).
+    const bool f3on = (n_extract_limiter == 2);
+    double f3_rx[MAX_SOI_LAY] = {0.0}, f3_ro[MAX_SOI_LAY] = {0.0};
+    bool f3_act[MAX_SOI_LAY] = {false};
+    if (f3on) {
+      for (int il = 0; il < cd->m_soil.numsl && il < MAX_SOI_LAY; il++) {
+        f3_act[il] = (bd->m_v2soi.rtlfalfrac[il] > 0. || n_rootless_fix == 2);
+      }
+      dg_f3_resid = f3JointLimit(cd->m_soil.numsl, f3_act, rtnextract, del_soi2soi.netnmin,
+                                 tmp_sois.avln, tmp_sois.orgn, n_extract_tau, f3_rx, f3_ro);
+    }
     for(int il = 0; il<cd->m_soil.numsl; il++) {
       // organic N pools
       //del_orgn[il] is from above SOM C mixing and moving
@@ -2872,7 +2955,11 @@ void Soil_Bgc::deltastate() {
           }
         }
       }
-      if (nxLimiterOn() && (bd->m_v2soi.rtlfalfrac[il] > 0. || n_rootless_fix == 2)) {
+      if (f3on && f3_act[il]) {
+        // Fix F3 (recal item 6): AVLN part f3_rx, ORGN part f3_ro (capped), netnmin already limited.
+        del_sois.avln[il] = ninput + del_soi2soi.netnmin[il] - ndrain - f3_rx[il];
+        del_sois.orgn[il] -= f3_ro[il];
+      } else if (nxLimiterOn() && (bd->m_v2soi.rtlfalfrac[il] > 0. || n_rootless_fix == 2)) {
         // Fix G1 (v5n): AVLN supplies r*min(1, AVLN/(tau*r)), ORGN the rest.
         // Refs (G1): see Soil_Bgc.h (n_extract_limiter).
         const double rx = limitedExtraction(rtnextract[il], tmp_sois.avln[il], n_extract_tau);

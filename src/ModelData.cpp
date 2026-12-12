@@ -362,13 +362,15 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
   soil_giveup_retry = controldata["model_settings"].get("soil_giveup_retry", 0).asInt();
   soil_giveup_diag  = controldata["model_settings"].get("soil_giveup_diag", 0).asInt();
   n_netnmin_rescale_guard = controldata["model_settings"].get("n_netnmin_rescale_guard", 0).asInt(); // Fix G3
-  if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 1) {
-    std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0 or 1" << std::endl;
+  // recal item 6 (F1): 2 = robust guard (see Soil_Bgc.h).
+  if (n_netnmin_rescale_guard < 0 || n_netnmin_rescale_guard > 2) {
+    std::cerr << "FATAL: model_settings n_netnmin_rescale_guard must be 0, 1 or 2" << std::endl;
     exit(EXIT_FAILURE);
   }
-  if (n_extract_limiter < 0 || n_extract_limiter > 1 || soil_giveup_retry < 0 || soil_giveup_retry > 1
+  // recal item 6 (F3): n_extract_limiter 2 = joint AVLN limiter with capped ORGN draw (see Soil_Bgc.h).
+  if (n_extract_limiter < 0 || n_extract_limiter > 2 || soil_giveup_retry < 0 || soil_giveup_retry > 1
       || soil_giveup_diag < 0 || soil_giveup_diag > 1) {
-    std::cerr << "FATAL: model_settings n_extract_limiter, soil_giveup_retry and soil_giveup_diag must be 0 or 1" << std::endl;
+    std::cerr << "FATAL: model_settings n_extract_limiter must be 0, 1 or 2; soil_giveup_retry and soil_giveup_diag 0 or 1" << std::endl;
     exit(EXIT_FAILURE);
   }
   if (!(n_extract_tau > 0.0 && n_extract_tau <= 1.0)) {
