@@ -6,7 +6,7 @@ H=Path.home(); R=H/'tem-dev/recal_fixes_work/item6_runs'; F=H/'tem-dev/recal_fix
 res=json.load(open(R/'results_item6.json'))
 S=('CMT67','CMT06','CMT55','CMT82','CMT74'); V=('V0_off','G1G3','F1','F3','F1F3','F1F3_BNF'); VL=('baseline','G1+G3','F1','F3','F1+F3','F1+F3+BNF')
 def g(d,v,st):
-    a=np.ma.filled(nc.Dataset(d/'output'/f'{v}_monthly_{st}.nc')[v][:].astype(float),np.nan); return a.reshape(a.shape[0],-1)[:,0]
+    a=np.ma.filled(nc.Dataset(d/'output'/f'{v}_monthly_{st}.nc')[v][:].astype(float),np.nan); return np.nansum(a.reshape(a.shape[0],-1),1)  # sum over all PFT x part (and any other non-time dims); fixed 2026-12-12, was [:,0]
 # fig1: events
 fig,ax=plt.subplots(1,2,figsize=(15,4.6)); w=0.13
 for j,(key,title) in enumerate((('soil','Soil safety-net events (eq+sp+tr, log y; +1)'),('veg','Vegetation integrator give-ups (eq+sp+tr, log y; +1)'))):
@@ -31,8 +31,9 @@ for a,st in zip(ax,('eq','sp','tr')):
         for v,ls in (('V0_off','-'),('F1F3','--')):
             d=R/f'{v}_{s}'; gpp=g(d,'GPP',st); reco=g(d,'RECO',st); ny=len(gpp)//12
             C=sum(g(d,x,st) for x in ('SOC','VEGC','DEADC','DWDC'))[11::12]; rc=np.diff(C)+(reco-gpp).reshape(ny,12).sum(1)[1:]
-            a.plot(np.arange(1,ny),np.abs(rc)+1e-4,c+ls,label=f'{s} {v}',lw=1)
-    a.set_yscale('log'); a.set_title(f'|C residual| per year, {st}'); a.set_xlabel('year in stage'); a.axhline(3.1e-3,color='k',lw=.5,ls=':')
+            a.plot(np.arange(1,ny),np.abs(rc)+1e-6,c+ls,label=f'{s} {v}',lw=1)
+            if v=='F1F3': a.axhline(max(3.1e-3,1e-7*C.mean()),color=c,lw=.6,ls='-.')
+    a.set_yscale('log'); a.set_title(f'|C residual| per year, {st} (corrected loader)'); a.set_xlabel('year in stage'); a.axhline(3.1e-3,color='k',lw=.5,ls=':')  # dotted: absolute 3.1e-3; dash-dot: relative gate max(3.1e-3, 1e-7 Ctot)
     if st=='eq': a.set_xscale('log')
 ax[0].legend(fontsize=7); fig.tight_layout(); fig.savefig(F/'fig3_c_residual.png',dpi=110)
 print('ok')

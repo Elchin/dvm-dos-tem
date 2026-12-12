@@ -4,7 +4,7 @@ from pathlib import Path
 R=Path.home()/'tem-dev/recal_fixes_work/item6_runs'
 SITES=('CMT67','CMT06','CMT55','CMT82','CMT74'); VARS=('V0_off','G1G3','F1','F3','F1F3','F1F3_BNF')
 def g(d,v,st):
-    a=np.ma.filled(nc.Dataset(d/'output'/f'{v}_monthly_{st}.nc')[v][:].astype(float),np.nan); return a.reshape(a.shape[0],-1)[:,0]
+    a=np.ma.filled(nc.Dataset(d/'output'/f'{v}_monthly_{st}.nc')[v][:].astype(float),np.nan); return np.nansum(a.reshape(a.shape[0],-1),1)  # sum over all PFT x part (and any other non-time dims); fixed 2026-12-12, was [:,0]
 def yr(a): return a.reshape(len(a)//12,12).sum(1)
 res={}
 for v in VARS:
@@ -21,7 +21,8 @@ for v in VARS:
         nin=yr(g(d,'NINPUT',st)); nl=yr(g(d,'NLOST',st)); nee=yr(reco-gpp)
         rc=np.diff(C)+nee[1:]; rn=np.diff(N)-(nin[1:]-nl[1:])
         k=min(10,len(rc)-1)
-        cl[st]=dict(C_max=float(np.abs(rc).max()),C_max_after10=float(np.abs(rc[10:]).max()),C_yr1=float(rc[0]),
+        gate=max(3.1e-3,1e-7*float(np.mean(C)))
+        cl[st]=dict(C_gate_rel=gate,C_n_over_rel=int((np.abs(rc)>gate).sum()),C_n_over_abs=int((np.abs(rc)>3.1e-3).sum()),C_mean=float(rc.mean()),C_sd=float(rc.std()),Ctot=float(np.mean(C)),C_max=float(np.abs(rc).max()),C_max_after10=float(np.abs(rc[10:]).max()),C_yr1=float(rc[0]),
             N_max=float(np.abs(rn).max()),N_cum=float(rn.sum()),n_years=len(rn),
             N_drift_pct_century=float(abs(rn.sum())/len(rn)*100/np.mean(N)*100),Nmean=float(np.mean(N)),
             Ntrend_pct_century=float(np.polyfit(np.arange(min(200,len(N))),N[-min(200,len(N)):],1)[0]*100/np.mean(N[-min(200,len(N)):])*100),
