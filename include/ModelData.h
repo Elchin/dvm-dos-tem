@@ -422,6 +422,22 @@ public:
   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
   //   no published source (code defect, see Soil_Bgc.h).
   int n_leach_curn_fix;
+  // recal-fixes (2026-12-12): model_settings.tran_fpc_legacy (0 = current behaviour, default,
+  // bit-identical to d72bf3c4; 1 = transpiration as before commit 28167031 "Water fix 4/4":
+  // per-PFT tran is NOT multiplied by fpc after Vegetation_Env::updateWaterBalance, and the soil
+  // water uptake weights (CLM3 eq. 7.81/7.82) use tran*fpc as in master c0fa75cb). See Cohort.cpp.
+  int tran_fpc_legacy;
+  // recal-fixes (2026-12-12): below-root N exit, model_settings.n_belowroot_exit (0 = off, default,
+  // bit-identical; 1 = on). Each month, after the soil BGC integration, a first-order loss
+  // dN_i = AVLN_i * fbelow_i * (1 - frozenfrac_i) * (1 - exp(-k/12)) is removed from every soil
+  // layer i, where fbelow_i is the fraction of layer i below zcut = max(rooting depth, drainage
+  // depth) and k [1/yr] = n_belowroot_rate (default 0.1) or the per-CMT override
+  // n_belowroot_rate_cmt {"65": 0.2, ...}. The removed N is added to the AVLN loss flux
+  // (bd m_soi2l.avlnlost -> NLOST output, so the N budget/closure includes it) and is also
+  // reported separately as NLOSTBR. See Soil_Bgc.h (belowRootNExit).
+  int n_belowroot_exit;
+  double n_belowroot_rate;
+  std::map<int, double> n_belowroot_rate_cmt;
   // v5q-humic-stefan (all three default off; see tests/README.md, docs/daily-mode-REFERENCES.md):
   //  humic_max_thick (m): 0 = off (legacy, bit-identical); otherwise a finite number in
   //    [0.02, 5.0] m = max thickness of a deep (humic) sublayer, see Organic.h. Anything else FATAL.

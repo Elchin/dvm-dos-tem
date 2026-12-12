@@ -4816,6 +4816,32 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
   }//end NLOST
   map_itr = netcdf_outputs.end();
 
+  //NLOSTBR (recal-fixes: below-root AVLN exit, n_belowroot_exit 1; part of NLOST; 0 when off)
+  map_itr = netcdf_outputs.find("NLOSTBR");
+  if(map_itr != netcdf_outputs.end()){
+    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: NLOSTBR";
+    curr_spec = map_itr->second;
+
+    #pragma omp critical(outputNLOSTBR)
+    {
+      if(curr_spec.monthly){
+        outhold.nlostbr_for_output.push_back(cohort.bdall->m_soi2l.avlnlost_brx);
+        if(output_this_timestep){
+          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nlostbr_for_output[0], 1, month_start_idx, months_to_output);
+          outhold.nlostbr_for_output.clear();
+        }
+      }
+      else if(curr_spec.yearly){
+        outhold.nlostbr_for_output.push_back(cohort.bdall->y_soi2l.avlnlost_brx);
+        if(output_this_timestep){
+          output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.nlostbr_for_output[0], 1, year_start_idx, years_to_output);
+          outhold.nlostbr_for_output.clear();
+        }
+      }
+    }//end critical(outputNLOSTBR)
+  }//end NLOSTBR
+  map_itr = netcdf_outputs.end();
+
 
   //NPP
   map_itr = netcdf_outputs.find("NPP");

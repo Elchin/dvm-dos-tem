@@ -75,6 +75,7 @@ public:
   std::vector<double> lfnvn_for_output; //non-vascular litterfall N
   std::vector<double> mossdz_for_output;
   std::vector<double> nlost_for_output;
+  std::vector<double> nlostbr_for_output;  // recal-fixes
   std::vector<double> qdrain_for_output;
   std::vector<double> qinfil_for_output;
   std::vector<double> qrunoff_for_output;

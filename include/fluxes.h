@@ -224,8 +224,9 @@ struct soi2lnd_bgc {
   // nitrogen
   double avlnlost; // N leaching
   double orgnlost; // N loss with DOC
+  double avlnlost_brx; // recal-fixes: below-root AVLN exit (part of avlnlost; 0 when n_belowroot_exit 0)
 
-  soi2lnd_bgc(): doclost(UIN_D), avlnlost(UIN_D), orgnlost(UIN_D) {}
+  soi2lnd_bgc(): doclost(UIN_D), avlnlost(UIN_D), orgnlost(UIN_D), avlnlost_brx(0.0) {}
 };
 
 

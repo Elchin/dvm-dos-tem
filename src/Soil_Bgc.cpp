@@ -1797,6 +1797,60 @@ void Soil_Bgc::setFireNRedepInput() {
   }
 }
 
+// recal-fixes: below-root N exit helper. See Soil_Bgc.h.
+double Soil_Bgc::belowRootExitLayers(const int n, const double z[], const double dz[],
+                                     const double frozenfrac[], const double avln[],
+                                     const double zcut, const double fmonth, double dn[]) {
+  const int nn = (n < MAX_SOI_LAY) ? n : MAX_SOI_LAY;
+  const double f = fmin(1.0, fmax(0.0, fmonth));
+  double t = 0.0;
+  for (int i = 0; i < nn; i++) {
+    dn[i] = 0.0;
+    if (!(avln[i] > 0.0) || !(dz[i] > 0.0)) { continue; }
+    double fb = 0.0;
+    if (z[i] >= zcut) { fb = 1.0; }
+    else if (z[i] + dz[i] > zcut) { fb = (z[i] + dz[i] - zcut) / dz[i]; }
+    const double liqf = 1.0 - fmin(1.0, fmax(0.0, frozenfrac[i]));
+    dn[i] = avln[i] * fb * liqf * f;
+    t += dn[i];
+  }
+  return t;
+}
+
+// recal-fixes: below-root N exit (n_belowroot_exit 1 only). See Soil_Bgc.h.
+void Soil_Bgc::belowRootNExit() {
+  bd->m_soi2l.avlnlost_brx = 0.0;
+  if (!(n_belowroot_rate > 0.0)) { return; }
+  const int n = (cd->m_soil.numsl < MAX_SOI_LAY) ? cd->m_soil.numsl : MAX_SOI_LAY;
+  double zroot = 0.0;
+  for (int il = 0; il < n; il++) {
+    for (int ip = 0; ip < NUM_PFT; ip++) {
+      if (cd->m_veg.vegcov[ip] > 0.0 && cd->m_soil.frootfrac[il][ip] > 0.0) {
+        zroot = fmax(zroot, cd->m_soil.z[il] + cd->m_soil.dz[il]);
+      }
+    }
+  }
+  const double zcut = fmax(zroot, fmax(0.0, ed->m_sois.draindepth));
+  double ff[MAX_SOI_LAY], av[MAX_SOI_LAY], dn[MAX_SOI_LAY];
+  Layer* lay[MAX_SOI_LAY];
+  for (int i = 0; i < MAX_SOI_LAY; i++) { ff[i] = 1.0; av[i] = 0.0; dn[i] = 0.0; lay[i] = NULL; }
+  for (Layer* l = ground->fstsoill; l != NULL && l->isSoil; l = l->nextl) {
+    const int i = l->solind - 1;
+    if (i >= 0 && i < n) { ff[i] = l->frozenfrac; lay[i] = l; av[i] = bd->m_sois.avln[i]; }
+  }
+  const double fmonth = 1.0 - exp(-n_belowroot_rate / 12.0);
+  const double tot = belowRootExitLayers(n, cd->m_soil.z, cd->m_soil.dz, ff, av, zcut, fmonth, dn);
+  if (!(tot > 0.0)) { return; }
+  for (int i = 0; i < n; i++) {
+    if (dn[i] > 0.0) {
+      bd->m_sois.avln[i] -= dn[i];
+      if (lay[i] != NULL) { lay[i]->avln = bd->m_sois.avln[i]; }
+    }
+  }
+  bd->m_soi2l.avlnlost += tot;
+  bd->m_soi2l.avlnlost_brx = tot;
+}
+
 void Soil_Bgc::afterIntegration() {
 
   // Update layer values here instead of Integrator::y2cstate_soi()

@@ -364,6 +364,29 @@ public:
   //   doi:10.1002/hyp.6920; Khosh et al. 2017, doi:10.1002/2016jg003377). The fix itself:
   //   no published source (code defect, see Soil_Bgc.h).
   int n_leach_curn_fix = 0;
+  // recal-fixes (2026-12-12): below-root N exit, model_settings.n_belowroot_exit (0 = off, default,
+  // bit-identical: belowRootNExit() is never called). Problem: with the N-conserving fixes
+  // (n_rootless_fix 2, n_som_move_fix 1, n_nonvasc_extract 1) and fnloss = 0 in every CMT there is
+  // no N exit; AVLN mineralised below the roots (deep_carbon burial, rootless layers) accumulates,
+  // and drainage leaching (fnloss, n_leach_fix) cannot reach it because it sits below the drainage
+  // zone. belowRootNExit() (called by Cohort after afterIntegration(), once per month) removes
+  //   dN_i = AVLN_i * fbelow_i * (1 - frozenfrac_i) * (1 - exp(-k/12))
+  // from each soil layer, fbelow_i = part of the layer below zcut = max(zroot, draindepth),
+  // zroot = bottom of the deepest layer with frootfrac > 0 for any PFT with vegcov > 0 (0 if none).
+  // Frozen water holds its N (no loss from fully frozen layers). k = n_belowroot_rate [1/yr]
+  // (per-CMT override n_belowroot_rate_cmt). Mass-conserving: the same amount is added to
+  // bd->m_soi2l.avlnlost (NLOST; part of the N budget) and reported in m_soi2l.avlnlost_brx
+  // (NLOSTBR). It is a lumped sink for deep losses that the model does not resolve (lateral /
+  // deep subsurface DIN export and denitrification of deep nitrate); no published source for the
+  // lumped form (calibration choice), first-order loss as in TEM/CENTURY-type N loss terms.
+  int n_belowroot_exit = 0;
+  double n_belowroot_rate = 0.1;
+  void belowRootNExit();
+  // pure helper (unit-tested): per-layer below-root removal dn[0..n-1] for a monthly fraction
+  // fmonth (0..1) below depth zcut; returns sum(dn). avln <= 0 layers lose nothing.
+  static double belowRootExitLayers(const int n, const double z[], const double dz[],
+                                    const double frozenfrac[], const double avln[],
+                                    const double zcut, const double fmonth, double dn[]);
   // fire_n_redep_fix (model_settings, 0 = legacy): see ModelData.h.
   int fire_n_redep_fix = 0;
   // dwd_n_leak_fix (model_settings, 0 = legacy): see ModelData.h.

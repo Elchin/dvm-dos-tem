@@ -549,6 +549,47 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
   }
+  // recal-fixes: tran_fpc_legacy (0 = current, default; 1 = pre-28167031 transpiration). See ModelData.h.
+  {
+    Json::Value tf = controldata["model_settings"].get("tran_fpc_legacy", 0);
+    if (!bnf::valid_int(tf, 0, 1)) {
+      std::cerr << "FATAL: model_settings.tran_fpc_legacy must be 0 (current) or 1 (transpiration as before commit 28167031)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    tran_fpc_legacy = tf.asInt();
+  }
+  // recal-fixes: below-root N exit (n_belowroot_exit 0/1, n_belowroot_rate >= 0 [1/yr],
+  // n_belowroot_rate_cmt {"<cmt number>": rate}). See ModelData.h.
+  {
+    Json::Value be = controldata["model_settings"].get("n_belowroot_exit", 0);
+    if (!bnf::valid_int(be, 0, 1)) {
+      std::cerr << "FATAL: model_settings.n_belowroot_exit must be 0 (off) or 1 (below-root AVLN exit)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    n_belowroot_exit = be.asInt();
+    Json::Value br = controldata["model_settings"].get("n_belowroot_rate", 0.1);
+    if (!br.isNumeric() || !(br.asDouble() >= 0.0) || br.asDouble() > 100.0) {
+      std::cerr << "FATAL: model_settings.n_belowroot_rate must be a number in [0, 100] (1/yr)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    n_belowroot_rate = br.asDouble();
+    n_belowroot_rate_cmt.clear();
+    Json::Value bc = controldata["model_settings"].get("n_belowroot_rate_cmt", Json::Value(Json::objectValue));
+    if (!bc.isObject()) {
+      std::cerr << "FATAL: model_settings.n_belowroot_rate_cmt must be an object {\"<cmt number>\": rate}" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    for (const auto & key : bc.getMemberNames()) {
+      int cmt = -1;
+      try { cmt = std::stoi(key); } catch (...) { cmt = -1; }
+      const Json::Value v = bc[key];
+      if (cmt < 0 || !v.isNumeric() || !(v.asDouble() >= 0.0) || v.asDouble() > 100.0) {
+        std::cerr << "FATAL: model_settings.n_belowroot_rate_cmt: bad entry \"" << key << "\" (key: CMT number, value: rate in [0, 100] 1/yr)" << std::endl;
+        exit(EXIT_FAILURE);
+      }
+      n_belowroot_rate_cmt[cmt] = v.asDouble();
+    }
+  }
   // v5q-humic-stefan: humic_max_thick (0 = off, default; else [0.02, 5.0] m) and
   // stefan_front_resist_fix (0 = legacy, default; 1 = fix). Refs: see ModelData.h / Organic.h / Stefan.h.
   {
@@ -913,6 +954,8 @@ ModelData::ModelData():force_cmt(-1) {
   rh_frozen_mode = 0; // v5q-rh-frozen (legacy)
   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
+  tran_fpc_legacy = 0; // recal-fixes (current, post-28167031)
+  n_belowroot_exit = 0; n_belowroot_rate = 0.1; // recal-fixes (off)
   humic_max_thick = 0.0; stefan_front_resist_fix = 0; // v5q-humic-stefan (off)
   nv_snow_bury_depth = 0.0;
   energy_diag = 0; // phase 2b energy-closure diagnostic (off)

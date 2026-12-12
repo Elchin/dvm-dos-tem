@@ -384,6 +384,7 @@ void BgcData::soil_beginOfYear() {
   y_a2soi.bnfveg = 0.0;  // v5q Phase 2
   y_soi2l.orgnlost  = 0.0;
   y_soi2l.avlnlost = 0.0;
+  y_soi2l.avlnlost_brx = 0.0;  // recal-fixes
 };
 
 void BgcData::soil_endOfMonth(const int currmind) {
@@ -468,6 +469,7 @@ void BgcData::soil_endOfMonth(const int currmind) {
   y_a2soi.bnf += m_a2soi.bnf;  // v5q
   y_a2soi.bnfveg += m_a2soi.bnfveg;  // v5q Phase 2
   y_soi2l.avlnlost += m_soi2l.avlnlost;
+  y_soi2l.avlnlost_brx += m_soi2l.avlnlost_brx;  // recal-fixes
 };
 
 void BgcData::soil_updatePools(const int currmind) {

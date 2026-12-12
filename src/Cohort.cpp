@@ -462,6 +462,13 @@ void Cohort::initialize_state_parameters() {
   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
+  soilbgc.n_belowroot_exit = md->n_belowroot_exit;     // recal-fixes below-root N exit (0 = off)
+  soilbgc.n_belowroot_rate = md->n_belowroot_rate;
+  if (md->n_belowroot_exit == 1) {
+    const auto it = md->n_belowroot_rate_cmt.find(temutil::cmtcode2num(chtlu.cmtcode));
+    if (it != md->n_belowroot_rate_cmt.end()) { soilbgc.n_belowroot_rate = it->second; }
+    std::cerr << "n_belowroot_exit: " << chtlu.cmtcode << " rate " << soilbgc.n_belowroot_rate << " 1/yr" << std::endl;
+  }
   soilbgc.fire_n_redep_fix = md->fire_n_redep_fix;     // fire-balance fix (0 = legacy)
   soilbgc.dwd_n_leak_fix = md->dwd_n_leak_fix;         // N leak fix (0 = legacy)
   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)
@@ -1050,7 +1057,10 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
         // scale to ground area here so reported EET and soil uptake share the tran*fpc basis.
         // Refs (S1): double FPC scaling introduced by commit 28167031; cover applied once as in LPJ (Gerten et al. 2004, doi:10.1016/j.jhydrol.2003.09.029),
         //   LPJmL4 (Schaphoff et al. 2018, doi:10.5194/gmd-11-1343-2018) and CLM5 Tech Note eq. 2.7.68; FPC = 1-exp(-k LAI), Monsi & Saeki 1953 (transl. doi:10.1093/aob/mci052).
-        ed[ip].d_v2a.tran *= cd.d_veg.fpc[ip];
+        // recal-fixes tran_fpc_legacy 1: skip this scaling (transpiration as before commit 28167031).
+        if (md->tran_fpc_legacy == 0) {
+          ed[ip].d_v2a.tran *= cd.d_veg.fpc[ip];
+        }
       }
     }
     if (md->nonvasc_trans_withdraw == 1) {
@@ -1084,7 +1094,10 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
         // basis: its forcing is FPC-scaled there (rnfl/snfl, swdown, par * foliar_projected_cover),
         // and getEd4allveg_daily()/getEd4land_daily() report EET as the plain sum over PFTs.
         // Weighting by fpc again here double-applied FPC; use the same basis as the reported EET.
-        if (cd.d_veg.vegcov[ip] > 0.0) {
+        if (md->tran_fpc_legacy == 1) {   // recal-fixes: pre-28167031 weights (as master c0fa75cb)
+          eq782_num[il] += ed[ip].d_soid.r_e_ij[il] * ed[ip].d_v2a.tran * cd.d_veg.fpc[ip];
+          eq782_den[il] += ed[ip].d_v2a.tran * cd.d_veg.fpc[ip];
+        } else if (cd.d_veg.vegcov[ip] > 0.0) {
           eq782_num[il] += ed[ip].d_soid.r_e_ij[il] * ed[ip].d_v2a.tran;
           eq782_den[il] += ed[ip].d_v2a.tran;
         }
@@ -1108,7 +1121,9 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
     double weighted_veg_tran = 0.;
     for(int ip=0; ip<NUM_PFT; ip++){
       // Same basis as reported EET (edall->d_v2a.tran = sum over PFTs with vegcov>0); see above.
-      if (cd.d_veg.vegcov[ip] > 0.0) {
+      if (md->tran_fpc_legacy == 1) {   // recal-fixes: pre-28167031 (as master c0fa75cb)
+        weighted_veg_tran += ed[ip].d_v2a.tran * cd.d_veg.fpc[ip];
+      } else if (cd.d_veg.vegcov[ip] > 0.0) {
         weighted_veg_tran += ed[ip].d_v2a.tran;
       }
     }
@@ -1618,6 +1633,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   const double cb_c0 = cbal_diag ? soilc_tot() : 0.0;
   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
   soilbgc.afterIntegration();
+  if (soilbgc.n_belowroot_exit == 1) { soilbgc.belowRootNExit(); }   // recal-fixes (0 = off: not called)
   if (cbal_diag) {   // soil C step: CB yr m C0 C1 litter_in(soil view) veg_litter(veg view) RH safetynet t0 C_net
     const double lit = soilbgc.diag_litterc_in(); double rh = bdall->m_soi2a.rhwdeb;
     for (int il = 0; il < std::min(cd.m_soil.numsl, MAX_SOI_LAY); il++) {
