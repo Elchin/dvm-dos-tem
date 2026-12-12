@@ -73,4 +73,9 @@ The campaign pin is this commit (see git log on feat/recal-fixes). With both swi
 ## 5. Not done / open
 - 70-year tests only. The exit's long-run (e2000) effect and the k values per CMT are left to calibration.
 - The exit does not touch rootless layers that lie inside the drainage zone (they are left to leaching, which needs fnloss > 0 with n_leach_fix 1). If calibration shows N piling up there, an option to cut at the rooting depth only is a small follow-up.
-- NLOSTBR row in the repo's config/output_spec.csv: needs Elchin's OK (see §2).
+- (resolved, update 2026-12-12 11:55 ET) The NLOSTBR row is now in config/output_spec.csv, see the update below.
+
+## 6. Update (2026-12-12, after Elchin approved the repo-file edit)
+- config/output_spec.csv now has the row NLOSTBR (g/m2/time, units as NLOST; yearly and monthly columns left blank = off by default, like every other optional variable). To write it, set the Monthly or Yearly column to m / y in your spec copy, as before. The row is inert with n_belowroot_exit 0 (the output then holds 0).
+- No code changed, so the binary is unchanged (the output spec is read at run time; no rebuild needed). Check: a 70-year test run (pr10 eq30 sp10 tr20, batch_13 cells) of the pinned binary with the repo spec (GPP, AVLN, NLOST, NLOSTBR set monthly) ran normally and gave GPP, AVLN, NLOST, NLOSTBR identical to the earlier switches-off run.
+- The campaign pin is the commit that contains this update; see CAMPAIGN_PIN.txt (binary built from f4f66d4b, same source).
