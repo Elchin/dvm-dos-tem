@@ -6,6 +6,7 @@
 #include "../include/ModelData.h"
 #include "../include/RhmoistfrozenOverride.h"
 #include "../include/DailyCSplit.h"
+#include "../include/RockOutput.h"     // tipmip TROCK/ROCKDEPTH/ROCKDZ
 #include "../include/timeconst.h"
 
 #include "../include/TEMLogger.h"
@@ -1134,6 +1135,7 @@ void ModelData::create_netCDF_output_files(int ysize, int xsize,
     new_spec.pft = false;
     new_spec.compartment = false;
     new_spec.layer = false;
+    new_spec.rocklayer = false;
     new_spec.yearly = false;
     new_spec.monthly = false;
     new_spec.daily = false;
@@ -1227,6 +1229,11 @@ void ModelData::create_netCDF_output_files(int ysize, int xsize,
         std::cerr << dcs_err << std::endl;
         exit(EXIT_FAILURE);
       }
+    }
+
+    // tipmip: rock layer outputs use the "rocklayer" dimension (MAX_ROC_LAY).
+    if (rockout::is_rock_var(name) && new_spec.layer) {
+      new_spec.rocklayer = true;
     }
 
     // Only create a file if a timestep is specified for the variable.
@@ -1371,9 +1378,13 @@ void ModelData::create_netCDF_output_files(int ysize, int xsize,
 #endif
       }
 
-      // Soil specific dimensions
+      // Soil specific dimensions (tipmip: rock variables get "rocklayer")
       else if(new_spec.layer){
-        temutil::nc( nc_def_dim(ncid, "layer", MAX_SOI_LAY, &layerD) );
+        if (new_spec.rocklayer) {
+          temutil::nc( nc_def_dim(ncid, "rocklayer", MAX_ROC_LAY, &layerD) );
+        } else {
+          temutil::nc( nc_def_dim(ncid, "layer", MAX_SOI_LAY, &layerD) );
+        }
 
         vartypeSoil4D_dimids[0] = timeD;
         vartypeSoil4D_dimids[1] = layerD;

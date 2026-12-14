@@ -227,11 +227,23 @@ def check_output_spec(output_spec_path):
   layerdz_row = by_name.get('LAYERDZ')
   layerdz_enabled = layerdz_row is not None and is_enabled(layerdz_row)
 
+  # tipmip: TROCK/ROCKDEPTH/ROCKDZ use the rocklayer dimension; they are matched to depths
+  # with ROCKDZ/ROCKDEPTH, not LAYERDZ (checked below).
+  rock_vars = ('TROCK', 'ROCKDEPTH', 'ROCKDZ')
   forced_layer_vars = sorted(row['Name'] for row in data
-                              if row.get('Layers') == 'forced' and row['Name'] != 'LAYERDZ' and is_enabled(row))
+                              if row.get('Layers') == 'forced' and row['Name'] != 'LAYERDZ'
+                              and row['Name'] not in rock_vars and is_enabled(row))
   if forced_layer_vars and not layerdz_enabled:
     findings.append(Finding(ERROR, f'Layer-resolution output(s) enabled ({", ".join(forced_layer_vars)}) but '
                                f'LAYERDZ is not enabled; per-layer values cannot be matched to depths.', check_name='check_output_spec'))
+
+  # tipmip: is TROCK enabled without the rock geometry (ROCKDZ or ROCKDEPTH)
+  trock_row = by_name.get('TROCK')
+  if trock_row is not None and is_enabled(trock_row):
+    if not any(by_name.get(v) is not None and is_enabled(by_name[v]) for v in ('ROCKDZ', 'ROCKDEPTH')):
+      findings.append(Finding(WARNING, 'TROCK is enabled without ROCKDZ or ROCKDEPTH; rock layer depths '
+                                   '(fixed 2, 4, 8, 16, 20 m below the soil column) will not be in the output.',
+                                   check_name='check_output_spec'))
 
   # Are layer outputs (by name match) enabled without LAYERDZ
   layer_named_vars = sorted(row['Name'] for row in data

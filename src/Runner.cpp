@@ -14,6 +14,7 @@
 #include "../include/TKNetC.h"
 #include "../include/Cohort.h"
 #include "../include/DailyWaterOut.h"
+#include "../include/RockOutput.h"     // tipmip TROCK/ROCKDEPTH/ROCKDZ
 #include "../include/TEMUtilityFunctions.h"
 #include "../include/TEMLogger.h"
 #include "../include/tbc-debug-util.h"
@@ -7145,6 +7146,93 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
     }//end critical(outputTLAYER)
   }//end TLAYER
   map_itr = netcdf_outputs.end();
+
+
+  // tipmip: TROCK, temperature of the MAX_ROC_LAY rock (bedrock) layers below the
+  // soil column (dimension rocklayer). Daily = that day's value, monthly/yearly = means.
+  map_itr = netcdf_outputs.find("TROCK");
+  if(map_itr != netcdf_outputs.end()){
+    BOOST_LOG_SEV(glg, debug)<<"NetCDF output: TROCK";
+    curr_spec = map_itr->second;
+
+    #pragma omp critical(outputTROCK)
+    {
+      std::array<double, MAX_ROC_LAY> trock_arr{};
+
+      //daily
+      if(curr_spec.daily){
+        for(int id=0; id<DINM[month]; id++){
+          for(int il=0; il<MAX_ROC_LAY; il++){
+            trock_arr[il] = cohort.edall->daily_trock[id][il];
+          }
+          outhold.trock_for_output.push_back(trock_arr);
+        }
+        if(end_of_year){
+          output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.trock_for_output[0], MAX_ROC_LAY, day_timestep, DINY);
+          outhold.trock_for_output.clear();
+        }
+      }
+      //monthly
+      else if(curr_spec.monthly){
+        for(int il=0; il<MAX_ROC_LAY; il++){
+          trock_arr[il] = cohort.edall->m_sois.trock[il];
+        }
+        outhold.trock_for_output.push_back(trock_arr);
+
+        if(output_this_timestep){
+          output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.trock_for_output[0], MAX_ROC_LAY, month_start_idx, months_to_output);
+          outhold.trock_for_output.clear();
+        }
+      }
+      //yearly
+      else if(curr_spec.yearly){
+        if(end_of_year){
+          for(int il=0; il<MAX_ROC_LAY; il++){
+            trock_arr[il] = cohort.edall->y_sois.trock[il];
+          }
+          outhold.trock_for_output.push_back(trock_arr);
+        }
+        if(output_this_timestep){
+          output_nc_4dim(&curr_spec, file_stage_suffix, &outhold.trock_for_output[0], MAX_ROC_LAY, year_start_idx, years_to_output);
+          outhold.trock_for_output.clear();
+        }
+      }
+    }//end critical(outputTROCK)
+  }//end TROCK
+  map_itr = netcdf_outputs.end();
+
+
+  // tipmip: ROCKDEPTH (top of each rock layer, m below the soil surface) and
+  // ROCKDZ (rock layer thickness, m), end-of-month (end-of-year) geometry.
+  for (const char* rockvar : {"ROCKDEPTH", "ROCKDZ"}) {
+    map_itr = netcdf_outputs.find(rockvar);
+    if(map_itr != netcdf_outputs.end()){
+      BOOST_LOG_SEV(glg, debug)<<"NetCDF output: "<<rockvar;
+      curr_spec = map_itr->second;
+      const bool is_depth = (std::string(rockvar) == "ROCKDEPTH");
+
+      #pragma omp critical(outputROCKGEOM)
+      {
+        std::array<double, MAX_ROC_LAY> rz{}, rdz{};
+        std::vector<std::array<double, MAX_ROC_LAY>>& hold =
+            is_depth ? outhold.rockdepth_for_output : outhold.rockdz_for_output;
+        const bool sample = curr_spec.monthly || (curr_spec.yearly && end_of_year);
+        if (sample) {
+          rockout::rock_geometry(cohort.ground.toplayer, rz.data(), rdz.data(), MISSING_D);
+          hold.push_back(is_depth ? rz : rdz);
+        }
+        if(output_this_timestep){
+          if(curr_spec.monthly){
+            output_nc_4dim(&curr_spec, file_stage_suffix, &hold[0], MAX_ROC_LAY, month_start_idx, months_to_output);
+          } else if(curr_spec.yearly){
+            output_nc_4dim(&curr_spec, file_stage_suffix, &hold[0], MAX_ROC_LAY, year_start_idx, years_to_output);
+          }
+          hold.clear();
+        }
+      }//end critical(outputROCKGEOM)
+    }
+    map_itr = netcdf_outputs.end();
+  }//end ROCKDEPTH, ROCKDZ
 
 
   //TMINEA

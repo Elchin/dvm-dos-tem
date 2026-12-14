@@ -16,6 +16,7 @@ struct OutputSpec{
   bool pft;
   bool compartment;
   bool layer;
+  bool rocklayer; // tipmip: per rock layer ("rocklayer" dim, MAX_ROC_LAY) instead of "layer"
   bool yearly;
   bool monthly;
   bool daily;

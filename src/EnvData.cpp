@@ -1,4 +1,5 @@
 #include "../include/EnvData.h"
+#include "../include/RockOutput.h"
 
 #include "../include/TEMUtilityFunctions.h"
 #include "../include/TEMLogger.h"
@@ -128,6 +129,11 @@ void EnvData::veg_beginOfYear() {
 };
 
 void EnvData::grnd_beginOfYear() {
+  // tipmip: yearly mean rock layer temperature (TROCK yearly, output only)
+  for (int i=0; i<MAX_ROC_LAY; i++) {
+    y_sois.trock[i] = 0.;
+  }
+
   //snow
   for (int i=0; i<MAX_SNW_LAY; i++) {
     y_snws.swe[i]   = 0.;
@@ -284,6 +290,11 @@ void EnvData::veg_beginOfMonth() {
 };
 
 void EnvData::grnd_beginOfMonth() {
+  // tipmip: monthly mean rock layer temperature (TROCK monthly, output only)
+  for (int i=0; i<MAX_ROC_LAY; i++) {
+    m_sois.trock[i] = 0.;
+  }
+
   //snow
   for (int i=0; i<MAX_SNW_LAY; i++) {
     m_snws.swe[i]   = 0.;
@@ -489,6 +500,12 @@ void EnvData::grnd_endOfDay(const int & dinm, const int & doy) {
   m_soid.dfratio += d_soid.dfratio / dinm;
   m_soid.co2ch4 += d_soid.co2ch4 / dinm;
   m_soid.oxid += d_soid.oxid;
+
+  // tipmip: rock layer temperature, daily store and monthly mean (output only)
+  for (int i=0; i<MAX_ROC_LAY; i++) {
+    daily_trock[dom][i] = d_sois.trock[i];
+    rockout::accumulate_mean(m_sois.trock[i], d_sois.trock[i], dinm, MISSING_D);
+  }
 
   for(int il =0; il<numsoi; il++) {
     m_sois.frozen[il] += d_sois.frozen[il]/dinm; //so, if some days frozen, some day not, its value shall be between -1 and 1.
@@ -823,6 +840,11 @@ void EnvData::grnd_endOfMonth(const int & currmind) {
   y_soid.co2ch4 += m_soid.co2ch4 / 12.;
   if(currmind == 5 || currmind == 6 || currmind == 7){
     y_soid.dfratio += m_soid.dfratio / 3.;
+  }
+
+  // tipmip: yearly mean rock layer temperature (output only)
+  for (int i=0; i<MAX_ROC_LAY; i++) {
+    rockout::accumulate_mean(y_sois.trock[i], m_sois.trock[i], 12., MISSING_D);
   }
 
   for(int il =0; il<numsoi; il++) {

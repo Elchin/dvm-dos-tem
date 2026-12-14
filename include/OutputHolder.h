@@ -151,6 +151,10 @@ public:
   std::vector<double> tsoil_200_for_output;
   std::vector<double> tsoil_300_for_output;
   std::vector<std::array<double, MAX_SOI_LAY>> tlayer_for_output;
+  // tipmip rock layer outputs (dimension rocklayer = MAX_ROC_LAY)
+  std::vector<std::array<double, MAX_ROC_LAY>> trock_for_output;
+  std::vector<std::array<double, MAX_ROC_LAY>> rockdepth_for_output;
+  std::vector<std::array<double, MAX_ROC_LAY>> rockdz_for_output;
 
   std::vector<double> vwc_30_for_output;
   std::vector<double> vwc_100_for_output;

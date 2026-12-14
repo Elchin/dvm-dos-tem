@@ -131,6 +131,7 @@ public:
   double daily_frontsdepth[31][MAX_NUM_FNT];
   int daily_frontstype[31][MAX_NUM_FNT];
   double daily_tlayer[31][MAX_SOI_LAY];
+  double daily_trock[31][MAX_ROC_LAY]; // tipmip TROCK daily output (rock layer temperature, output only)
   double daily_root_water_uptake[31][MAX_SOI_LAY];
   double daily_percolation[31][MAX_SOI_LAY];
   // v5p daily_c_split (output only): daily drivers for the weights of the
