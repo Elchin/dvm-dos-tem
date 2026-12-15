@@ -1,10 +1,18 @@
 # RTS (retrogressive thaw slump) unit + regression tests.
 # Complements checkout_build_run.yml (Docker build + demo run on PRs to
-# master): this workflow builds natively on Ubuntu and runs `make rts-test`
-# (C++ unit tests + pytest regression on the 1-cell synthetic case in
-# testing-data/rts-synthetic) on every push and pull request. Includes the
-# monthly->daily (m2d) unit tests and the flag-off legacy regression
-# (tests/rts/reference/legacy_m2d).
+# master): this workflow builds in a Debian 13 (trixie) container and runs
+# `make rts-test` (C++ unit tests + pytest regression on the 1-cell synthetic
+# case in testing-data/rts-synthetic) on every push and pull request to an RTS
+# branch. Includes the monthly->daily (m2d) unit tests and the flag-off legacy
+# regression (tests/rts/reference/legacy_m2d).
+#
+# Why a Debian 13 container: the bit-identity references in
+# tests/rts/reference/wetland_rts_merge/{baseline,rts,rts_ice} were generated
+# with g++ 14 / Debian 13. On the ubuntu-24.04 runner (g++ 13, different libm)
+# tiny floating-point differences grow through spin-up and transient and fail
+# test_rts_branch_identity.py and test_rts_regression.py::
+# test_fluxes_present_and_baseline_identical. Building in debian:trixie keeps
+# the comparison against the references unchanged.
 name: RTS tests
 
 # Run only on RTS branches (e.g. rts-light-cbal, wetland/rts-merge) and on
@@ -21,37 +29,51 @@ on:
 jobs:
   rts-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    container: debian:trixie
+    timeout-minutes: 45
+    env:
+      # Debian puts the jsoncpp headers in /usr/include/jsoncpp.
+      CPATH: /usr/include/jsoncpp
     steps:
+      # Needs to come first: actions/checkout (fetch-depth 0) and
+      # scripts/get_external.sh need git, and https needs ca-certificates.
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates g++ make \
+            libnetcdf-dev libjsoncpp-dev liblapacke-dev libreadline-dev \
+            libboost-dev libboost-filesystem-dev libboost-program-options-dev \
+            libboost-thread-dev libboost-log-dev libboost-system-dev \
+            libboost-regex-dev libboost-date-time-dev libboost-serialization-dev \
+            python3 python3-venv
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # Makefile uses `git describe` for GIT_SHA
+
+      - name: Mark workspace as a safe git directory
+        # The container user (root) differs from the owner of the checkout.
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Fetch external Reburn modules (Fireweed, Burnup)
         # Untracked dirs (.gitignore); WildFire.h needs FireweedFuelModels.h.
         run: bash scripts/get_external.sh
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            g++ make libnetcdf-dev libboost-all-dev libjsoncpp-dev \
-            liblapacke-dev libreadline-dev
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Install Python test dependencies
-        run: pip install numpy netCDF4 pytest matplotlib   # matplotlib: test_rts_blend_phase3::test_plot_smoke
+        # Debian's system pip is externally managed, so use a venv.
+        # matplotlib: test_rts_blend_phase3::test_plot_smoke
+        run: |
+          python3 -m venv /opt/rts-venv
+          /opt/rts-venv/bin/pip install --upgrade pip
+          /opt/rts-venv/bin/pip install numpy netCDF4 pytest matplotlib
 
       - name: Build dvmdostem
         run: make -j"$(nproc)" SITE_SPECIFIC_INCLUDES="-I/usr/include/jsoncpp"
 
       - name: Run RTS unit + regression tests
         env:
-          # References were generated with g++ 14 / Debian 13; allow small
-          # floating-point drift from a different compiler/libm.
+          # Tolerances unchanged from the ubuntu-24.04 version of this job.
           RTS_RTOL: '1e-5'
           RTS_ATOL: '1e-6'
-        run: make rts-test SITE_SPECIFIC_INCLUDES="-I/usr/include/jsoncpp" RTS_PYTHON=python
+        run: make rts-test SITE_SPECIFIC_INCLUDES="-I/usr/include/jsoncpp" RTS_PYTHON=/opt/rts-venv/bin/python
