@@ -294,6 +294,12 @@ public:
   //   wetland cohorts (drainage_type 1 and a wetland CMT) it is put back into the nearest non-frozen soil layer with space, else the
   //   puddle, else qover; solver 1 pays its Lf in the source layer. See Soil_Env::keepExpelledWater.
   int keep_expelled_water;
+  // ch4_legacy_limiter (Elchin 2026-12-15, default 0 = legacy): in the legacy CH4Flux (ch4_conserve == 0) the explicit
+  //   Michaelis-Menten oxidation step can drive a layer's CH4 below -km (when dt*Vmax*TResp > 4 km, e.g. CMT32 above
+  //   ~33 C) and the concentration then stays negative for ever (huge negative CH4EFFLUXTOT). 1 = limit the layer sinks
+  //   (oxidation + plant transport + ebullition) to the CH4 present, and resolve wtlayer before the layer loop.
+  //   See docs/ch4_legacy_limiter.md. No effect when ch4_conserve == 1.
+  int ch4_legacy_limiter;
   bool is_wetland_cmt(int cmt) const;
   // Refs: at each declaration named above (Climate.h, Soil_Env.h, Stefan.h, Snow_Env.h) and in docs/daily-mode-REFERENCES.md.
   // Fix C1 (v5k), OFF by default (0 = legacy): soil integrator NMIN error

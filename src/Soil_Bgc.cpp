@@ -247,6 +247,14 @@ void Soil_Bgc::TriSolver(int matrix_size, double *A, double *B, double *C, doubl
   carbon removed from the SOM pools in Integrator.cpp. This 
   is a continuation from code developed by Y. Mi.  
 */
+// Scale factor (<= 1) that keeps a layer's CH4 sinks over one step (sink = amount, same units as avail) from
+// exceeding the CH4 present (avail, negative treated as 0). 1 = no limiting. Used by wetland.ch4_legacy_limiter.
+double Soil_Bgc::ch4LimitScale(const double sink, const double avail) {
+  const double a = (avail > 0.0) ? avail : 0.0;
+  if (sink > a && sink > 0.0) { return a / sink; }
+  return 1.0;
+}
+
 void Soil_Bgc::CH4Flux(const int mind, const int id) {
   if (ch4_conserve == 1) { CH4FluxConserve(mind, id); return; }
   // Initial atmospheric CH4 concentration upper boundary condition
@@ -406,6 +414,21 @@ void Soil_Bgc::CH4Flux(const int mind, const int id) {
     if (dt_stable < dt) {
       BOOST_LOG_SEV(glg, warn) << "CH4 alpha unstable, using dt = " << dt_stable << " instead of " << dt;
       dt = dt_stable;
+    }
+
+    // wetland.ch4_legacy_limiter = 1: resolve the water-table layer before the layer loop (as upstream
+    // 68d0fac0, commit 5184a861). Legacy: wtlayer is set only inside the bottom-up layer loop, so the layers
+    // below the water table put their ebullition into a stale wtlayer (initially fstshlwl, later the layer of
+    // the previous call), moving a concentration between layers of different dz (mass not conserved).
+    if (ch4_legacy_limiter == 1) {
+      wtlayer = ground->fstshlwl;
+      Layer *sl = ground->lstsoill;
+      while (!sl->isMoss) {
+        double sf = ((sl->z + sl->dz) - ed->d_sois.watertab) / sl->dz;
+        sf = fmax(0.0, fmin(1.0, sf));
+        if (0.0 < sf && sf < 1.0) { wtlayer = sl; }
+        sl = sl->prevl;
+      }
     }
 
     double total_ch4_before = 0.0;
@@ -614,6 +637,21 @@ void Soil_Bgc::CH4Flux(const int mind, const int id) {
 
         if (oxid < 0.000001){
           oxid = 0.0;
+        }
+
+        // wetland.ch4_legacy_limiter = 1: positivity limiter (same rule as CH4FluxConserve). The explicit
+        // Michaelis-Menten step c' = c - dt*Vmax*TResp*c/(km+c) goes below -km (the pole of the rate) when
+        // dt*Vmax*TResp > 4*km; after that c is negative and oxid is huge and drifts for ever. The sinks of
+        // this layer-hour cannot exceed the CH4 present: all three are scaled by the same factor.
+        // Off (default): nothing here executes, results are bit-identical to the legacy code.
+        if (ch4_legacy_limiter == 1) {
+          const double sink = (oxid + plant + ebul_efflux) * dt;
+          const double f = ch4LimitScale(sink, currl->ch4);
+          if (f < 1.0) {
+            oxid *= f; plant *= f; ebul_efflux *= f;
+            plant_gm2hr *= f; ebul_efflux_gm2hr = ebul_efflux * convert_umolL_to_gm2;
+            for (int ip = 0; ip < NUM_PFT; ip++) { bd->d_soi2a.ch4_transport[il][ip] *= f; }
+          }
         }
 
         // unit conversion

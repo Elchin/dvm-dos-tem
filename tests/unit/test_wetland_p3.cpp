@@ -346,6 +346,63 @@ TEST_CASE("ch4_conserve and ch4_daily default off; Soil_Bgc and BgcData flags st
   BgcData bd; CHECK(bd.reco_ch4ox_output == 0);
 }
 
+// ch4_legacy_limiter (default 0): positivity limiter + wtlayer pre-resolve in the legacy CH4Flux (docs/ch4_legacy_limiter.md)
+TEST_CASE("ch4_legacy_limiter: default 0 everywhere, parsed 0..1, other values FATAL") {
+  ModelData m0; CHECK(m0.ch4_legacy_limiter == 0);
+  Soil_Bgc sb; CHECK(sb.ch4_legacy_limiter == 0);
+  auto wb = [](bool en) { Json::Value w = wl(en); w["ch4"] = false; return w; };   // no CH4 input files needed
+  { Json::Value w = wb(true); ModelData m(ms(w)); CHECK(m.ch4_legacy_limiter == 0); }
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = 1; ModelData m(ms(w)); CHECK(m.ch4_legacy_limiter == 1); }
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = 0; ModelData m(ms(w)); CHECK(m.ch4_legacy_limiter == 0); }
+  auto st = [](const Json::Value& c) { return ut::exit_status_of([&]() { ModelData m(c); }); };
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = 1; CHECK(st(ms(w)) == 0); }   // the valid case really passes the FATAL check
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = 2; CHECK(st(ms(w)) == EXIT_FAILURE); }
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = -1; CHECK(st(ms(w)) == EXIT_FAILURE); }
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = 0.5; CHECK(st(ms(w)) == EXIT_FAILURE); }
+  { Json::Value w = wb(true); w["ch4_legacy_limiter"] = "yes"; CHECK(st(ms(w)) == EXIT_FAILURE); }
+}
+
+TEST_CASE("ch4_legacy_limiter: ch4LimitScale keeps the layer-step sinks within the CH4 present") {
+  CHECK(Soil_Bgc::ch4LimitScale(0.0, 5.0) == 1.0);        // no sink
+  CHECK(Soil_Bgc::ch4LimitScale(-1.0, 5.0) == 1.0);       // negative sink is not limited
+  CHECK(Soil_Bgc::ch4LimitScale(3.0, 5.0) == 1.0);        // sink below the CH4 present
+  CHECK(Soil_Bgc::ch4LimitScale(5.0, 5.0) == 1.0);        // exactly all of it
+  CHECK(Soil_Bgc::ch4LimitScale(10.0, 5.0) == doctest::Approx(0.5));
+  CHECK(Soil_Bgc::ch4LimitScale(10.0, 0.0) == 0.0);       // nothing present
+  CHECK(Soil_Bgc::ch4LimitScale(10.0, -7.0) == 0.0);      // already negative: no sink at all
+}
+
+TEST_CASE("ch4_legacy_limiter: explicit Michaelis-Menten step goes below -km when dt*V > 4 km; the limited step stays >= 0") {
+  // legacy layer step: c' = c - dt*(V c/(km + c)), dt = 1/24 d, V = Vmax*TResp (umol/L/h), CMT32 km = 3
+  const double km = 3.0, dt = 1.0 / 24.0;
+  auto step_min = [&](const double V, const bool limit) {
+    double lo = 1e300;
+    for (double c = 0.01; c < 50.0; c += 0.01) {
+      double oxid = V * c / (km + c);
+      if (oxid < 1e-6) { oxid = 0.0; }
+      double c2;
+      if (limit) { c2 = c - oxid * dt * Soil_Bgc::ch4LimitScale(oxid * dt, c); } else { c2 = c - oxid * dt; }
+      lo = std::min(lo, c2);
+    }
+    return lo;
+  };
+  const double V_hot = 50.0 * std::pow(1.909, (33.2 - 6.0) / 10.0);   // CMT32 Vmax 50, Tref 6, top layer at 33.2 C
+  CHECK(dt * V_hot > 4.0 * km);
+  CHECK(step_min(V_hot, false) < -km);                                 // crossed the pole at c = -km (runaway)
+  CHECK(step_min(V_hot, true) >= -1e-12);                              // limited: never below 0
+  const double V_mid = 50.0 * std::pow(1.909, (20.0 - 6.0) / 10.0);   // 20 C: dt*V < 4 km, legacy step overshoots 0 but not -km
+  CHECK(dt * V_mid < 4.0 * km);
+  CHECK(step_min(V_mid, false) > -km);
+  CHECK(step_min(V_mid, true) >= -1e-12);
+  // cold: dt*V < km, the legacy sink never exceeds the CH4 present, so the limiter does nothing (factor exactly 1)
+  const double V_cold = 50.0 * std::pow(1.909, (0.0 - 6.0) / 10.0);
+  CHECK(dt * V_cold < km);
+  for (double c = 0.01; c < 50.0; c += 0.37) {
+    const double oxid = V_cold * c / (km + c);
+    CHECK(Soil_Bgc::ch4LimitScale(oxid * dt, c) == 1.0);
+  }
+}
+
 } // TEST_SUITE
 
 TEST_SUITE("wetland_p3_fvcn") {

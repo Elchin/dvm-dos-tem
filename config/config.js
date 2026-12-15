@@ -244,7 +244,8 @@
       "ch4_conserve": 0,                      // 0 = legacy CH4 bookkeeping. 1 = full-day dt, FV-CN diffusion, positivity limiter, fluxes scaled
       "ch4_daily": 0,                         // 0 = CH4Flux in the monthly loop (end-of-month state every day). 1 = daily env loop
       "reco_ch4ox_output": 0,                 // output only. 0 = legacy (CH4 oxidation CO2 not in RH/RECO/NEE). 1 = add oxidation CO2. 2 = also add CH4 efflux
-      "keep_expelled_water": 0                // 0 = legacy (freeze-expansion / organic-shrink water leaves as qdrain). 1 = poorly drained wetland-CMT cells keep it (soil, else puddle, else qover)
+      "keep_expelled_water": 0,               // 0 = legacy (freeze-expansion / organic-shrink water leaves as qdrain). 1 = poorly drained wetland-CMT cells keep it (soil, else puddle, else qover)
+      "ch4_legacy_limiter": 0                 // 0 = legacy CH4Flux. 1 = positivity limiter on layer CH4 sinks + wtlayer resolved before the layer loop (ch4_conserve 0 only; see docs/ch4_legacy_limiter.md)
     },
     // thermal_solver defaults to 0 (legacy Stefan/CN). With thermal_solver = 1,
     // thermal_substeps defaults to 4 (Elchin, 2026-11-10); allowed 1, 2, 4, 8, 12, 24 or 48.

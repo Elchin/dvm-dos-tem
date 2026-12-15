@@ -404,6 +404,8 @@ public:
                           double *lower_diagonal, double *main_diagonal, double *upper_diagonal,
                           double *solver_rhs); // phase 3 v2: conservative CN rows (unit tested)
   int ch4_conserve = 0; // wetland.ch4_conserve (0 = legacy, bit-identical)
+  int ch4_legacy_limiter = 0; // wetland.ch4_legacy_limiter (0 = legacy, bit-identical; 1 = positivity limiter + wtlayer pre-resolve in the legacy CH4Flux; no effect when ch4_conserve == 1)
+  static double ch4LimitScale(const double sink, const double avail); // <= 1; unit tested
   int ch4_daily = 0;    // wetland.ch4_daily (0 = monthly snapshot; informational here)
 
 private:

@@ -441,6 +441,7 @@ void Cohort::initialize_state_parameters() {
   soilenv.keep_expelled_water = md->keep_expelled_water; // 0 = legacy (expelled water -> qdrain)
   ground.pay_expelled_enthalpy = (md->keep_expelled_water == 1 && cd.is_wetland && cd.drainage_type == 1 && md->thermal_solver == 1);
   soilbgc.ch4_conserve = md->ch4_conserve;             // phase 3 v2 (0 = legacy)
+  soilbgc.ch4_legacy_limiter = md->ch4_legacy_limiter; // 0 = legacy
   soilbgc.ch4_daily = md->ch4_daily;                   // phase 3 v2 (0 = monthly snapshot)
   bdall->reco_ch4ox_output = md->reco_ch4ox_output;   // output only (0 = legacy)
   soilbgc.n_rootless_fix = md->n_rootless_fix;         // Fix N1 (v5k)
