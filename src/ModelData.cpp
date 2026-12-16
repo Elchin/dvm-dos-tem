@@ -264,8 +264,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     // this branch. Merging it widens this check to [0, 2] (and adds its Vegetation_Bgc branch); until then a W3 spec
     // with cap 2 stops here with FATAL. W3 specs take the cap from CAP_VERSION (w3_build/w3_specs/build_w3_specs.py).
     Json::Value n = controldata["model_settings"].get("nonvasc_leafc_cap", 0);
-    if (!bnf::valid_int(n, 0, 1)) {
-      std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default) or 1" << std::endl;
+    if (!bnf::valid_int(n, 0, 2)) {
+      std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default), 1 or 2 (1 + fixed all-leaf PFT ceiling)" << std::endl;
       exit(EXIT_FAILURE);
     }
     nonvasc_leafc_cap = n.asInt();
