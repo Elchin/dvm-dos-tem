@@ -65,6 +65,18 @@ void TemperatureUpdator::updateTemps(const double & tdrv, Layer *fstvalidl,
 
   int front_count = ground->frontstype.size();
 
+  // front_null_guard (default 1 = on; 0 = legacy): Ground holds fronts but no soil layer is a front
+  // layer (frozen == 0), so fstfntl/lstfntl are NULL; legacy code dereferences fstfntl in
+  // processAboveFronts (and front_ptrs.front() of an empty vector when front_count > 2).
+  if (front_null_guard == 1 && front_count > 0 && (fstfntl == NULL || lstfntl == NULL)) {
+    front_null_events++;
+    BOOST_LOG_SEV(glg, warn) << "front_null_guard: " << front_count
+                             << " front(s) in Ground but no soil front layer; using the no-front solver";
+    processColumnNofront(fstvalidl, tdrv, meltsnow);
+    itsumall = itsum;
+    return;
+  }
+
   if (front_count == 0) {
     // no fronts in soil column
     BOOST_LOG_SEV(glg, info) << "Adjusting temperatures in a soil stack with no fronts";

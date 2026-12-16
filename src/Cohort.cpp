@@ -380,6 +380,8 @@ void Cohort::initialize_state_parameters() {
   snowenv.thermal_solver    = md->thermal_solver;
   ground.enthalpy_remap     = (md->thermal_solver == 1) ? 1 : 0;
   ground.snow_empty_cleanup = md->snow_empty_cleanup;
+  ground.swe_cap_mm = md->swe_cap_mm;                          // tipmip-diag (0 = off)
+  soilenv.tempupdator.front_null_guard = md->front_null_guard; // tipmip fixes (default 1 = on)
   soilenv.geothermal_flux_Wm2 = 0.0;
   if (md->geothermal_flux_mode == 1) {
     soilenv.geothermal_flux_Wm2 = md->geothermal_flux;
@@ -469,6 +471,7 @@ void Cohort::initialize_state_parameters() {
   ground.layer_bookkeep_fix = md->layer_bookkeep_fix;  // v5q-layer-bookkeep (0 = legacy)
   ground.organic.humic_max_thick = md->humic_max_thick; // v5q-humic-stefan (0 = off)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].n_nonvasc_extract = md->n_nonvasc_extract; } // Fix N3 (v5k)
+  for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].nonvasc_leafc_cap = md->nonvasc_leafc_cap; }   // tipmip-diag (0 = off)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].gpp_fleaf_mode = md->gpp_fleaf_mode; }       // v5q-gpp-fleaf (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].fire_c_bookkeep_fix = md->fire_c_bookkeep_fix; } // fire-balance fix (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) {   // ET-split fixes S1-S4 (v5l), default 0
@@ -1397,6 +1400,7 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
            << "floor_added,clamp_removed,evap_unapplied,m_intercept,m_frzin,m_frz_runoff,m_rise,m_drain,m_evap,"
            << "fib_liq,fib_minliq,fib_maxliq,fib_frozen,fib_ff,n_soil,rich_err,rich_infil,rich_evap,rich_nal,rich_nlay,rich_nfrz,rich_nsub";
         for (int k = 0; k < NL; k++) { bf << ",L" << k << "_liq,L" << k << "_ice,L" << k << "_dz"; }
+        if (md->swe_cap_mm > 0.0) { bf << ",snow_icedisch"; }   // tipmip-diag: snow budget term (only when the cap is on)
         bf << "\n";
       }
       double ws = 0.0, wml = 0.0, wmi = 0.0, wsl = 0.0, wsi = 0.0; int ns = 0;
@@ -1426,6 +1430,7 @@ void Cohort::updateMonthly_Env(const int & currmind, const int & dinmcurr) {
         bf << "," << l->liq << "," << l->ice << "," << l->dz; k++;
       }
       for (; k < NL; k++) { bf << ",,,"; }
+      if (md->swe_cap_mm > 0.0) { bf << "," << ground.snow_icedisch; }   // tipmip-diag
       bf << "\n";
       wb_day++;
     }

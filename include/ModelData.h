@@ -241,6 +241,24 @@ public:
   // update, so they never enter the next thermal step (root cause of the r1 1 Jun 2024 melt-out
   // closure miss, fix/meltout-closure). Applies to both thermal solvers. See Ground.h.
   int snow_empty_cleanup;
+  // TIPMIP fixes (docs/tipmip_lai_snow_front_fixes.md). swe_cap_mm and nonvasc_leafc_cap are OFF by default
+  // (bit-identical when off). front_null_guard is ON by default (Elchin 2026-12-16): it changes nothing unless
+  // the crash state occurs (regression-checked bit-identical on normal cells); set it to 0 for the legacy code.
+  //  swe_cap_mm (0 = off; else 100..1e6 mm): snow water equivalent cap. Mass above the cap is taken
+  //    daily from the bottom (oldest) snow layers and booked as ice discharge (Ground::snow_icedisch),
+  //    as CLM's h2osno_max / qflx_snwcp_ice. Stops perennial accumulation in cells with no melt season.
+  //  front_null_guard (0/1): when Ground holds fronts but setFstLstFrontLayers() found no soil front layer
+  //    (fstfntl == NULL; a front on a layer boundary), Soil_Env first moves boundary fronts into a layer
+  //    (Ground::snapBoundaryFronts), and TemperatureUpdator falls back to the no-front solver if fstfntl is
+  //    still NULL, instead of dereferencing NULL in processAboveFronts (segfault, TemperatureUpdator.cpp:227).
+  //  nonvasc_leafc_cap (0/1): leaf growth limited to dleafc (maxleafc x fleaf - leaf C) on the two paths that
+  //    skipped that cap: (a) PFTs with no stem/root allocation (cpartw + cpartr = 0: mosses, lichens) put all
+  //    C left after maintenance respiration into leaves; (b) the Rm > GPP branch (all PFTs) gave leaves
+  //    gpp x cpartl/cpart_all - rm_leaf with no cap. Unallocated C is not assimilated: ingpp = innpp + rm + rg,
+  //    so GPP is down-regulated and the C budget closes.
+  double swe_cap_mm;
+  int front_null_guard;
+  int nonvasc_leafc_cap;
   // wetland (regional_wetland_deepc merge, phase 3): model_settings.wetland block, OFF by default
   // (enabled false => no cohort is a wetland cohort; bit-identical to the pre-merge fork).
   //   enabled (false), ch4 (true), run_on (false), groundwater (false): as in merge plan section 1.5;

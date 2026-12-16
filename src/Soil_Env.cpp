@@ -361,6 +361,10 @@ void Soil_Env::updateDailyGroundT(const double & tdrv, const double & dayl) {
 
     // 2) ground (snow/soil) temperature solution
     ground->setFstLstFrontLayers(); // this must be called before the following
+    // front_null_guard (default 1 = on; 0 = legacy): fronts but no front layer -> snap boundary fronts
+    if (tempupdator.front_null_guard == 1 && ground->fstfntl == NULL && !ground->frontsz.empty()) {
+      if (ground->snapBoundaryFronts() > 0) { ground->setFstLstFrontLayers(); }
+    }
     if (energy_diag == 1) { energydiag.snowmk += snowEnthalpy() - edg_sn0; }
     tempupdator.updateTemps(tsurface, ground->toplayer, ground->botlayer,
                             ground->fstsoill, ground->fstfntl, ground->lstfntl,

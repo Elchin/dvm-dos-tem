@@ -3127,3 +3127,68 @@ std::array<double, MAX_SOI_LAY> Ground::get_ch4_bylayer(){
   return curr_ch4;
 };
 
+
+
+// tipmip-diag swe_cap_mm (default 0 = off, legacy). Called once a day at the end of the snow update
+// (Snow_Env::updateDailyM) when swe_cap_mm > 0. Returns the mass removed (kg m-2).
+double Ground::capSnowSWE() {
+  snow_icedisch = 0.0;
+  if (!(swe_cap_mm > 0.0)) { return 0.0; }
+  double w = 0.0;
+  Layer* bot = NULL;
+  for (Layer* l = toplayer; l != NULL && l->isSnow; l = l->nextl) { w += l->ice + l->liq; bot = l; }
+  if (snow.extramass > 0.0) { w += snow.extramass; }
+  double excess = w - swe_cap_mm;
+  if (!(excess > 0.0)) { return 0.0; }
+  double removed = 0.0;
+  for (Layer* l = bot; l != NULL && l->isSnow && excess > 0.0; l = l->prevl) {
+    if (!(l->ice > 0.0)) { continue; }
+    const double keep = fmin(l->ice, fmax(l->rho, 50.0) * 0.01);   // every layer keeps >= 1 cm of snow
+    const double take = fmin(excess, fmax(0.0, l->ice - keep));
+    l->dz *= (l->ice - take) / l->ice;   // density unchanged
+    l->ice -= take;
+    excess -= take; removed += take;
+  }
+  if (excess > 0.0 && snow.extramass > 0.0) {
+    const double take = fmin(excess, snow.extramass);
+    snow.extramass -= take; excess -= take; removed += take;
+  }
+  snow_icedisch = removed;
+  snow_icedisch_cum += removed;
+  if (removed > 0.0) { snow_icedisch_days++; }
+  return removed;
+}
+
+
+// tipmip-diag front_null_guard: see Ground.h. Called only when fronts exist but no soil front layer was found.
+int Ground::snapBoundaryFronts(const double tol) {
+  int moved = 0;
+  for (size_t i = 0; i < frontsz.size(); i++) {
+    const double f = frontsz[i];
+    bool owned = false;   // already inside a layer that is flagged as a front layer: leave it
+    for (Layer* l = fstsoill; l != NULL && l->isSoil; l = l->nextl) {
+      if (f > l->z && f <= l->z + l->dz && l->frozen == 0) { owned = true; break; }
+    }
+    if (owned) { continue; }
+    Layer* tgt = NULL; double newf = f;
+    for (Layer* l = fstsoill; l != NULL && l->isSoil; l = l->nextl) {
+      const double zb = l->z + l->dz;
+      if (fabs(f - zb) <= tol && l->dz > 0.0) { tgt = l; newf = l->z + 0.9999 * l->dz; break; }    // bottom boundary
+      if (l == fstsoill && fabs(f - l->z) <= tol && l->dz > 0.0) { tgt = l; newf = l->z + 0.0001 * l->dz; break; }
+    }
+    if (tgt == NULL) { continue; }
+    int nin = 0;   // fronts already strictly inside tgt (other than this one)
+    for (size_t k = 0; k < frontsz.size(); k++) {
+      if (k != i && frontsz[k] > tgt->z && frontsz[k] <= tgt->z + tgt->dz) { nin++; }
+    }
+    if (nin > 0) { continue; }
+    if ((i > 0 && newf <= frontsz[i-1]) || (i + 1 < frontsz.size() && newf >= frontsz[i+1])) { continue; } // keep order
+    frontsz[i] = newf;
+    tgt->frozen = 0;
+    const double dzf = newf - tgt->z;
+    tgt->frozenfrac = (frontstype[i] == 1) ? dzf / tgt->dz : (tgt->dz - dzf) / tgt->dz;
+    moved++;
+  }
+  front_snaps += moved;
+  return moved;
+}

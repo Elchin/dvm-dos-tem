@@ -247,6 +247,26 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     snow_empty_cleanup = v.asInt();
   }
+  { // tipmip-diag switches (default off); see ModelData.h
+    Json::Value v = controldata["model_settings"].get("swe_cap_mm", 0.0);
+    if (!v.isNumeric() || !(v.asDouble() == 0.0 || (v.asDouble() >= 100.0 && v.asDouble() <= 1.0e6))) {
+      std::cerr << "FATAL: model_settings.swe_cap_mm must be 0 (off, default) or 100..1e6 (mm SWE)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    swe_cap_mm = v.asDouble();
+    Json::Value g = controldata["model_settings"].get("front_null_guard", 1);   // DEFAULT ON (crash guard; Elchin 2026-12-16)
+    if (!bnf::valid_int(g, 0, 1)) {
+      std::cerr << "FATAL: model_settings.front_null_guard must be 1 (default, crash guard on) or 0 (legacy, off)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    front_null_guard = g.asInt();
+    Json::Value n = controldata["model_settings"].get("nonvasc_leafc_cap", 0);
+    if (!bnf::valid_int(n, 0, 1)) {
+      std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default) or 1" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    nonvasc_leafc_cap = n.asInt();
+  }
   {
     // wetland (regional_wetland_deepc merge, phase 3): see ModelData.h. Default OFF.
     const Json::Value& ms = controldata["model_settings"];
@@ -893,6 +913,8 @@ ModelData::ModelData():force_cmt(-1) {
   fire_ignition_tr = 0; fire_ignition_sc = 0; fire_process_wildfire = false; fire_temp_fm = -1;
   snow_scheme = 0; snow_class_wind = -1.0; snow_diag = 0; // Schaefer 2009 snow classes (off)
   snow_empty_cleanup = 0; // emptied snow layer removal (off)
+  swe_cap_mm = 0.0; nonvasc_leafc_cap = 0; // tipmip fixes (off)
+  front_null_guard = 1; // tipmip fixes: crash guard, DEFAULT ON (bit-identical unless the crash state occurs)
   wetland_enabled = false; wetland_ch4 = true; wetland_runon = false; wetland_groundwater = false; // phase 3 (off)
   { const int wc[] = {6, 31, 32, 55, 61, 75, 92, 93}; wetland_cmts.assign(wc, wc + 8); }
   m2d_mean_preserving = false; // m2d (off)

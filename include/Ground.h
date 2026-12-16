@@ -181,6 +181,22 @@ public :
   int snow_empty_cleanup = 0;
   long snow_empty_removed = 0;      // layers removed
   long snow_empty_days = 0;         // days with >= 1 removal
+  // tipmip-diag swe_cap_mm (model_settings, default 0 = off): see ModelData.h. capSnowSWE() removes the SWE
+  // above swe_cap_mm from the bottom snow layers (bottom layer first; each layer keeps >= 1 cm of snow; density kept), then from
+  // extramass. snow_icedisch = today's removal (kg m-2 = mm), snow_icedisch_cum = run total.
+  double swe_cap_mm = 0.0;
+  double snow_icedisch = 0.0;
+  double snow_icedisch_cum = 0.0;
+  long snow_icedisch_days = 0;
+  double capSnowSWE();
+  // tipmip-diag front_null_guard (see ModelData.h): a Stefan front that sits on (within tol of) a soil-layer
+  // boundary belongs to no layer under the strict (z, z+dz] tests, so no layer gets frozen = 0 and fstfntl
+  // stays NULL while frontsz is not empty (UKESM b110 x=80 segfault). snapBoundaryFronts() moves such a
+  // front into the upper layer at 0.9999 dz (the rule Stefan.cpp already uses for new fronts), or into the
+  // lower layer at 0.0001 dz for the top soil layer, and sets that layer's frozen = 0 and frozenfrac.
+  // Only layers left with exactly one front are handled. Returns the number of fronts moved.
+  int snapBoundaryFronts(const double tol = 1.0e-4);
+  long front_snaps = 0;
   double snow_empty_mass = 0.0;     // kg m-2 moved to a neighbour / extramass
 
   void updateSnowLayerPropertiesDaily();

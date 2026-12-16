@@ -42,6 +42,12 @@ public:
 //   set, in particular non-vascular PFTs (Sphagnum, lichen) and CMT51 sedges, has NO published source
 //   of its own (calibration choice, step22 / GPP_RECO_OPTIONS.md). DOIs checked on Crossref 2026-11-02.
   int gpp_fleaf_mode = 0;
+  // tipmip-diag nonvasc_leafc_cap (default 0 = legacy): see ModelData.h
+  int nonvasc_leafc_cap = 0;
+  // nonvasc_leafc_cap path (b): positive leaf NPP limited to dleafc (>= 0); negative NPP (respiration loss) unchanged.
+  static double capLeafNpp(double innpp_leaf, double dleafc) {
+    return (innpp_leaf > dleafc && dleafc >= 0.0) ? dleafc : innpp_leaf;
+  }
   // fire_c_bookkeep_fix (model_settings, 0 = legacy): see ModelData.h.
   int fire_c_bookkeep_fix = 0;
   static double gppFleafScale(int mode, int ifwoody, double fleaf);

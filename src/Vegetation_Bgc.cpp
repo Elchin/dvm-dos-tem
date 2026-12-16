@@ -452,6 +452,10 @@ void Vegetation_Bgc::delta() {
           del_a2v.innpp[i] = ((gpp_all * bgcpar.cpart[i] / cpart_all) - del_v2a.rm[i]) / (1.0+calpar.frg);
           del_v2a.rg[i] = del_a2v.innpp[i] * calpar.frg;
         }
+        if (nonvasc_leafc_cap == 1 && i == I_leaf) {   // (b): cap leaf growth at dleafc (default off = legacy)
+          const double capped = capLeafNpp(del_a2v.innpp[i], dleafc);
+          if (capped != del_a2v.innpp[i]) { del_a2v.innpp[i] = capped; del_v2a.rg[i] = capped * calpar.frg; }
+        }
       } else {
         del_a2v.innpp[i] = 0.0;
       }
@@ -496,8 +500,11 @@ void Vegetation_Bgc::delta() {
     } else {
       // This PFT is a moss or lichen and has no stems and roots. Allocate the
       // remaining available GPP to leaf growth and associated growth respiration.
-      del_a2v.innpp[I_leaf] += C_avail;
-      del_v2a.rg[I_leaf] = del_a2v.innpp[I_leaf] * calpar.frg;
+      if (nonvasc_leafc_cap != 1) {   // legacy: all remaining C to leaves (leaf C has no upper bound)
+        del_a2v.innpp[I_leaf] += C_avail;
+        del_v2a.rg[I_leaf] = del_a2v.innpp[I_leaf] * calpar.frg;
+      } // tipmip-diag nonvasc_leafc_cap = 1: leaf growth stays at min(dleafc, C_avail/(1+frg)); the rest of
+        // C_avail is not assimilated (ingpp below = innpp + rm + rg, so GPP is down-regulated, C closes)
     }
   }
 

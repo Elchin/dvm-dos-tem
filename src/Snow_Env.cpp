@@ -95,6 +95,7 @@ void Snow_Env::updateDailyM(const double & tdrv) {
     ground->resortGroundLayers();
   }
   if (ground->snow_scheme == 1) { ground->stratifySnowLayers(true); } // Schaefer 2009 two-layer profile
+  if (ground->swe_cap_mm > 0.0) { ground->capSnowSWE(); }   // tipmip-diag swe_cap_mm (default 0 = off)
   ground->updateSnowHorizon();                // all snow horizon
   ground->checkWaterValidity();
   updateSnowEd(ground->toplayer);

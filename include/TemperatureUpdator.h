@@ -24,6 +24,9 @@
 
 class TemperatureUpdator {
 public:
+  // front_null_guard (DEFAULT 1 = on; 0 = legacy): see ModelData.h. front_null_events counts fallbacks.
+  int front_null_guard = 1;
+  long front_null_events = 0;
   TemperatureUpdator();
   ~TemperatureUpdator();
 
