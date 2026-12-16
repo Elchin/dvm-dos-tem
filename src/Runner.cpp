@@ -1707,7 +1707,9 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        output_nc_3dim(&curr_spec, file_stage_suffix, &cohort.fd->fire_v2a.orgn, 1, year, 1);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        double yearly_fire_flux = fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2a.orgn; });
+        output_nc_3dim(&curr_spec, file_stage_suffix, &yearly_fire_flux, 1, year, 1);
       }
     }//end critical(outputBURNVEG2AIRN)
   }//end BURNVEG2AIRN
@@ -1733,7 +1735,8 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        outhold.burnveg2deadc_for_output.push_back(cohort.fd->fire_v2dead.vegC);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        outhold.burnveg2deadc_for_output.push_back(fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2dead.vegC; }));
 
         if(output_this_timestep){
           output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.burnveg2deadc_for_output[0], 1, year_start_idx, years_to_output);
@@ -1759,7 +1762,9 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        output_nc_3dim(&curr_spec, file_stage_suffix, &cohort.fd->fire_v2dead.strN, 1, year, 1);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        double yearly_fire_flux = fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2dead.strN; });
+        output_nc_3dim(&curr_spec, file_stage_suffix, &yearly_fire_flux, 1, year, 1);
       }
     }//end critical(outputBURNVEG2DEADN)
   }//end BURNVEG2DEADN
@@ -1785,7 +1790,8 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        outhold.burnveg2soilabvc_for_output.push_back(cohort.fd->fire_v2soi.abvc);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        outhold.burnveg2soilabvc_for_output.push_back(fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2soi.abvc; }));
 
         if(output_this_timestep){
           output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.burnveg2soilabvc_for_output[0], 1, year_start_idx, years_to_output);
@@ -1811,7 +1817,9 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        output_nc_3dim(&curr_spec, file_stage_suffix, &cohort.fd->fire_v2soi.abvn, 1, year, 1);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        double yearly_fire_flux = fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2soi.abvn; });
+        output_nc_3dim(&curr_spec, file_stage_suffix, &yearly_fire_flux, 1, year, 1);
       }
     }//end critical(outputBURNVEG2SOILABVN)
   }//end BURNVEG2SOILABVN
@@ -1837,7 +1845,8 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        outhold.burnveg2soilblwc_for_output.push_back(cohort.fd->fire_v2soi.blwc);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        outhold.burnveg2soilblwc_for_output.push_back(fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2soi.blwc; }));
 
         if(output_this_timestep){
           output_nc_3dim(&curr_spec, file_stage_suffix, &outhold.burnveg2soilblwc_for_output[0], 1, year_start_idx, years_to_output);
@@ -1863,7 +1872,9 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       }
       //yearly
       else if(curr_spec.yearly){
-        output_nc_3dim(&curr_spec, file_stage_suffix, &cohort.fd->fire_v2soi.blwn, 1, year, 1);
+        // yearly = sum of the 12 monthly records (cohort.fd is cleared every month, so it was always 0)
+        double yearly_fire_flux = fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_v2soi.blwn; });
+        output_nc_3dim(&curr_spec, file_stage_suffix, &yearly_fire_flux, 1, year, 1);
       }
     }//end critical(outputBURNVEG2SOILBLWN)
   }//end BURNVEG2SOILBLWN
@@ -6038,7 +6049,9 @@ void Runner::output_netCDF(std::map<std::string, OutputSpec> &netcdf_outputs, in
       else if(curr_spec.yearly){
         //TODO. This will not work if there is more than one fire per year
         // What does yearly ROLB even mean with multiple fires?
-        output_nc_3dim(&curr_spec, file_stage_suffix, &cohort.fd->fire_soid.rolb, 1, year, 1);
+        // yearly = sum of the 12 monthly records (at most one burn per year; cohort.fd is cleared every month)
+        double yearly_rolb = fire_year_sum(cohort.year_fd, [](const FirData& f) { return f.fire_soid.rolb; });
+        output_nc_3dim(&curr_spec, file_stage_suffix, &yearly_rolb, 1, year, 1);
       }
     }//end critical(outputROLB)
   }//end ROLB

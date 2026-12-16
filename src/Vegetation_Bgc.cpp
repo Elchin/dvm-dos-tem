@@ -315,6 +315,40 @@ void Vegetation_Bgc::prepareIntegration(const bool &nfeedback) {
       }
       bd->m_v2soi.d2wdebrisn = fn;
     }
+  } else if (standing_dead_leak_fix == 1) {
+    // standing_dead_leak_fix (TIPMIP, Elchin 2026-12-16; see ModelData.h). The legacy branch below
+    // sets m_v2soi.d2wdebrisc/n only in months when standing dead falls (mthsdist < 108 and
+    // deadc0 > 0). After the 108-month window it zeroes DEADC/DEADN but leaves the last month's
+    // fall in m_v2soi, and Soil_Bgc keeps adding it to woody debris every month until the next fire
+    // (C and N created). Here the fall is set every month, is never more than what is left in the
+    // pool, and at the end of the window the remainder falls instead of being deleted. In the window
+    // the amounts are the legacy ones (deadc0/108, deadn0/108, limited to the pool).
+    double fc = 0.0, fn = 0.0;
+    if (cd->mthsdist < 108) {
+      if (bd->m_vegs.deadc0 > 0. && bd->m_vegs.deadc > 0.) {
+        fc = fmin(bd->m_vegs.deadc0/9.0/12.0, bd->m_vegs.deadc);
+      }
+      if (nfeed==1 && bd->m_vegs.deadn0 > 0. && bd->m_vegs.deadn > 0.) {
+        fn = fmin(bd->m_vegs.deadn0/9.0/12.0, bd->m_vegs.deadn);
+      }
+    } else {
+      fc = fmax(bd->m_vegs.deadc, 0.0);
+      if (nfeed==1) { fn = fmax(bd->m_vegs.deadn, 0.0); }
+    }
+    if (fc > 0.) {
+      bd->m_vegs.deadc = (fc >= bd->m_vegs.deadc) ? 0.0 : bd->m_vegs.deadc - fc;
+    } else if (cd->mthsdist >= 108) {
+      bd->m_vegs.deadc = 0.0;   // pool <= 0 (nothing to move)
+    }
+    bd->m_v2soi.d2wdebrisc = fc;
+    if (nfeed==1) {
+      if (fn > 0.) {
+        bd->m_vegs.deadn = (fn >= bd->m_vegs.deadn) ? 0.0 : bd->m_vegs.deadn - fn;
+      } else if (cd->mthsdist >= 108) {
+        bd->m_vegs.deadn = 0.0;
+      }
+    }
+    bd->m_v2soi.d2wdebrisn = fn;
   } else if(cd->mthsdist < 108) {
     if(bd->m_vegs.deadc0 > 0) {
       bd->m_v2soi.d2wdebrisc = bd->m_vegs.deadc0/9.0/12.0;

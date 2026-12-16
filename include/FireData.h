@@ -42,4 +42,14 @@ public:
 
 };
 
+// Yearly total of a monthly fire flux: sum over the 12 monthly records (Cohort::year_fd), in month order,
+// as the yearly BURNVEG2AIRC/BURNSOIL2AIRC outputs do. Cohort::fd itself is cleared at the end of every
+// month (Cohort.cpp, year_fd[midx] = *fd; fd->clear()), so it cannot be used for a yearly value.
+template <typename F>
+inline double fire_year_sum(const FirData* year_fd, F get) {
+  double s = 0.0;
+  for (int im = 0; im < 12; im++) { s += get(year_fd[im]); }
+  return s;
+}
+
 #endif /*FIREDATA_H_*/
