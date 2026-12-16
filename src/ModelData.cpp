@@ -260,6 +260,9 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
     front_null_guard = g.asInt();
+    // tipmip-w3 HOOK (cap version): nonvasc_leafc_cap 2 is being written in ~/tem-dev/cmt50_nanfix/wt_cap and is NOT in
+    // this branch. Merging it widens this check to [0, 2] (and adds its Vegetation_Bgc branch); until then a W3 spec
+    // with cap 2 stops here with FATAL. W3 specs take the cap from CAP_VERSION (w3_build/w3_specs/build_w3_specs.py).
     Json::Value n = controldata["model_settings"].get("nonvasc_leafc_cap", 0);
     if (!bnf::valid_int(n, 0, 1)) {
       std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default) or 1" << std::endl;
@@ -302,6 +305,9 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     peat_anox_f = gd("peat_anox_f", 0.3, 0.0, true, 1.0);
     peat_anox_layers = gi("peat_anox_layers", 1, 1, 2);
     peat_kz = gd("peat_kz", 0.2, 0.0, true, 1e9);
+    peat_kz_floor = gd("peat_kz_floor", 0.1, 0.0, false, 1.0);              // tipmip-w3
+    peat_nmin_cnbase_fib = gd("peat_nmin_cnbase_fib", 0.0, 0.0, false, 500.0); // tipmip-w3 (0 = unset)
+    peat_nmin_cnbase_hum = gd("peat_nmin_cnbase_hum", 0.0, 0.0, false, 500.0); // tipmip-w3 (0 = unset)
   }
   {
     // wetland (regional_wetland_deepc merge, phase 3): see ModelData.h. Default OFF.
@@ -964,6 +970,7 @@ ModelData::ModelData():force_cmt(-1) {
   peat_moss_decomp = 0; peat_moss_kfac = 0.25; peat_moss_pools = 1; // tipmip-moss-peat C1 (off)
   peat_nmin_decouple = 0; peat_nmin_fdec = 1.0; peat_nmin_cnmax = 60.0; // C2 (off)
   peat_anoxia = 0; peat_anox_f = 0.3; peat_anox_layers = 1; peat_kz = 0.2; // C3 (off)
+  peat_kz_floor = 0.1; peat_nmin_cnbase_fib = 0.0; peat_nmin_cnbase_hum = 0.0; // tipmip-w3
   wetland_enabled = false; wetland_ch4 = true; wetland_runon = false; wetland_groundwater = false; // phase 3 (off)
   { const int wc[] = {6, 31, 32, 55, 61, 75, 92, 93}; wetland_cmts.assign(wc, wc + 8); }
   m2d_mean_preserving = false; // m2d (off)

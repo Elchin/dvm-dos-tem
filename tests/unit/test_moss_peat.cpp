@@ -73,6 +73,7 @@ TEST_CASE("peat settings: defaults off, values read, invalid values FATAL") {
   CHECK(m0.peat_moss_decomp == 0); CHECK(m0.peat_moss_kfac == 0.25); CHECK(m0.peat_moss_pools == 1);
   CHECK(m0.peat_nmin_decouple == 0); CHECK(m0.peat_nmin_fdec == 1.0); CHECK(m0.peat_nmin_cnmax == 60.0);
   CHECK(m0.peat_anoxia == 0); CHECK(m0.peat_anox_f == 0.3); CHECK(m0.peat_anox_layers == 1); CHECK(m0.peat_kz == 0.2);
+  CHECK(m0.peat_kz_floor == 0.1); CHECK(m0.peat_nmin_cnbase_fib == 0.0); CHECK(m0.peat_nmin_cnbase_hum == 0.0);
   ModelData mj(pms("svp_ice_fix", 0));
   CHECK(mj.peat_moss_decomp == 0); CHECK(mj.peat_nmin_decouple == 0); CHECK(mj.peat_anoxia == 0);
   CHECK(mj.peat_moss_kfac == 0.25); CHECK(mj.peat_nmin_cnmax == 60.0); CHECK(mj.peat_kz == 0.2);
@@ -81,10 +82,12 @@ TEST_CASE("peat settings: defaults off, values read, invalid values FATAL") {
   ms["peat_moss_decomp"] = 1; ms["peat_moss_kfac"] = 0.1; ms["peat_moss_pools"] = 2; ms["peat_nmin_decouple"] = 1;
   ms["peat_nmin_fdec"] = 0.5; ms["peat_nmin_cnmax"] = 45.0; ms["peat_anoxia"] = 3; ms["peat_anox_f"] = 0.2;
   ms["peat_anox_layers"] = 2; ms["peat_kz"] = 0.35;
+  ms["peat_kz_floor"] = 0.05; ms["peat_nmin_cnbase_fib"] = 75.5; ms["peat_nmin_cnbase_hum"] = 31.0;
   ModelData m1(c);
   CHECK(m1.peat_moss_decomp == 1); CHECK(m1.peat_moss_kfac == 0.1); CHECK(m1.peat_moss_pools == 2);
   CHECK(m1.peat_nmin_decouple == 1); CHECK(m1.peat_nmin_fdec == 0.5); CHECK(m1.peat_nmin_cnmax == 45.0);
   CHECK(m1.peat_anoxia == 3); CHECK(m1.peat_anox_f == 0.2); CHECK(m1.peat_anox_layers == 2); CHECK(m1.peat_kz == 0.35);
+  CHECK(m1.peat_kz_floor == 0.05); CHECK(m1.peat_nmin_cnbase_fib == 75.5); CHECK(m1.peat_nmin_cnbase_hum == 31.0);
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_moss_decomp", 2)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_moss_decomp", true)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_moss_kfac", 0.0)); }) == EXIT_FAILURE);
@@ -98,13 +101,23 @@ TEST_CASE("peat settings: defaults off, values read, invalid values FATAL") {
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_anox_layers", 0)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_kz", 0.0)); }) == EXIT_FAILURE);
   CHECK(ut::exit_status_of([] { ModelData m(pms("peat_kz", "0.2")); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(pms("peat_kz_floor", 1.5)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(pms("peat_kz_floor", -0.1)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(pms("peat_nmin_cnbase_fib", -1.0)); }) == EXIT_FAILURE);
+  CHECK(ut::exit_status_of([] { ModelData m(pms("peat_nmin_cnbase_hum", 600.0)); }) == EXIT_FAILURE);
 }
 
 TEST_CASE("peat helpers: moss factor, water-table factor, depth factor, C:N taper") {
   CHECK(Soil_Bgc::peatMossFactor(0.0, 0.25) == 1.0);
   CHECK(Soil_Bgc::peatMossFactor(0.6, 1.0) == 1.0);
   CHECK(Soil_Bgc::peatMossFactor(1.0, 0.25) == 0.25);
-  CHECK(Soil_Bgc::peatMossFactor(0.5, 0.25) == doctest::Approx(0.625));
+  CHECK(Soil_Bgc::peatMossFactor(0.5, 0.25) == doctest::Approx(1.0 / (0.5 / 0.25 + 0.5)));   // stock-share weighting: 0.4
+  CHECK(Soil_Bgc::peatMossFactor(0.5, 0.1) == doctest::Approx(1.0 / 5.5));     // two-pool steady state, gain 5.5 (020ec070: 1.82)
+  for (double f : {0.1, 0.35, 0.5, 0.9}) {   // m = stock-weighted k: s*kfac + (1-s), s = two-pool steady-state stock share
+    const double kf = 0.1, sm = f / kf, sv = 1.0 - f, sh = sm / (sm + sv);
+    CHECK(Soil_Bgc::peatMossFactor(f, kf) == doctest::Approx(sh * kf + (1.0 - sh)).epsilon(1e-14));
+    CHECK(Soil_Bgc::peatMossFactor(f, kf) < 1.0 - f * (1.0 - kf));            // always stronger than the flux weighting
+  }
   CHECK(Soil_Bgc::peatMossFactor(2.0, 0.25) == 0.25);   // clamped
   CHECK(Soil_Bgc::peatMossFactor(-1.0, 0.25) == 1.0);
   // layer 0.10-0.14 m
@@ -114,16 +127,28 @@ TEST_CASE("peat helpers: moss factor, water-table factor, depth factor, C:N tape
   CHECK(Soil_Bgc::peatWtFactor(0.10, 0.04, 0.05, 0.0, 0.3) == 1.0);    // frozen (th 0)
   CHECK(Soil_Bgc::peatWtFactor(0.10, 0.04, 0.05, 0.5, 0.3) == doctest::Approx(0.65));
   CHECK(Soil_Bgc::peatWtFactor(0.10, 0.04, 0.05, 1.0, 1.0) == 1.0);    // neutral anox_f
-  CHECK(Soil_Bgc::peatDepthFactor(0.0, 0.2) == 1.0);
-  CHECK(Soil_Bgc::peatDepthFactor(-0.1, 0.2) == 1.0);
-  CHECK(Soil_Bgc::peatDepthFactor(0.2, 0.2) == doctest::Approx(std::exp(-1.0)));
-  CHECK(Soil_Bgc::peatDepthFactor(0.1, 1e6) == doctest::Approx(1.0).epsilon(1e-6));
-  CHECK(Soil_Bgc::peatCnTaper(100, 5, 60) == 1.0);        // C:N 20
-  CHECK(Soil_Bgc::peatCnTaper(540, 10, 60) == doctest::Approx(1.0)); // C:N 54 = 0.9 cnmax
-  CHECK(Soil_Bgc::peatCnTaper(570, 10, 60) == doctest::Approx(0.5)); // C:N 57
-  CHECK(Soil_Bgc::peatCnTaper(600, 10, 60) == 0.0);       // at cnmax
-  CHECK(Soil_Bgc::peatCnTaper(900, 10, 60) == 0.0);
-  CHECK(Soil_Bgc::peatCnTaper(100, 0, 60) == 0.0);        // no orgn: no extra mineralization
+  CHECK(Soil_Bgc::peatDepthFactor(0.0, 0.2, 0.1) == 1.0);
+  CHECK(Soil_Bgc::peatDepthFactor(-0.1, 0.2, 0.1) == 1.0);
+  CHECK(Soil_Bgc::peatDepthFactor(0.2, 0.2, 0.1) == doctest::Approx(std::exp(-1.0)));
+  CHECK(Soil_Bgc::peatDepthFactor(0.2, 0.2, 0.0) == doctest::Approx(std::exp(-1.0)));
+  CHECK(Soil_Bgc::peatDepthFactor(0.2, 0.04, 0.1) == 0.1);                    // floor (exp(-5) = 0.0067)
+  CHECK(Soil_Bgc::peatDepthFactor(0.2, 0.04, 0.0) == doctest::Approx(std::exp(-5.0)));
+  CHECK(Soil_Bgc::peatDepthFactor(0.1, 1e6, 0.1) == doctest::Approx(1.0).epsilon(1e-6));
+  CHECK(Soil_Bgc::peatCnTaper(100, 5, 60, 0) == 1.0);        // C:N 20
+  CHECK(Soil_Bgc::peatCnTaper(540, 10, 60, 0) == doctest::Approx(1.0)); // C:N 54 = 0.9 cnmax
+  CHECK(Soil_Bgc::peatCnTaper(570, 10, 60, 0) == doctest::Approx(0.5)); // C:N 57
+  CHECK(Soil_Bgc::peatCnTaper(600, 10, 60, 0) == 0.0);       // at cnmax
+  CHECK(Soil_Bgc::peatCnTaper(900, 10, 60, 0) == 0.0);
+  CHECK(Soil_Bgc::peatCnTaper(100, 0, 60, 0) == 0.0);        // no orgn: no extra mineralization
+  // relative to the base C:N (tipmip-w3): ceiling max(cnmax, base), fade from min(base, 0.9 ceiling) to ceiling
+  CHECK(Soil_Bgc::peatCnCeiling(60, 75) == 75.0); CHECK(Soil_Bgc::peatCnCeiling(60, 30) == 60.0); CHECK(Soil_Bgc::peatCnCeiling(60, 0) == 60.0);
+  CHECK(Soil_Bgc::peatCnTaper(650, 10, 60, 75) == 1.0);                         // fibric base 75: C:N 65 -> full
+  CHECK(Soil_Bgc::peatCnTaper(700, 10, 60, 75) == doctest::Approx(5.0 / 7.5)); // C:N 70, band 67.5-75
+  CHECK(Soil_Bgc::peatCnTaper(750, 10, 60, 75) == 0.0);                         // at the base: none
+  CHECK(Soil_Bgc::peatCnTaper(300, 10, 60, 30) == 1.0);                         // humic base 30: full at base
+  CHECK(Soil_Bgc::peatCnTaper(450, 10, 60, 30) == doctest::Approx(0.5));       // half-way 30-60
+  CHECK(Soil_Bgc::peatCnTaper(600, 10, 60, 30) == 0.0);
+  CHECK(Soil_Bgc::peatCnTaper(570, 10, 60, 58) == doctest::Approx(0.5));       // base inside the 0.9 band: band 54-60
 }
 
 TEST_CASE("switches off, and on with neutral values (kfac 1, anox_f 1), are byte-identical to legacy") {
@@ -145,7 +170,8 @@ TEST_CASE("C1: fibric rawc (and soma with pools 2) decays at m_moss x the legacy
     CAPTURE(pools);
     PeatSoil b; b.sb.peat_moss_decomp = 1; b.sb.peat_moss_kfac = 0.25; b.sb.peat_moss_pools = pools; b.sb.peat_fmoss = 0.6;
     b.step();
-    const double m = 1.0 - 0.6 * 0.75;
+    const double m = Soil_Bgc::peatMossFactor(0.6, 0.25);   // stock-share weighting
+    CHECK(m == doctest::Approx(1.0 / (0.6 / 0.25 + 0.4)));
     for (int i = 0; i < a.n; ++i) {
       CAPTURE(i);
       if (a.cd.m_soil.type[i] == 1) {
@@ -217,6 +243,16 @@ TEST_CASE("C3 mode 2: humic k x exp(-z_org/kz), fibric and mineral unchanged; mo
   }
   CHECK(b.sb.del_soi2a.rhsompr[5] < b.sb.del_soi2a.rhsompr[3] * 1.2);   // deeper humic decays slower per unit C
   CHECK(b.sb.del_soi2a.rhwdeb == a.sb.del_soi2a.rhwdeb);
+  // floor (tipmip-w3): kz 0.04, floor 0.1: layers 3-5 at z_org 0.10/0.14/0.18 m -> exp(-2.5)=0.082, 0.030, 0.011 -> all 0.1
+  PeatSoil f; f.ed.m_sois.watertab = 0.08; f.sb.peat_anoxia = 2; f.sb.peat_kz = 0.04; f.sb.peat_kz_floor = 0.1; f.step();
+  PeatSoil g; g.ed.m_sois.watertab = 0.08; g.sb.peat_anoxia = 2; g.sb.peat_kz = 0.04; g.sb.peat_kz_floor = 0.0; g.step();
+  for (int i = 3; i <= 5; ++i) {
+    CAPTURE(i);
+    const double zo = a.cd.m_soil.z[i] + 0.5 * a.cd.m_soil.dz[i] - ztop;
+    CHECK(f.sb.del_soi2a.rhsompr[i] == doctest::Approx(0.1 * a.sb.del_soi2a.rhsompr[i]).epsilon(1e-14));
+    CHECK(g.sb.del_soi2a.rhsompr[i] == doctest::Approx(std::exp(-zo / 0.04) * a.sb.del_soi2a.rhsompr[i]).epsilon(1e-12));
+  }
+  for (int i : {1, 2, 6, 7}) CHECK(f.sb.del_soi2a.rhsompr[i] == a.sb.del_soi2a.rhsompr[i]);
 }
 
 TEST_CASE("C2: with C1 on, fibric net N mineralization equals the unlimited (legacy) value; the C:N taper stops it at cnmax") {
@@ -296,6 +332,72 @@ TEST_CASE("C2 N guard: extreme kfac 0.05, N-poor litter, 3000 steps: orgn > 0 an
   CHECK(ok_orgn); CHECK(ok_extra); CHECK(ok_cap);
   CHECK(extra_steps > 0);
   CHECK(capped > 0);   // the run reaches the taper, so the cap is exercised
+}
+
+
+TEST_CASE("C2 relative cap (tipmip-w3): fibric base 75 is not shut off above cnmax 60; no extra at or above the ceiling; never below C/ceiling") {
+  // fibric (1-2) at C:N 65 (> cnmax 60, < base 75), humic (3-5) at C:N 40 (base 30)
+  auto prep = [](PeatSoil& s, bool c2, double bfib, double bhum) {
+    for (int i = 1; i < s.n; ++i) {
+      const double tc = s.sb.tmp_sois.rawc[i] + s.sb.tmp_sois.soma[i] + s.sb.tmp_sois.sompr[i] + s.sb.tmp_sois.somcr[i];
+      const int t = s.cd.m_soil.type[i];
+      if (t == 1) s.sb.tmp_sois.orgn[i] = tc / 65.0; else if (t == 2) s.sb.tmp_sois.orgn[i] = tc / 40.0;
+    }
+    s.sb.peat_moss_decomp = 1; s.sb.peat_moss_kfac = 0.1; s.sb.peat_moss_pools = 2; s.sb.peat_fmoss = 0.5;
+    s.sb.peat_anoxia = 2; s.sb.peat_kz = 0.08; s.ed.m_sois.watertab = 0.9;
+    s.sb.peat_nmin_decouple = c2 ? 1 : 0; s.sb.peat_nmin_cnmax = 60.0;
+    s.sb.peat_nmin_cnbase_fib = bfib; s.sb.peat_nmin_cnbase_hum = bhum;
+  };
+  PeatSoil off; prep(off, false, 0, 0); off.step();
+  PeatSoil old; prep(old, true, 0, 0); old.step();        // 020ec070 behaviour: absolute 54-60
+  PeatSoil rel; prep(rel, true, 75, 30); rel.step();      // relative cap
+  for (int i = 1; i <= 2; ++i) {
+    CAPTURE(i);
+    CHECK(old.sb.del_soi2soi.netnmin[i] == off.sb.del_soi2soi.netnmin[i]);   // fibric shut off at C:N 65 > 60
+    CHECK(rel.sb.del_soi2soi.netnmin[i] > off.sb.del_soi2soi.netnmin[i]);    // relative cap: C2 acts
+  }
+  for (int i = 3; i <= 5; ++i) {
+    CAPTURE(i);
+    // humic C:N 40, base 30: weight (60-40)/(60-30) = 2/3 of the excess (old: full, 40 < 54)
+    const double ex_old = old.sb.del_soi2soi.netnmin[i] - off.sb.del_soi2soi.netnmin[i];
+    const double ex_rel = rel.sb.del_soi2soi.netnmin[i] - off.sb.del_soi2soi.netnmin[i];
+    CHECK(ex_old > 0.0);
+    CHECK(ex_rel == doctest::Approx(ex_old * 2.0 / 3.0).epsilon(1e-10));
+  }
+  for (int i = 6; i < rel.n; ++i) CHECK(rel.sb.del_soi2soi.netnmin[i] == off.sb.del_soi2soi.netnmin[i]);   // mineral: m = 1
+  // at / above the ceiling: no extra
+  PeatSoil hi; prep(hi, true, 75, 30);
+  for (int i = 1; i <= 2; ++i) { double tc = hi.sb.tmp_sois.rawc[i] + hi.sb.tmp_sois.soma[i] + hi.sb.tmp_sois.sompr[i] + hi.sb.tmp_sois.somcr[i]; hi.sb.tmp_sois.orgn[i] = tc / 80.0; }
+  PeatSoil hioff; prep(hioff, false, 75, 30);
+  for (int i = 1; i <= 2; ++i) hioff.sb.tmp_sois.orgn[i] = hi.sb.tmp_sois.orgn[i];
+  hi.step(); hioff.step();
+  for (int i = 1; i <= 2; ++i) CHECK(hi.sb.del_soi2soi.netnmin[i] == hioff.sb.del_soi2soi.netnmin[i]);
+  // long run: extra never takes orgn below totc/ceiling (no N drain), orgn > 0
+  PeatSoil s; prep(s, true, 75, 30); s.sb.peat_fmoss = 1.0; s.sb.peat_moss_kfac = 0.05; s.sb.peat_kz = 0.04;
+  s.sb.ltrflc[1] = 4.0; s.sb.ltrfln[1] = 0.04;
+  const double dt = 0.2; bool ok_room = true, ok_orgn = true; int extra_fib = 0;
+  for (int k = 0; k < 3000; ++k) {
+    s.step();
+    for (int i = 1; i < s.n; ++i) {
+      const double tc = s.sb.tmp_sois.rawc[i] + s.sb.tmp_sois.soma[i] + s.sb.tmp_sois.sompr[i] + s.sb.tmp_sois.somcr[i];
+      const double rhs = s.sb.del_soi2a.rhrawc[i] + s.sb.del_soi2a.rhsoma[i] + s.sb.del_soi2a.rhsompr[i] + s.sb.del_soi2a.rhsomcr[i];
+      const double leg = s.sb.getNetmin(s.sb.del_soi2soi.nimmob[i], tc, s.sb.tmp_sois.orgn[i], rhs, s.sb.bgcpar.nmincnsoil,
+                                        s.sb.decay, s.sb.calpar.micbnup, s.ed.m_sois.ts[i]);
+      const double extra = s.sb.del_soi2soi.netnmin[i] - leg;
+      const double ceil = Soil_Bgc::peatCnCeiling(60.0, s.sb.peatCnBase(i));
+      const double room = s.sb.tmp_sois.orgn[i] - tc / ceil;
+      if (extra > 1e-15 && extra > room + 1e-12) ok_room = false;
+      if (extra > 0.0 && s.cd.m_soil.type[i] == 1) extra_fib++;
+    }
+    for (int i = 0; i < s.n; ++i) {
+      s.sb.tmp_sois.rawc[i] += dt * s.sb.del_sois.rawc[i]; s.sb.tmp_sois.soma[i] += dt * s.sb.del_sois.soma[i];
+      s.sb.tmp_sois.sompr[i] += dt * s.sb.del_sois.sompr[i]; s.sb.tmp_sois.somcr[i] += dt * s.sb.del_sois.somcr[i];
+      s.sb.tmp_sois.orgn[i] += dt * s.sb.del_sois.orgn[i]; s.sb.tmp_sois.avln[i] = std::max(0.0, s.sb.tmp_sois.avln[i] + dt * s.sb.del_sois.avln[i]);
+      if (s.cd.m_soil.type[i] > 0 && !(s.sb.tmp_sois.orgn[i] > 0.0)) ok_orgn = false;
+    }
+  }
+  MESSAGE("relative cap: fibric layer-steps with extra N min " << extra_fib);
+  CHECK(ok_room); CHECK(ok_orgn); CHECK(extra_fib > 0);
 }
 
 }

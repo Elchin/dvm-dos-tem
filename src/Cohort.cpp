@@ -471,6 +471,8 @@ void Cohort::initialize_state_parameters() {
   soilbgc.peat_nmin_fdec = md->peat_nmin_fdec; soilbgc.peat_nmin_cnmax = md->peat_nmin_cnmax;
   soilbgc.peat_anoxia = md->peat_anoxia;                 // tipmip-moss-peat C3 (0 = off)
   soilbgc.peat_anox_f = md->peat_anox_f; soilbgc.peat_anox_layers = md->peat_anox_layers; soilbgc.peat_kz = md->peat_kz;
+  soilbgc.peat_kz_floor = md->peat_kz_floor;                                   // tipmip-w3
+  soilbgc.peat_nmin_cnbase_fib = md->peat_nmin_cnbase_fib; soilbgc.peat_nmin_cnbase_hum = md->peat_nmin_cnbase_hum;
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
   soilbgc.fire_n_redep_fix = md->fire_n_redep_fix;     // fire-balance fix (0 = legacy)
   soilbgc.dwd_n_leak_fix = md->dwd_n_leak_fix;         // N leak fix (0 = legacy)

@@ -276,6 +276,10 @@ public:
   int peat_moss_decomp; double peat_moss_kfac; int peat_moss_pools;
   int peat_nmin_decouple; double peat_nmin_fdec; double peat_nmin_cnmax;
   int peat_anoxia; double peat_anox_f; int peat_anox_layers; double peat_kz;
+  //   tipmip-w3: peat_kz_floor [0,1] (0.1) floor of the C3 depth factor; peat_nmin_cnbase_fib / _hum [0,500]
+  //   (0 = unset) base C:N of the fibric / humic horizon for the C2 taper (ceiling max(cnmax, base))
+  //   C1 now weights by the steady-state moss share of the litter stock (no new state)
+  double peat_kz_floor; double peat_nmin_cnbase_fib; double peat_nmin_cnbase_hum;
   // wetland (regional_wetland_deepc merge, phase 3): model_settings.wetland block, OFF by default
   // (enabled false => no cohort is a wetland cohort; bit-identical to the pre-merge fork).
   //   enabled (false), ch4 (true), run_on (false), groundwater (false): as in merge plan section 1.5;

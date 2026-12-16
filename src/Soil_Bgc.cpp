@@ -2452,8 +2452,12 @@ void Soil_Bgc::deltan() {
                                         peat_rhN[i] * (tf ? tfd_thawshare[i] : 1.0), bgcpar.nmincnsoil,
                                         decay, calpar.micbnup, ts_gate);
         const double extra = nmin_n - del_soi2soi.netnmin[i];
-        if (extra > 0.0) {
-          del_soi2soi.netnmin[i] += extra * peatCnTaper(totc, tmp_sois.orgn[i], peat_nmin_cnmax);
+        if (extra > 0.0) {   // tipmip-w3: taper relative to the layer base C:N, and no drain below the ceiling
+          const double cnb = peatCnBase(i);
+          const double room = tmp_sois.orgn[i] - totc / peatCnCeiling(peat_nmin_cnmax, cnb);
+          if (room > 0.0) {
+            del_soi2soi.netnmin[i] += std::min(room, extra * peatCnTaper(totc, tmp_sois.orgn[i], peat_nmin_cnmax, cnb));
+          }
         }
       }
 
@@ -3423,8 +3427,14 @@ bool Soil_Bgc::bnf_memory_from_restart(const RestartData & rdata) {
 
 // ---- tipmip-moss-peat (moss offset plan C1-C3, default off), see Soil_Bgc.h
 double Soil_Bgc::peatMossFactor(const double fmoss, const double kfac) {
+  // tipmip-w3: stock-share weighting. s = steady-state moss share of a two-pool litter stock fed with flux
+  // share f, moss pool at kfac x k: s = (f/kfac)/(f/kfac + 1 - f); m = 1 - s(1 - kfac) = 1/(f/kfac + 1 - f).
+  // Written in the s form so that kfac = 1 or f = 0 gives exactly 1.
   const double f = std::min(1.0, std::max(0.0, fmoss));
-  return 1.0 - f * (1.0 - kfac);
+  if (!(f > 0.0)) { return 1.0; }
+  const double a = f / kfac;
+  const double s = a / (a + (1.0 - f));
+  return 1.0 - s * (1.0 - kfac);
 }
 
 double Soil_Bgc::peatWtFactor(const double z, const double dz, const double wt, const double th,
@@ -3434,14 +3444,27 @@ double Soil_Bgc::peatWtFactor(const double z, const double dz, const double wt, 
   return 1.0 - std::min(1.0, th) * w * (1.0 - anox_f);
 }
 
-double Soil_Bgc::peatDepthFactor(const double zbelow, const double kz) {
-  return std::exp(-std::max(0.0, zbelow) / kz);
+double Soil_Bgc::peatDepthFactor(const double zbelow, const double kz, const double floor) {
+  return std::max(floor, std::exp(-std::max(0.0, zbelow) / kz));
 }
 
-double Soil_Bgc::peatCnTaper(const double totc, const double orgn, const double cnmax) {
+double Soil_Bgc::peatCnCeiling(const double cnmax, const double cnbase) {
+  return std::max(cnmax, cnbase);
+}
+
+double Soil_Bgc::peatCnTaper(const double totc, const double orgn, const double cnmax, const double cnbase) {
   if (!(orgn > 0.0) || !(totc > 0.0)) { return 0.0; }
-  const double g = (cnmax - totc / orgn) / (0.1 * cnmax);
+  const double ceil = peatCnCeiling(cnmax, cnbase);
+  const double lower = (cnbase > 0.0) ? std::min(cnbase, 0.9 * ceil) : 0.9 * ceil;
+  const double g = (ceil - totc / orgn) / (ceil - lower);
   return std::min(1.0, std::max(0.0, g));
+}
+
+double Soil_Bgc::peatCnBase(const int il) const {
+  const int t = cd->m_soil.type[il];
+  if (t == 1) { return peat_nmin_cnbase_fib; }
+  if (t == 2) { return peat_nmin_cnbase_hum; }
+  return 0.0;
 }
 
 double Soil_Bgc::peatOrgTop() const {
@@ -3469,7 +3492,7 @@ void Soil_Bgc::peatLayerMult(const int il, const double ztop_org, double & mraw,
       m3 *= peatWtFactor(cd->m_soil.z[il], cd->m_soil.dz[il], ed->m_sois.watertab, th, peat_anox_f);
     }
     if ((peat_anoxia & 2) && t == 2 && ztop_org >= 0.0) {
-      m3 *= peatDepthFactor(cd->m_soil.z[il] + 0.5 * cd->m_soil.dz[il] - ztop_org, peat_kz);
+      m3 *= peatDepthFactor(cd->m_soil.z[il] + 0.5 * cd->m_soil.dz[il] - ztop_org, peat_kz, peat_kz_floor);
     }
     mraw *= m3; msoma *= m3; msom *= m3;
   }
