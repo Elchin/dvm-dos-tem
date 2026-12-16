@@ -126,12 +126,14 @@ Floating-point rounding adds to the problem. Thickness-change front shifts (Grou
 ![Glacier mask](figures/tipmip_lai_snow_front/glacier_mask_map.png)
 ![Moss leaf C](figures/tipmip_lai_snow_front/moss_leafc_before_after.png)
 ![Forb sla (open item)](figures/tipmip_lai_snow_front/forb_sla_before_after.png)
+![cfall before/after](figures/tipmip_lai_snow_front/cfall_before_after.png)
 
 ## 7. How to use for the TIPMIP respin
 
-- config/tipmip/config.tipmip_fixes.js is a template copied from cell x080, with nonvasc_leafc_cap 1, front_null_guard 1 and swe_cap_mm 0. Use it with the sla-fixed parameters on this branch.
-- Apply the glacier run-mask.
-- Respin lists: the CSVs listed in section 8.
+- **Config:** config/tipmip/config.tipmip_fixes.js is a template copied from cell x080, with nonvasc_leafc_cap 1 (this also caps the Rm>GPP branch), front_null_guard 1 and swe_cap_mm 0. Edit the cluster paths per batch.
+- **Parameters:** run with a copy of parameters_tipmip_reburn that has the four parameter edits: CMT65 and CMT67 PFT0 sla 0.0202, CMT65 PFT0 cfall(0) 0.064, CMT01 moss cfall(0) 0.0125. config/tipmip/apply_tipmip_param_fixes.py SRC DST makes this copy. Its output is byte-identical to HPC-bot's parameters_tipmip_laifix for cmt_calparbgc.txt and cmt_dimvegetation.txt. The repo parameters/ dir differs from the TIPMIP run dir in cmt_firepar.txt, so use the script rather than parameters/ directly.
+- **Mask:** apply glacier_mask_tipmip_05deg.nc (959 cells dropped).
+- Respin lists: respin/respin_MIROC.csv and respin/respin_UKESM.csv (section 10).
 
 ## 8. Open issues
 
@@ -142,7 +144,7 @@ Floating-point rounding adds to the problem. Thickness-change front shifts (Grou
 
   With TSsoil NaN, the tsno ≤ 0 test (Ground.cpp:996) is false, so snow piles up in snwextramass (up to 36,046 mm). The likely cause is a 0/0 in soil-C handling for a zero-input, minimum-thickness organic layer. It is not caused by the climate inputs, which are NaN-free. The cause is not fixed in code; masking removes the cells from the TIPMIP domain only.
 - **Early stage of the same signature, NOT masked:** UKESM 52.75N 73.25W (batch 12, CMT50) has a 0.5 mm layer 1 with NaN rawc/soma/sompr/somcr, but TSsoil is finite and vegC is 898 g m-2. It is fine in MIROC. It needs a look from Calibration-expert or Elchin.
-- **CMT01 moss static_lai of 9.71** keeps LAI near 10 with the cap alone. This is a calibration item.
+- **CMT01 moss static_lai of 9.71** keeps LAI near 10 with the cap alone. With the cfall change in section 10 this is no longer visible in the regression cells (all LAI sums below 10). It remains a calibration item.
 - **Forb sla 0.3546** (CMT06, CMT55, CMT93): open item for Elchin, see section 9. Not changed.
 - **Builds diverge numerically between the VM and the cluster**, so crash reproduction has to be done on the cluster.
 
@@ -175,3 +177,51 @@ I ran the correction as a test only: MIROC b34 (CMT06, 3 cells) and b16 (CMT55, 
 - The opt-in patch is ~/tem-dev/tipmip_diag/forb_sla_patch.diff (not committed; applies cleanly with git apply). config/tipmip/apply_tipmip_param_fixes.py has a --with-forb flag.
 - **Production:** production (d72bf3c4 / v5q-gpp-fleaf2) has the same 0.3546. It is unchanged, and so are parameters/ forb values on this branch.
 - The forb cells are not on the respin lists because of this change. Figure: figures/tipmip_lai_snow_front/forb_sla_before_after.png.
+
+
+## 10. cfall(0) leaf turnover: CMT65 PFT0 0.001729 → 0.064, CMT01 moss 0.003753 → 0.0125 (third commit)
+
+Proposed by HPC-bot (DIAGNOSIS.md), approved by Elchin. CMT67 cfall(0) and the CMT01 moss static_lai are not changed.
+
+**What the parameter does.** Vegetation_Bgc.cpp:526: ltrfalc = cfall × leaf C every month, all year, and there is no seasonal factor (the fltrfall block is commented out). So 0.001729 per month is 2% per year: a 48-year leaf life for a deciduous aspen. 0.064 is a monthly loss of 6.4% (about 54% per year). New growth is capped by dleafc = maxleafc × fleaf − leaf C (floored at 0), so a deciduous PFT only sheds through cfall.
+
+**Evidence (same PFT type in other CMTs, from cmt_calparbgc.txt):**
+- Deciduous woody PFTs (n = 47): median 0.044, p10 0.0022, p90 0.24. The CMT03 deciduous tree (PFT2) is 0.064, which is HPC-bot's value. CMT65 0.001729 is in the lowest decile.
+- Sphagnum (n = 19): median 0.028, range 0.0038–0.085. CMT01's 0.003753 is the lowest in the file. In the same PFT, CMT02 is 0.0125 (HPC-bot's value) and CMT03 is 0.0055. Feathermoss median is 0.020.
+- History: both values come from the calibration updates (c4de9baa, H. Genet 2025-09-27; 842155d1, B. Maglio 2026-01-30). CMT65 was calibrated with the sla typo present, so its leaf cycle was never exercised in dynamic mode.
+- Literature (not re-fetched): deciduous broadleaf leaf life is under 1 year, evergreen needle 2–8 years, and green moss shoots about 1–5 years. That gives 0.064 as plausible for aspen. 0.003753 for a moss is a 22-year life, and 0.0125 (7 years) is still long but within the calibrated range.
+- These are calibrated parameters and not typos, so the evidence is plausibility only.
+
+**CMT01 moss (UKESM b53, four cells that had LAI > 10).** Moss PFT LAI / moss C (g m-2) / cell VEGC (g m-2):
+
+| cell | current (cap 0, 0.003753) | cap 1 only | cfall 0.0125 only | cap 1 + cfall 0.0125 |
+|---|---|---|---|---|
+| x=212 | 3.31 / 123 / 158 | 5.19 / 192 / 260 | 5.23 / 192 / 337 | 1.99 / 73 / 107 |
+| x=226 | 13.65 / 505 / 1120 | 8.88 / 329 / 458 | 4.52 / 166 / 264 | 4.99 / 183 / 299 |
+| x=241 | 13.26 / 491 / 1013 | 9.61 / 356 / 616 | 1.64 / 60 / 88 | 1.57 / 58 / 84 |
+| x=259 | 13.09 / 485 / 916 | 9.62 / 357 / 759 | 6.90 / 253 / 446 | 5.61 / 206 / 358 |
+
+Cell LAI sum with cap + cfall: 2.2, 5.4, 1.7, 6.1 (current: 3.5, 14.8, 15.2, 14.4). The cfall change does most of the work; the cap alone leaves moss LAI at about 9.6. Moss turnover pulls the whole cell down: at x=241 GPP falls from 172 to 25 g C m-2 yr-1 and VEGC from 1013 to 84. Flag for Calibration-expert: these four cells were the worst moss-overgrown cells, and the ecosystem there becomes much less productive. Carbon closes (vegetation residual median ≤ 4e-5 g C m-2 yr-1).
+
+**CMT65 aspen (MIROC b10, three cells, sla fixed).** Last-20-year means of the full spin:
+
+| cfall(0) | cell | PFT0 LAI | restart leaf C | VEGC | GPP | NPP |
+|---|---|---|---|---|---|---|
+| 0.001729 (current) | x=0 / 1 / 2 | 3.38 / 3.37 / 3.38 | 166 / 164 / 164 | 1992 / 2158 / 2177 | 875 / 937 / 945 | 121 / 128 / 128 |
+| **0.064 (committed)** | x=0 / 1 / 2 | 2.62 / 2.59 / **0.95** | 127 / 123 / **42** | 1738 / 1870 / **182** | 897 / 948 / **198** | 203 / 207 / **87** |
+| 0.040 (option) | x=0 / 1 / 2 | 2.84 / 2.82 / 2.81 | 139 / 138 / 138 | 1872 / 2020 / 2032 | 911 / 966 / 973 | 179 / 182 / 184 |
+
+- **With 0.064, one of three cells (x=2) loses its canopy slowly**: VEGC 1922 (year 1000) → 668 (year 1500) → 170 (end of sp), GPP 961 → 169 and still falling at the end of the spin. It is a gradual drift from about eq year 1300, not a step, so it is not a fire. The other two cells are stable. HPC-bot's batch 62 test has one CMT65 cell with LAI 4.06 → 1.25 and vegC −67% (774 → 255), the same collapsed state.
+- **With 0.040 all three cells stay stable** (LAI 2.8, GPP 911–973). The three cells differ only in input forcing.
+- **The commit holds 0.064, the value Elchin approved. 0.040 is an option for Elchin to decide.** The collapse of cell x=2 means 0.064 may put some CMT65 cells in a non-equilibrium state at the end of the spin (the cause is not diagnosed; N limitation is a guess). The CMT65 cells are 33 per ESM.
+- Carbon closes in all three runs (vegetation residual median ≤ 9e-5, ecosystem residual median ≤ 3e-4 g C m-2 yr-1).
+
+**Respin lists** (both ESMs share the same domain; glacier and nan_soilT cells removed): respin/respin_MIROC.csv has 892 cells in 86 batches, and respin/respin_UKESM.csv has 967 cells in 89 batches (including all 100 b110 cells). cfall adds no cells beyond the CMT01 (802) and CMT65 (33) cells already listed for the cap and sla fixes. The reason column carries cmt65_cfall0_fix and cmt01_moss_cfall0_fix. HPC-bot's batch-62 test showed the switches also change other CMTs (03, 06, 50, 90) and recommended a full respin. The lists are the minimum.
+
+**Test note.** The first two CMT01 runs (F01_cfall_cap and F01_cfall_nocap) lost cells 226 and 259 with "NetCDF: HDF error". The cause was Calibration-expert reading the output files while the run was writing them; it is not a model failure. Cells 212 and 241 of those runs are intact; 226 and 259 were rerun as single-cell runs (F01c_*).
+
+**Our Rm>GPP cap versus HPC-bot's rmgpp_leafc_cap** (read from their patch laifix_code_and_params.patch and the report laifix_test.md):
+- Both apply to all PFTs in the Rm>GPP branch, not only nonvascular ones. Ours is switched by nonvasc_leafc_cap = 1 together with the moss-branch cap. HPC-bot's is a separate switch, rmgpp_leafc_cap.
+- Same arithmetic: when innpp[leaf] > dleafc, set it to dleafc and rg = dleafc × frg. dleafc is already floored at 0, so ours (helper capLeafNpp with a dleafc ≥ 0 guard) and theirs give the same result. Theirs sits after the loop and ours inside it, behind the existing leaf C > 0 test; when leaf C is 0, innpp is 0 in both.
+- To get the same behaviour as HPC-bot's test (nonvasc_leafc_cap = 1 and rmgpp_leafc_cap = 1) on this branch, set only nonvasc_leafc_cap = 1. The key rmgpp_leafc_cap does not exist on this branch.
+- Other differences: front_null_guard defaults to 1 here and to 0 in HPC-bot's build; their build has no unit tests.
