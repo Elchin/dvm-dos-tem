@@ -260,9 +260,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
     front_null_guard = g.asInt();
-    // tipmip-w3 HOOK (cap version): nonvasc_leafc_cap 2 is being written in ~/tem-dev/cmt50_nanfix/wt_cap and is NOT in
-    // this branch. Merging it widens this check to [0, 2] (and adds its Vegetation_Bgc branch); until then a W3 spec
-    // with cap 2 stops here with FATAL. W3 specs take the cap from CAP_VERSION (w3_build/w3_specs/build_w3_specs.py).
+    // tipmip-w3: nonvasc_leafc_cap 2 (39c99da0, cherry-picked as f4daf77f) is in this branch. W3 specs set cap 2 in
+    // every arm that used cap 1 (parent/Elchin 2026-12-16); cap-off arms and A0 stay 0 (moss_w3/tools/w3.py).
     Json::Value n = controldata["model_settings"].get("nonvasc_leafc_cap", 0);
     if (!bnf::valid_int(n, 0, 2)) {
       std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default), 1 or 2 (1 + fixed all-leaf PFT ceiling)" << std::endl;
