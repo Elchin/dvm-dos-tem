@@ -791,6 +791,14 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     dwd_n_leak_fix = v.asInt();
   }
+  {   // standing_dead_leak_fix (TIPMIP, 0 = legacy, default). Refs: see ModelData.h.
+    Json::Value v = controldata["model_settings"].get("standing_dead_leak_fix", 0);
+    if (!bnf::valid_int(v, 0, 1)) {
+      std::cerr << "FATAL: model_settings.standing_dead_leak_fix must be 0 (legacy) or 1 (standing-dead fall to woody debris limited to the pool, reset every month)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    standing_dead_leak_fix = v.asInt();
+  }
   {
     Json::Value v = controldata["model_settings"].get("deadroot_n_route_fix", 0);
     if (!bnf::valid_int(v, 0, 1)) {
@@ -914,6 +922,7 @@ ModelData::ModelData():force_cmt(-1) {
   frozen_layer_liq_cap = 0; // off (legacy)
   fire_n_redep_fix = 0; fire_c_bookkeep_fix = 0; // fire-balance fixes (off)
   dwd_n_leak_fix = 0; deadroot_n_route_fix = 0;  // N leak fixes (off)
+  standing_dead_leak_fix = 0; // TIPMIP standing-dead leak fix (off)
   thermokarst = 0; // RTS (off)
   fire = 0; fire_on_EQ = fire_on_SP = fire_on_TR = fire_on_SC = false; // Reburn master switch (off)
   fire_ignition_tr = 0; fire_ignition_sc = 0; fire_process_wildfire = false; fire_temp_fm = -1;

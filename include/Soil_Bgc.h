@@ -368,6 +368,8 @@ public:
   int fire_n_redep_fix = 0;
   // dwd_n_leak_fix (model_settings, 0 = legacy): see ModelData.h.
   int dwd_n_leak_fix = 0;
+  // standing_dead_leak_fix (model_settings, 0 = legacy): see ModelData.h.
+  int standing_dead_leak_fix = 0;
   void setFireNRedepInput();
   // pure helper (unit-tested): sum over the drainage zone of max(0, avln[i])*fdz[i], zone and fdz
   // exactly as prepareIntegration() builds totdzavln.

@@ -468,6 +468,7 @@ void Cohort::initialize_state_parameters() {
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
   soilbgc.fire_n_redep_fix = md->fire_n_redep_fix;     // fire-balance fix (0 = legacy)
   soilbgc.dwd_n_leak_fix = md->dwd_n_leak_fix;         // N leak fix (0 = legacy)
+  soilbgc.standing_dead_leak_fix = md->standing_dead_leak_fix;   // TIPMIP standing-dead leak fix (0 = legacy)
   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)
   ground.layer_bookkeep_fix = md->layer_bookkeep_fix;  // v5q-layer-bookkeep (0 = legacy)
   ground.organic.humic_max_thick = md->humic_max_thick; // v5q-humic-stefan (0 = off)
@@ -475,6 +476,7 @@ void Cohort::initialize_state_parameters() {
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].nonvasc_leafc_cap = md->nonvasc_leafc_cap; }   // tipmip-diag (0 = off)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].gpp_fleaf_mode = md->gpp_fleaf_mode; }       // v5q-gpp-fleaf (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].fire_c_bookkeep_fix = md->fire_c_bookkeep_fix; } // fire-balance fix (0 = legacy)
+  for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].standing_dead_leak_fix = md->standing_dead_leak_fix; } // TIPMIP (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) {   // ET-split fixes S1-S4 (v5l), default 0
     vegenv[ip].fpc_once_fix       = md->et_fpc_once_fix;
     vegenv[ip].nv_snow_bury_fix   = md->nv_snow_bury_fix;

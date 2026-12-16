@@ -589,6 +589,16 @@ public:
   //   deadroot_n_route_fix 1: the N of roots killed (not burned) by fire goes to soil ORGN by root
   //     fraction. Legacy added it to the SOMCR carbon pool (N lost, the same mass of C created).
   int dwd_n_leak_fix;
+  // standing_dead_leak_fix (TIPMIP, Elchin 2026-12-16), 0/1, default 0 = legacy (bit-identical).
+  //   1: the monthly standing-dead fall to woody debris (Vegetation_Bgc::prepareIntegration) is set every
+  //   month and limited to what is left in DEADC/DEADN, so it is 0 once the pool is empty or the 108-month
+  //   window has ended (legacy kept the last month's fall in m_v2soi.d2wdebrisc/n and Soil_Bgc added it to
+  //   DWDC/DWDN every month until the next fire: C and N created, up to ~63 gC/m2/yr in the W2 moss runs);
+  //   the remainder at the end of the window falls to DWD instead of being deleted; and the N fall enters
+  //   WDEBRISN also when WDEBRISC is 0 at the start of the month. This is items (i)-(ii) of
+  //   fire_c_bookkeep_fix without its restart (iii) and burn-emission (iv) changes; when fire_c_bookkeep_fix
+  //   is 1 that branch is used and this switch has no effect on the vegetation side.
+  int standing_dead_leak_fix;
   int deadroot_n_route_fix;
 
   // ---- RTS / thermokarst (port of rts-regrow 7c9fd634, m2d not ported). docs/WORK_NOTES_rts.md

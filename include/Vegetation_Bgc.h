@@ -50,6 +50,8 @@ public:
   }
   // fire_c_bookkeep_fix (model_settings, 0 = legacy): see ModelData.h.
   int fire_c_bookkeep_fix = 0;
+  // standing_dead_leak_fix (model_settings, 0 = legacy): see ModelData.h. Ignored when fire_c_bookkeep_fix is 1.
+  int standing_dead_leak_fix = 0;
   static double gppFleafScale(int mode, int ifwoody, double fleaf);
   // Refs (N3): no published source for the scheme; restores N mass conservation; bryophyte N uptake from the moss/peat layer: Turetsky 2003, doi:10.1639/05.
   ~Vegetation_Bgc();

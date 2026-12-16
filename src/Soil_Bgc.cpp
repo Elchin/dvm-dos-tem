@@ -2884,6 +2884,11 @@ void Soil_Bgc::deltastate() {
       if (dwd_n_leak_fix == 1) {   // N released with the DWD respiration -> top-layer ORGN (see ModelData.h)
         del_sois.orgn[0] += del_soi2a.rhwdeb*tmp_sois.wdebrisn/tmp_sois.wdebrisc;
       }
+    } else if (standing_dead_leak_fix == 1) {
+      // standing_dead_leak_fix: the standing-dead N fall enters WDEBRISN also when the DWD C pool is
+      // empty at the start of the month (first fall month after a fire burned all DWD); legacy drops
+      // it while its C counterpart is added (del_sois.wdebrisc = d2wdebrisc - rhwdeb above).
+      del_sois.wdebrisn = d2wdebrisn;
     }
   } // end of 'if (this->nfeed == 1)'
 };
