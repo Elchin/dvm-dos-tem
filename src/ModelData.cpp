@@ -261,8 +261,8 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     front_null_guard = g.asInt();
     Json::Value n = controldata["model_settings"].get("nonvasc_leafc_cap", 0);
-    if (!bnf::valid_int(n, 0, 1)) {
-      std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default) or 1" << std::endl;
+    if (!bnf::valid_int(n, 0, 2)) {
+      std::cerr << "FATAL: model_settings.nonvasc_leafc_cap must be 0 (legacy, default), 1 or 2 (1 + fixed all-leaf PFT ceiling)" << std::endl;
       exit(EXIT_FAILURE);
     }
     nonvasc_leafc_cap = n.asInt();

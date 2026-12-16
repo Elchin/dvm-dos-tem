@@ -4,6 +4,7 @@
 #include "doctest.h"
 #include "test_helpers.h"
 #include <cmath>
+#include <algorithm>
 
 using ut::make_soil_layer;
 
@@ -200,6 +201,46 @@ TEST_CASE("front_order_guard: frozenfrac from unsorted fronts is limited to [0, 
   c.g.getLayerFrozenstatusByFronts(l); const double on = l->frozenfrac;
   c.g.front_order_guard = 0; c.g.getLayerFrozenstatusByFronts(l);
   CHECK(on == l->frozenfrac); CHECK(on == doctest::Approx(0.75));
+}
+
+TEST_CASE("nonvasc_leafc_cap = 2: value read; 0/1/2 valid, 3 FATAL") {
+  Json::Value c2; c2["model_settings"]["nonvasc_leafc_cap"] = 2; CHECK(ModelData(c2).nonvasc_leafc_cap == 2);
+  Json::Value c1; c1["model_settings"]["nonvasc_leafc_cap"] = 1; CHECK(ModelData(c1).nonvasc_leafc_cap == 1);
+  Json::Value b3; b3["model_settings"]["nonvasc_leafc_cap"] = 3; CHECK(ut::exit_status_of([&] { ModelData m(b3); }) == EXIT_FAILURE);
+  Json::Value bm; bm["model_settings"]["nonvasc_leafc_cap"] = -1; CHECK(ut::exit_status_of([&] { ModelData m(bm); }) == EXIT_FAILURE);
+}
+
+TEST_CASE("allLeafCapNpp (nonvasc_leafc_cap 2): fixed ceiling leaf C <= max LAI / sla") {
+  const double maxlai = 1.9, sla = 0.02;                       // CMT20 PFT3 (feathermoss): ceiling 95 gC m-2
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 10.0, maxlai, sla) == 3.0);              // far below: no cap
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 94.0, maxlai, sla) == doctest::Approx(1.0));   // capped at the room left
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 95.0, maxlai, sla) == 0.0);              // at the ceiling: no growth
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 120.0, maxlai, sla) == 0.0);             // above (legacy state): no growth, no forced loss
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 1.0e-6, maxlai, sla) == 3.0);            // nearly gone: full growth room
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 50.0, 0.0, sla) == 3.0);                 // no ceiling defined: legacy (uncapped)
+  CHECK(Vegetation_Bgc::allLeafCapNpp(3.0, 50.0, maxlai, 0.0) == 3.0);
+}
+
+TEST_CASE("nonvasc_leafc_cap 2: an all-leaf PFT regrows from a trace and settles below the ceiling; runaway is capped") {
+  const double maxlai = 1.9, sla = 0.02, cfall = 0.0258, ceil = maxlai / sla;
+  // modest supply: steady state npp/cfall (77.5) is below the ceiling and is reached from a trace of leaf C
+  double c = 1.0e-3;
+  for (int m = 0; m < 12 * 300; m++) { c += Vegetation_Bgc::allLeafCapNpp(2.0, c, maxlai, sla) - cfall * c; }
+  CHECK(c == doctest::Approx(2.0 / cfall).epsilon(1e-6));
+  CHECK(c < ceil);
+  // runaway supply (legacy would grow without bound): leaf C never exceeds the ceiling, LAI <= max LAI
+  c = 1.0;
+  double cmax = 0.0;
+  for (int m = 0; m < 12 * 300; m++) { c += Vegetation_Bgc::allLeafCapNpp(500.0, c, maxlai, sla) - cfall * c; cmax = std::max(cmax, c); }
+  CHECK(cmax <= ceil + 1e-9);
+  CHECK(c * sla <= maxlai + 1e-9);
+  CHECK(c > 0.9 * ceil);   // and it stays near the ceiling, not collapsing
+}
+
+TEST_CASE("nonvasc_leafc_cap 1 unchanged: path (b) helper") {
+  CHECK(Vegetation_Bgc::capLeafNpp(5.0, 2.0) == 2.0);
+  CHECK(Vegetation_Bgc::capLeafNpp(-3.0, 0.0) == -3.0);
+  Vegetation_Bgc vb; CHECK(vb.nonvasc_leafc_cap == 0);
 }
 
 }

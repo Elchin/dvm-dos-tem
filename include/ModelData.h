@@ -251,7 +251,7 @@ public:
   //    (fstfntl == NULL; a front on a layer boundary), Soil_Env first moves boundary fronts into a layer
   //    (Ground::snapBoundaryFronts), and TemperatureUpdator falls back to the no-front solver if fstfntl is
   //    still NULL, instead of dereferencing NULL in processAboveFronts (segfault, TemperatureUpdator.cpp:227).
-  //  nonvasc_leafc_cap (0/1): leaf growth limited to dleafc (maxleafc x fleaf - leaf C) on the two paths that
+  //  nonvasc_leafc_cap (0/1/2): leaf growth limited to dleafc (maxleafc x fleaf - leaf C) on the two paths that
   //    skipped that cap: (a) PFTs with no stem/root allocation (cpartw + cpartr = 0: mosses, lichens) put all
   //    C left after maintenance respiration into leaves; (b) the Rm > GPP branch (all PFTs) gave leaves
   //    gpp x cpartl/cpart_all - rm_leaf with no cap. Unallocated C is not assimilated: ingpp = innpp + rm + rg,
@@ -263,6 +263,9 @@ public:
   //    nothing unless that state occurs (see Ground.h).
   double swe_cap_mm;
   int front_null_guard;
+  //  nonvasc_leafc_cap = 2: as 1, but path (a) uses a fixed ceiling, leaf C <= max static LAI / sla, instead of
+  //    dleafc (whose ffoliage term shrinks with an all-leaf PFT's own biomass and drove CMT20 moss/lichen/PFT5 to
+  //    extinction with value 1). Path (b) as 1. See Vegetation_Bgc.h allLeafCapNpp and docs/tipmip_nonvasc_cap2.md.
   int nonvasc_leafc_cap;
   int front_order_guard;
   // wetland (regional_wetland_deepc merge, phase 3): model_settings.wetland block, OFF by default

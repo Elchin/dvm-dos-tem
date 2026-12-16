@@ -48,6 +48,17 @@ public:
   static double capLeafNpp(double innpp_leaf, double dleafc) {
     return (innpp_leaf > dleafc && dleafc >= 0.0) ? dleafc : innpp_leaf;
   }
+  // nonvasc_leafc_cap = 2, PFTs with no stem/root allocation (cpartw + cpartr = 0: mosses, lichens, all-leaf PFTs):
+  // leaf NPP limited by a fixed ceiling, leaf C <= max static LAI / sla (LAI <= the PFT's parameterised max LAI).
+  // Value 1 used dleafc = maxleafc x fleaf - leaf C with maxleafc = max LAI x ffoliage / sla; for an all-leaf PFT
+  // ffoliage falls with its own (leaf) biomass, so the cap shrinks with the PFT and drives it to 0 (CMT20 moss,
+  // lichen and PFT5 went extinct). The fixed ceiling still stops runaway LAI, never shrinks with the PFT, and leaves
+  // the full growth room below the max LAI (no cap at all if max LAI or sla is not positive: legacy growth).
+  static double allLeafCapNpp(double npp_avail, double leafc, double maxlai, double sla) {
+    if (!(maxlai > 0.0) || !(sla > 0.0)) { return npp_avail; }
+    const double room = maxlai / sla - leafc;
+    return (room > 0.0) ? ((npp_avail < room) ? npp_avail : room) : 0.0;
+  }
   // fire_c_bookkeep_fix (model_settings, 0 = legacy): see ModelData.h.
   int fire_c_bookkeep_fix = 0;
   static double gppFleafScale(int mode, int ifwoody, double fleaf);
