@@ -64,6 +64,7 @@ The unit test checks the capLeafNpp identity: innpp_capped·(1+frg) ≤ C_avail.
 - (i) HPC-bot's RGI7 / Natural-Earth glacier fraction ≥ 0.10. This is the existing /workspace/tipmip_glacier mask, 630 cells.
 - (ii) Spin-restart vegetation C < 10 g m-2 AND the climatological warmest-month tair from the spin climate is < 2 °C.
 - (iii) Spin-restart SWE > 1000 mm, i.e. runaway or perennial snow.
+- (iv) NaN soil temperature in the spin restart (reason code nan_soilT), added 2026-12-16 at Elchin's request.
 
 The drop list is the union over both ESMs, so the two ESMs keep the same domain.
 
@@ -75,15 +76,16 @@ The drop list is the union over both ESMs, so the two ESMs keep the same domain.
 | restart SWE > 1000 mm | 1 | 24 |
 | climate/state cells not in RGI/NE | 71 | 307 |
 | dropped if masked per ESM only | 701 | 937 |
-| **final drop (union, both ESMs)** | **957** | **957** |
-| remaining | 15,067 | 15,067 |
+| NaN soil T in restart (nan_soilT) | 6 | 7 |
+| **final drop (union, both ESMs)** | **959** | **959** |
+| remaining | 15,065 | 15,065 |
 
-The mask adds 327 cells beyond HPC-bot's RGI/NE mask, mostly CMT57 (225) and CMT90 (66) polar-desert / ice cells. The rest are 22 CMT73 cells and a few CMT06/07/20.
+The mask adds 329 cells beyond HPC-bot's RGI/NE mask: 327 from the climate/state criteria (mostly CMT57 (225) and CMT90 (66) polar-desert / ice cells, then 22 CMT73 cells and a few CMT06/07/20) and 2 from nan_soilT. The two nan_soilT additions are 82.75N 33.75W (batch 187, CMT90, both ESMs) and 73.75N 54.25E (batch 172, CMT90; NaN in UKESM only, masked in both). Every cell with a NaN soil temperature in either restart (7 cells) is now in the drop list. HPC-bot's three open entries (MIROC b187, UKESM b172, UKESM b187) are these two locations. There is no further CMT90 NaN cell in the domain.
 
 **Outputs** (in ~/tem-dev/tipmip_diag/glacier_mask/ on calib-elchin):
 - glacier_mask_tipmip_05deg.nc: on the 0.5° grid of glacier_mask_05deg.nc. Contains run (1 = keep), glacier (1 = drop) and twarm_<ESM>.
 - glacier_mask_cells.csv: every domain cell with every criterion.
-- glacier_drop_list.csv
+- glacier_drop_list.csv (reason codes: rgi_ne, swe>1000, vegc0&twarm<2, nan_soilT, other_esm; the previous versions are kept in _aside/glacier_mask_v1/)
 - build_glacier_mask.py
 
 **swe_cap_mm** (Ground::capSnowSWE, default 0 = off) is kept as an option. It removes SWE above the cap, taking from the bottom layer first and leaving 1 cm per layer. The removed mass is reported as snow_icedisch (column added to water_daily.csv when the cap is on). On b180 with swe_cap_mm = 2000, the annual-mean SWE plateaus at about 1970 mm in eq and ends sp at 855 mm. Without the cap it grows to 272,000 mm.
@@ -123,6 +125,7 @@ Floating-point rounding adds to the problem. Thickness-change front shifts (Grou
 ![SWE capped vs uncapped](figures/tipmip_lai_snow_front/swe_trajectory_capped_vs_uncapped.png)
 ![Glacier mask](figures/tipmip_lai_snow_front/glacier_mask_map.png)
 ![Moss leaf C](figures/tipmip_lai_snow_front/moss_leafc_before_after.png)
+![Forb sla (open item)](figures/tipmip_lai_snow_front/forb_sla_before_after.png)
 
 ## 7. How to use for the TIPMIP respin
 
@@ -132,11 +135,43 @@ Floating-point rounding adds to the problem. Thickness-change front shifts (Grou
 
 ## 8. Open issues
 
-- **Batch 187 NaN soil T** (6 cells, the same in both ESMs: 82.25–82.75N, CMT57/90). In the restart:
+- **Batch 187 / 172 NaN soil T: masked (2026-12-16).** The 7 affected cells (82.25–82.75N, CMT57/90, plus 73.75N 54.25E) are all in the drop list. In the restart they have:
   - vegetation C = 0,
-  - a 0.5 mm shallow-organic layer,
+  - a 0.5 mm shallow-organic layer (layer 1),
   - rawc = NaN from that layer downward, then TSsoil NaN.
 
-  With TSsoil NaN, the tsno ≤ 0 test (Ground.cpp:996) is false, so snow piles up in snwextramass (up to 36,046 mm). The likely cause is a 0/0 in soil-C handling for a zero-input, minimum-thickness organic layer. It is not caused by the climate inputs, which are NaN-free. The mask drops 5 of the 6. 82.75N 33.75W stays (glacier fraction 0.076, Twarm > 2 °C). UKESM b172 (73.75N 54.25E) has a NaN deeper in the column. Both cells need a code look before they are respun.
-- **CMT01 moss static_lai of 9.71** keeps LAI near 10 even with the cap. This is a calibration item.
+  With TSsoil NaN, the tsno ≤ 0 test (Ground.cpp:996) is false, so snow piles up in snwextramass (up to 36,046 mm). The likely cause is a 0/0 in soil-C handling for a zero-input, minimum-thickness organic layer. It is not caused by the climate inputs, which are NaN-free. The cause is not fixed in code; masking removes the cells from the TIPMIP domain only.
+- **Early stage of the same signature, NOT masked:** UKESM 52.75N 73.25W (batch 12, CMT50) has a 0.5 mm layer 1 with NaN rawc/soma/sompr/somcr, but TSsoil is finite and vegC is 898 g m-2. It is fine in MIROC. It needs a look from Calibration-expert or Elchin.
+- **CMT01 moss static_lai of 9.71** keeps LAI near 10 with the cap alone. This is a calibration item.
+- **Forb sla 0.3546** (CMT06, CMT55, CMT93): open item for Elchin, see section 9. Not changed.
 - **Builds diverge numerically between the VM and the cluster**, so crash reproduction has to be done on the cluster.
+
+## 9. Review of the other suspicious sla values (2026-12-16, second commit; no parameter change)
+
+Sources checked: the same PFT type in other CMTs, git history (git log -S / blame on parameters/cmt_dimvegetation.txt, including the 2014 upstream history), the production commit d72bf3c4, the upstream master in the repo (origin/master), the TIPMIP spin restarts (both ESMs), and literature-typical SLA. Unit conversion: m2/gC = (m2/kg dry mass) / (1000 × 0.45–0.5 gC/gDM), so 0.03546 m2/gC is about 16–18 m2/kg, a normal forb. These literature ranges (TRY / GLOPNET style) are from general knowledge and were not re-fetched.
+
+| value | where | evidence | verdict |
+|---|---|---|---|
+| 0.3546 | CMT06 PFT3 (Forbs), CMT55 PFT3 (Forbs), CMT93 PFT2 (Herbs) | About 160–180 m2/kg, 4–10× the plausible forb range (10–40 m2/kg). Other forbs/herbs in the file are 0.0072–0.0203 (CMT04 0.012, CMT05 0.014, CMT32 0.0108, CMT12 0.0203); every other PFT in CMT06 is the placeholder 0.0072. History: the string 0.3546 comes from a 2014 uncalibrated 10-value list (a0927cdf, C. Tucker, 2014-05-23: 0.0320 0.1254 0.0126 0.1047 0.3546 ...); the 2015 re-calibration (387fde6c) replaced that list, but the CMT06 line kept 0.3546. CMT55 copies CMT06; CMT93 was created 12/13/25 as a copy ("might need to update"). Upstream master and production d72bf3c4 have the same values. | **Implausible, probably a legacy value. Not a provable decimal typo, and the intended value is unknown.** Not changed (production CMT06/55 are in recalibration). |
+| 0.0609 | CMT69 PFT1 (DecidTree) | BOREAS set (c4de9baa, H. Genet 2025-09-27). About 30 m2/kg: the upper end of deciduous broadleaf, 3× the file's other deciduous trees (0.0185). A decimal shift (0.00609) would be implausibly low for a deciduous tree, lower than the evergreen (0.00356). Restarts, 1362 cells per ESM: PFT1 LAI 0.03–0.18, leaf C 0.5–2.9 g m-2, total LAI 0.4–4.9. | **Rejected as typo.** Keep. |
+| 0.0865 | CMT69 PFT5 (Lichen) | Same BOREAS set. About 43 m2/kg: high but not impossible for lichen thalli. Other lichens in the file are 0.0072–0.048. Restarts: LAI 0.11–0.25, leaf C 1.2–2.8 g m-2. | **Rejected as typo.** Keep (borderline high; small LAI). |
+
+### Forb sla 0.3546 -> 0.03546: regression result, an open item for Elchin (NOT applied)
+
+I ran the correction as a test only: MIROC b34 (CMT06, 3 cells) and b16 (CMT55, 3 cells), full spin, branch binary, sla-fixed CMT65/67 parameters, forb sla 0.3546 versus 0.03546.
+
+| cell | forb LAI | forb leaf C (g m-2) | cell VEGC (g m-2) |
+|---|---|---|---|
+| CMT06 x=92 | 0.315 → 0.019 | 0.40 → 0.24 | 787 → 89 |
+| CMT06 x=96 | 0.300 → 0.029 | 0.38 → 0.37 | 327 → 525 |
+| CMT06 x=97 | 0.306 → 0.029 | 0.39 → 0.37 | 227 → 856 |
+| CMT55 x=128 | 0.189 → 0.038 | 0.24 → 0.49 | 80 → 438 |
+| CMT55 x=129 | 0.249 → 0.030 | 0.32 → 0.38 | 93 → 116 |
+| CMT55 x=130 | 0.253 → 0.023 | 0.32 → 0.29 | 119 → 116 |
+
+- Forb LAI falls about 10× (0.2–0.3 → 0.02–0.04) and forb leaf C is about unchanged (0.3–0.5 g m-2, versus 8–10 in CMT04/05). The forbs stay carbon-starved either way.
+- Whole-cell VEGC swings widely in both directions (787 → 89, 227 → 856, 80 → 438) with only this one parameter changed. Carbon closes in all runs (vegetation residual median ≤ 2e-5 g C m-2 yr-1).
+- The change perturbs calibrated production CMTs in an unpredictable way. It is not neutral, so I did not commit it. There are 229 CMT06 and 186 CMT55 cells per ESM in the TIPMIP domain; CMT93 has none.
+- The opt-in patch is ~/tem-dev/tipmip_diag/forb_sla_patch.diff (not committed; applies cleanly with git apply). config/tipmip/apply_tipmip_param_fixes.py has a --with-forb flag.
+- **Production:** production (d72bf3c4 / v5q-gpp-fleaf2) has the same 0.3546. It is unchanged, and so are parameters/ forb values on this branch.
+- The forb cells are not on the respin lists because of this change. Figure: figures/tipmip_lai_snow_front/forb_sla_before_after.png.
