@@ -131,7 +131,7 @@ Floating-point rounding adds to the problem. Thickness-change front shifts (Grou
 ## 7. How to use for the TIPMIP respin
 
 - **Config:** config/tipmip/config.tipmip_fixes.js is a template copied from cell x080, with nonvasc_leafc_cap 1 (this also caps the Rm>GPP branch), front_null_guard 1 and swe_cap_mm 0. Edit the cluster paths per batch.
-- **Parameters:** run with a copy of parameters_tipmip_reburn that has the four parameter edits: CMT65 and CMT67 PFT0 sla 0.0202, CMT65 PFT0 cfall(0) 0.064, CMT01 moss cfall(0) 0.0125. config/tipmip/apply_tipmip_param_fixes.py SRC DST makes this copy. Its output is byte-identical to HPC-bot's parameters_tipmip_laifix for cmt_calparbgc.txt and cmt_dimvegetation.txt. The repo parameters/ dir differs from the TIPMIP run dir in cmt_firepar.txt, so use the script rather than parameters/ directly.
+- **Parameters:** run with a copy of parameters_tipmip_reburn that has the four parameter edits: CMT65 and CMT67 PFT0 sla 0.0202, CMT65 PFT0 cfall(0) 0.040 (Elchin 2026-12-16), CMT01 moss cfall(0) 0.0125. config/tipmip/apply_tipmip_param_fixes.py SRC DST makes this copy. Its cmt_dimvegetation.txt is byte-identical to HPC-bot's parameters_tipmip_laifix; its cmt_calparbgc.txt differs from it only in CMT65 cfall(0) (0.040 here, 0.064 there). The repo parameters/ dir differs from the TIPMIP run dir in cmt_firepar.txt, so use the script rather than parameters/ directly.
 - **Mask:** apply glacier_mask_tipmip_05deg.nc (959 cells dropped).
 - Respin lists: respin/respin_MIROC.csv and respin/respin_UKESM.csv (section 10).
 
@@ -179,7 +179,7 @@ I ran the correction as a test only: MIROC b34 (CMT06, 3 cells) and b16 (CMT55, 
 - The forb cells are not on the respin lists because of this change. Figure: figures/tipmip_lai_snow_front/forb_sla_before_after.png.
 
 
-## 10. cfall(0) leaf turnover: CMT65 PFT0 0.001729 → 0.064, CMT01 moss 0.003753 → 0.0125 (third commit)
+## 10. cfall(0) leaf turnover: CMT65 PFT0 0.001729 → 0.040, CMT01 moss 0.003753 → 0.0125
 
 Proposed by HPC-bot (DIAGNOSIS.md), approved by Elchin. CMT67 cfall(0) and the CMT01 moss static_lai are not changed.
 
@@ -208,12 +208,12 @@ Cell LAI sum with cap + cfall: 2.2, 5.4, 1.7, 6.1 (current: 3.5, 14.8, 15.2, 14.
 | cfall(0) | cell | PFT0 LAI | restart leaf C | VEGC | GPP | NPP |
 |---|---|---|---|---|---|---|
 | 0.001729 (current) | x=0 / 1 / 2 | 3.38 / 3.37 / 3.38 | 166 / 164 / 164 | 1992 / 2158 / 2177 | 875 / 937 / 945 | 121 / 128 / 128 |
-| **0.064 (committed)** | x=0 / 1 / 2 | 2.62 / 2.59 / **0.95** | 127 / 123 / **42** | 1738 / 1870 / **182** | 897 / 948 / **198** | 203 / 207 / **87** |
-| 0.040 (option) | x=0 / 1 / 2 | 2.84 / 2.82 / 2.81 | 139 / 138 / 138 | 1872 / 2020 / 2032 | 911 / 966 / 973 | 179 / 182 / 184 |
+| 0.064 (HPC-bot proposal; first commit a5c3833a) | x=0 / 1 / 2 | 2.62 / 2.59 / **0.95** | 127 / 123 / **42** | 1738 / 1870 / **182** | 897 / 948 / **198** | 203 / 207 / **87** |
+| **0.040 (chosen)** | x=0 / 1 / 2 | 2.84 / 2.82 / 2.81 | 139 / 138 / 138 | 1872 / 2020 / 2032 | 911 / 966 / 973 | 179 / 182 / 184 |
 
 - **With 0.064, one of three cells (x=2) loses its canopy slowly**: VEGC 1922 (year 1000) → 668 (year 1500) → 170 (end of sp), GPP 961 → 169 and still falling at the end of the spin. It is a gradual drift from about eq year 1300, not a step, so it is not a fire. The other two cells are stable. HPC-bot's batch 62 test has one CMT65 cell with LAI 4.06 → 1.25 and vegC −67% (774 → 255), the same collapsed state.
 - **With 0.040 all three cells stay stable** (LAI 2.8, GPP 911–973). The three cells differ only in input forcing.
-- **The commit holds 0.064, the value Elchin approved. 0.040 is an option for Elchin to decide.** The collapse of cell x=2 means 0.064 may put some CMT65 cells in a non-equilibrium state at the end of the spin (the cause is not diagnosed; N limitation is a guess). The CMT65 cells are 33 per ESM.
+- **Decision: Elchin chose 0.040 for the TIPMIP respin on 2026-12-16.** In the three-cell CMT65 comparison (MIROC batch 10), 0.040 is stable in all 3 cells (PFT0 LAI ~2.8, NPP 179–184 g C m-2 yr-1), while 0.064 collapses 1 of 3 (VEGC 1922 → 170). The run parameter dir made by config/tipmip/apply_tipmip_param_fixes.py uses 0.040. parameters/cmt_calparbgc.txt in the repo still has the earlier 0.064 from a5c3833a; the script output is authoritative for the respin. The collapse of cell x=2 means 0.064 may put some CMT65 cells in a non-equilibrium state at the end of the spin (the cause is not diagnosed; N limitation is a guess). The CMT65 cells are 33 per ESM.
 - Carbon closes in all three runs (vegetation residual median ≤ 9e-5, ecosystem residual median ≤ 3e-4 g C m-2 yr-1).
 
 **Respin lists** (both ESMs share the same domain; glacier and nan_soilT cells removed): respin/respin_MIROC.csv has 892 cells in 86 batches, and respin/respin_UKESM.csv has 967 cells in 89 batches (including all 100 b110 cells). cfall adds no cells beyond the CMT01 (802) and CMT65 (33) cells already listed for the cap and sla fixes. The reason column carries cmt65_cfall0_fix and cmt01_moss_cfall0_fix. HPC-bot's batch-62 test showed the switches also change other CMTs (03, 06, 50, 90) and recommended a full respin. The lists are the minimum.
