@@ -290,7 +290,7 @@ double Ground::setMossThickness(const double dz_new) {
   ml->ice *= f;
   ml->dz = dz_new;
   // fronts below the moss top move with the surface of the column below the moss
-  adjustFrontsAfterThickchange(ml->z, ddz);
+  adjustFrontsAfterThickchange(ml->z, ddz, dz_old);
   ml->derivePhysicalProperty();
   updateLayerZ();
   resortGroundLayers();
@@ -2140,13 +2140,40 @@ double Ground::adjustSoilAfterburn(bool tk_remove_mineral) {
 
 //if OS thickness changes, the following needs to be called
 void Ground::adjustFrontsAfterThickchange(const double &depth,
-                                          const double &thickadding) {
+                                          const double &thickadding,
+                                          const double olddz) {
   int frntnum = frontsz.size();
 
+  // front_order_guard (default 0 = legacy; see Ground.h): only a shrinking layer of known old
+  //   thickness can move a front above its top
+  bool reorder = false;
+  if (front_order_guard == 1 && olddz > 0.0 && thickadding < 0.0) {
+    double prevz = -1.0e30;
+    for (int i=0; i<frntnum; i++) {   // would the legacy shift leave the deque out of depth order?
+      const double zi = (frontsz[i]>=depth) ? frontsz[i] + thickadding : frontsz[i];
+      if (i > 0 && !(zi > prevz)) { reorder = true; break; }
+      prevz = zi;
+    }
+  }
+
+  if (reorder) {
+    const double r = fmax(0.0, olddz + thickadding) / olddz;   // new / old thickness of the layer
+    for (int i=0; i<frntnum; i++) {
+      if (frontsz[i] >= depth) {
+        if (frontsz[i] < depth + olddz) {
+          frontsz[i] = depth + (frontsz[i] - depth) * r;   // inside the layer: compressed with it
+        } else {
+          frontsz[i] += thickadding;                      // below the layer: moved by the change
+        }
+      }
+    }
+    front_order_fixes++;
+  } else {
   for(int i=0; i<frntnum; i++) {
     if (frontsz[i]>=depth) { // only need to adjust 'fronts' below 'depth'
       frontsz[i] += thickadding; //thickadding CAN be negative
     }
+  }
   }
 
   // checking if the 'front' may be removed, e.g., due to fire removal of
@@ -2227,6 +2254,10 @@ void Ground::getLayerFrozenstatusByFronts(Layer * soill) {
           soill->frozenfrac = fracfrozen/soill->dz; // update soill frozenfrac
         }
       } // end loop through fronts
+      if (front_order_guard == 1) {   // see Ground.h; no change for 0 <= frozenfrac <= 1
+        if (soill->frozenfrac > 1.0) { soill->frozenfrac = 1.0; }
+        if (soill->frozenfrac < 0.0) { soill->frozenfrac = 0.0; }
+      }
     } // end else fronts exist in this layer
   } // end else fronts exist in column
 }
@@ -2683,7 +2714,7 @@ void Ground::getOslThickness5Carbon(SoilLayer* sl, const double &plctop,
   double orgsoil_dz_new = sl->dz;
   //need to adjust 'freezing/thawing front depth', if 'fronts'
   //  depth below 'sl->z'
-  adjustFrontsAfterThickchange(sl->z, orgsoil_dz_new - orgsoil_dz_old);
+  adjustFrontsAfterThickchange(sl->z, orgsoil_dz_new - orgsoil_dz_old, orgsoil_dz_old);
   //'dz' dependent physical properties
   double oldporo = sl->poro;
   sl->derivePhysicalProperty(); //update soil physical property after

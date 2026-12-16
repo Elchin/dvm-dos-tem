@@ -256,9 +256,15 @@ public:
   //    C left after maintenance respiration into leaves; (b) the Rm > GPP branch (all PFTs) gave leaves
   //    gpp x cpartl/cpart_all - rm_leaf with no cap. Unallocated C is not assimilated: ingpp = innpp + rm + rg,
   //    so GPP is down-regulated and the C budget closes.
+  //  front_order_guard (0/1, default 0 = legacy): when an organic-layer thickness change from C would move
+  //    a freeze/thaw front above the top of its layer and out of depth order (unsorted fronts -> frozenfrac
+  //    > 1 -> negative liquid water -> NaN soil T and NaN SOM; TIPMIP CMT50 cells), the fronts inside that
+  //    layer are compressed with it instead, and frozenfrac from fronts is limited to [0, 1]. Changes
+  //    nothing unless that state occurs (see Ground.h).
   double swe_cap_mm;
   int front_null_guard;
   int nonvasc_leafc_cap;
+  int front_order_guard;
   // wetland (regional_wetland_deepc merge, phase 3): model_settings.wetland block, OFF by default
   // (enabled false => no cohort is a wetland cohort; bit-identical to the pre-merge fork).
   //   enabled (false), ch4 (true), run_on (false), groundwater (false): as in merge plan section 1.5;

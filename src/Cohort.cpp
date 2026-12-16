@@ -382,6 +382,7 @@ void Cohort::initialize_state_parameters() {
   ground.snow_empty_cleanup = md->snow_empty_cleanup;
   ground.swe_cap_mm = md->swe_cap_mm;                          // tipmip-diag (0 = off)
   soilenv.tempupdator.front_null_guard = md->front_null_guard; // tipmip fixes (default 1 = on)
+  ground.front_order_guard = md->front_order_guard;            // tipmip fixes (default 0 = off)
   soilenv.geothermal_flux_Wm2 = 0.0;
   if (md->geothermal_flux_mode == 1) {
     soilenv.geothermal_flux_Wm2 = md->geothermal_flux;

@@ -1,5 +1,6 @@
 // tipmip-diag switches (TIPMIP spin restart problems, 2026-12-16): swe_cap_mm, front_null_guard, nonvasc_leafc_cap.
 // swe_cap_mm and nonvasc_leafc_cap default off; front_null_guard default ON. See include/ModelData.h.
+// front_order_guard (default off): unsorted Stefan fronts after an organic-layer thickness change (CMT50 NaN soil C).
 #include "doctest.h"
 #include "test_helpers.h"
 #include <cmath>
@@ -120,6 +121,85 @@ TEST_CASE("capLeafNpp (nonvasc_leafc_cap path b): positive leaf NPP limited to d
   const double rm = 0.7, frg = 0.11, n0 = 5.0, n1 = Vegetation_Bgc::capLeafNpp(n0, 2.0);
   const double g0 = n0 + rm + frg * n0, g1 = n1 + rm + frg * n1;
   CHECK(g0 - g1 == doctest::Approx((1.0 + frg) * (n0 - n1)));
+}
+
+TEST_CASE("front_order_guard: default off, read from model_settings, invalid value is FATAL") {
+  ModelData m0; CHECK(m0.front_order_guard == 0);
+  Json::Value c0; c0["model_settings"]["svp_ice_fix"] = 0; CHECK(ModelData(c0).front_order_guard == 0);
+  Json::Value c1; c1["model_settings"]["front_order_guard"] = 1; CHECK(ModelData(c1).front_order_guard == 1);
+  Json::Value b1; b1["model_settings"]["front_order_guard"] = 2; CHECK(ut::exit_status_of([&] { ModelData m(b1); }) == EXIT_FAILURE);
+  Ground g; CHECK(g.front_order_guard == 0); CHECK(g.front_order_fixes == 0);
+}
+
+namespace {
+// layers 0-0.05, 0.05-0.15, 0.15-0.35; fronts: freezing 0.04 (layer 1), thawing 0.06 and freezing 0.12 (layer 2)
+void fronts3(Ground& g) {
+  g.frontsz.clear(); g.frontstype.clear();
+  g.frontsz.push_back(0.04); g.frontstype.push_back(1);
+  g.frontsz.push_back(0.06); g.frontstype.push_back(-1);
+  g.frontsz.push_back(0.12); g.frontstype.push_back(1);
+}
+bool sorted(const Ground& g) { for (size_t i = 1; i < g.frontsz.size(); i++) if (!(g.frontsz[i] > g.frontsz[i-1])) return false; return true; }
+}
+
+TEST_CASE("front_order_guard off: legacy shift of a shrinking layer can unsort the fronts (the CMT50 NaN path)") {
+  ut::Column c(soil3b());
+  fronts3(c.g);
+  c.g.adjustFrontsAfterThickchange(0.05, -0.05, 0.1);   // layer 2 shrinks from 0.10 to 0.05 m
+  CHECK(c.g.frontsz[1] == doctest::Approx(0.01));       // moved above the layer top and above the 0.04 front
+  CHECK(c.g.frontsz[2] == doctest::Approx(0.07));
+  CHECK_FALSE(sorted(c.g));
+  CHECK(c.g.front_order_fixes == 0);
+}
+
+TEST_CASE("front_order_guard on: fronts inside the shrinking layer are compressed with it, deque stays sorted") {
+  ut::Column c(soil3b());
+  c.g.front_order_guard = 1;
+  fronts3(c.g);
+  c.g.frontsz.push_back(0.30); c.g.frontstype.push_back(-1);   // a front below the layer
+  c.g.adjustFrontsAfterThickchange(0.05, -0.05, 0.1);
+  CHECK(c.g.frontsz[0] == doctest::Approx(0.04));                // above: unchanged
+  CHECK(c.g.frontsz[1] == doctest::Approx(0.05 + 0.01 * 0.5));   // inside: compressed
+  CHECK(c.g.frontsz[2] == doctest::Approx(0.05 + 0.07 * 0.5));
+  CHECK(c.g.frontsz[3] == doctest::Approx(0.25));                // below: moved by the change
+  CHECK(sorted(c.g));
+  CHECK(c.g.front_order_fixes == 1);
+}
+
+TEST_CASE("front_order_guard on: an ordinary thickness change is bit-identical to the legacy shift") {
+  for (double d : {-0.005, 0.03}) {   // small shrink (front stays in its layer) and growth
+    ut::Column a(soil3b()), b(soil3b());
+    b.g.front_order_guard = 1;
+    fronts3(a.g); fronts3(b.g);
+    a.g.adjustFrontsAfterThickchange(0.05, d, 0.1);
+    b.g.adjustFrontsAfterThickchange(0.05, d, 0.1);
+    REQUIRE(a.g.frontsz.size() == b.g.frontsz.size());
+    for (size_t i = 0; i < a.g.frontsz.size(); i++) { CHECK(a.g.frontsz[i] == b.g.frontsz[i]); }
+    CHECK(b.g.front_order_fixes == 0);
+  }
+  ut::Column a(soil3b()), b(soil3b());   // callers that pass no old thickness: always legacy
+  b.g.front_order_guard = 1; fronts3(a.g); fronts3(b.g);
+  a.g.adjustFrontsAfterThickchange(0.05, -0.05); b.g.adjustFrontsAfterThickchange(0.05, -0.05);
+  for (size_t i = 0; i < a.g.frontsz.size(); i++) { CHECK(a.g.frontsz[i] == b.g.frontsz[i]); }
+}
+
+TEST_CASE("front_order_guard: frozenfrac from unsorted fronts is limited to [0, 1]; sorted fronts unchanged") {
+  // the TIPMIP deque seen at the NaN onset: freezing 0.224 listed before thawing 0.130
+  ut::Column c(soil3b());
+  Layer* l = c.L[2];   // 0.15-0.35
+  c.g.frontsz.push_back(0.30); c.g.frontstype.push_back(1);
+  c.g.frontsz.push_back(0.17); c.g.frontstype.push_back(-1);
+  c.g.frontsz.push_back(0.60); c.g.frontstype.push_back(1);
+  c.g.getLayerFrozenstatusByFronts(l);
+  CHECK(l->frozenfrac > 1.0);              // legacy: 1.65
+  c.g.front_order_guard = 1;
+  c.g.getLayerFrozenstatusByFronts(l);
+  CHECK(l->frozenfrac == 1.0);
+  c.g.frontsz.clear(); c.g.frontstype.clear();
+  c.g.frontsz.push_back(0.20); c.g.frontstype.push_back(-1);   // sorted, one front: same value both ways
+  c.g.getLayerFrozenstatusByFronts(l); const double on = l->frozenfrac;
+  c.g.front_order_guard = 0; c.g.getLayerFrozenstatusByFronts(l);
+  CHECK(on == l->frozenfrac); CHECK(on == doctest::Approx(0.75));
 }
 
 }

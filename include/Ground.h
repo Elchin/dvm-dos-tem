@@ -197,6 +197,18 @@ public :
   // Only layers left with exactly one front are handled. Returns the number of fronts moved.
   int snapBoundaryFronts(const double tol = 1.0e-4);
   long front_snaps = 0;
+  // tipmip front_order_guard (model_settings, 0 = legacy default, bit-identical; see ModelData.h):
+  // adjustFrontsAfterThickchange() shifts every front at or below the TOP of a layer whose thickness
+  // changed by the whole change. When an organic layer shrinks by more than the distance from its top to
+  // a front inside it, that front is moved above the layer top, past the fronts above it, and the front
+  // deque is no longer sorted by depth. getLayerFrozenstatusByFronts() then gives frozenfrac > 1,
+  // splitOneSoilLayer() gives negative liquid water, the thermal solver gives NaN soil T and Soil_Bgc NaN
+  // SOM (TIPMIP CMT50 NaN soil C, 2026-12-16). With the guard on, and only when the legacy shift would
+  // leave the deque out of depth order, fronts inside the shrinking layer are compressed into its new
+  // thickness (z' = top + (z - top) * newdz / olddz) and fronts below it move by the change; and
+  // frozenfrac from fronts is limited to [0, 1]. front_order_fixes counts the repaired shifts.
+  int front_order_guard = 0;
+  long front_order_fixes = 0;
   double snow_empty_mass = 0.0;     // kg m-2 moved to a neighbour / extramass
 
   void updateSnowLayerPropertiesDaily();
@@ -380,7 +392,8 @@ private :
   void combineTwoSoilLayersL2U(SoilLayer* lsl, SoilLayer* usl);
 
   void adjustFrontsAfterThickchange(const double & depth,
-                                    const double & thickchange);
+                                    const double & thickchange,
+                                    const double olddz = -1.0);
   void getLayerFrozenstatusByFronts(Layer * soill);
 
   double thicknessFromCarbon(const double carbon, const double coefA, const double coefB);

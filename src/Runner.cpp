@@ -157,6 +157,10 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
               << " boundary_front_snaps=" << this->cohort.ground.front_snaps
               << " nofront_fallbacks=" << this->cohort.soilenv.tempupdator.front_null_events << std::endl;
   }
+  if (this->cohort.ground.front_order_fixes > 0) {   // front_order_guard (cumulative)
+    std::cerr << "front_order_guard summary: stage=" << stage << " cell(y,x)=(" << this->y << "," << this->x << ")"
+              << " front_reorder_fixes=" << this->cohort.ground.front_order_fixes << std::endl;
+  }
   std::cerr << "Richards substep summary: stage=" << stage
             << " richards_calls=" << this->cohort.soilenv.richards.n_calls - rr_c0
             << " richards_rejections=" << this->cohort.soilenv.richards.n_rejections - rr_r0
