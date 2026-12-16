@@ -273,6 +273,36 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     front_order_guard = fo.asInt();
   }
+  { // tipmip-moss-peat C1-C3 (default off); see ModelData.h / Soil_Bgc.h
+    const Json::Value& ms = controldata["model_settings"];
+    auto gi = [&ms](const char* k, int def, int lo, int hi) -> int {
+      Json::Value x = ms.get(k, def);
+      if (!bnf::valid_int(x, lo, hi)) {
+        std::cerr << "FATAL: model_settings." << k << " must be an integer in [" << lo << ", " << hi << "]" << std::endl;
+        exit(EXIT_FAILURE);
+      }
+      return x.asInt();
+    };
+    auto gd = [&ms](const char* k, double def, double lo, bool lo_open, double hi) -> double {
+      Json::Value x = ms.get(k, def);
+      const bool ok = bnf::valid_num(x) && (lo_open ? x.asDouble() > lo : x.asDouble() >= lo) && x.asDouble() <= hi;
+      if (!ok) {
+        std::cerr << "FATAL: model_settings." << k << " must be a number in " << (lo_open ? "(" : "[") << lo << ", " << hi << "]" << std::endl;
+        exit(EXIT_FAILURE);
+      }
+      return x.asDouble();
+    };
+    peat_moss_decomp = gi("peat_moss_decomp", 0, 0, 1);
+    peat_moss_kfac = gd("peat_moss_kfac", 0.25, 0.0, true, 1.0);
+    peat_moss_pools = gi("peat_moss_pools", 1, 1, 2);
+    peat_nmin_decouple = gi("peat_nmin_decouple", 0, 0, 1);
+    peat_nmin_fdec = gd("peat_nmin_fdec", 1.0, 0.0, false, 1.0);
+    peat_nmin_cnmax = gd("peat_nmin_cnmax", 60.0, 10.0, false, 200.0);
+    peat_anoxia = gi("peat_anoxia", 0, 0, 3);
+    peat_anox_f = gd("peat_anox_f", 0.3, 0.0, true, 1.0);
+    peat_anox_layers = gi("peat_anox_layers", 1, 1, 2);
+    peat_kz = gd("peat_kz", 0.2, 0.0, true, 1e9);
+  }
   {
     // wetland (regional_wetland_deepc merge, phase 3): see ModelData.h. Default OFF.
     const Json::Value& ms = controldata["model_settings"];
@@ -922,6 +952,9 @@ ModelData::ModelData():force_cmt(-1) {
   swe_cap_mm = 0.0; nonvasc_leafc_cap = 0; // tipmip fixes (off)
   front_null_guard = 1; // tipmip fixes: crash guard, DEFAULT ON (bit-identical unless the crash state occurs)
   front_order_guard = 0; // tipmip fixes: unsorted-front / NaN guard (off)
+  peat_moss_decomp = 0; peat_moss_kfac = 0.25; peat_moss_pools = 1; // tipmip-moss-peat C1 (off)
+  peat_nmin_decouple = 0; peat_nmin_fdec = 1.0; peat_nmin_cnmax = 60.0; // C2 (off)
+  peat_anoxia = 0; peat_anox_f = 0.3; peat_anox_layers = 1; peat_kz = 0.2; // C3 (off)
   wetland_enabled = false; wetland_ch4 = true; wetland_runon = false; wetland_groundwater = false; // phase 3 (off)
   { const int wc[] = {6, 31, 32, 55, 61, 75, 92, 93}; wetland_cmts.assign(wc, wc + 8); }
   m2d_mean_preserving = false; // m2d (off)

@@ -465,6 +465,12 @@ void Cohort::initialize_state_parameters() {
   soilbgc.thawfrac_decomp = md->thawfrac_decomp;       // v5q-thawfrac-decomp (0 = legacy)
   soilbgc.thawfrac_moist_mode = md->thawfrac_moist_mode; // v5q-thawfrac-lmoist (0 = sws/f)
   soilbgc.rh_frozen_mode = md->rh_frozen_mode;           // v5q-rh-frozen (0 = legacy)
+  soilbgc.peat_moss_decomp = md->peat_moss_decomp;       // tipmip-moss-peat C1 (0 = off)
+  soilbgc.peat_moss_kfac = md->peat_moss_kfac; soilbgc.peat_moss_pools = md->peat_moss_pools;
+  soilbgc.peat_nmin_decouple = md->peat_nmin_decouple;   // tipmip-moss-peat C2 (0 = off)
+  soilbgc.peat_nmin_fdec = md->peat_nmin_fdec; soilbgc.peat_nmin_cnmax = md->peat_nmin_cnmax;
+  soilbgc.peat_anoxia = md->peat_anoxia;                 // tipmip-moss-peat C3 (0 = off)
+  soilbgc.peat_anox_f = md->peat_anox_f; soilbgc.peat_anox_layers = md->peat_anox_layers; soilbgc.peat_kz = md->peat_kz;
   soilbgc.n_leach_curn_fix = md->n_leach_curn_fix;     // v5q-leach-curn (0 = legacy)
   soilbgc.fire_n_redep_fix = md->fire_n_redep_fix;     // fire-balance fix (0 = legacy)
   soilbgc.dwd_n_leak_fix = md->dwd_n_leak_fix;         // N leak fix (0 = legacy)

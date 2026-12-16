@@ -285,6 +285,54 @@ public:
   static double sjOrgFraction(const double somc_gm2, const double dz);  // Eq. 6, capped at 1
   static double rhFrozenTableDepth(const double ald_mon, const double ald_yr, const double ald_prevyr);
   static double fracAboveDepth(const double z, const double dz, const double zt);
+  // ---- tipmip-moss-peat: moss offset code-change plan, first patch C1+C2+C3 (Calibration-expert plan,
+  //  approved by Elchin 2026-12-16). All switches default off and bit-identical when off (each new path is
+  //  behind its switch; no multiply-by-1 when off). No new state, no restart field: per-layer rate
+  //  modifiers from the current month only. Settings in model_settings (global), see ModelData.h.
+  //  C1 peat_moss_decomp (0/1): in every fibric layer (type 1) the decomposition constant of rawc
+  //     (peat_moss_pools 1) or rawc+soma (2) is multiplied by m_moss = 1 - f_moss*(1 - peat_moss_kfac),
+  //     f_moss = moss death C / litter C entering the first fibric layer this month (prepareIntegration;
+  //     0 if no litter; clamped to [0,1]). Moss litter otherwise decays at the vascular rate.
+  //  C3 peat_anoxia (0 off, 1 water table, 2 depth, 3 both):
+  //     mode 1: every pool of the organic layers (peat_anox_layers 1; 2 = every non-moss layer) x
+  //       (1 - th*w_below*(1 - peat_anox_f)), w_below = fraction of the layer below the monthly mean water
+  //       table ed->m_sois.watertab (m below the surface, same frame as layer z), th = thawed weight (legacy
+  //       path: 1 if ts >= 0, 0 if ts < 0, i.e. frozen layers keep the rhmoistfrozen rate; thawfrac_decomp 1:
+  //       the thawed fraction).
+  //     mode 2: every pool of the humic layers (type 2) x exp(-z_org/peat_kz), z_org = depth of the layer
+  //       midpoint below the top of the first organic (type 1/2) layer (empirical stand-in for anoxia,
+  //       cold and recalcitrance with depth, cf. HPM, Frolking et al. 2010, doi:10.5194/esd-1-1-2010).
+  //  C2 peat_nmin_decouple (0/1): net N mineralization of each layer is also evaluated with
+  //     rh_N = sum over pools of rh_pool / m_pool^peat_nmin_fdec (the RH without the C1/C3 modifiers; the
+  //     calibrated kdc and the litter-C:N kd adjustment stay in). Only a positive excess over the legacy
+  //     netnmin is added (immobilization is never increased), tapered linearly to 0 between 0.9 and 1.0 x
+  //     peat_nmin_cnmax of the layer C:N, so the extra mineralization never takes a layer above cnmax and
+  //     orgn stays > totc/cnmax. Nothing changes when C1 and C3 are off (m = 1).
+  //  Woody debris keeps the legacy kdrawc/rhmoist of the first non-moss layer (no C1/C3, so the standing-dead
+  //  leak fix is unaffected); bd rhmoist (output) and the CH4 kd are unchanged; the RTS-floor minimum
+  //  respiration (thermokarst only) does not see the peat modifiers.
+  int peat_moss_decomp = 0;      // C1 switch
+  double peat_moss_kfac = 0.25;  // C1: moss litter k relative to vascular, (0, 1]
+  int peat_moss_pools = 1;       // C1: 1 rawc, 2 rawc + soma
+  int peat_nmin_decouple = 0;    // C2 switch
+  double peat_nmin_fdec = 1.0;   // C2: exponent on the peat modifier in rh_N, [0, 1]
+  double peat_nmin_cnmax = 60.0; // C2: layer C:N above which extra mineralization stops
+  int peat_anoxia = 0;           // C3 mode 0-3
+  double peat_anox_f = 0.3;      // C3 mode 1: factor below the water table, (0, 1]
+  int peat_anox_layers = 1;      // C3 mode 1: 1 organic layers, 2 every non-moss layer
+  double peat_kz = 0.2;          // C3 mode 2: e-folding depth (m) below the organic top
+  double peat_fmoss = 0.0;                // C1: moss share of this month's first-fibric-layer litter C
+  double peat_rhN[MAX_SOI_LAY] = {0};     // C2: rh_N per layer from the last deltac()
+  bool peatOn() const { return peat_moss_decomp == 1 || peat_anoxia > 0; }
+  double peatOrgTop() const;   // z of the top of the first organic (type 1/2) layer, -1 if none
+  // C1/C3 multipliers of layer il for rawc, soma and sompr/somcr (all 1 when C1 and C3 are off)
+  void peatLayerMult(const int il, const double ztop_org, double & mraw, double & msoma, double & msom) const;
+  // pure helpers (unit-tested)
+  static double peatMossFactor(const double fmoss, const double kfac);   // 1 - clamp(f,0,1)*(1 - kfac)
+  static double peatWtFactor(const double z, const double dz, const double wt, const double th,
+                             const double anox_f);                        // 1 - th*w_below*(1 - anox_f)
+  static double peatDepthFactor(const double zbelow, const double kz);    // exp(-max(zbelow,0)/kz)
+  static double peatCnTaper(const double totc, const double orgn, const double cnmax); // 1 .. 0 over 0.9-1.0 cnmax
   static double totalSaturation(const double sws, const double iwc, const double por);
   // Fix G1 (v5n), OFF by default: model_settings.n_extract_limiter.
   // The root N extraction rtnextract[il] is fixed for the whole month (it equals

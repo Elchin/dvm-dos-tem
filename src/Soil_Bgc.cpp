@@ -1737,6 +1737,16 @@ void Soil_Bgc::prepareIntegration(const bool &mdnfeedback,
     }
   }
 
+  if (peat_moss_decomp == 1) {   // tipmip-moss-peat C1: moss share of the litter C of the first fibric layer
+    peat_fmoss = 0.0;
+    for (int i=0; i<cd->m_soil.numsl; i++) {
+      if (cd->m_soil.type[i] == 1) {
+        if (ltrflc[i] > 0.0) { peat_fmoss = std::min(1.0, std::max(0.0, bd->m_v2soi.mossdeathc / ltrflc[i])); }
+        break;
+      }
+    }
+  }
+
   //SOM decompositin Kd will updated based on previous 12
   //  month accumulative littering C/N
   updateKdyrly4all();
@@ -2275,6 +2285,9 @@ void Soil_Bgc::deltac() {
   // v5q-rh-frozen (rh_frozen_mode 1): permafrost table depth, see Soil_Bgc.h
   const double rhf_zt = (rh_frozen_mode == 1)
                         ? rhFrozenTableDepth(ed->m_soid.ald, ed->y_soid.ald, cd->d2m_ald_prevyr) : 0.0;
+  // tipmip-moss-peat C1/C3 (off: nothing below is used)
+  const bool peat_on = peatOn();
+  const double peat_ztop = peat_on ? peatOrgTop() : -1.0;
 
   for (int il =0; il<cd->m_soil.numsl; il++) {
     //HG: 01122023 - this condition allows for winter respiration
@@ -2309,6 +2322,11 @@ void Soil_Bgc::deltac() {
     ksoma = bgcpar.kdsoma[il];
     ksompr = bgcpar.kdsompr[il];
     ksomcr = bgcpar.kdsomcr[il];
+    double pm_raw = 1.0, pm_soma = 1.0, pm_som = 1.0;
+    if (peat_on) {   // tipmip-moss-peat C1 (moss litter) / C3 (anoxia, depth); see Soil_Bgc.h
+      peatLayerMult(il, peat_ztop, pm_raw, pm_soma, pm_som);
+      krawc *= pm_raw; ksoma *= pm_soma; ksompr *= pm_som; ksomcr *= pm_som;
+    }
 
     if(tmp_sois.rawc[il]>0.) {
       del_soi2a.rhrawc[il] = (krawc * tmp_sois.rawc[il]
@@ -2355,6 +2373,12 @@ void Soil_Bgc::deltac() {
       }
       del_soi2a.rhrawc[il] *= m; del_soi2a.rhsoma[il] *= m;
       del_soi2a.rhsompr[il] *= m; del_soi2a.rhsomcr[il] *= m;
+    }
+    if (peat_on && peat_nmin_decouple == 1) {   // tipmip-moss-peat C2: RH without the C1/C3 modifiers
+      const double e = peat_nmin_fdec;
+      // same summation order as rhsum in deltan(), so m = 1 gives rh_N == rhsum exactly (no extra N)
+      peat_rhN[il] = del_soi2a.rhrawc[il] / std::pow(pm_raw, e) + del_soi2a.rhsoma[il] / std::pow(pm_soma, e)
+                     + del_soi2a.rhsompr[il] / std::pow(pm_som, e) + del_soi2a.rhsomcr[il] / std::pow(pm_som, e);
     }
   } // loop for each soil layer
   if (tk_floor_on && tk_rmin_target > 0.0) {
@@ -2420,6 +2444,17 @@ void Soil_Bgc::deltan() {
       del_soi2soi.netnmin[i] = getNetmin(nimmob, totc, tmp_sois.orgn[i],
                                          rhsum ,bgcpar.nmincnsoil,
                                          decay, calpar.micbnup, ed->m_sois.ts[i]);
+      }
+      if (peat_nmin_decouple == 1 && peatOn() && peat_rhN[i] > rhsum) {   // tipmip-moss-peat C2, see Soil_Bgc.h
+        const bool tf = (thawfrac_decomp == 1);
+        const double ts_gate = tf ? ((tfd_thawshare[i] > 0.0) ? 1.0 : ed->m_sois.ts[i]) : ed->m_sois.ts[i];
+        const double nmin_n = getNetmin(nimmob, totc, tmp_sois.orgn[i],
+                                        peat_rhN[i] * (tf ? tfd_thawshare[i] : 1.0), bgcpar.nmincnsoil,
+                                        decay, calpar.micbnup, ts_gate);
+        const double extra = nmin_n - del_soi2soi.netnmin[i];
+        if (extra > 0.0) {
+          del_soi2soi.netnmin[i] += extra * peatCnTaper(totc, tmp_sois.orgn[i], peat_nmin_cnmax);
+        }
       }
 
       totnetnmin += del_soi2soi.netnmin[i];
@@ -3379,4 +3414,58 @@ bool Soil_Bgc::bnf_memory_from_restart(const RestartData & rdata) {
   for (int ip = 0; ip < NUM_PFT; ip++) { bnfmem.prev_pft_npp[ip] = rdata.bnf_prev_pft_npp[ip]; }
   bnfmem.have_prev = (rdata.bnf_have_prev == 1);
   return true;
+}
+
+// ---- tipmip-moss-peat (moss offset plan C1-C3, default off), see Soil_Bgc.h
+double Soil_Bgc::peatMossFactor(const double fmoss, const double kfac) {
+  const double f = std::min(1.0, std::max(0.0, fmoss));
+  return 1.0 - f * (1.0 - kfac);
+}
+
+double Soil_Bgc::peatWtFactor(const double z, const double dz, const double wt, const double th,
+                              const double anox_f) {
+  if (!(dz > 0.0) || !(th > 0.0) || !std::isfinite(wt)) { return 1.0; }
+  const double w = std::min(1.0, std::max(0.0, ((z + dz) - wt) / dz));
+  return 1.0 - std::min(1.0, th) * w * (1.0 - anox_f);
+}
+
+double Soil_Bgc::peatDepthFactor(const double zbelow, const double kz) {
+  return std::exp(-std::max(0.0, zbelow) / kz);
+}
+
+double Soil_Bgc::peatCnTaper(const double totc, const double orgn, const double cnmax) {
+  if (!(orgn > 0.0) || !(totc > 0.0)) { return 0.0; }
+  const double g = (cnmax - totc / orgn) / (0.1 * cnmax);
+  return std::min(1.0, std::max(0.0, g));
+}
+
+double Soil_Bgc::peatOrgTop() const {
+  for (int il = 0; il < cd->m_soil.numsl; il++) {
+    if (cd->m_soil.type[il] == 1 || cd->m_soil.type[il] == 2) { return cd->m_soil.z[il]; }
+  }
+  return -1.0;
+}
+
+void Soil_Bgc::peatLayerMult(const int il, const double ztop_org, double & mraw, double & msoma,
+                             double & msom) const {
+  mraw = 1.0; msoma = 1.0; msom = 1.0;
+  const int t = cd->m_soil.type[il];
+  if (peat_moss_decomp == 1 && t == 1) {
+    const double m = peatMossFactor(peat_fmoss, peat_moss_kfac);
+    mraw = m;
+    if (peat_moss_pools == 2) { msoma = m; }
+  }
+  if (peat_anoxia > 0) {
+    double m3 = 1.0;
+    const bool lay1 = (peat_anox_layers == 2) ? (t > 0) : (t == 1 || t == 2);
+    if ((peat_anoxia & 1) && lay1) {
+      const double th = (thawfrac_decomp == 1) ? thawFraction(ed->m_sois.frozenfrac[il], ed->m_sois.ts[il])
+                                               : ((ed->m_sois.ts[il] < 0.0) ? 0.0 : 1.0);
+      m3 *= peatWtFactor(cd->m_soil.z[il], cd->m_soil.dz[il], ed->m_sois.watertab, th, peat_anox_f);
+    }
+    if ((peat_anoxia & 2) && t == 2 && ztop_org >= 0.0) {
+      m3 *= peatDepthFactor(cd->m_soil.z[il] + 0.5 * cd->m_soil.dz[il] - ztop_org, peat_kz);
+    }
+    mraw *= m3; msoma *= m3; msom *= m3;
+  }
 }
