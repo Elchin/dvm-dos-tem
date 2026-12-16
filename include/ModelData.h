@@ -265,6 +265,17 @@ public:
   int front_null_guard;
   int nonvasc_leafc_cap;
   int front_order_guard;
+  // tipmip-moss-peat (moss offset plan, first patch C1+C2+C3; default off, bit-identical when off; see
+  //  Soil_Bgc.h for the equations). Keys in model_settings (FATAL if invalid):
+  //   peat_moss_decomp 0/1 (0)   C1 slow decay of moss-derived litter in fibric layers
+  //   peat_moss_kfac (0,1] (0.25)    peat_moss_pools 1/2 (1: rawc, 2: rawc+soma)
+  //   peat_nmin_decouple 0/1 (0) C2 net N mineralization without the C1/C3 limits
+  //   peat_nmin_fdec [0,1] (1.0)     peat_nmin_cnmax [10,200] (60, Elchin 2026-12-16)
+  //   peat_anoxia 0-3 (0)        C3 1 water table, 2 depth attenuation (humic), 3 both
+  //   peat_anox_f (0,1] (0.3)        peat_anox_layers 1/2 (1: organic, 2: all non-moss)    peat_kz (0,1e9] m (0.2)
+  int peat_moss_decomp; double peat_moss_kfac; int peat_moss_pools;
+  int peat_nmin_decouple; double peat_nmin_fdec; double peat_nmin_cnmax;
+  int peat_anoxia; double peat_anox_f; int peat_anox_layers; double peat_kz;
   // wetland (regional_wetland_deepc merge, phase 3): model_settings.wetland block, OFF by default
   // (enabled false => no cohort is a wetland cohort; bit-identical to the pre-merge fork).
   //   enabled (false), ch4 (true), run_on (false), groundwater (false): as in merge plan section 1.5;
