@@ -37,6 +37,32 @@ public:
   double tk_rhmult[MAX_SOI_LAY];   // anoxia multiplier per layer (1 = none)
   bool tk_capmask[MAX_SOI_LAY];    // layer subject to the mineralization cap (mineral layers)
   int tk_ninput_layer = 0;          // layer receiving m_a2soi.avlninput (0 = legacy; RTS regrow: first rooted layer)
+  // bnf-input-rooted-layer: model_settings.bnf_input_layer_mode (0 = legacy, default). With 1, Cohort sets
+  //  tk_ninput_layer = bnfInputLayer(1, ...) every month (outside an active RTS regrow) and the soil
+  //  integrator safety net delivers the remaining input to that same layer. See ModelData.h.
+  int bnf_input_layer_mode = 0;
+  // pure helper (unit-tested): layer that receives avlninput. mode 0 -> 0; mode 1 -> first layer
+  //  il < numsl with rtlfalfrac[il] > 0 (vascular fine roots), 0 if there is none (legacy fallback).
+  static int bnfInputLayer(const int mode, const int numsl, const double rtlfalfrac[]);
+  // generalised routing (ModelData.h): bnf_rootzone_frac (config), bnf_rz_frac_eff (this month's value,
+  //  set by Cohort: 0 while an RTS regrow is active), moss_avln_transfer_k (1/yr). Diagnostics (g N/m2,
+  //  cumulative over the run): bnfrz_cum (input sent to the rooted layers), mosstr_cum (moss-layer
+  //  transfer); mosstr_month = this month's transfer.
+  double bnf_rootzone_frac = 0.0;
+  double bnf_rz_frac_eff = 0.0;
+  double moss_avln_transfer_k = 0.0;
+  double bnfrz_cum = 0.0, mosstr_cum = 0.0, mosstr_month = 0.0;
+  // pure helper (unit-tested): per-layer split out[0..numsl-1] of 'input': f*input over layers with
+  //  rtlfalfrac > 0 (weights rtlfalfrac), the rest into klayer; f <= 0 or nothing rooted -> all into
+  //  klayer. Returns the part sent to the rooted layers. sum(out) == input up to round-off.
+  static double bnfInputSplit(const int numsl, const double input, const int klayer, const double f,
+                              const double rtlfalfrac[], double out[]);
+  // pure helper (unit-tested): moss-layer transfer. dN = max(0, avln0) (1 - exp(-k/12)) (1 - frozen0) to
+  //  layers il >= 1 with rtlfalfrac > 0 (weights rtlfalfrac); dn[il] = gain (dn[0] = -dN). None rooted or
+  //  k <= 0 -> 0. Returns dN.
+  static double mossTransferLayers(const int numsl, const double avln0, const double frozen0, const double k,
+                                   const double rtlfalfrac[], double dn[]);
+  void mossAvlnTransfer();   // moss_avln_transfer_k > 0 only (called by Cohort after afterIntegration)
   bool tk_navln_exempt = false;    // RTS regrow: net N mineralization from the uncapped RH (RTSRegrow.h (6))
   double tk_rh_precap[MAX_SOI_LAY]; // layer RH before the floor cap (valid when tk_navln_exempt && tk_floor_on)
   double tk_rmin_target = -1.0;    // minimum column RHSOM this month, g/month (<0: off)

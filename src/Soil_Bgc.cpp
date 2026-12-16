@@ -2894,6 +2894,12 @@ void Soil_Bgc::deltastate() {
       dg_f3_resid = f3JointLimit(cd->m_soil.numsl, f3_act, rtnextract, del_soi2soi.netnmin,
                                  tmp_sois.avln, tmp_sois.orgn, n_extract_tau, f3_rx, f3_ro);
     }
+    double rz_in[MAX_SOI_LAY] = {0.0};   // bnf_rootzone_frac (bnf_rz_frac_eff > 0 only)
+    const bool rz_on = (bnf_rz_frac_eff > 0.0);
+    if (rz_on) {
+      bnfInputSplit(cd->m_soil.numsl, bd->m_a2soi.avlninput, tk_ninput_layer, bnf_rz_frac_eff,
+                    bd->m_v2soi.rtlfalfrac, rz_in);
+    }
     for(int il = 0; il<cd->m_soil.numsl; il++) {
       // organic N pools
       //del_orgn[il] is from above SOM C mixing and moving
@@ -2929,7 +2935,9 @@ void Soil_Bgc::deltastate() {
       // Inorganic N pools
       double ninput = 0.;
 
-      if (il == tk_ninput_layer) {   // 0 (legacy) unless an RTS regrow moved it
+      if (rz_on) {                   // bnf_rootzone_frac: split over layer 0 and the rooted layers
+        ninput = (il < MAX_SOI_LAY) ? rz_in[il] : 0.0;
+      } else if (il == tk_ninput_layer) {   // 0 (legacy) unless an RTS regrow moved it
         ninput = bd->m_a2soi.avlninput;
       }
 
@@ -3491,4 +3499,75 @@ bool Soil_Bgc::bnf_memory_from_restart(const RestartData & rdata) {
   for (int ip = 0; ip < NUM_PFT; ip++) { bnfmem.prev_pft_npp[ip] = rdata.bnf_prev_pft_npp[ip]; }
   bnfmem.have_prev = (rdata.bnf_have_prev == 1);
   return true;
+}
+
+// bnf-input-rooted-layer (model_settings.bnf_input_layer_mode; 0 = legacy layer 0). See Soil_Bgc.h,
+// ModelData.h and docs/bnf_input_rooted_layer.md. NaN / negative fractions count as rootless.
+int Soil_Bgc::bnfInputLayer(const int mode, const int numsl, const double rtlfalfrac[]) {
+  if (mode != 1) { return 0; }
+  const int n = std::min(numsl, (int)MAX_SOI_LAY);
+  for (int il = 0; il < n; il++) {
+    if (rtlfalfrac[il] > 0.) { return il; }
+  }
+  return 0;
+}
+
+// generalised bnf-input-rooted-layer routing (bnf_rootzone_frac, moss_avln_transfer_k). See Soil_Bgc.h /
+// ModelData.h / docs/bnf_input_rooted_layer.md.
+double Soil_Bgc::bnfInputSplit(const int numsl, const double input, const int klayer, const double f,
+                               const double rtlfalfrac[], double out[]) {
+  const int n = std::min(numsl, (int)MAX_SOI_LAY);
+  for (int il = 0; il < n; il++) { out[il] = 0.0; }
+  const int k = (klayer >= 0 && klayer < n) ? klayer : 0;
+  double sw = 0.0;
+  for (int il = 0; il < n; il++) { if (rtlfalfrac[il] > 0.) { sw += rtlfalfrac[il]; } }
+  if (!(f > 0.0) || !(sw > 0.0) || n <= 0) { if (n > 0) { out[k] = input; } return 0.0; }
+  const double fr = std::min(1.0, f);
+  const double rz = fr * input;
+  for (int il = 0; il < n; il++) { if (rtlfalfrac[il] > 0.) { out[il] += rz * (rtlfalfrac[il] / sw); } }
+  out[k] += input - rz;
+  return rz;
+}
+
+double Soil_Bgc::mossTransferLayers(const int numsl, const double avln0, const double frozen0, const double k,
+                                    const double rtlfalfrac[], double dn[]) {
+  const int n = std::min(numsl, (int)MAX_SOI_LAY);
+  for (int il = 0; il < n; il++) { dn[il] = 0.0; }
+  if (!(k > 0.0) || n < 2 || !(avln0 > 0.0)) { return 0.0; }
+  double sw = 0.0;
+  for (int il = 1; il < n; il++) { if (rtlfalfrac[il] > 0.) { sw += rtlfalfrac[il]; } }
+  if (!(sw > 0.0)) { return 0.0; }
+  const double ff = std::min(1.0, std::max(0.0, std::isfinite(frozen0) ? frozen0 : 1.0));
+  const double d = avln0 * (1.0 - exp(-k / 12.0)) * (1.0 - ff);
+  if (!(d > 0.0)) { return 0.0; }
+  double given = 0.0; int last = -1;
+  for (int il = 1; il < n; il++) {
+    if (rtlfalfrac[il] > 0.) { dn[il] = d * (rtlfalfrac[il] / sw); given += dn[il]; last = il; }
+  }
+  if (last > 0) { dn[last] += d - given; }   // exact column conservation
+  dn[0] = -d;
+  return d;
+}
+
+void Soil_Bgc::mossAvlnTransfer() {
+  mosstr_month = 0.0;
+  if (!(moss_avln_transfer_k > 0.0)) { return; }
+  const int n = std::min(cd->m_soil.numsl, (int)MAX_SOI_LAY);
+  if (n < 2 || cd->m_soil.type[0] != 0) { return; }   // layer 0 must be a moss layer
+  Layer* lay[MAX_SOI_LAY]; double ff0 = 0.0;
+  for (int i = 0; i < MAX_SOI_LAY; i++) { lay[i] = NULL; }
+  for (Layer* l = ground->fstsoill; l != NULL && l->isSoil; l = l->nextl) {
+    const int i = l->solind - 1;
+    if (i >= 0 && i < n) { lay[i] = l; if (i == 0) { ff0 = l->frozenfrac; } }
+  }
+  double dn[MAX_SOI_LAY];
+  const double d = mossTransferLayers(n, bd->m_sois.avln[0], ff0, moss_avln_transfer_k, bd->m_v2soi.rtlfalfrac, dn);
+  if (!(d > 0.0)) { return; }
+  for (int i = 0; i < n; i++) {
+    if (dn[i] != 0.0) {
+      bd->m_sois.avln[i] += dn[i];
+      if (lay[i] != NULL) { lay[i]->avln = bd->m_sois.avln[i]; }
+    }
+  }
+  mosstr_month = d; mosstr_cum += d;
 }

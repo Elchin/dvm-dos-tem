@@ -161,6 +161,15 @@ void Runner::run_years(int start_year, int end_year, const std::string& stage) {
             << " richards_ksat_harmonic=" << this->cohort.soilenv.richards.ksat_harmonic
             << " richards_lowsat_deriv_fix=" << this->cohort.soilenv.richards.lowsat_deriv_fix
             << " richards_guard_days_cum=" << this->cohort.soilenv.richards.n_guard << std::endl;
+  if (this->cohort.soilbgc.bnf_input_layer_mode == 1 || this->cohort.soilbgc.bnf_rootzone_frac > 0.0 ||
+      this->cohort.soilbgc.moss_avln_transfer_k > 0.0) {   // bnf-input-rooted-layer diagnostics (off: no line)
+    std::cerr << "BNF routing summary (cumulative over the run): stage=" << stage
+              << " bnf_input_layer_mode=" << this->cohort.soilbgc.bnf_input_layer_mode
+              << " bnf_rootzone_frac=" << this->cohort.soilbgc.bnf_rootzone_frac
+              << " bnf_to_rootzone_gN=" << this->cohort.soilbgc.bnfrz_cum
+              << " moss_avln_transfer_k=" << this->cohort.soilbgc.moss_avln_transfer_k
+              << " moss_avln_moved_gN=" << this->cohort.soilbgc.mosstr_cum << std::endl;
+  }
   if (Integrator::soil_giveup_retry == 1 || Integrator::soil_giveup_diag == 1) {  // v5n
     const Integrator& si = this->cohort.get_solintegrator();
     std::cerr << "Soil integrator v5n summary (cumulative over the run): stage=" << stage

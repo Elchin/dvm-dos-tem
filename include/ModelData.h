@@ -456,6 +456,33 @@ public:
   //   Woo et al. 2004, doi:10.1029/2004GL019475. Both fixes: no published source (discretization).
   double humic_max_thick;
   int stefan_front_resist_fix;
+  // bnf-input-rooted-layer: model_settings.bnf_input_layer_mode (0 = legacy, default,
+  //  bit-identical: the soil N input m_a2soi.avlninput (BNF soil part) goes into soil layer 0,
+  //  the moss layer in most columns, which has no vascular roots; 1 = into the first soil layer
+  //  with vascular fine roots, rtlfalfrac > 0, chosen every month (Soil_Bgc::bnfInputLayer);
+  //  no rooted layer that month -> layer 0, as legacy). Not applied while an RTS regrow is
+  //  active (thermokarst 1, tk_regrow.on, after an initiation): that path already routes
+  //  avlninput (BNF + floor supply) to the first rooted layer. Anything other than 0/1 FATAL.
+  //  See docs/bnf_input_rooted_layer.md.
+  // Refs: no published source for the routing itself (a model-structure choice, see docs).
+  int bnf_input_layer_mode;
+  // bnf-input-rooted-layer, generalised (2026-12-16, Elchin-approved extension):
+  //  model_settings.bnf_rootzone_frac f in [0, 1] (0 = legacy, default, bit-identical): a fraction f of
+  //   the soil N input m_a2soi.avlninput is spread over the layers with vascular fine roots weighted by
+  //   rtlfalfrac (root litter distribution = fine-root fraction weighted by PFT root litter, as CLM
+  //   spreads plant-available N over the rooting profile); 1 - f stays in tk_ninput_layer (layer 0).
+  //   No rooted layer that month -> all of it into layer 0 (legacy). f > 0 together with
+  //   bnf_input_layer_mode 1 is FATAL (mode 1 = "all of it into the first rooted layer"; use one).
+  //   Not applied while an RTS regrow is active (that path keeps its own routing).
+  //  model_settings.moss_avln_transfer_k k in [0, 5] 1/yr (0 = off, default, bit-identical): once a
+  //   month, after the soil integration, dN = AVLN[0] (1 - exp(-k/12)) (1 - frozenfrac[0]) moves from
+  //   layer 0 (only when it is a moss layer, type 0) to the rooted layers il >= 1 (rtlfalfrac weights);
+  //   none rooted -> nothing moves. Internal transfer: column N unchanged.
+  //  See docs/bnf_input_rooted_layer.md. Refs: moss N retention / slow release: Rousk & Michelsen 2017,
+  //   doi:10.1007/s10021-016-0018-7; DeLuca et al. 2022, doi:10.1016/j.apsoil.2021.104215; Startsev &
+  //   Lieffers 2006, doi:10.1639/0007-2745(2006)109[551:DOMNRF]2.0.CO;2. The f / k forms: no published source.
+  double bnf_rootzone_frac;
+  double moss_avln_transfer_k;
   // Refs (N2): no published source; code bug in Soil_Bgc::deltastate (upstream 419a4eb3, fix commit 20b2723e); restores N mass conservation (N moves with C).
   // Refs (N3): no published source for the scheme; restores N mass conservation; bryophyte N uptake from the moss/peat layer: Turetsky 2003, doi:10.1639/05.
   // ET-split fixes (v5l), all OFF by default (0 = legacy, bit-identical); see

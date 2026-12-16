@@ -333,11 +333,23 @@ void Integrator::applySoilSafetyNet() {
     // also puts it into a rootless top layer); legacy: rooted top layer only.
     // v5q: with bnf_scheme > 0 (needs n_rootless_fix 2) the BNF input is always
     // deposited as deltastate() does. Refs: see Bnf.h.
-    if (bd->m_v2soi.rtlfalfrac[0] > 0. ||
+    // bnf-input-rooted-layer (bnf_input_layer_mode 1): the layer deltastate() uses (kin = 0: legacy).
+    const int kin = (ssl->bnf_input_layer_mode == 1 && ssl->tk_ninput_layer > 0 &&
+                     ssl->tk_ninput_layer < std::min(ssl->cd->m_soil.numsl, (int)MAX_SOI_LAY))
+                    ? ssl->tk_ninput_layer : 0;
+    if (ssl->bnf_rz_frac_eff > 0.0) {   // bnf_rootzone_frac: same split as deltastate()
+      const int nsl = std::min(ssl->cd->m_soil.numsl, (int)MAX_SOI_LAY);
+      double sp[MAX_SOI_LAY];
+      const double an = frac * bd->m_a2soi.avlninput;
+      Soil_Bgc::bnfInputSplit(nsl, an, ssl->tk_ninput_layer, ssl->bnf_rz_frac_eff, bd->m_v2soi.rtlfalfrac, sp);
+      for (int il = 0; il < nsl; il++) { y[I_L_AVLN + il] += sp[il]; }
+      dn += an;
+    } else
+    if (bd->m_v2soi.rtlfalfrac[kin] > 0. ||
         (n_safetynet_conserve >= 1 && ssl->n_rootless_fix == 2) ||
         (ssl->bnfp.scheme > 0 && ssl->n_rootless_fix == 2)) {
       double an = frac * bd->m_a2soi.avlninput;
-      y[I_L_AVLN] += an;
+      y[I_L_AVLN + kin] += an;
       dn += an;
     }
   }

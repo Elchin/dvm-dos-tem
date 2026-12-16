@@ -1,0 +1,6 @@
+ID2_09_gen /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 10 -e 300 -s 20 -t 20 -n 0
+ID2_00_gen0 /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 10 -e 300 -s 20 -t 20 -n 0
+GEN_f05 /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+GEN_f05_k02 /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+GEN_f03 /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+GEN_f07 /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem_gen --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0

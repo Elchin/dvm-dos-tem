@@ -474,6 +474,9 @@ void Cohort::initialize_state_parameters() {
   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)
   ground.layer_bookkeep_fix = md->layer_bookkeep_fix;  // v5q-layer-bookkeep (0 = legacy)
   ground.organic.humic_max_thick = md->humic_max_thick; // v5q-humic-stefan (0 = off)
+  soilbgc.bnf_input_layer_mode = md->bnf_input_layer_mode; // bnf-input-rooted-layer (0 = legacy)
+  soilbgc.bnf_rootzone_frac = md->bnf_rootzone_frac;       // (0 = legacy)
+  soilbgc.moss_avln_transfer_k = md->moss_avln_transfer_k; // (0 = off)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].n_nonvasc_extract = md->n_nonvasc_extract; } // Fix N3 (v5k)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].gpp_fleaf_mode = md->gpp_fleaf_mode; }       // v5q-gpp-fleaf (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].fire_c_bookkeep_fix = md->fire_c_bookkeep_fix; } // fire-balance fix (0 = legacy)
@@ -1635,6 +1638,24 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
     }
     solintegrator.tk_tolerate_neg_avln = (m >= 0);
   }
+  // bnf-input-rooted-layer (bnf_input_layer_mode 1 only; 0 = legacy, nothing runs): soil N input
+  // (BNF soil part) into the first layer with vascular fine roots instead of layer 0 (moss). An
+  // active RTS regrow keeps its own routing above (same input, same single layer: no double count).
+  if (md->bnf_input_layer_mode == 1 &&
+      !(md->thermokarst == 1 && md->tk_regrow.on && ground.tk_months_since_init >= 0)) {
+    soilbgc.tk_ninput_layer = Soil_Bgc::bnfInputLayer(1, cd.m_soil.numsl, bdall->m_v2soi.rtlfalfrac);
+  }
+  // bnf_rootzone_frac (0 = legacy: nothing runs, bnf_rz_frac_eff stays 0): this month's fraction of the soil
+  // N input spread over the rooted layers; 0 while an RTS regrow is active (it keeps its own routing).
+  if (md->bnf_rootzone_frac > 0.0) {
+    const bool rts_rg = (md->thermokarst == 1 && md->tk_regrow.on && ground.tk_months_since_init >= 0);
+    soilbgc.bnf_rz_frac_eff = rts_rg ? 0.0 : md->bnf_rootzone_frac;
+    if (soilbgc.bnf_rz_frac_eff > 0.0) {
+      double sp[MAX_SOI_LAY];
+      soilbgc.bnfrz_cum += Soil_Bgc::bnfInputSplit(cd.m_soil.numsl, bdall->m_a2soi.avlninput, soilbgc.tk_ninput_layer,
+                                                   soilbgc.bnf_rz_frac_eff, bdall->m_v2soi.rtlfalfrac, sp);
+    }
+  }
   static const bool cbal_diag = (md->thermokarst == 1) && getenv("NBAL_DIAG") != NULL;  // RTS diagnostic
   auto soilc_tot = [this]() {
     double c = bdall->m_sois.wdebrisc;
@@ -1647,6 +1668,7 @@ void Cohort::updateMonthly_Bgc(const int & currmind, const int & dinmcurr) {
   solintegrator.updateMonthlySbgc(MAX_SOI_LAY);
   soilbgc.afterIntegration();
   if (soilbgc.n_belowroot_exit == 1) { soilbgc.belowRootNExit(); }   // recal-fixes (0 = off: not called)
+  if (md->moss_avln_transfer_k > 0.0) { soilbgc.mossAvlnTransfer(); } // bnf-input-rooted-layer (0 = off: not called)
   if (cbal_diag) {   // soil C step: CB yr m C0 C1 litter_in(soil view) veg_litter(veg view) RH safetynet t0 C_net
     const double lit = soilbgc.diag_litterc_in(); double rh = bdall->m_soi2a.rhwdeb;
     for (int il = 0; il < std::min(cd.m_soil.numsl, MAX_SOI_LAY); il++) {

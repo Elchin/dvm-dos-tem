@@ -1,0 +1,4 @@
+SCI_09_on /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+SCI_09_off /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+SCI_00_on /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0
+SCI_02_on /home/ejafarov/tem-dev/bnf_layer/bin/dvmdostem --force-cmt 6 -p 100 -e 2000 -s 250 -t 115 -n 0

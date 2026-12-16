@@ -1,0 +1,72 @@
+BNFG: 6 members, 6 finished ok, step3_pass 0 (gates + 0 soil fails + veg no worse than control, no new eco fails, |dNratio|<=0.2)
+soil targets (+-25%): SHLWC 3358, DEEPC 8401, MINEC 44252, ORGN 2698
+bnf-input-rooted-layer: reference S3L6_CMT06_09 (off), control S3L5_CMT06_00: {}
+REFERENCE = S3L6_CMT06_09 (switch off, campaign binary; re-scored here). [orig text:] REFERENCE = S3L5_CMT06_02 (corner base, reused not rerun); CONTROL 00 = S3L5_CMT06_00 (pass test, dVeg%tgt and the veg block B/flux vs-control are relative to it); both re-scored here. micbn_x is relative to the ORIGINAL centre value (base 02 = 0.75), kn2_x / nmcn_x relative to the centre (0.0042 / 29.73). No in-wave control, so no reproducibility/data-level line.
+idx centre role  |   SHLWC   DEEPC   MINEC    ORGN | soilfail vegfail dVeg%tgt Nr gates eco | s2df_x d2mf_x kdcsp_x micbn_x rmf_x cap_m kn2_x nmcn_x SHLWDZ_m MINEC/M1 trendS%/c trendD%/c trendM%/c noneq
+ff  22     lhs   |    +23%    +20%     -4%     +7% | 0 25 212.5 4.83 closure_gap,DON_bound RS_vasc_min,AVLN,PLANTN,GPP NEW:GPP | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.137 0.583    +0.3    +0.3    -0.2 - | vs reference S3L5_02: dVeg 0% dVegFails +0 dNr +0.00
+07  22     lhs   |   +309%    +41%    +24%    +18% | 2 23 542.7 1.00 closure_gap,N_drift AVLN | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.742 0.754    +1.1    +1.2    -0.0 SHLWC | vs reference S3L5_02: dVeg 330% dVegFails -2 dNr -3.83
+03  22     lhs   |   +260%    +38%    +19%    +13% | 2 25 540.9 1.05 closure_gap,N_drift RS_vasc_min,AVLN | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.623 0.722    +1.2    +1.1    -0.3 SHLWC | vs reference S3L5_02: dVeg 328% dVegFails +0 dNr -3.78
+05  22     lhs   |   +292%    +39%    +21%    +14% | 2 25 546.8 1.00 closure_gap,N_drift RS_sedge,RS_vasc_min,AVLN NEW:RS_sedge | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.703 0.734    +1.8    +1.1    -0.2 SHLWC | vs reference S3L5_02: dVeg 334% dVegFails +0 dNr -3.83
+on  22     lhs   |   +295%    +39%    +21%    +84% | 3 24 548.2 1.00 closure_gap,N_drift,DON_bound RS_sedge,RS_vasc_min,BNF NEW:BNF,RS_sedge | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.709 0.733    +1.0    +1.0    -0.1 SHLWC | vs reference S3L5_02: dVeg 336% dVegFails -1 dNr -3.83
+02  22     lhs   |   +311%    +41%    +22%    +17% | 2 25 541.3 1.00 closure_gap,N_drift AVLN | 10.00 10.00  3.00 0.625  1.00  0.00  5.59  1.35  0.741 0.744    +1.7    +1.2    -0.1 SHLWC | vs reference S3L5_02: dVeg 329% dVegFails +0 dNr -3.83
+
+VEG DIAGNOSTIC A: signed % vs TARGET (model - target)/target. NPP/VEGC/VEGN groups = sum over PFTs of the scored 50 targets (NPP per PFT as scored; VEGC/VEGN leaf, stem, root parts); AVLN vs target;
+GPP, PLANTN: no point target, vs the MIDPOINT of the original eco range (GPP 200-470 -> 335, PLANTN 3-10 -> 6.5). Positive = too much.
+run              GPP PLANTN NPPtot NPPDec NPPSed NPPGra NPPFor NPPLic NPPFea NPPSph VCLeaf VCStem VCRoot  VCtot VNLeaf VNStem VNRoot  VNtot   AVLN
+GEN_f03          +19    -32    +90    +98   +106    +76   +136    -28    -39     -8    +81    -97   +107    +95    -26   -100    -35    -35   +265
+GEN_f05          +25    -23   +103    +98   +121    +97   +136    -28    -39     -8     -0    -97   +160   +100    -56   -100    -18    -33   +262
+GEN_f07          +25    -19   +100    +98   +118    +88   +136    -28    -39     -8    +58    -97   +136   +105    -34   -100    -26    -31   +257
+GEN_f05_k02      +25    -16    +97    +98   +117    +71   +136    -28    -39     -8    +77    -97   +130   +108    -28   -100    -27    -30   +252
+SCI_09_on        +25    -17   +105    +98   +122   +103   +136    -28    -39     -8     -8    -97   +162    +99    -59   -100    -18    -34     +1
+SCI_09_off       -72    -83    -59     +9    -65    -72    -46    -23    -35     -2    -41   -100    -64    -57    -72   -100    -89    -84   +234
+ S3L6_CMT06_09   -72    -83    -59     +9    -65    -72    -46    -23    -35     -2    -41   -100    -64    -57    -72   -100    -89    -84   +234
+ S3L5_CMT06_00   -52    -71    -24    -51    -12    -81    +14    -28    -39     -8    -36   -100     -3    -16    -70   -100    -69    -71   +272
+
+VEG DIAGNOSTIC B: signed % vs CONTROL member 00 (same groups; direction vegetation moves when the soil lever is applied)
+run              GPP PLANTN NPPtot NPPDec NPPSed NPPGra NPPFor NPPLic NPPFea NPPSph VCLeaf VCStem VCRoot  VCtot VNLeaf VNStem VNRoot  VNtot   AVLN
+GEN_f03         +149   +134   +151   +302   +133   +845   +107     +0     +0     +0   +184 +7611700765504311905990645657400199198487347200   +113   +132   +146 +25331399276582811151323411057769474519203840   +113   +123     -2
+GEN_f05         +161   +164   +168   +302   +150   +955   +107     +0     +0     +0    +56 +7611700765504311905990645657400199198487347200   +168   +138    +46 +25516593967095544555315733976443033527255040   +168   +128     -3
+GEN_f07         +161   +179   +164   +302   +146   +906   +107     +0     +0     +0   +149 +7611700765504311905990645657400199198487347200   +143   +144   +118 +25385939578168609663519705673651308745195520   +143   +135     -4
+GEN_f05_k02     +161   +189   +160   +302   +145   +818   +107     +0     +0     +0   +178 +7611699702121915278057947334354550974211686400   +137   +148   +141 +25342782452831714224629991035481950320066560   +139   +139     -5
+SCI_09_on       +162   +185   +170   +302   +151   +985   +107     +0     +0     +0    +44 +7611700765504311905990645657400199198487347200   +170   +137    +36 +25559936976659975541034550006380978031820800   +170   +126    -73
+SCI_09_off       -41    -43    -46   +122    -61    +52    -52     +8     +7     +7     -7     +0    -63    -48     -6     +0    -63    -44    -10
+
+N/C FLUX DIAGNOSTIC (eq, mean of last 10 years, g m-2 yr-1; Nup = NUPTAKELAB+NUPTAKEST, INNUP = INNUPTAKE (uptake before N limitation), NETNMIN = net soil N mineralization; NPP/Nup in gC per gN)
+run                GPP     NPP   RHSOM  NETNMIN     Nup   INNUP  NINPUT     BNF   NLOST NLOSTBR  DONLCH Nup/Nmin NPP/Nup Nratio
+GEN_f03          397.5   275.1   247.7    0.023   0.251  25.213   0.240   0.240   0.008   0.008   0.056    10.97  1096.6   1.05
+GEN_f05          418.1   294.1   263.2    0.002   0.253  26.098   0.260   0.260   0.008   0.008   0.064   105.31  1164.2   1.00
+GEN_f07          417.3   289.4   264.5   -0.021   0.269  27.991   0.292   0.292   0.000   0.000   0.061   -13.04  1075.5   1.00
+GEN_f05_k02      417.3   285.0   272.0   -0.030   0.265  27.812   0.310   0.310   0.009   0.009   0.066    -8.69  1076.7   1.00
+SCI_09_on        418.9   296.4   264.2   -1.359   0.227  21.090   1.603   1.603   0.016   0.016   0.461    -0.17  1303.8   1.00
+SCI_09_off        93.9    59.5    38.5    0.011   0.130  22.989   0.123   0.123   0.000   0.000   0.018    11.50   459.3   4.83
+ S3L6_CMT06_09    93.9    59.5    38.5    0.011   0.130  22.989   0.123   0.123   0.000   0.000   0.018    11.50   459.3   4.83
+ S3L5_CMT06_00   159.9   109.7    80.9    0.028   0.138  25.654   0.113   0.113   0.000   0.000   0.080     4.97   793.2   2.61
+
+N/C FLUX vs control 00 (signed %)
+run                GPP     NPP   RHSOM  NETNMIN     Nup   INNUP  NINPUT
+GEN_f03          +149    +151    +206     -18     +81      -2    +112
+GEN_f05          +161    +168    +225     -91     +83      +2    +130
+GEN_f07          +161    +164    +227    -174     +95      +9    +159
+GEN_f05_k02      +161    +160    +236    -210     +91      +8    +174
+SCI_09_on        +162    +170    +227   -4984     +64     -18   +1318
+SCI_09_off        -41     -46     -52     -60      -6     -10      +9
+ S3L6_CMT06_09    -41     -46     -52     -60      -6     -10      +9
+ S3L5_CMT06_00     +0      +0      +0      +0      +0      +0      +0
+
+VEG DIAGNOSTIC C: signed % vs REFERENCE S3L6_CMT06_09 (switch off, wave 6 best; positive = more than 09)
+run              GPP PLANTN NPPtot NPPDec NPPSed NPPGra NPPFor NPPLic NPPFea NPPSph VCLeaf VCStem VCRoot  VCtot VNLeaf VNStem VNRoot  VNtot   AVLN
+GEN_f03         +323   +309   +362    +82   +496   +523   +335     -7     -6     -6   +207 +7611700765504311905990645657400199198487347200   +475   +348   +161 +25331399276582811151323411057769474519203840   +472   +301     +9
+GEN_f05         +345   +362   +394    +82   +538   +596   +335     -7     -6     -6    +69 +7611700765504311905990645657400199198487347200   +622   +361    +55 +25516593967095544555315733976443033527255040   +620   +310     +8
+GEN_f07         +344   +388   +386    +82   +530   +564   +335     -7     -6     -6   +169 +7611700765504311905990645657400199198487347200   +555   +373   +132 +25385939578168609663519705673651308745195520   +553   +322     +7
+GEN_f05_k02     +344   +405   +379    +82   +528   +505   +335     -7     -6     -6   +201 +7611699702121915278057947334354550974211686400   +539   +379   +156 +25342782452831714224629991035481950320066560   +541   +330     +5
+SCI_09_on       +346   +397   +398    +82   +542   +616   +335     -7     -6     -6    +56 +7611700765504311905990645657400199198487347200   +628   +358    +45 +25559936976659975541034550006380978031820800   +625   +307    -70
+SCI_09_off        +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0     +0
+
+N/C FLUX vs reference S3L6_CMT06_09 (signed %)
+run                GPP     NPP   RHSOM  NETNMIN     Nup   INNUP  NINPUT
+GEN_f03          +323    +362    +544    +103     +94     +10     +94
+GEN_f05          +345    +394    +584     -79     +95     +14    +111
+GEN_f07          +344    +386    +588    -283    +108     +22    +137
+GEN_f05_k02      +344    +379    +607    -371    +104     +21    +151
+SCI_09_on        +346    +398    +587  -12169     +76      -8   +1201
+SCI_09_off         +0      +0      +0      +0      +0      +0      +0

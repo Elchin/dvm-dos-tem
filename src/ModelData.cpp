@@ -635,6 +635,32 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     stefan_front_resist_fix = sr.asInt();
   }
+  // bnf-input-rooted-layer: bnf_input_layer_mode (0 = legacy layer 0, default; 1 = first rooted layer).
+  {
+    Json::Value bm = controldata["model_settings"].get("bnf_input_layer_mode", 0);
+    if (!bm.isIntegral() || bm.isBool() || bm.asInt() < 0 || bm.asInt() > 1) {
+      std::cerr << "FATAL: model_settings.bnf_input_layer_mode must be 0 (legacy: soil BNF into layer 0) or 1 (first rooted layer)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    bnf_input_layer_mode = bm.asInt();
+    // generalised routing: bnf_rootzone_frac [0, 1], moss_avln_transfer_k [0, 5] 1/yr (see ModelData.h)
+    Json::Value bf = controldata["model_settings"].get("bnf_rootzone_frac", 0.0);
+    if (!bnf::valid_num(bf) || !(bf.asDouble() >= 0.0 && bf.asDouble() <= 1.0)) {
+      std::cerr << "FATAL: model_settings.bnf_rootzone_frac must be a number in [0, 1] (fraction of soil BNF spread over the rooted layers)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    bnf_rootzone_frac = bf.asDouble();
+    if (bnf_rootzone_frac > 0.0 && bnf_input_layer_mode == 1) {
+      std::cerr << "FATAL: model_settings.bnf_rootzone_frac > 0 and bnf_input_layer_mode 1 are exclusive (use one)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    Json::Value mk = controldata["model_settings"].get("moss_avln_transfer_k", 0.0);
+    if (!bnf::valid_num(mk) || !(mk.asDouble() >= 0.0 && mk.asDouble() <= 5.0)) {
+      std::cerr << "FATAL: model_settings.moss_avln_transfer_k must be a number in [0, 5] (1/yr; moss-layer AVLN -> rooted layers)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    moss_avln_transfer_k = mk.asDouble();
+  }
   // ET-split fixes S1-S4 (v5l), default 0 = off (legacy); see ModelData.h / Vegetation_Env.h
   et_fpc_once_fix    = controldata["model_settings"].get("et_fpc_once_fix", 0).asInt();
   nv_snow_bury_fix   = controldata["model_settings"].get("nv_snow_bury_fix", 0).asInt();
@@ -987,6 +1013,7 @@ ModelData::ModelData():force_cmt(-1) {
   tran_fpc_legacy = 0; // recal-fixes (current, post-28167031)
   n_belowroot_exit = 0; n_belowroot_rate = 0.1; // recal-fixes (off)
   humic_max_thick = 0.0; stefan_front_resist_fix = 0; // v5q-humic-stefan (off)
+  bnf_input_layer_mode = 0; bnf_rootzone_frac = 0.0; moss_avln_transfer_k = 0.0; // bnf-input-rooted-layer (legacy)
   nv_snow_bury_depth = 0.0;
   energy_diag = 0; // phase 2b energy-closure diagnostic (off)
   thermal_solver = 0; thermal_sfcc = 1; thermal_face_mode = 0; thermal_nl_solver = 0; // Option C (legacy)
