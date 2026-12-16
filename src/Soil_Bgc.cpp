@@ -3342,3 +3342,88 @@ bool Soil_Bgc::bnf_memory_from_restart(const RestartData & rdata) {
   bnfmem.have_prev = (rdata.bnf_have_prev == 1);
   return true;
 }
+
+// fibric-thickness-cap (model_settings.fibric_max_thick; 0 = off). See Soil_Bgc.h / ModelData.h
+// and docs/fibric_thickness_cap.md. Refs: C <-> thickness relation: Yi et al. 2009,
+// doi:10.1029/2008JG000841; the cap itself: no published source.
+double Soil_Bgc::fibricCapCarbon(const double thick, const double coefA, const double coefB) {
+  return coefA * pow(thick * 100.0, coefB) * 10000.0;
+}
+
+double Soil_Bgc::fibricCapMove(double rawc[], double soma[], double sompr[], double somcr[],
+                               double orgn[], double avln[], const std::vector<int> & fib,
+                               const int rcv, const double cmax, double & nmoved) {
+  nmoved = 0.0;
+  if (rcv < 0 || fib.empty() || !(cmax >= 0.0)) { return 0.0; }
+  double tot = 0.0;
+  for (int i : fib) { tot += rawc[i] + soma[i] + sompr[i] + somcr[i]; }
+  double excess = tot - cmax;
+  // relative round-off floor: a column just capped (fibric C == cmax up to the last bits) moves nothing
+  if (!(excess > 1.0e-12 * fmax(cmax, 1.0))) { return 0.0; }
+  double moved = 0.0;
+  for (int k = (int)fib.size() - 1; k >= 0 && excess > 0.0; --k) {
+    const int i = fib[k];
+    if (i == rcv) { continue; }
+    const double ci = rawc[i] + soma[i] + sompr[i] + somcr[i];
+    if (!(ci > 0.0)) { continue; }
+    double* pools[6] = { rawc, soma, sompr, somcr, orgn, avln };
+    if (excess >= ci) {               // whole layer: move exactly, leave zeros
+      for (int p = 0; p < 6; ++p) {
+        const double d = pools[p][i];
+        pools[p][rcv] += d; pools[p][i] = 0.0;
+        if (p < 4) { moved += d; } else { nmoved += d; }
+      }
+      excess -= ci;
+    } else {
+      const double f = excess / ci;
+      for (int p = 0; p < 6; ++p) {
+        const double d = pools[p][i] * f;
+        pools[p][rcv] += d; pools[p][i] -= d;
+        if (p < 4) { moved += d; } else { nmoved += d; }
+      }
+      excess = 0.0;
+    }
+  }
+  return moved;
+}
+
+double Soil_Bgc::capFibricThickness() {
+  fibcap_moved_c = 0.0;
+  fibcap_moved_n = 0.0;
+  if (!(fibric_max_thick > 0.0) || ground == NULL || bd == NULL) { return 0.0; }
+  std::vector<int> fib;
+  int rcv = -1;
+  for (Layer* l = ground->fstsoill; l != NULL; l = l->nextl) {
+    if (!l->isSoil || l->isMineral || l->isRock) { break; }
+    if (l->isFibric) {
+      fib.push_back(l->solind - 1);
+    } else if (l->isHumic) {
+      if (!fib.empty()) { rcv = l->solind - 1; }
+      break;
+    }                                 // moss layers above the fibric horizon: skipped
+  }
+  if (fib.empty()) { return 0.0; }
+  const double cmax = fibricCapCarbon(fibric_max_thick, ground->soildimpar.coefshlwa,
+                                      ground->soildimpar.coefshlwb);
+  if (rcv < 0) {
+    double tot = 0.0;
+    for (int i : fib) { tot += bd->m_sois.rawc[i] + bd->m_sois.soma[i] + bd->m_sois.sompr[i] + bd->m_sois.somcr[i]; }
+    if (tot > cmax) {
+      fibcap_noreceiver++;
+      BOOST_LOG_SEV(glg, warn) << "fibric_max_thick: fibric C " << tot << " > cap C " << cmax
+                               << " but no humic layer below the fibric horizon; nothing moved this year";
+    }
+    return 0.0;
+  }
+  double nm = 0.0;
+  const double mc = fibricCapMove(bd->m_sois.rawc, bd->m_sois.soma, bd->m_sois.sompr, bd->m_sois.somcr,
+                                  bd->m_sois.orgn, bd->m_sois.avln, fib, rcv, cmax, nm);
+  fibcap_moved_c = mc;
+  fibcap_moved_n = nm;
+  fibcap_cum_c += mc;
+  if (mc > 0.0) {
+    BOOST_LOG_SEV(glg, debug) << "fibric_max_thick " << fibric_max_thick << " m: moved " << mc
+                              << " gC/m2 and " << nm << " gN/m2 fibric -> humic (cap C " << cmax << ")";
+  }
+  return mc;
+}

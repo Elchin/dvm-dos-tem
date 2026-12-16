@@ -467,6 +467,7 @@ void Cohort::initialize_state_parameters() {
   ground.layer_n_remap_fix = md->layer_n_remap_fix;    // v5q-layern-fix (0 = legacy)
   ground.layer_bookkeep_fix = md->layer_bookkeep_fix;  // v5q-layer-bookkeep (0 = legacy)
   ground.organic.humic_max_thick = md->humic_max_thick; // v5q-humic-stefan (0 = off)
+  soilbgc.fibric_max_thick = md->fibric_max_thick;       // fibric-thickness-cap (0 = off)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].n_nonvasc_extract = md->n_nonvasc_extract; } // Fix N3 (v5k)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].gpp_fleaf_mode = md->gpp_fleaf_mode; }       // v5q-gpp-fleaf (0 = legacy)
   for (int ip = 0; ip < NUM_PFT; ip++) { vegbgc[ip].fire_c_bookkeep_fix = md->fire_c_bookkeep_fix; } // fire-balance fix (0 = legacy)
@@ -1788,6 +1789,12 @@ void Cohort::updateMonthly_DIMgrd(const int & currmind, const bool & dslmodule) 
 
   //only update the thickness at begin of year, since it is a slow process
   if(dslmodule && currmind==0) {
+    // fibric-thickness-cap (fibric_max_thick > 0 only; 0 = off, nothing runs): move the fibric C
+    // above the cap into the top humic layer (C and N pro rata, in 'bd'), then refresh the layer C
+    // so the thickness update below sees it. See Soil_Bgc.h / docs/fibric_thickness_cap.md.
+    if (md->fibric_max_thick > 0.0) {
+      if (soilbgc.capFibricThickness() > 0.0) { soilbgc.assignCarbonBd2LayerMonthly(); }
+    }
     // v5q-layern-fix: layer N = bd N before the re-division (Refs: see Ground.h)
     if (md->layer_n_remap_fix == 1) { soilbgc.assignNitrogenBd2LayerMonthly(); }
     // calculate the OSL layer thickness from C contents

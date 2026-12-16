@@ -20,6 +20,7 @@
 #include "Ground.h"
 
 #include <cmath>
+#include <vector>
 
 using namespace std;
 
@@ -79,6 +80,25 @@ public:
   // stays at the old layer index while C moves). Refs: see Ground.h.
   void assignNitrogenBd2LayerMonthly();
   void assignNitrogenLayer2BdMonthly();
+
+  // fibric-thickness-cap: model_settings.fibric_max_thick (m; 0 = off, default). See ModelData.h
+  //  and docs/fibric_thickness_cap.md. capFibricThickness() works on the 'bd' soil arrays (where
+  //  C and N live between months) and is called by Cohort::updateMonthly_DIMgrd once a year,
+  //  before Ground::updateOslThickness5Carbon; it returns the C moved fibric -> humic (gC/m2).
+  double fibric_max_thick = 0.0;
+  double fibcap_moved_c = 0.0;   // C moved at the last DSL step (gC/m2)
+  double fibcap_moved_n = 0.0;   // orgn + avln moved at the last DSL step (gN/m2)
+  double fibcap_cum_c = 0.0;     // cumulative C moved (gC/m2)
+  int fibcap_noreceiver = 0;     // DSL steps with fibric C above the cap but no humic layer below
+  double capFibricThickness();
+  // C of a fibric horizon 'thick' m thick: coefA * (100 thick)^coefB * 1e4 (= Ground::carbonFromThickness)
+  static double fibricCapCarbon(const double thick, const double coefA, const double coefB);
+  // Moves the C above 'cmax' out of the fibric layers 'fib' (bd indices, top -> bottom), bottom
+  // layer first, into layer 'rcv': rawc/soma/sompr/somcr and orgn/avln of a layer in the same
+  // fraction (a whole layer moves exactly). Returns the C moved; 'nmoved' = orgn + avln moved.
+  static double fibricCapMove(double rawc[], double soma[], double sompr[], double somcr[],
+                              double orgn[], double avln[], const std::vector<int> & fib,
+                              const int rcv, const double cmax, double & nmoved);
 
   void deltac();
   void deltan();

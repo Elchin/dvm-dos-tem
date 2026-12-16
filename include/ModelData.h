@@ -431,6 +431,18 @@ public:
   //   Woo et al. 2004, doi:10.1029/2004GL019475. Both fixes: no published source (discretization).
   double humic_max_thick;
   int stefan_front_resist_fix;
+  // fibric-thickness-cap: model_settings.fibric_max_thick (m). 0 = off (legacy, default,
+  //  bit-identical: no code path runs); otherwise a finite number in [0.02, 5.0] m = maximum
+  //  thickness of the whole fibric (shallow organic) horizon. Once a year, at the DSL step and
+  //  before the C -> thickness update (Cohort::updateMonthly_DIMgrd), the fibric C above
+  //  C(cap) = coefshlwa * (100 cap)^coefshlwb * 1e4 gC/m2 (the same Yi et al. relation that sets
+  //  the thickness) is moved from the bottom fibric layer(s) up into the top humic layer, all four
+  //  C pools and orgn/avln pro rata (Soil_Bgc::capFibricThickness). Internal transfer only: column
+  //  C and N are unchanged, so the C and N budgets close as before. Anything else FATAL.
+  // Refs: C <-> thickness relation: Yi et al. 2009, doi:10.1029/2008JG000841; Yi et al. 2010,
+  //   doi:10.1029/2010JG001302. The cap itself (a fibric -> humic conversion at a maximum
+  //   thickness): no published source; see docs/fibric_thickness_cap.md.
+  double fibric_max_thick;
   // Refs (N2): no published source; code bug in Soil_Bgc::deltastate (upstream 419a4eb3, fix commit 20b2723e); restores N mass conservation (N moves with C).
   // Refs (N3): no published source for the scheme; restores N mass conservation; bryophyte N uptake from the moss/peat layer: Turetsky 2003, doi:10.1639/05.
   // ET-split fixes (v5l), all OFF by default (0 = legacy, bit-identical); see

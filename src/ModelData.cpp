@@ -565,6 +565,15 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
     }
     stefan_front_resist_fix = sr.asInt();
   }
+  // fibric-thickness-cap: fibric_max_thick (0 = off, default; else [0.02, 5.0] m). See ModelData.h.
+  {
+    Json::Value fm = controldata["model_settings"].get("fibric_max_thick", 0.0);
+    if (!bnf::valid_num(fm) || !(fm.asDouble() == 0.0 || (fm.asDouble() >= 0.02 && fm.asDouble() <= 5.0))) {
+      std::cerr << "FATAL: model_settings.fibric_max_thick must be 0 (off) or a number in [0.02, 5.0] m (max fibric horizon thickness)" << std::endl;
+      exit(EXIT_FAILURE);
+    }
+    fibric_max_thick = fm.asDouble();
+  }
   // ET-split fixes S1-S4 (v5l), default 0 = off (legacy); see ModelData.h / Vegetation_Env.h
   et_fpc_once_fix    = controldata["model_settings"].get("et_fpc_once_fix", 0).asInt();
   nv_snow_bury_fix   = controldata["model_settings"].get("nv_snow_bury_fix", 0).asInt();
@@ -914,6 +923,7 @@ ModelData::ModelData():force_cmt(-1) {
   gpp_fleaf_mode = 0; // v5q-gpp-fleaf (legacy)
   n_leach_curn_fix = 0; // v5q-leach-curn (legacy)
   humic_max_thick = 0.0; stefan_front_resist_fix = 0; // v5q-humic-stefan (off)
+  fibric_max_thick = 0.0; // fibric-thickness-cap (off)
   nv_snow_bury_depth = 0.0;
   energy_diag = 0; // phase 2b energy-closure diagnostic (off)
   thermal_solver = 0; thermal_sfcc = 1; thermal_face_mode = 0; thermal_nl_solver = 0; // Option C (legacy)

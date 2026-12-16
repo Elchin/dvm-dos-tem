@@ -54,6 +54,7 @@ How the tests are written:
 | daily_c_split | test_daily_c_split.cpp | v5p `daily_c_split` (output only): key default/parsing (+ death tests for 2, −1, 0.5, true, "1"), `*_DS` request rules (daily only, FATAL with the switch off), proportional split and exact monthly sum, NaN/negative weights = 0, zero flux, all-zero-weight uniform fallback and its flags/month counter, RG weight max(GPP−RM, 0) → GPP weight → uniform, derived NPP/INNPP, RECO/NEE identities, 500-month random property test (|Σ−M| ≤ 1e-13·max(1,|M|)), model weights from Vegetation_Bgc/Soil_Bgc, layer remap helpers |
 | daily_water_out | test_daily_water_out.cpp | v5p-daily-water-fix (output only): `dwout::record_tran` + `veg_endOfDay` daily TRANSPIRATION sums exactly to `m_v2a.tran` (12 months), out-of-range day indices ignored, `append_days` order/clamping, `atm_endOfDay` `daily_eet`/`daily_pet` sum exactly to `m_l2a.eet`/`pet`, `Cohort::getEd4land_daily` with 3 PFTs: cohort EET/PET = veg + ground while the old per-PFT sum = veg + 3 × ground |
 | bnf_v5q | test_bnf_v5q.cpp | v5q biological N fixation (`bnf_scheme`, `bnf_*`): defaults (Meyerholt et al. 2016 Table A1), validation (+ death tests: scheme 4/−1/1.5/true/"1", non-numeric and wrong-sign parameters, optional keys with scheme 0, scheme > 0 without n_rootless_fix 2), PRO/AET values vs the paper and the Cleveland et al. 1999 kgN/ha form, monthly weights, previous-year memory, Soil_Bgc begin/record, deltastate N conservation with a rootless top layer, safety-net delivery (scheme 0 = legacy), output row; Phase 2 `bnf_to_plant`: parse/death, month_parts, PFT shares, Soil_Bgc split, Vegetation_Bgc LABN conservation, Integrator::monthFractionDone, BNF_VEG row |
+| fibcap | test_fibcap.cpp | fibric-thickness-cap `fibric_max_thick` (m, 0 = off): default/parsing (+ death tests: 0.019, -0.5, 5.01, 1e300, true, "0.5", null), `fibricCapCarbon` == `Ground::carbonFromThickness` (Yi et al. 2009, CMT06 hand value), `fibricCapMove` hand case (bottom layer first, pro rata, whole layer exact, no-ops) and a 500-column property test (each pool conserved, fibric C == cap C, pools >= 0), `capFibricThickness` on a CMT06-like column: off and below-cap bit-identical no-ops; on: fibric dz == cap after `updateOslThickness5Carbon`, column C/N conserved; no humic receiver = no move + counter |
 
 Tests in `test_seb.cpp` need the v5j commits (9dae595b and d41c7f79), which are cherry-picked onto this branch.
 
@@ -357,3 +358,13 @@ Standing rule since 2026-10-22: every code change carries its scientific referen
 | `gpp_fleaf_mode` (v5q-gpp-fleaf) | Raich et al. 1991 [doi:10.2307/1941899](https://doi.org/10.2307/1941899); McGuire et al. 1992 [doi:10.1029/92GB00219](https://doi.org/10.1029/92GB00219); use for the dvmdostem PFT set (moss, lichen, sedge): no published source |
 
 The v5k, v5l and v5m switches are referenced in the "references" column of their tables above.
+
+## fibric-thickness-cap checks (fibric_max_thick)
+
+* Switch off, bit-identity against the parent build (both built with the same `GIT_SHA`):
+  `python3 tests/regression/fibcap_identity.py --bin-a BASE/dvmdostem --bin-b NEW/dvmdostem --config CFG --runmask MASK --spec SPEC --cwd REPO --outdir OUT -- -p 10 -e 200 -s 20 -t 30 -n 0`
+  (add `--ms-b '"fibric_max_thick": 0,'` to show that an explicit 0 equals the key absent). Every output file is
+  compared with `identdir.py`, and the max |A - B| over all numeric variables must be 0.
+* Switch on, finished run: `python3 tests/regression/fibcap_capcheck.py OUTPUT_DIR CAP` checks that the fibric horizon
+  never exceeds CAP (December, every year) and that the yearly C and N budgets close.
+* Results and plots: `docs/fibric_thickness_cap.md`.
