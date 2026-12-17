@@ -1,8 +1,8 @@
 # Pre-flight check: initial soil C:N (`initsoln` vs the initial C pools)
 
-Status: **open, nothing applied.** No parameter has been edited. This note and the checker
+Status: **applied on branch feat/init-cn-apply (section 6), not pushed.** (Sections 1-5 describe the state before the change.) This note and the checker
 `scripts/util/check_init_soil_cn.py` were added on the local branch `feat/init-cn-check`
-(from `feat/hg-nextract` cad760e7). Cost: 0 core-h, no model runs.
+(from `feat/hg-nextract` cad760e7). Cost: 0 core-h for the checker; 0.24 core-h for the section 6.3 sanity runs.
 
 ## 1. The issue
 
@@ -122,3 +122,75 @@ jobs:
 It would fail today (CMT06/31/55/61), so it should only be enabled once section 5 is decided, or
 first with the four CMTs in `--allow` as a ratchet that blocks new cases. Alternatively the same
 command can go into `tests/regression` as a pre-run step.
+
+
+## 6. Applied change (branch `feat/init-cn-apply`, not pushed)
+
+Approved by Elchin Jafarov, 2026-12-16 20:26 ET ("go with new proposed values, do not email, make sure backed by
+literature"). Reading A of section 3 was adopted: the deliberate deep-C pools stay, `initsoln` is rescaled.
+Only `parameters/cmt_bgcsoil.txt` changed (the `initsoln` line of four blocks; C pools and every other file untouched).
+No email was sent. Nothing pushed. Production branch `v5q-gpp-fleaf2` untouched.
+
+| CMT | commit | initsoln before -> after | start C:N before -> after |
+|---|---|---|---|
+| 06 Wet sedge tundra | bcf2a731 | 2206 -> **7564** | 84.2 -> **24.6** |
+| 31 Boreal Bog | bcf2a731 | 4138 -> **10209** | 56.3 -> **22.8** |
+| 55 Arctic Fen (identical copy of the CMT06 block) | c966af46 | 2206 -> 7564 | 84.2 -> 24.6 |
+| 61 Scotty Creek Bog (identical copy of the CMT31 block) | c966af46 | 4138 -> 10209 | 56.3 -> 22.8 |
+| 32 Boreal Fen | - | 7135 (unchanged) | 38.0 (unchanged, passes the 40 limit) |
+
+The CMT55/61 copies are a separate commit so they can be dropped on their own; the strict check needs them (or `--allow 55 61`).
+Checker: `python scripts/util/check_init_soil_cn.py --strict --ref-rev 99cb5928^ --allow 0` -> 39 CMTs, **0 flagged, exit 0**
+(after commit bcf2a731 alone: 2 flagged, CMT55 and 61, exit 1). Without `--allow 0` CMT00 (43.5, legacy bare ground) is still flagged.
+
+### 6.1 CMT32 left unchanged
+The change proposed for CMT32 (15121) would restore the C:N 17.9 of the source fen block. The literature below puts fen and bog peat
+below 50 cm at 20-30 (Wang et al. 2015; Loisel et al. 2014 mode 25), so 17.9 is below, and the present 38.0 above, that band; neither
+is clearly better, and 38.0 passes the check. The start value is C-mass weighted over a column that is 79 % mineral C, so no published
+single number applies. CMT32 stays a watch item for its calibrator.
+
+### 6.2 Literature support (all quantities read from the papers' text or abstract this session; DOIs resolved)
+Whole-profile start C:N here is C-mass weighted and 94 % (CMT06) / 86 % (CMT31) of the column C is the mineral pool, so mineral and deep
+organic C:N dominate; surface horizons are higher.
+
+| Source | Setting | Measured C:N / N | Use here |
+|---|---|---|---|
+| Wu, Chen, Jelinski, O'Connor, Kling & Cardenas (2026), Arctic Science, doi:10.1139/as-2025-0082 | 234 active-layer samples, Toolik / Arctic Foothills, Alaska | all samples 22.7; acrotelm 37, catotelm 17.2, mineral-catotelm 14.6, mineral 23.5; **sedge vegetation 37.1**, tussock 19.3, heath 23.3; stock 40.3 kg C m-2 / 3.12 kg N m-2 (ratio 12.9) | CMT06 (wet sedge, Imnavait/Toolik): 24.6 is inside; 84.2 is far outside |
+| Harden, Koven, Ping et al. (2012), Geophys. Res. Lett. 39, L15704, doi:10.1029/2012GL051958 (C:N 22-27 for Turbels as quoted by Wu et al. 2026; abstract: 436 PgC with 29 PgN newly thawed by 2100, ratio 15) | Gelisols to 3 m, northern circumpolar | Turbels 22-27 (second-hand); 15 for thawed stock | CMT06, CMT31 (permafrost column) |
+| Post, Pastor, Zinke & Stangenberger (1985), Nature 317, 613-616, doi:10.1038/317613a0 (values second-hand, quoted by Wu et al. 2026) | Global soil N, tundra | moist tundra 18.3, wet tundra 18.4 | CMT06 lower bound |
+| Wang, Moore & Talbot (2015), Global Biogeochem. Cycles 29, 113-121, doi:10.1002/2014GB005000 | > 400 peat profiles, Ontario bogs, fens, swamps | vegetation and litter > 40; **22-29 below 50 cm**; about 18 Pg N in northern peatlands | CMT31 (bog), CMT32 (fen) |
+| Loisel et al. (2014), The Holocene 24, 1028-1042, doi:10.1177/0959683614538073 (accepted-manuscript text; check the final for the exact numbers) | 268 peat records, 215 sites, north of 45 N | C/N 12-217, mean 55 +/- 33, mode 25 (non-Sphagnum); Sphagnum highest; 45 used for the N pool (about 9.7 Gt N) | CMT31 surface peat higher, deep peat about 25 |
+| Weintraub & Schimel (2003), Ecosystems 6, 129-143, doi:10.1007/s10021-002-0124-6 | tussock, shrub and wet meadow soils, Toolik | context only; no C:N extracted | none |
+| Hobbie & Gough (2002), Oecologia 131, 453-462, doi:10.1007/s00442-002-0892-x; Mack et al. (2004), Nature 431, 440-443, doi:10.1038/nature02887; Ping et al. (2008), Nature Geosci. 1, 615-619, doi:10.1038/ngeo284 | Toolik / North Slope soils | opened; no C:N number extracted (Mack et al. only note a low deep-soil C:N qualitatively) | context only, **unverified as numeric support** |
+
+Comparison with the implied start C:N:
+
+- **CMT06**: 24.6 (new) vs measured 17-37 by horizon, 22.7 all samples, 22-27 Turbels; the old 84.2 is more than twice the highest measured
+  value (sedge acrotelm 37).
+- **CMT31**: 22.8 (new) vs 22-29 deep peat (Wang et al.), mineral 15-24; the old 56.3 sits only in the range of surface Sphagnum peat
+  (Loisel mean 55), which is a few cm of a 5 m column, not a whole-profile mean. A uniform start cannot reproduce the surface-high /
+  deep-low gradient; the model develops it itself (section 6.3).
+- Not found: a published measurement for CMT31 as such (the CMT is a generic boreal bog with Sphagnum, evergreen shrub, sedge and deciduous
+  shrub PFTs, and its block is the CMT61 Scotty Creek copy); the Ontario peat data of Wang et al. is the nearest numeric support. Genet's
+  and Maglio's own measured values for the 99cb5928 recalibration were not available, so this is literature plausibility, not a replacement for their confirmation.
+
+### 6.3 Sanity runs (n = 1, new output dirs, 4 cores, 0.24 core-h)
+`~/tem-dev/initcheck/sanity_20261216/{C06,C31}_{old,new}`: binary `hg_t2/bins/binP29CNN` (md5 31830e91...), the section 62 F1 / section 69 config (pr 100 + eq 1000, one cell),
+parameters = the INIT_P1 site copy with the four init lines set as in this branch. CMT31 runs use the Toolik cell with its vegetation class forced to 31
+(tundra climate, boreal bog parameters; norg file has no CMT31 block) and are only a start-N / C:N check, not a bog calibration.
+
+| run | initsoln | ORGN start (eq y0), g N m-2 | C:N eq y0 | C:N yrs 0-9 | C:N top 5 layers yrs 0-9 | C:N yrs 990-999 (column / top 5) | soil C y0 -> end |
+|---|---|---|---|---|---|---|---|
+| CMT06 old | 2206 | 2207 | 83.9 | 83.0 | 83.0 | 49.4 / 61.2 | 185194 -> 115416 |
+| CMT06 new | 7564 | 7565 | 24.5 | 24.2 | 24.6 | 15.7 / 32.0 | 185064 -> 119995 |
+| CMT31 old | 4138 | 4139 | 52.5 | 42.7 | 53.3 | 25.5 / 26.9 | 217199 -> 120865 |
+| CMT31 new | 10209 | 10209 | 21.2 | 17.3 | 22.0 | 11.3 / 19.7 | 216810 -> 121934 |
+
+Read-out: the start N is the intended 7565 / 10209 g N m-2 and the start C:N is 24.5 / 21.2 (not 84 / 52). The old CMT06 arm reproduces the section 69 eq end (column 49, deep layers 45-53).
+**Caveat for Elchin:** in every arm the soil C pool falls by 35-45 % during eq (about 185 -> 118 kg C m-2, the 5 m `initminec` is not an equilibrium value
+for this model and climate) while organic N is conserved, so with the new N the end-of-eq C:N of the deep mineral layers is 10-14 (CMT31 new 10.3, CMT06 new 13.9),
+below the measured mineral 15-24, while the top three layers end at 35-41 (inside the 37 acrotelm / >40 litter values). That is what section 69 predicted for an N-rich start (end = f(start));
+it points at the initial C pools (the 99cb5928 deep `initminec`), not at the new initsoln. Eq must be redone for CMT06/55/31/61 before any run that depends on their start state.
+Figure: `docs_src/figures_hg_t2/hg_t2_fig_initsoln_apply_before_after.png`; data `docs_src/nextract/initcheck/data/initsoln_sanity.json`; script `mkfig_initsoln_apply.py`.
+
+![initsoln before/after](figures_hg_t2/hg_t2_fig_initsoln_apply_before_after.png)
