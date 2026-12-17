@@ -1,6 +1,6 @@
 // tipmip-diag switches (TIPMIP spin restart problems, 2026-12-16): swe_cap_mm, front_null_guard, nonvasc_leafc_cap.
 // swe_cap_mm and nonvasc_leafc_cap default off; front_null_guard default ON. See include/ModelData.h.
-// front_order_guard (default off): unsorted Stefan fronts after an organic-layer thickness change (CMT50 NaN soil C).
+// front_order_guard (DEFAULT ON since 2026-12-16; 0 = legacy): unsorted Stefan fronts after an organic-layer thickness change (CMT50 NaN soil C).
 #include "doctest.h"
 #include "test_helpers.h"
 #include <cmath>
@@ -124,12 +124,16 @@ TEST_CASE("capLeafNpp (nonvasc_leafc_cap path b): positive leaf NPP limited to d
   CHECK(g0 - g1 == doctest::Approx((1.0 + frg) * (n0 - n1)));
 }
 
-TEST_CASE("front_order_guard: default off, read from model_settings, invalid value is FATAL") {
-  ModelData m0; CHECK(m0.front_order_guard == 0);
-  Json::Value c0; c0["model_settings"]["svp_ice_fix"] = 0; CHECK(ModelData(c0).front_order_guard == 0);
+TEST_CASE("front_order_guard: DEFAULT ON (= explicit 1), explicit 0 = legacy, invalid value is FATAL") {
+  ModelData m0; CHECK(m0.front_order_guard == 1);
+  Json::Value c0; c0["model_settings"]["svp_ice_fix"] = 0; CHECK(ModelData(c0).front_order_guard == 1);   // key absent
+  Json::Value ce; CHECK(ModelData(ce).front_order_guard == 1);                                             // no model_settings at all
   Json::Value c1; c1["model_settings"]["front_order_guard"] = 1; CHECK(ModelData(c1).front_order_guard == 1);
+  CHECK(ModelData(c0).front_order_guard == ModelData(c1).front_order_guard);                               // default == explicit 1
+  Json::Value cz; cz["model_settings"]["front_order_guard"] = 0; CHECK(ModelData(cz).front_order_guard == 0);
   Json::Value b1; b1["model_settings"]["front_order_guard"] = 2; CHECK(ut::exit_status_of([&] { ModelData m(b1); }) == EXIT_FAILURE);
-  Ground g; CHECK(g.front_order_guard == 0); CHECK(g.front_order_fixes == 0);
+  Json::Value bm; bm["model_settings"]["front_order_guard"] = -1; CHECK(ut::exit_status_of([&] { ModelData m(bm); }) == EXIT_FAILURE);
+  Ground g; CHECK(g.front_order_guard == 1); CHECK(g.front_order_fixes == 0);
 }
 
 namespace {
@@ -143,8 +147,9 @@ void fronts3(Ground& g) {
 bool sorted(const Ground& g) { for (size_t i = 1; i < g.frontsz.size(); i++) if (!(g.frontsz[i] > g.frontsz[i-1])) return false; return true; }
 }
 
-TEST_CASE("front_order_guard off: legacy shift of a shrinking layer can unsort the fronts (the CMT50 NaN path)") {
+TEST_CASE("front_order_guard explicitly 0: legacy shift of a shrinking layer can unsort the fronts (the CMT50 NaN path)") {
   ut::Column c(soil3b());
+  c.g.front_order_guard = 0;
   fronts3(c.g);
   c.g.adjustFrontsAfterThickchange(0.05, -0.05, 0.1);   // layer 2 shrinks from 0.10 to 0.05 m
   CHECK(c.g.frontsz[1] == doctest::Approx(0.01));       // moved above the layer top and above the 0.04 front
@@ -155,7 +160,7 @@ TEST_CASE("front_order_guard off: legacy shift of a shrinking layer can unsort t
 
 TEST_CASE("front_order_guard on: fronts inside the shrinking layer are compressed with it, deque stays sorted") {
   ut::Column c(soil3b());
-  c.g.front_order_guard = 1;
+  c.g.front_order_guard = 1;   // explicit (the default is 1 as well, see the default-equals-explicit test below)
   fronts3(c.g);
   c.g.frontsz.push_back(0.30); c.g.frontstype.push_back(-1);   // a front below the layer
   c.g.adjustFrontsAfterThickchange(0.05, -0.05, 0.1);
@@ -170,6 +175,7 @@ TEST_CASE("front_order_guard on: fronts inside the shrinking layer are compresse
 TEST_CASE("front_order_guard on: an ordinary thickness change is bit-identical to the legacy shift") {
   for (double d : {-0.005, 0.03}) {   // small shrink (front stays in its layer) and growth
     ut::Column a(soil3b()), b(soil3b());
+    a.g.front_order_guard = 0;
     b.g.front_order_guard = 1;
     fronts3(a.g); fronts3(b.g);
     a.g.adjustFrontsAfterThickchange(0.05, d, 0.1);
@@ -179,7 +185,7 @@ TEST_CASE("front_order_guard on: an ordinary thickness change is bit-identical t
     CHECK(b.g.front_order_fixes == 0);
   }
   ut::Column a(soil3b()), b(soil3b());   // callers that pass no old thickness: always legacy
-  b.g.front_order_guard = 1; fronts3(a.g); fronts3(b.g);
+  a.g.front_order_guard = 0; b.g.front_order_guard = 1; fronts3(a.g); fronts3(b.g);
   a.g.adjustFrontsAfterThickchange(0.05, -0.05); b.g.adjustFrontsAfterThickchange(0.05, -0.05);
   for (size_t i = 0; i < a.g.frontsz.size(); i++) { CHECK(a.g.frontsz[i] == b.g.frontsz[i]); }
 }
@@ -191,8 +197,9 @@ TEST_CASE("front_order_guard: frozenfrac from unsorted fronts is limited to [0, 
   c.g.frontsz.push_back(0.30); c.g.frontstype.push_back(1);
   c.g.frontsz.push_back(0.17); c.g.frontstype.push_back(-1);
   c.g.frontsz.push_back(0.60); c.g.frontstype.push_back(1);
+  c.g.front_order_guard = 0;
   c.g.getLayerFrozenstatusByFronts(l);
-  CHECK(l->frozenfrac > 1.0);              // legacy: 1.65
+  CHECK(l->frozenfrac > 1.0);              // legacy (explicit 0): 1.65
   c.g.front_order_guard = 1;
   c.g.getLayerFrozenstatusByFronts(l);
   CHECK(l->frozenfrac == 1.0);
@@ -201,6 +208,36 @@ TEST_CASE("front_order_guard: frozenfrac from unsorted fronts is limited to [0, 
   c.g.getLayerFrozenstatusByFronts(l); const double on = l->frozenfrac;
   c.g.front_order_guard = 0; c.g.getLayerFrozenstatusByFronts(l);
   CHECK(on == l->frozenfrac); CHECK(on == doctest::Approx(0.75));
+}
+
+TEST_CASE("front_order_guard: a default Ground behaves exactly like explicit 1 and differs from explicit 0 only in the unsorted state") {
+  // shrinking layer (unsorts under the legacy shift): default == explicit 1 (compressed, sorted), explicit 0 = legacy (unsorted)
+  ut::Column d(soil3b()), e1(soil3b()), e0(soil3b());
+  e1.g.front_order_guard = 1; e0.g.front_order_guard = 0;
+  for (Ground* g : {&d.g, &e1.g, &e0.g}) { fronts3(*g); g->frontsz.push_back(0.30); g->frontstype.push_back(-1); g->adjustFrontsAfterThickchange(0.05, -0.05, 0.1); }
+  REQUIRE(d.g.frontsz.size() == e1.g.frontsz.size());
+  for (size_t i = 0; i < d.g.frontsz.size(); i++) { CHECK(d.g.frontsz[i] == e1.g.frontsz[i]); }
+  CHECK(sorted(d.g)); CHECK(d.g.front_order_fixes == e1.g.front_order_fixes); CHECK(d.g.front_order_fixes == 1);
+  CHECK_FALSE(sorted(e0.g)); CHECK(e0.g.front_order_fixes == 0);
+  // ordinary changes (growth, small shrink, no old thickness): default == explicit 0 == explicit 1, bit for bit
+  for (double dz : {-0.005, 0.03}) {
+    ut::Column a(soil3b()), b(soil3b()), c(soil3b());
+    a.g.front_order_guard = 0; c.g.front_order_guard = 1;
+    fronts3(a.g); fronts3(b.g); fronts3(c.g);
+    a.g.adjustFrontsAfterThickchange(0.05, dz, 0.1); b.g.adjustFrontsAfterThickchange(0.05, dz, 0.1); c.g.adjustFrontsAfterThickchange(0.05, dz, 0.1);
+    for (size_t i = 0; i < a.g.frontsz.size(); i++) { CHECK(b.g.frontsz[i] == a.g.frontsz[i]); CHECK(b.g.frontsz[i] == c.g.frontsz[i]); }
+  }
+  // frozenfrac: default == explicit 1 (limited to 1.0); explicit 0 = legacy value > 1
+  ut::Column f(soil3b()), f1(soil3b()), f0(soil3b());
+  f1.g.front_order_guard = 1; f0.g.front_order_guard = 0;
+  Layer* lf = f.L[2]; Layer* l1 = f1.L[2]; Layer* l0 = f0.L[2];
+  for (Ground* g : {&f.g, &f1.g, &f0.g}) {
+    g->frontsz.push_back(0.30); g->frontstype.push_back(1);
+    g->frontsz.push_back(0.17); g->frontstype.push_back(-1);
+    g->frontsz.push_back(0.60); g->frontstype.push_back(1);
+  }
+  f.g.getLayerFrozenstatusByFronts(lf); f1.g.getLayerFrozenstatusByFronts(l1); f0.g.getLayerFrozenstatusByFronts(l0);
+  CHECK(lf->frozenfrac == l1->frozenfrac); CHECK(lf->frozenfrac == 1.0); CHECK(l0->frozenfrac > 1.0);
 }
 
 TEST_CASE("nonvasc_leafc_cap = 2: value read; 0/1/2 valid, 3 FATAL") {

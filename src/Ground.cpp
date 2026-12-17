@@ -2144,7 +2144,7 @@ void Ground::adjustFrontsAfterThickchange(const double &depth,
                                           const double olddz) {
   int frntnum = frontsz.size();
 
-  // front_order_guard (default 0 = legacy; see Ground.h): only a shrinking layer of known old
+  // front_order_guard (default 1 = on, 0 = legacy; see Ground.h): only a shrinking layer of known old
   //   thickness can move a front above its top
   bool reorder = false;
   if (front_order_guard == 1 && olddz > 0.0 && thickadding < 0.0) {

@@ -266,9 +266,9 @@ ModelData::ModelData(Json::Value controldata):force_cmt(-1) {
       exit(EXIT_FAILURE);
     }
     nonvasc_leafc_cap = n.asInt();
-    Json::Value fo = controldata["model_settings"].get("front_order_guard", 0);
+    Json::Value fo = controldata["model_settings"].get("front_order_guard", 1);   // DEFAULT ON (NaN-soil-C guard; Elchin 2026-12-16)
     if (!bnf::valid_int(fo, 0, 1)) {
-      std::cerr << "FATAL: model_settings.front_order_guard must be 0 (legacy, default) or 1" << std::endl;
+      std::cerr << "FATAL: model_settings.front_order_guard must be 1 (default, guard on) or 0 (legacy, off)" << std::endl;
       exit(EXIT_FAILURE);
     }
     front_order_guard = fo.asInt();
@@ -921,7 +921,7 @@ ModelData::ModelData():force_cmt(-1) {
   snow_empty_cleanup = 0; // emptied snow layer removal (off)
   swe_cap_mm = 0.0; nonvasc_leafc_cap = 0; // tipmip fixes (off)
   front_null_guard = 1; // tipmip fixes: crash guard, DEFAULT ON (bit-identical unless the crash state occurs)
-  front_order_guard = 0; // tipmip fixes: unsorted-front / NaN guard (off)
+  front_order_guard = 1; // tipmip fixes: unsorted-front / NaN guard, DEFAULT ON (changes cells only where the legacy shift unsorts the fronts)
   wetland_enabled = false; wetland_ch4 = true; wetland_runon = false; wetland_groundwater = false; // phase 3 (off)
   { const int wc[] = {6, 31, 32, 55, 61, 75, 92, 93}; wetland_cmts.assign(wc, wc + 8); }
   m2d_mean_preserving = false; // m2d (off)

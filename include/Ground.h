@@ -197,7 +197,7 @@ public :
   // Only layers left with exactly one front are handled. Returns the number of fronts moved.
   int snapBoundaryFronts(const double tol = 1.0e-4);
   long front_snaps = 0;
-  // tipmip front_order_guard (model_settings, 0 = legacy default, bit-identical; see ModelData.h):
+  // tipmip front_order_guard (model_settings, DEFAULT 1 = on; 0 = legacy, bit-identical to the pre-guard code; see ModelData.h):
   // adjustFrontsAfterThickchange() shifts every front at or below the TOP of a layer whose thickness
   // changed by the whole change. When an organic layer shrinks by more than the distance from its top to
   // a front inside it, that front is moved above the layer top, past the fronts above it, and the front
@@ -207,7 +207,7 @@ public :
   // leave the deque out of depth order, fronts inside the shrinking layer are compressed into its new
   // thickness (z' = top + (z - top) * newdz / olddz) and fronts below it move by the change; and
   // frozenfrac from fronts is limited to [0, 1]. front_order_fixes counts the repaired shifts.
-  int front_order_guard = 0;
+  int front_order_guard = 1;
   long front_order_fixes = 0;
   double snow_empty_mass = 0.0;     // kg m-2 moved to a neighbour / extramass
 

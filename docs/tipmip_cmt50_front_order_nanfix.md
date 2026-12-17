@@ -60,6 +60,8 @@ and 37 times. Most of the time the deque gets re-sorted before it does visible h
 
 The guard is default-off like the other new switches. Making it default-on (like front_null_guard) needs Elchin's OK.
 
+**Update 2026-12-16:** Elchin approved default on. The code default is now 1 on branch tipmip-front-order-default-on (see tipmip_front_order_default_on.md); set 0 for legacy.
+
 ## Tests
 
 tests/unit/test_tipmip_diag.cpp, 5 new cases (unit suite: 613 cases pass; the 8 failing assertions are the known xfail ones, same as b5cef232):

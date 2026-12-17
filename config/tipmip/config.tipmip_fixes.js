@@ -131,6 +131,7 @@
   },
   "model_settings": {
     "nonvasc_leafc_cap": 1,      // TIPMIP fix 2: cap moss/lichen + Rm>GPP leaf growth at dleafc (code default 0)
+    "front_order_guard": 1,      // TIPMIP fix 5: unsorted-front / NaN soil C guard (code default 1 since 2026-12-16; 0 = legacy shift, not bit-identical where it fires)
     "front_null_guard": 1,       // TIPMIP fix 4: boundary-front snap + no-front fallback (code default 1; 0 = legacy crash path)
     "swe_cap_mm": 0.0,           // optional SWE cap (mm); 0 = off. Glacier cells are dropped via run-mask instead
     "fire": 1,
