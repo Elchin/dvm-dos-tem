@@ -158,6 +158,7 @@
 //     (hg_t2 = 0) never read these. T2-only copies hg_t2_r_stem, hg_t2_r_root, hg_t2_k_meth_proxy replace hg_r_stem,
 //     hg_r_root, hg_k_meth_proxy when hg_t2 = 1 (giving the T1 names with hg_t2 = 1 is an error); phase 5d adds
 //     hg_t2_k_meth_ch4 (replaces hg_k_meth_ch4, default the same 3250).
+//   hg_t2_mehg_preset = 2 (D5, 2026-12-16): T3K preset = 1 plus the absent T3K keys (t3k_fill_ below).
 //   hg_t2_mehg_preset (phase M5, default 0 = off; needs hg_mehg = 1 and hg_t2 = 1): 1 = the absent MeHg settings take the
 //     phase-M4 calibrated MeHg-on values (Params::t2_mehg_preset_, run M4V1; WORK_NOTES_hg_t2 sections 16-17), applied after
 //     the hg_t2 preset; explicit settings still win, and preset options whose prerequisite was switched off follow it.
@@ -568,6 +569,21 @@ inline DepVal dep_at(const Params& p, int year, int month) {
   return d;
 }
 
+// D5 (2026-12-16, docs_src/HG_ON_PROD_2026-12-16.md section 6): hg_t2_mehg_preset = 2 = the T3K configuration of record
+// (WORK_NOTES_hg_t2 section 25; docs_src/hg_on_prod/config/hg_t3k_overlay.json minus the deposition file): the MeHg-on
+// preset (= 1) plus every T3K key below that model_settings does not give. Explicit settings still win. By construction
+// equal to hg_t2_mehg_preset = 1 with the T3K overlay given in full (same keys, same JSON value types). Absent / 0 / 1 are
+// unchanged (bit-identical); 2 is new (it was a parse error before).
+inline void t3k_fill_(Json::Value& m) {
+  static const std::pair<const char*, int> ik[] = {{"hg_t2_doc", 1}, {"hg_doc_tau", 160}, {"hg_t2_doc_hg", 1}, {"hg_doc_cref", -1},
+      {"hg_doc_c_loss", 1}, {"hg_t2_doc_hglim", 1}, {"hg_doc_kdoc", 4}, {"hg_t2_ev_light", 1}, {"hg_t2_ev_diff", 1},
+      {"hg_t2_ev_diff_thaw", 1}, {"hg_t3", 1}, {"hg_t3_closure", 1}, {"hg_t2_k_meth_ch4", 6324}};
+  static const std::pair<const char*, double> dk[] = {{"hg_doc_fp", 0.1}, {"hg_doc_frz", 0.1}, {"hg_doc_beta", 0.6},
+      {"hg_t2_log_kd_org", 3.296}, {"hg_f_conn", 0.582}, {"hg_ev_wl", 1.0}, {"hg_fd", 0.215}, {"hg_t2_k_meth_proxy", 99.97}};
+  for (const auto& kv : ik) { if (!m.isMember(kv.first)) { m[kv.first] = kv.second; } }
+  for (const auto& kv : dk) { if (!m.isMember(kv.first)) { m[kv.first] = kv.second; } }
+}
+
 constexpr int T2_DEFAULT = 1;   // hg_t2 when absent and hg_tracer = 1 (2026-12-08; was 0)
 
 inline bool num_(const Json::Value& v) { return !v.isBool() && v.isNumeric() && std::isfinite(v.asDouble()); }
@@ -576,6 +592,10 @@ inline bool num_(const Json::Value& v) { return !v.isBool() && v.isNumeric() && 
 inline std::string parse(const Json::Value& ms, Params& p) {
   p = Params();
   if (!ms.isObject()) { return ""; }
+  // D5: hg_t2_mehg_preset = 2 (T3K preset) -> preset 1 + the absent T3K keys (t3k_fill_), parsed as such
+  if (ms.isMember("hg_t2_mehg_preset") && num_(ms["hg_t2_mehg_preset"]) && ms["hg_t2_mehg_preset"].asDouble() == 2.0) {
+    Json::Value m2 = ms; t3k_fill_(m2); m2["hg_t2_mehg_preset"] = 1; return parse(m2, p);
+  }
   // T2 phase 5: with hg_t2 = 1 (and hg_t2_preset absent or 1) the calibrated values replace the component defaults
   // (validated below with the other keys); explicit settings still win
   const auto num1 = [&](const char* k) { return ms.isMember(k) && num_(ms[k]) && ms[k].asDouble() == 1.0; };

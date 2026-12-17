@@ -3,6 +3,7 @@
 key-REPLACING model_settings setter (mk_t3 only prepends keys; jsoncpp keeps the LAST duplicate, so keys already in a case
 config would silently win). New dirs only, under hg_t2/cs2 and hg_t2/sites2 so the existing scorers find them.
 usage: mk_hp.py NAME 'JSON ms' [--sci 'JSON site-switch overlay for TVC/HPC'] [--prodtoolik | --prodrestart] [--scitk]
+  [--tkpar 'JSON {"file:key": value}' CMT06 overrides on the prod-Toolik parameter COPIES]
   --scitk: also apply the --sci overlay to the k2 Toolik configs. --prodrestart: like --prodtoolik but sp starts from a COPY of the
   k2 restart-sp (thermally spun-up old chain) instead of the fresh pr10+eq50 stage A.
   default Toolik: old k2 protocol (copy of the k2 restart-sp; sp 15 + tr 75), proxy + ch4.
@@ -73,4 +74,18 @@ for kind in ('proxy', 'ch4'):
             assert 'promote_20261210' not in t
             t = setk(t, {'hg_tracer': 0} if st == 'A' else dict({'hg_tracer': 1}, **ms))   # science config has hg_tracer 0 (fix after HPB, 2026-12-11)
             (d / 'config.js').write_text(t)
+if '--tkpar' in a:   # 2026-12-16 (item 1/3): CMT06 overrides on the Toolik parameter COPIES (prod Toolik only)
+    assert prodtk or prodrs; tp = json.loads(a[a.index('--tkpar') + 1])
+    def setpar(f, key, val):
+        L = f.read_text().split('\n')
+        i0 = next(i for i, l in enumerate(L) if re.match(r'\s*//\s*CMT06\b', l))
+        i1 = next((i for i in range(i0 + 1, len(L)) if re.match(r'\s*//\s*CMT\d\d\b', L[i])), len(L)); hit = 0
+        for i in range(i0 + 1, i1):
+            m = re.match(r'(\s*)(\S+)(\s+//\s*)' + re.escape(key) + r'\s*:', L[i])
+            if m: L[i] = f'{m.group(1)}{val:<12}{m.group(3)}{L[i][m.end(3):]}'; hit += 1
+        assert hit == 1, (f, key, hit); f.write_text('\n'.join(L))
+    for kind in ('proxy', 'ch4'):
+        for st in (('sp', 'tr') if prodrs else ('A', 'sp', 'tr')):
+            for k, val in tp.items():
+                fn, key = k.split(':', 1); setpar(T2 / 'sites2' / f'{name}_{kind}_{st}' / 'params' / fn, key, val)
 print('made', name)

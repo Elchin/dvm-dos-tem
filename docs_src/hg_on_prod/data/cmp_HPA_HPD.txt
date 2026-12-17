@@ -1,0 +1,133 @@
+{
+ "TVC_spin000": {
+  "files_common": 111,
+  "only_new": [
+   "DOCLOST_monthly_sc.nc",
+   "DOCPOOLC_monthly_sc.nc",
+   "DOCRHADJ_monthly_sc.nc",
+   "HG_DOCCAP_monthly_sc.nc",
+   "HG_EVPESCL_monthly_sc.nc",
+   "HG_EVPESC_monthly_sc.nc",
+   "HG_GTRANS_monthly_sc.nc",
+   "HG_SOILEV0_monthly_sc.nc",
+   "HG_T3RED_monthly_sc.nc",
+   "MEHG_DEMETH_monthly_sc.nc"
+  ],
+  "only_old": [],
+  "vars": 351,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TVC_main": {
+  "files_common": 117,
+  "only_new": [
+   "DOCLOST_monthly_sc.nc",
+   "DOCPOOLC_monthly_sc.nc",
+   "DOCRHADJ_monthly_sc.nc",
+   "HG_DOCCAP_monthly_sc.nc",
+   "HG_EVPESCL_monthly_sc.nc",
+   "HG_EVPESC_monthly_sc.nc",
+   "HG_GTRANS_monthly_sc.nc",
+   "HG_SOILEV0_monthly_sc.nc",
+   "HG_T3RED_monthly_sc.nc",
+   "MEHG_DEMETH_monthly_sc.nc"
+  ],
+  "only_old": [],
+  "vars": 366,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "HPC_spin000": {
+  "files_common": 111,
+  "only_new": [
+   "DOCLOST_monthly_sc.nc",
+   "DOCPOOLC_monthly_sc.nc",
+   "DOCRHADJ_monthly_sc.nc",
+   "HG_DOCCAP_monthly_sc.nc",
+   "HG_EVPESCL_monthly_sc.nc",
+   "HG_EVPESC_monthly_sc.nc",
+   "HG_GTRANS_monthly_sc.nc",
+   "HG_SOILEV0_monthly_sc.nc",
+   "HG_T3RED_monthly_sc.nc",
+   "MEHG_DEMETH_monthly_sc.nc"
+  ],
+  "only_old": [],
+  "vars": 344,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "HPC_main": {
+  "files_common": 117,
+  "only_new": [
+   "DOCLOST_monthly_sc.nc",
+   "DOCPOOLC_monthly_sc.nc",
+   "DOCRHADJ_monthly_sc.nc",
+   "HG_DOCCAP_monthly_sc.nc",
+   "HG_EVPESCL_monthly_sc.nc",
+   "HG_EVPESC_monthly_sc.nc",
+   "HG_GTRANS_monthly_sc.nc",
+   "HG_SOILEV0_monthly_sc.nc",
+   "HG_T3RED_monthly_sc.nc",
+   "MEHG_DEMETH_monthly_sc.nc"
+  ],
+  "only_old": [],
+  "vars": 366,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_proxy_sp": {
+  "files_common": 2,
+  "only_new": [],
+  "only_old": [],
+  "vars": 73,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_proxy_tr": {
+  "files_common": 97,
+  "only_new": [
+   "DOCLOST_monthly_tr.nc",
+   "DOCPOOLC_monthly_tr.nc",
+   "DOCRHADJ_monthly_tr.nc",
+   "HG_DOCCAP_monthly_tr.nc",
+   "HG_EVPESCL_monthly_tr.nc",
+   "HG_EVPESC_monthly_tr.nc",
+   "HG_GTRANS_monthly_tr.nc",
+   "HG_SOILEV0_monthly_tr.nc",
+   "HG_T3RED_monthly_tr.nc",
+   "MEHG_DEMETH_monthly_tr.nc"
+  ],
+  "only_old": [],
+  "vars": 356,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_ch4_sp": {
+  "files_common": 2,
+  "only_new": [],
+  "only_old": [],
+  "vars": 74,
+  "ndiff": 0,
+  "diffs": []
+ },
+ "TLK_ch4_tr": {
+  "files_common": 97,
+  "only_new": [
+   "DOCLOST_monthly_tr.nc",
+   "DOCPOOLC_monthly_tr.nc",
+   "DOCRHADJ_monthly_tr.nc",
+   "HG_DOCCAP_monthly_tr.nc",
+   "HG_EVPESCL_monthly_tr.nc",
+   "HG_EVPESC_monthly_tr.nc",
+   "HG_GTRANS_monthly_tr.nc",
+   "HG_SOILEV0_monthly_tr.nc",
+   "HG_T3RED_monthly_tr.nc",
+   "MEHG_DEMETH_monthly_tr.nc"
+  ],
+  "only_old": [],
+  "vars": 357,
+  "ndiff": 0,
+  "diffs": []
+ }
+}
+SUMMARY {'TVC_spin000': (111, 351, 0), 'TVC_main': (117, 366, 0), 'HPC_spin000': (111, 344, 0), 'HPC_main': (117, 366, 0), 'TLK_proxy_sp': (2, 73, 0), 'TLK_proxy_tr': (97, 356, 0), 'TLK_ch4_sp': (2, 74, 0), 'TLK_ch4_tr': (97, 357, 0)} not run: []

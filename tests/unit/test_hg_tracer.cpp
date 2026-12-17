@@ -1668,7 +1668,39 @@ TEST_CASE("M5 parse: hg_t2_mehg_preset default off (unchanged), 1 == explicit M4
   CHECK(r.t2_mehg_transport == 0); CHECK(r.t2_mehg_satd == 0); CHECK(r.t2_mehg_frzd == 0); CHECK(r.k_meth_proxy == 99.9);
   Json::Value b = a; b["hg_mehg"] = 0; CHECK(hgtr::parse(b, r) != "");   // needs hg_mehg
   Json::Value c = ms0(); c["hg_tracer"] = 1; c["hg_t2"] = 0; c["hg_mehg"] = 1; c["hg_t2_mehg_preset"] = 1; CHECK(hgtr::parse(c, r) != "");   // needs hg_t2
-  Json::Value g = a; g["hg_t2_mehg_preset"] = 2; CHECK(hgtr::parse(g, r) != "");
+  Json::Value g = a; g["hg_t2_mehg_preset"] = 3; CHECK(hgtr::parse(g, r) != "");   // 2 = T3K preset since D5 (test below)
+  std::remove(T2DEP);
+}
+
+// ---- D5 (2026-12-16): hg_t2_mehg_preset = 2 = T3K preset (docs_src/HG_ON_PROD_2026-12-16.md section 6)
+static void d5_same(const hgtr::Params& a, const hgtr::Params& b) {
+  m5_same(a, b);
+  CHECK(a.t2_doc == b.t2_doc); CHECK(a.doc_fp == b.doc_fp); CHECK(a.doc_tau == b.doc_tau); CHECK(a.doc_frz == b.doc_frz);
+  CHECK(a.t2_doc_hg == b.t2_doc_hg); CHECK(a.doc_cref == b.doc_cref); CHECK(a.doc_beta == b.doc_beta); CHECK(a.doc_c_loss == b.doc_c_loss);
+  CHECK(a.t2_doc_hglim == b.t2_doc_hglim); CHECK(a.doc_kdoc == b.doc_kdoc); CHECK(a.t2_ev_light == b.t2_ev_light); CHECK(a.ev_wl == b.ev_wl);
+  CHECK(a.t2_ev_diff == b.t2_ev_diff); CHECK(a.t2_ev_diff_thaw == b.t2_ev_diff_thaw); CHECK(a.t3 == b.t3); CHECK(a.t3_closure == b.t3_closure);
+  CHECK(a.fd == b.fd); CHECK(a.t2_mehg_preset == b.t2_mehg_preset);
+}
+TEST_CASE("D5 parse: hg_t2_mehg_preset = 2 == preset 1 + T3K overlay in full; explicit wins; needs hg_mehg / hg_t2; 3 is an error") {
+  hgtr::Params p0 = t2params(); (void)p0;   // writes T2DEP
+  Json::Value m = ms0(); m["hg_tracer"] = 1; m["hg_t2"] = 1; m["hg_dep_file"] = T2DEP; m["hg_mehg"] = 1;
+  Json::Value e = m; e["hg_t2_mehg_preset"] = 1;   // the T3K overlay as written in docs_src/hg_on_prod/config/hg_t3k_overlay.json
+  e["hg_t2_doc"] = 1; e["hg_doc_fp"] = 0.1; e["hg_doc_tau"] = 160; e["hg_doc_frz"] = 0.1; e["hg_t2_doc_hg"] = 1; e["hg_doc_cref"] = -1;
+  e["hg_doc_beta"] = 0.6; e["hg_t2_log_kd_org"] = 3.296; e["hg_f_conn"] = 0.582; e["hg_doc_c_loss"] = 1; e["hg_t2_doc_hglim"] = 1;
+  e["hg_doc_kdoc"] = 4; e["hg_t2_ev_light"] = 1; e["hg_ev_wl"] = 1.0; e["hg_fd"] = 0.215; e["hg_t2_ev_diff"] = 1; e["hg_t2_ev_diff_thaw"] = 1;
+  e["hg_t3"] = 1; e["hg_t3_closure"] = 1; e["hg_t2_k_meth_proxy"] = 99.97; e["hg_t2_k_meth_ch4"] = 6324;
+  Json::Value a = m; a["hg_t2_mehg_preset"] = 2;
+  hgtr::Params pe, pa, p1, r;
+  REQUIRE(hgtr::parse(e, pe) == ""); REQUIRE(hgtr::parse(a, pa) == ""); d5_same(pa, pe);
+  CHECK(pa.t3 == 1); CHECK(pa.t3_closure == 1); CHECK(pa.k_meth_proxy == 99.97); CHECK(pa.k_meth_ch4 == 6324.0); CHECK(pa.fd == 0.215);
+  CHECK(pa.t2_mehg_preset == 1); CHECK(pa.t2_mehg_satd == 1);
+  Json::Value o = m; o["hg_t2_mehg_preset"] = 1; REQUIRE(hgtr::parse(o, p1) == ""); CHECK(p1.t3 == 0); CHECK(p1.k_meth_proxy == 99.9);   // 1 unchanged
+  { Json::Value w = a; w["hg_fd"] = 0.3; w["hg_t3_closure"] = 0; REQUIRE(hgtr::parse(w, r) == ""); CHECK(r.fd == 0.3); CHECK(r.t3_closure == 0); CHECK(r.t3 == 1); }
+  { Json::Value w = a; w["hg_mehg"] = 0; CHECK(hgtr::parse(w, r) != ""); }
+  { Json::Value w = ms0(); w["hg_tracer"] = 1; w["hg_t2"] = 0; w["hg_mehg"] = 1; w["hg_dep_file"] = T2DEP; w["hg_t2_mehg_preset"] = 2; CHECK(hgtr::parse(w, r) != ""); }
+  { Json::Value w = a; w["hg_t2_mehg_preset"] = 3; CHECK(hgtr::parse(w, r) != ""); }
+  { Json::Value w = a; w["hg_t2_mehg_preset"] = 2.5; CHECK(hgtr::parse(w, r) != ""); }
+  { Json::Value w = ms0(); hgtr::Params q, q0; REQUIRE(hgtr::parse(w, q0) == ""); w["hg_t2_mehg_preset"] = 0; REQUIRE(hgtr::parse(w, q) == ""); CHECK(q.t3 == q0.t3); }
   std::remove(T2DEP);
 }
 
