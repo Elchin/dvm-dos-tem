@@ -1,0 +1,10 @@
+[doctest] test cases:     593 |     593 passed | 0 failed | 0 skipped
+[doctest] assertions: 3189000 | 3188992 passed | 8 failed |
+test_climate.cpp:47: ERROR: CHECK( v == doctest::Approx(wmo_ei(-20.0)).epsilon(0.02) ) is NOT correct!
+test_climate.cpp:52: ERROR: CHECK( v == doctest::Approx(wmo_ew(-20.0)).epsilon(0.05) ) is NOT correct!
+test_richards_water_energy.cpp:198: ERROR: CHECK( worst < 1e-8 ) is NOT correct!
+test_richards_water_energy.cpp:215: ERROR: CHECK( worst < 1e-6 ) is NOT correct!
+test_seb.cpp:177: ERROR: CHECK( se.getAlbedoVis(-10.001) == doctest::Approx(se.getAlbedoVis(-10.0)).epsilon(1e-3) ) is NOT correct!
+test_seb.cpp:178: ERROR: CHECK( se.getAlbedoVis(-30.0) <= 0.8 ) is NOT correct!
+test_stefan_water.cpp:142: ERROR: CHECK( st_code == 0 ) is NOT correct!
+test_stefan_water.cpp:271: ERROR: CHECK( c.total_water() + out == doctest::Approx(w0 + 5.0) ) is NOT correct!

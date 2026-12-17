@@ -1,0 +1,12 @@
+      6 EXIT=0
+OFF_proxy_A vs HPS_proxy_A: files 108 vars 350 diffs 1 ['run_status.nc:total_runtime']
+OFF_tvc vs seg001: files 75 vars 277 diffs 1 ['run_status.nc:total_runtime']
+DF_proxy_sp vs HPD_proxy_sp: files 2 vars 74 diffs 1 ['run_status.nc:total_runtime']
+DF_proxy_tr vs HPD_proxy_tr: files 97 vars 357 diffs 1 ['run_status.nc:total_runtime']
+DF_ch4_sp vs HPD_ch4_sp: files 2 vars 75 diffs 1 ['run_status.nc:total_runtime']
+DF_ch4_tr vs HPD_ch4_tr: files 97 vars 358 diffs 1 ['run_status.nc:total_runtime']
+/home/ejafarov/tem-dev/hg_on_prod/d6chk/DF_ch4_sp/config.js:0
+/home/ejafarov/tem-dev/hg_on_prod/d6chk/DF_ch4_tr/config.js:0
+/home/ejafarov/tem-dev/hg_on_prod/d6chk/DF_proxy_sp/config.js:0
+/home/ejafarov/tem-dev/hg_on_prod/d6chk/DF_proxy_tr/config.js:0
+SUMMARY {'TVC_spin000': (121, 371, 0), 'TVC_main': (127, 386, 0), 'HPC_spin000': (121, 364, 0), 'HPC_main': (127, 386, 0), 'TLK_proxy_sp': (2, 73, 0), 'TLK_proxy_tr': (107, 386, 0), 'TLK_ch4_sp': (2, 74, 0), 'TLK_ch4_tr': (107, 387, 0)} not run: []

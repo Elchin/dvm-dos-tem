@@ -159,6 +159,7 @@
 //     hg_r_root, hg_k_meth_proxy when hg_t2 = 1 (giving the T1 names with hg_t2 = 1 is an error); phase 5d adds
 //     hg_t2_k_meth_ch4 (replaces hg_k_meth_ch4, default the same 3250).
 //   hg_t2_mehg_preset = 2 (D5, 2026-12-16): T3K preset = 1 plus the absent T3K keys (t3k_fill_ below).
+//     DEFAULT (2026-12-16): absent with hg_tracer = 1, hg_t2 on and hg_mehg = 1 -> 2 (MEHG_PRESET_DEFAULT); give 0 for the old default.
 //   hg_t2_mehg_preset (phase M5, default 0 = off; needs hg_mehg = 1 and hg_t2 = 1): 1 = the absent MeHg settings take the
 //     phase-M4 calibrated MeHg-on values (Params::t2_mehg_preset_, run M4V1; WORK_NOTES_hg_t2 sections 16-17), applied after
 //     the hg_t2 preset; explicit settings still win, and preset options whose prerequisite was switched off follow it.
@@ -585,6 +586,7 @@ inline void t3k_fill_(Json::Value& m) {
 }
 
 constexpr int T2_DEFAULT = 1;   // hg_t2 when absent and hg_tracer = 1 (2026-12-08; was 0)
+constexpr int MEHG_PRESET_DEFAULT = 2;   // hg_t2_mehg_preset when absent with hg_tracer, hg_t2 and hg_mehg on (2026-12-16; was 0)
 
 inline bool num_(const Json::Value& v) { return !v.isBool() && v.isNumeric() && std::isfinite(v.asDouble()); }
 
@@ -592,6 +594,14 @@ inline bool num_(const Json::Value& v) { return !v.isBool() && v.isNumeric() && 
 inline std::string parse(const Json::Value& ms, Params& p) {
   p = Params();
   if (!ms.isObject()) { return ""; }
+  // D5 default (2026-12-16, Elchin): an ABSENT hg_t2_mehg_preset with the tracer on, hg_t2 on (given, or absent = T2_DEFAULT)
+  // and hg_mehg = 1 is read as MEHG_PRESET_DEFAULT (2 = T3K preset). Explicit hg_t2_mehg_preset (0, 1, 2) still wins; Hg-off and
+  // MeHg-off runs never reach this (bit-identical).
+  if (!ms.isMember("hg_t2_mehg_preset") && MEHG_PRESET_DEFAULT != 0) {
+    const auto on1 = [&](const char* k) { return ms.isMember(k) && num_(ms[k]) && ms[k].asDouble() == 1.0; };
+    const bool t2_on = ms.isMember("hg_t2") ? on1("hg_t2") : (T2_DEFAULT == 1);
+    if (on1("hg_tracer") && t2_on && on1("hg_mehg")) { Json::Value m2 = ms; m2["hg_t2_mehg_preset"] = MEHG_PRESET_DEFAULT; return parse(m2, p); }
+  }
   // D5: hg_t2_mehg_preset = 2 (T3K preset) -> preset 1 + the absent T3K keys (t3k_fill_), parsed as such
   if (ms.isMember("hg_t2_mehg_preset") && num_(ms["hg_t2_mehg_preset"]) && ms["hg_t2_mehg_preset"].asDouble() == 2.0) {
     Json::Value m2 = ms; t3k_fill_(m2); m2["hg_t2_mehg_preset"] = 1; return parse(m2, p);
